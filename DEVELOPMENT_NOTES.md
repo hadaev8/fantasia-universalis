@@ -136,6 +136,8 @@ python tools/validate.py accept --trend
 
 - The rules are in `mod_src/sim`, the numbers in `data/simulation.yaml`, and what depends on the world comes from `tools/simscript.py`.
 - `events` and `outcasts` look at the run `quick`, `tech` and `accept --trend` at `trial`, `accept --seed 1` at `world_1`; another run with `--name`.
+- `create_rebel` accepts only the game's own categories: an unknown one gives `Failed to read enum! Type: "ERebelCategory"`. With `category = nationalist` it takes the country's own culture too.
+- A run with `--load` can end with the state `crashed` in `summary.json` although all saves were made: no `gametimer` file appears after a loaded save. Look for the last save and a new folder in `.run/userdir/crashes`.
 - To try something once, put a file into `../fu_quick/in_game/common/on_action/` after the build. The next build removes it.
 - `num_locations > 1` is false for everyone at the start: all countries have one location.
 - Research goes at a steady pace, so its cost can be set from a century: at the vanilla cost of 25 the probe world learned 22 advances in 50 years and all of them by 200.

@@ -134,7 +134,7 @@ World acceptance needs necromancers, gods and schisms, so their basic versions a
 - [x] **3.10 🎮 100-year trial**
   - Result: no crash; trends are heading towards the 9.5 limits; speed is measured again on the real world.
   - Verify: `python tools/validate.py accept --trend`
-- **3.11 Full run to 1337**: replaced by a run of 1000 years with more mixing (3a.6). M3 was closed by the author on 25.12.2026.
+- **3.11 Full run to 1337**: replaced by a run of 1000 years with more mixing (3a.9). M3 was closed by the author on 25.12.2026.
 
 ## M3a. Raw goods and a denser history
 
@@ -149,7 +149,9 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 | Growth of people | +0.3% a year | About +2.5% | It has to pay for 10 times more disasters (about 3% a year) and still lead from 12 to about 260 million in 1000 years |
 | Crowding | 0.5% at 18 people per location | Stronger, in step with growth | Otherwise people overshoot between disasters |
 | Movement of peoples | Settlers only | To be tried | `global_migration_speed_modifier`; refugees who flee from disasters and collapses to other countries (`split_pop`) |
-| Weak control | Our collapses look only at the number of locations | To be tried **[P]** | Locations with little `local_control` break away first and more often. The game has this for its own rebels (`REBEL_LACK_OF_CONTROL_FACTOR`): in year 101 they had 10.9% of the people where control was below 25%, and 2.2% where it was above 75% |
+| Weak control | Our collapses look only at the number of locations | Land under weak control breaks away **[P]** | Two or more locations of one area with `local_control` below 25%, without the capital, become a country (`fu_found_country`, `fu_give_to_heir`). The chance has to be measured. The rebels of the game cannot do this, see below |
+
+**Why not the rebels of the game (checked on 25.12.2026).** Nationalist rebels always belong to another race than the country, religious ones to another faith. But 89% of the people have the race and the faith of their country, and in 485 of 607 countries other races are under 5%. Weak control only speeds up rebels that exist. A new category of rebels is impossible, the list is fixed in the game. Nationalists of the country's own race can be made by script, but they are weak: of 15 such revolts 14 were over within a year. When the same kind of land became a country directly, 23 of 37 new countries were alive after 10 years and 18 after 20.
 
 **Not changed:** research and institutions, quarrels of the gods, schisms and heresies (their reserve of faiths would run out), necromancers, wars, and the lives of people. Assimilation stays blocked, or races would merge.
 
@@ -167,17 +169,25 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 - [ ] **3a.4 Mixing**
   - Result: `mixing` drives the table above; with `mixing: 1` the build is the same as before; the bookmark, `accept`, `tech` and `--trend` take the first and the last year from one place.
   - Verify: `python -m pytest tests/test_simscript.py tests/test_history.py -q`
-- [ ] **3a.5 🎮 Tuning, 100 years**
+- [ ] **3a.5 🎮 Traits of the races**
+  - Result: the traits that the author chooses after the brainstorm are in `data/races.yaml`, for a country, a location and a character; bonuses on a kind of land come from script, by the main race of a location. A run shows whether `location_modifier` and `character_modifier` of a culture work. No race fills the world in 100 years.
+  - Verify: `python tools/validate.py data races`
+- [ ] **3a.6 🎮 New catastrophes and uneven times**
+  - Result: the plain `cataclysm` and `doom` get causes and characters from the brainstorm, as chosen by the author; each kind has its own line in the log. Short and strong bonuses strike random countries, regions, kinds of land or goods, so that regions specialise; they exist only in the history, not in play. Spread between regions (people, towns, buildings, development) is measured with and without them.
+  - Verify: `python tools/validate.py events DISASTER`
+- [ ] **3a.7 🎮 Weather**
+  - Result: weather brings good harvests, floods and magical storms, in the history and in play. The game has `start_weather_system` (fronts, cyclones, tornadoes along a route) and calls `on_storm_reached_location` for every location that is reached; vanilla leaves that hook empty. Our effects go there, with `add_extended_winter` for long winters. First check what the game's own monsoons cost in time per year.
+  - Verify: `python tools/validate.py events WEATHER`
+- [ ] **3a.8 🎮 Tuning, 100 years**
   - Result: people and land are on the way to the limits of SPEC 9.5; disasters are frequent and do not wipe out the world; land changes hands about 10 times as often as in the trial, and races and faiths are more mixed. Technology is on the way to 62 advances in 1000 years; if not, only `RESEARCH_COST` changes. Change one number at a time.
   - Verify: `python tools/validate.py accept --trend --name mixing`
-- [ ] **3a.6 🎮 The history, 1000 years**
+- [ ] **3a.9 🎮 The history, 1000 years**
   - Result: the world passes acceptance, with towns, at least 10 living races, 2 necromancer republics and at least one schism; the run time is measured. SPEC 9.2 and M3 in its list of milestones, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
   - Verify: `python tools/validate.py accept --seed 1`
-- [ ] **3a.7 🎮 New catastrophes**
-  - Result: the plain `cataclysm` and `doom` get causes and characters from the brainstorm, as chosen by the author; each kind has its own line in the log. May move before 3a.5 if the ideas are ready by then.
-  - Verify: `python tools/validate.py events DISASTER`
 
 ## M4. Export
+
+Can be built and tested on the save of the 100-year trial. The final world comes from 3a.9, with other dates (337 to 1337), more people and more countries, so the export takes the years from the save and from the settings, not from constants.
 
 - [ ] **4.1 Save to world data**
   - Result: everything listed in SPEC 9.4 is extracted.
