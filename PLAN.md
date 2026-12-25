@@ -134,10 +134,48 @@ World acceptance needs necromancers, gods and schisms, so their basic versions a
 - [x] **3.10 🎮 100-year trial**
   - Result: no crash; trends are heading towards the 9.5 limits; speed is measured again on the real world.
   - Verify: `python tools/validate.py accept --trend`
-- [ ] **3.11 🎮 Full run to 1337**
-  - Result: the world passes acceptance.
+- **3.11 Full run to 1337**: replaced by the condensed run (3a.6). M3 was closed by the author on 25.12.2026.
+
+## M3a. Raw goods and condensed history
+
+Decided by the author on 25.12.2026: 100 simulated years stand for about 1000, and raw goods come from the seeded generator. Goods come first, because food decides how people grow.
+
+**One number for the pace.** `pace: 10` in `data/simulation.yaml` drives everything, so that chances, terms and growth cannot drift apart. The numbers below are first guesses from the 100-year trial (12.1 to 25.6 million people, 695 to 2774 locations, 4 advances) and have to be measured.
+
+| What | Now | Condensed | How |
+|---|---|---|---|
+| Yearly rules: settling, collapses, disasters, quarrels, schisms, necromancers | Once a year | 10 times a year | Run them in 10 of the 12 months (`monthly_country_pulse`, `weather_monthly_pulse`). The chances stay as they are; multiplied by 10, some would pass 100% |
+| Terms in years: first great cataclysm, schisms, necromancers, institutions, empty land, miracles | 25–300 | 2–30 | Divide by the pace |
+| Growth of people | +0.3% a year | About +5% | From 12 to about 260 million in 100 years takes 3% a year after losses, and disasters take about 3% more |
+| Crowding | 0.5% at 18 people per location | 10 times stronger | Otherwise people overshoot |
+| Research cost | 140 | About 10 | `RESEARCH_COST` moves from `tools/simscript.py` to `data/simulation.yaml` |
+| Towns and burghers | None by year 101 | To be tried | `global_construction_speed`, `town_upgrade_cost_modifier`, `global_pop_promotion_speed_modifier`; if the AI is still too slow, `change_location_rank` by script |
+| Development, integration, conversion to a new faith | Speed of the game | To be tried | `global_monthly_development_modifier`, `global_integration_speed_modifier`, `global_pop_conversion_speed_modifier` |
+| Truces | 5–10 years | To be tried | Shorter, if there are too few wars: the trial had 89 in 100 years |
+
+**Not sped up:** marches, sieges, the length of a war, and the lives of people. Assimilation stays blocked, or races would mix. So a condensed world has few rulers and fewer wars than a real thousand years; the chronicle must not count reigns.
+
+- [ ] **3a.1 Raw goods generator**
+  - Result: `data/raw_goods.yaml`, `tools/raw_goods.py` and their tests are in `main`; no warm goods in cold land except the anomalies.
+  - Verify: `python -m pytest tests/test_raw_goods.py -q`
+- [ ] **3a.2 🎮 Raw goods in the build**
+  - Result: goods are chosen before the starting countries are placed; a save has the generated good in every location; the food of poor regions (Tibet has about 40% of vanilla) does not starve their countries.
+  - Verify: `python tools/validate.py goods --seed 1`
+- [ ] **3a.3 🎮 Anomalies and mammoths**
+  - Result: 1–2 cold locations per world grow magical rice, with a modifier that explains it and raises its output, and a country starts nearby; mammoths are a good of the cold, and a building makes ivory from them. Goods from the brainstorm that the author chooses are added the same way.
+  - Verify: `python tools/validate.py goods --seed 1 --special`
+- [ ] **3a.4 Pace**
+  - Result: `pace` drives the table above; with `pace: 1` the build is the same as before; the checks of `accept`, `tech` and `--trend` use the last year of the run instead of 1337.
+  - Verify: `python -m pytest tests/test_simscript.py tests/test_history.py -q`
+- [ ] **3a.5 🎮 Tuning, 25 years**
+  - Result: people, land, technology and towns are on the way to the limits of SPEC 9.5; disasters are frequent and do not wipe out the world. Change one number at a time.
+  - Verify: `python tools/validate.py accept --trend --name condensed`
+- [ ] **3a.6 🎮 Condensed run, 100 years**
+  - Result: the world passes acceptance, with towns, at least 10 living races, 2 necromancer republics and at least one schism; the run time is measured. SPEC 9.2 and M3 in its list of milestones, KNOWN_ISSUES and DEVELOPMENT_NOTES describe the condensed run.
   - Verify: `python tools/validate.py accept --seed 1`
-  - **Postponed by the author on 25.12.2026; M3 is closed without it.** M4 can be built on a save of the 100-year trial, but its checks with `--seed 1` need this run. See the first rows of KNOWN_ISSUES.md.
+- [ ] **3a.7 🎮 New catastrophes**
+  - Result: the plain `cataclysm` and `doom` get causes and characters from the brainstorm, as chosen by the author; each kind has its own line in the log. May move before 3a.5 if the ideas are ready by then.
+  - Verify: `python tools/validate.py events DISASTER`
 
 ## M4. Export
 
@@ -145,13 +183,13 @@ World acceptance needs necromancers, gods and schisms, so their basic versions a
   - Result: everything listed in SPEC 9.4 is extracted.
   - Verify: `python tools/export.py extract --seed 1 --check`
 - [ ] **4.2 World data to `play` build**
-  - Result: a complete 1337 setup folder; active wars become truces.
+  - Result: a complete 1337 setup folder; active wars become truces; raw goods are those of the save. The run ends in year 101, so ages, reigns and terms still running are moved to 1337, not stretched.
   - Verify: `python tools/validate.py setup fu_play`
 - [ ] **4.3 Place names**
   - Result: every location is named in its main race's language.
   - Verify: `python tools/validate.py names --seed 1`
 - [ ] **4.4 Chronicle**
-  - Result: 100–200 world events and 3–7 per country, in both languages.
+  - Result: 100–200 world events and 3–7 per country, in both languages. Dates of events are stretched: with a pace of 10, years 1–101 become 337–1337.
   - Verify: `python tools/validate.py chronicle --seed 1`
 - [ ] **4.5 Repeatable export**
   - Result: two exports are identical.
