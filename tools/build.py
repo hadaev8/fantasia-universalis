@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 
 import fast_ticks
+import playworld
 import probe_world
 import simscript
 import simworld
@@ -29,10 +30,11 @@ BUILDS = {
     "fu_dense": ["dense"],                 # 600 neighbouring countries, for diplomacy
     "fu_sim": ["common", "sim"],           # a generated world in year 1, for the simulation
     "fu_quick": ["common", "sim", "quick"],     # the same, but centuries of events happen within decades, for tests
+    "fu_play": ["common", "play"],         # what a history left behind, for the player (tools/export.py)
 }
-WORLDS = {"fu_sim", "fu_quick"}                        # builds made from worlds/<seed>
-SEEDED = {"sim"}                           # layers that need the seed of a world
-GENERATED = {"sim": simworld.generate, "quick": simscript.generate_quick,
+WORLDS = {"fu_sim", "fu_quick", "fu_play"}                        # builds made from worlds/<seed>
+SEEDED = {"sim", "play"}                           # layers that need the seed of a world
+GENERATED = {"sim": simworld.generate, "play": playworld.generate, "quick": simscript.generate_quick,
              "probe": probe_world.generate, "strip": probe_world.generate_strip,
              "flood": probe_world.generate_flood,
              "fast": fast_ticks.generate,

@@ -13,14 +13,16 @@ Problems found but not solved, and things not yet checked. When one is solved, m
 | Schisms start far from their condition | A pantheon is made of friends, so its worst pair starts at a mutual `R` of 13 to 44 (middle half of 1000 worlds). SPEC 8 needs −40 on one side, so the game has to spoil relations by 50 points or more. At real rates the trial had no schism in 100 years | 5.9, M6 |
 | A schism is prepared for one pair of gods only | Successor faiths and their leaders are fixed by the generator (`rift` in `world.yaml`). The condition in SPEC 8 says "two of them", but the crisis can only use that pair. About half of the pantheons (3.9 of 7.5) have a single possible leader and no pair | M7 |
 | Esoteric gods among gods they dislike | A lone esoteric god is put into the best pantheon available, which may still be a bad one. In 1000 worlds 153 of 1306 have a mutual `R` below 0 with a companion, 15 of them −40 or lower. The schism condition of SPEC 8 can therefore be true at the start because of a god who may not lead a faith | M7 |
-| Keys of different worlds would collide | Every world uses the same keys: `fu_god_01`, `fu_faith_01_a` and so on. If several worlds go into one mod, the seed has to be part of the key | M4 |
 | Countries of one race ally and survive more often | 66 alliances against 11; 176 countries left against 112. One run of the probe world, not measured again since | M6 |
 | Trolls live in places that do not suit them | Only about 57–70% of their countries stand on land from their list of preferences; the other races have 88% or more. `python tools/spawns.py` prints the numbers | M7 |
 | Necromancers come late | They may appear from year 60, with 5% a year, and in the trial there were none by 101. From year 250 a missing republic appears at once, so there should be five in the end | 5.9 |
 | Some regions get poor food | The generator counts food locations, not how much food they give. In 25 years Persia fell from 430 to 309 thousand people (it grew from 442 to 454 on vanilla goods) and Tibet from 190 to 129 (185 to 140), without a disaster there. One run each, so chance is possible. If it repeats, the regional floor should count nutrition | 5.8 |
-| Placeholder looks | Faiths have no icons of their own, countries get random flags, and the names of locations are still those of Earth | M4 |
+| Placeholder looks | Faiths have no icons of their own, and countries get random flags | M7 |
+| The chronicle was not seen on the screen | The runs have no interface. The pages of the encyclopedia and the descriptions of countries load without errors, but nobody has looked at their length and layout yet | M6 |
+| Countries without people of their own race | In 7 countries of the trial nobody belongs to the main race. All 7 were founded overseas (`SPAWN` with `overseas`), so the settlers are probably taken from a minority of the parent country while the race is that of the parent. The game reports it at the start and goes on | 5.4 |
+| Provinces share names with countries | A province is named after its most populous location, and that is often the first location of a country: 484 notices of `map.cpp`. A country born in play may take a name that exists already | M7 |
 | Modifiers of races and lifestyles are first guesses | `modifiers` in `data/races.yaml` and `data/lifestyles.yaml`. Only checked to exist in the game | M6, M7 |
-| Vanilla texts name what is gone | About 17,900 notices at each start (`language_names.cpp`) about names in removed languages, and one line for each unused vanilla modifier or religion icon. Harmless: they do not grow with the length of a run | M4 |
+| Vanilla texts name what is gone | About 17,900 notices at each start (`language_names.cpp`) about names in removed languages, and one line for each unused vanilla modifier or religion icon. Harmless: they do not grow with the length of a run | M7 |
 
 ## Not explained
 

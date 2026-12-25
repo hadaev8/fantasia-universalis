@@ -9,6 +9,7 @@ VOWELS = "aeiouy"
 # Longest first. A key may start with ^ (start of the word) or end with $ (end of the word).
 CYRILLIC = {
     "field": "филд", "brook": "брук", "bridge": "бридж", "mead": "мид", "dale": "дейл", "ham$": "хэм", "hole": "хоул",
+    "stead$": "стед", "uzhole$": "узхоул",
     "ael$": "аэль", "iel$": "иэль", "ia$": "ия", "aia": "ая", "^ya": "я", "^ye": "е", "^yo": "йо", "^yu": "ю", "^yi": "йи", "^e": "э",
     "kh": "х", "gh": "г", "sh": "ш", "ch": "ч", "zh": "ж", "th": "т", "dh": "д", "bh": "б", "rh": "р",
     "vh": "в", "ph": "ф", "tz": "ц", "ck": "к", "oo": "у", "ee": "и", "ae": "аэ",

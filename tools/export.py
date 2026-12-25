@@ -1,0 +1,695 @@
+"""From the last save of a history to the world that the player starts in (SPEC 9.4).
+
+    python tools/export.py extract --seed 1 --check         save and log -> worlds/1/export/world.json
+    python tools/export.py build --seed 1 --check-repeat    world.json -> the build fu_play and chronicle.md
+    python tools/export.py compare --seed 1                 a run of fu_play against world.json
+
+The run is the one named in data/play.yaml, another one with --name.
+Dates are moved by whole years, so that the last save falls into the year in which the game starts.
+World.json has no numbers of the save in it: countries have tags, places their keys, people an id with fu_.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from collections import Counter, defaultdict
+from functools import cache
+from pathlib import Path
+
+import content
+import history
+import mapdata
+import spawns
+import simworld
+from paths import ROOT
+from savefile import many
+from worldread import World
+
+UNSET = -999                                    # a societal value that the country does not have
+STATUS = {"core": "core", "integrated": "integrated", "conquered": "conquered", "colony": "colony"}
+PASSING = {"secessionists"}                     # subjects only while a civil war lasts
+PURE = "fu_"
+
+
+def folder(seed):
+    return ROOT / "worlds" / str(seed) / "export"
+
+
+def bare(key):
+    """Races, faiths and gods are written without fu_, as in data/ and world.yaml."""
+    return key.removeprefix(PURE) if isinstance(key, str) else key
+
+
+def shift_date(date, years):
+    y, m, d = map(int, str(date).split("."))
+    return f"{y + years}.{m}.{d}"
+
+
+def order(date):
+    return tuple(map(int, date.split(".")))
+
+
+def person(char_id):
+    return f"fu_c_{char_id}"
+
+
+def discovered(pairs, keys):
+    """Keys of the locations that a country knows; the save holds them as pairs of a first number and how many follow."""
+    return {keys[i - 1] for a, n in zip(pairs[::2], pairs[1::2]) for i in range(a, a + n + 1) if 0 < i <= len(keys)}
+
+
+def summed_up(known, own):
+    """The same as whole areas and, where only a part is known, whole provinces."""
+    areas, provinces, tree = defaultdict(set), defaultdict(set), mapdata.hierarchy()
+    for loc, (_, _, _, area, province) in tree.items():
+        areas[area].add(loc)
+        provinces[province].add(loc)
+    whole = {a for a in {tree[k][3] for k in known} if areas[a] <= known}
+    parts = {p for k in known if tree[k][3] not in whole for p in [tree[k][4]]
+             if provinces[p] <= known or provinces[p] & own}
+    return sorted(whole), sorted(parts)
+
+
+@cache
+def read(save_file):
+    """Reading a save takes ten seconds and more."""
+    return World(save_file)
+
+
+class Extract:
+    """What the build needs from one save."""
+
+    def __init__(self, seed, save_file):
+        self.seed, self.world = seed, read(save_file)
+        self.save = self.world.save
+        settings = content.load("play")
+        self.years = order(str(settings["start"]))[0] - order(self.world.date)[0]
+        self.keys = self.world.keys
+        self.owned = {c: locs for c, locs in self.world.owned().items()
+                      if self.world.countries[c].get("country_type") == "Real"}
+        self.start = {c["tag"]: c for c in simworld.load(seed)[1]}
+        self.tag = self.new_tags()
+        self.generations = settings["ancestors"]
+
+    def date(self, value):
+        return shift_date(value, self.years)
+
+    def race(self, i):
+        return bare(self.world.cultures[i])
+
+    def faith(self, i):
+        return bare(self.world.religions[i])
+
+    def place(self, i):
+        return self.keys[i - 1]
+
+    def new_tags(self):
+        """{country of the save: tag}. Countries of year 1 keep theirs. The game makes tags with AAA for those born
+        later and uses them again in play, so these countries get tags of our own."""
+        free = iter([t for t in spawns.free_tags() if t not in self.start])
+        return {c: t if (t := str(self.world.tags[c])) in self.start else next(free) for c in sorted(self.owned)}
+
+    # --- people of note -------------------------------------------------------------------------
+
+    def characters(self):
+        """The living at the courts of living countries, everyone who ruled these countries, and dead ancestors."""
+        every = {k: v for k, v in self.save["character_db"]["database"].items() if isinstance(v, dict)}
+        terms = {k: v for k, v in self.save["rulerterm_manager"]["database"].items() if isinstance(v, dict)}
+        self.terms = defaultdict(list)
+        home = {k: v["country"] for k, v in every.items() if v.get("country") in self.tag and "alive_data" in v}
+        for c in self.tag:
+            for t in self.world.countries[c]["government"].get("ruler_terms") or []:
+                rulers = (terms.get(t, {}).get("ruler") or {})
+                for r in rulers.get("characters", []) if isinstance(rulers, dict) else []:
+                    who = every.get(r.get("character"))
+                    if who:
+                        self.terms[c].append((terms[t], r))
+                        if "alive_data" not in who:
+                            home.setdefault(r["character"], c)
+        layer = dict(home)
+        for _ in range(self.generations):
+            parents = {}
+            for k, c in layer.items():
+                for p in (every[k].get("father"), every[k].get("mother")):
+                    if p in every and p not in home and "alive_data" not in every[p]:
+                        parents.setdefault(p, c)
+            home.update(parents)
+            layer = parents
+        self.people, self.home = every, home
+        wed, out = self.couples(), {}
+        for k in self.by_age():
+            v = every[k]
+            one = {"tag": self.tag[home[k]], "name": v["first_name"], "race": self.race(v["culture"]),
+                   "faith": self.faith(v["religion"]), "female": v.get("female") == "yes",
+                   "skills": [round(v.get(s, 0)) for s in ("adm", "dip", "mil")],
+                   "born": self.date(v["birth_date"]), "birthplace": self.place(v["birth"]), "estate": v["estate"]}
+            if "dynasty" in v and v["dynasty"] in self.dynasty:
+                one["dynasty"] = self.dynasty[v["dynasty"]]
+            if "alive_data" not in v:
+                one["died"] = self.date(v["death_data"]["death_date"])
+            for parent in ("father", "mother"):
+                if v.get(parent) in home:
+                    one[parent] = person(v[parent])
+            if k in wed:
+                one["spouse"] = person(wed[k])
+            if v.get("traits"):
+                one["traits"] = list(v["traits"])
+            out[person(k)] = one
+        return out
+
+    def by_age(self):
+        """Parents come before their children, otherwise the game crashes. A date alone is not enough: the save can hold
+        a child with the birth date of a parent."""
+        done, out = set(), []
+
+        def add(first):
+            todo = [first]
+            while todo:
+                k = todo[-1]
+                wait = [p for p in (self.people[k].get("father"), self.people[k].get("mother"))
+                        if p in self.home and p not in done and p not in todo]
+                if wait:
+                    todo += wait
+                    continue
+                todo.pop()
+                if k not in done:
+                    done.add(k)
+                    out.append(k)
+
+        for k in sorted(self.home, key=lambda k: (order(str(self.people[k]["birth_date"])), k)):
+            add(k)
+        return out
+
+    def couples(self):
+        """{person: husband or wife}, both alive and both kept. The save lists former ones too; a ruler's consort goes first."""
+        out = {}
+
+        def marry(a, b):
+            if (a in self.home and b in self.home and a != b and a not in out and b not in out
+                    and all("alive_data" in self.people[x] for x in (a, b))
+                    and (self.people[a].get("female") == "yes") != (self.people[b].get("female") == "yes")):
+                out[a], out[b] = b, a
+
+        for c in self.tag:
+            g = self.world.countries[c]["government"]
+            marry(g.get("ruler"), g.get("consort"))
+        for k in sorted(self.home):
+            for other in self.people[k].get("spouse") or []:
+                if k in (self.people.get(other, {}).get("spouse") or []):
+                    marry(k, other)
+        return out
+
+    def dynasties(self):
+        self.dynasty, out = {}, {}
+        for k, v in self.save["dynasty_manager"]["database"].items():
+            if isinstance(v, dict):
+                key = f"fu_d_{k}"               # two families can have the same name
+                self.dynasty[k] = key
+                out[key] = {"name": v["name"], "home": self.place(v["home"]), "type": v.get("dynasty_name_type")}
+        return out
+
+    # --- countries ------------------------------------------------------------------------------
+
+    def government(self, c):
+        g, out = self.world.countries[c]["government"], {}
+        out["type"], out["heir_selection"] = g["type"], g["heir_selection"]
+        alive = {k for k in self.home if "alive_data" in self.people[k]}
+        for role in ("ruler", "consort", "heir"):
+            if g.get(role) in alive:
+                out[role] = person(g[role])
+        if "ruler" not in out and g.get("regency") and g.get("active_regent") in alive:
+            out["regency"] = {"type": g["regency"], "regent": person(g["active_regent"]),
+                              "start": self.date(g["start_regency_date"]),
+                              "end": self.date(g["end_regency_date"]) if "end_regency_date" in g else None}
+        out["laws"] = {k: v["object"] for k, v in (g.get("implemented_laws") or {}).items()}
+        out["reforms"] = [r["object"] for r in g.get("implemented_reforms") or []]
+        out["privileges"] = [p["object"] for p in g.get("implemented_privileges") or []]
+        out["values"] = {k: v for k, v in g["societal_values"].items() if v != UNSET}
+        out["parliament"] = (g.get("parliament") or {}).get("parliament_type")
+        out["regnal_numbers"] = dict(g.get("regnal_numbers") or {})
+        out["terms"] = [
+            {"character": person(r["character"]), "start": self.date(t.get("start_date", self.first_day())),
+             "end": self.date(t["end_date"]) if "end_date" in t else None, "number": r.get("regnal_number")}
+            for t, r in self.terms[c]]
+        return out
+
+    def first_day(self):
+        """Rulers of the first day have no date in the save."""
+        return self.save.raw("start_date").strip()
+
+    def country(self, c):
+        v = self.world.countries[c]
+        mine = {self.place(i) for i in self.owned[c]}
+        areas, provinces = summed_up(discovered(self.known.get(c, []), self.keys), mine)
+        variables = {x["flag"]: x["data"] for x in (v.get("variables") or {}).get("data", [])}
+        patron = variables.get("fu_patron", {}).get("object")
+        capital = v["capital"] if v["capital"] in self.owned[c] else max(self.owned[c], key=self.people_in)
+        rank = (v.get("country_rank_history") or [{}])[-1].get("country_rank")
+        return {
+            "old_tag": str(self.world.tags[c]), "founded_at": self.place(v.get("game_start_capital", capital)),
+            "capital": self.place(capital), "race": self.race(v["primary_culture"]), "faith": self.faith(v["primary_religion"]),
+            "patron": bare(patron), "rank": rank, "color": v[None][0] if v.get(None) else None,
+            "accepted": [self.race(i) for i in v.get("accepted_cultures") or []],
+            "tolerated": [self.race(i) for i in v.get("tolerated_cultures") or []],
+            "court_language": v["court_language"], "liturgical_language": v["liturgical_language"],
+            "currencies": {k: x for k, x in v["currency_data"].items()},
+            "advances": sorted(v.get("researched_advances") or {}),
+            "areas": areas, "provinces": provinces, "government": self.government(c)}
+
+    def people_in(self, loc):
+        return sum(p["size"] for p in self.world.location_pops(loc)), -loc
+
+    # --- land -----------------------------------------------------------------------------------
+
+    def locations(self):
+        out = {}
+        for i, v in self.world.locations.items():
+            pops = [[p["type"], p["size"], self.race(p["culture"]), self.faith(p["religion"]), p.get("literacy", 0)]
+                    for p in self.world.location_pops(i) if p.get("size", 0) > 0]
+            owner = v.get("owner") if v.get("owner") in self.tag else None
+            if not pops and owner is None:
+                continue
+            one = {"pops": pops, "good": v.get("raw_material"), "rank": v.get("rank"),
+                   "development": v.get("development", 0), "prosperity": v.get("prosperity", 0)}
+            if owner is not None:
+                stage = next((x["integration"] for x in v["integration_data"] if isinstance(x, dict)
+                              and x.get("integration_owner") == owner), "conquered")
+                one |= {"owner": self.tag[owner], "status": STATUS[stage],
+                        "cores": sorted(self.tag[c] for c in v.get("cores", []) if c in self.tag and c != owner),
+                        "institutions": v.get("institutions") or {}}
+            out[self.place(i)] = one
+        return dict(sorted(out.items()))
+
+    # --- between countries ----------------------------------------------------------------------
+
+    def relations(self):
+        """Alliances and the like, subjects, marriages between courts, rivals."""
+        d, out = self.save["diplomacy_manager"], {"mutual": [], "oneway": [], "subjects": [], "marriages": [], "rivals": []}
+
+        def pairs(kind):
+            for r in many(d.get(kind)):
+                if r.get("first") in self.tag and r.get("second") in self.tag:
+                    targets = {t["flag"]: t["target"] for t in r.get("named_targets", [])}
+                    yield [self.tag[r["first"]], self.tag[r["second"]]], targets, self.date(r["start_date"])
+
+        for kind, save_kind in [("mutual", "scripted_mutual"), ("oneway", "scripted_oneway")]:
+            out[kind] = [[*two, t["scripted_relation_type"]["object"], since] for two, t, since in pairs(save_kind)]
+        out["subjects"] = [[*two, t["subject_type"]["object"], since] for two, t, since in pairs("dependency")
+                           if t["subject_type"]["object"] not in PASSING]
+        out["marriages"] = [[*two, *(person(t[x]["identity"]) for x in ("first", "second")), since]
+                            for two, t, since in pairs("royal_marriage")]
+        out["rivals"] = [[self.tag[c], self.tag[r["country"]]] for c, v in d.items() if c in self.tag
+                         for r in (v.get("rivals_2") or {}).get("list", []) if r["country"] in self.tag]
+        return {k: sorted(v) for k, v in out.items()}
+
+    def unions(self):
+        out = []
+        for v in self.save["international_organization_manager"]["database"].values():
+            members = [self.tag[c] for c in v["all_members"] if c in self.tag] if isinstance(v, dict) else []
+            if len(members) > 1:
+                out.append({"type": v["type"], "members": members, "leader": self.tag.get(v.get("leader")),
+                            "created": self.date(v["creation_date"]),
+                            "laws": {k: x["object"] for k, x in (v.get("implemented_laws") or {}).items()}})
+        return sorted(out, key=lambda u: (order(u["created"]), u["members"]))
+
+    def wars(self):
+        """The two sides of each war that is still going on."""
+        out = []
+        for w in self.save["war_manager"]["database"].values():
+            if isinstance(w, dict) and w.get("previous") != "yes":
+                sides = {"Attacker": [], "Defender": []}
+                for p in w["all"]:
+                    if p.get("status") == "Active" and p["country"] in self.tag:
+                        sides[p["all_history"][-1]["request"]["side"]].append(self.tag[p["country"]])
+                if all(sides.values()):
+                    out.append([sorted(sides["Attacker"]), sorted(sides["Defender"])])
+        return sorted(out)
+
+    def buildings(self):
+        out = [[v["type"], self.tag[v["owner"]], self.place(v["location"]), v["level"]]
+               for v in self.save["building_manager"]["database"].values()
+               if isinstance(v, dict) and v.get("level") and v["owner"] in self.tag]
+        return sorted(out)
+
+    # --- faiths and gods ------------------------------------------------------------------------
+
+    def gods(self):
+        """Power, yearly income, and what each god thinks of the others by now."""
+        maps = {m["name"]: {bare(x["key"]["object"]): x["value"].get("identity", 0) / 100000 for x in m["list"]
+                            if x["value"].get("type") == "value"}
+                for m in self.save["variables"].get("map_data", [])}
+        return {g: {"power": power, "income": maps["fu_income"].get(g, 0),
+                    "relations": dict(sorted(maps[f"fu_opinion_{g.removeprefix('god_')}"].items()))}
+                for g, power in sorted(maps["fu_power"].items())}
+
+    def awake(self):
+        """{faith that slept in year 1: when it woke}"""
+        sleeping = [f["id"] for f in simworld.load(self.seed)[0]["faiths"] if f["kind"] != "active"]
+        sleeping += [k for k, f in content.load("outcasts")["faiths"].items() if f.get("dormant")]
+        now, out = order(self.world.date), {}
+        for v in self.save["religion_manager"]["database"].values():
+            if isinstance(v, dict) and bare(v["key"]) in sleeping and order(str(v.get("enable", "9999.1.1"))) <= now:
+                out[bare(v["key"])] = self.date(v["enable"])
+        return dict(sorted(out.items()))
+
+    # --- all of it ------------------------------------------------------------------------------
+
+    def institutions(self):
+        out = {}
+        for k, v in self.save["institution_manager"]["institutions"].items():
+            if isinstance(v, dict) and v.get("active") == "yes":
+                out[k] = self.place(v["origin"])
+        return out
+
+    def result(self):
+        self.known = self.save["terra_incognita"]["countries"]
+        dynasties = self.dynasties()
+        characters = self.characters()
+        used = {c.get("dynasty") for c in characters.values()}
+        roads = self.save["road_network"].get("roads") or []
+        return {
+            "seed": self.seed, "save_date": self.world.date, "years": self.years,
+            "history_from": self.date(self.first_day()),
+            "countries": {self.tag[c]: self.country(c) for c in self.tag},
+            "locations": self.locations(),
+            "dynasties": {k: v for k, v in dynasties.items() if k in used},
+            "characters": characters,
+            "buildings": self.buildings(),
+            "roads": sorted([self.place(r["from"]), self.place(r["to"]), r["type"]] for r in roads),
+            "markets": sorted(self.place(m["center"]) for m in self.save["market_manager"]["database"].values()
+                              if isinstance(m, dict)),
+            "institutions": self.institutions(),
+            "relations": self.relations(), "unions": self.unions(), "wars": self.wars(),
+            "gods": self.gods(), "awake": self.awake()}
+
+
+# --- the file ------------------------------------------------------------------------------------
+
+def dump(data):
+    """JSON with one line for each country, place or person, so that two versions can be compared."""
+    def line(x):
+        return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+
+    parts = []
+    for key, value in data.items():
+        if isinstance(value, dict) and value:
+            parts.append(f'"{key}":{{\n' + ",\n".join(f"{line(k)}:{line(v)}" for k, v in value.items()) + "}")
+        elif isinstance(value, list) and value:
+            parts.append(f'"{key}":[\n' + ",\n".join(map(line, value)) + "]")
+        else:
+            parts.append(f'"{key}":{line(value)}')
+    return "{" + ",\n".join(parts) + "}\n"
+
+
+def run_of(name):
+    return name or content.load("play")["run"]
+
+
+def extract(seed, name=None):
+    files = history.saves(run_of(name))
+    if not files:
+        raise SystemExit(f"no saves in the run {run_of(name)}")
+    data = {"run": run_of(name), **Extract(seed, files[-1]).result()}
+    events, bad = history.eventlog.of_run(run_of(name))
+    if bad:
+        raise SystemExit(f"{len(bad)} lines of the log cannot be read, the first: {bad[0]}")
+    data["events"] = [[*e.date, e.type, e.who, e.whom, e.where, e.details] for e in events]
+    return data
+
+
+def write(seed, data):
+    folder(seed).mkdir(parents=True, exist_ok=True)
+    path = folder(seed) / "world.json"
+    path.write_text(dump(data), encoding="utf-8", newline="\n")
+    return path
+
+
+def load(seed):
+    path = folder(seed) / "world.json"
+    if not path.exists():
+        raise SystemExit(f"no {path}; run: python tools/export.py extract --seed {seed}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+# --- checks --------------------------------------------------------------------------------------
+
+def check_extract(seed, data):
+    """Everything in SPEC 9.4 is there, agrees with the save, and points only to things that exist."""
+    world, errors = read(history.saves(data["run"])[-1]), []
+    countries, land, people = data["countries"], data["locations"], data["characters"]
+    owned = {k: v for k, v in land.items() if "owner" in v}
+
+    def need(ok, text):
+        if not ok:
+            errors.append(text)
+
+    real = {c for c in world.owned() if world.countries[c].get("country_type") == "Real"}
+    need(len(countries) == len(real), f"{len(countries)} countries, the save has {len(real)}")
+    need(len(owned) == sum(len(v) for c, v in world.owned().items() if c in real), "other land than in the save")
+    size = sum(p["size"] for p in world.pops.values())
+    found = sum(p[1] for v in land.values() for p in v["pops"])
+    need(abs(size - found) < 0.001 * size, f"{found:.0f} thousand people, the save has {size:.0f}")
+    need(set(countries) == {v["owner"] for v in owned.values()}, "countries without land or land without a country")
+    starts = {c["tag"] for c in simworld.load(seed)[1]}
+    faiths = {f["id"]: f["kind"] for f in simworld.load(seed)[0]["faiths"]} | dict.fromkeys(
+        content.load("outcasts")["faiths"], "active")
+    races, gods = content.load("races")["races"], {g["id"] for g in simworld.load(seed)[0]["gods"]}
+    for tag, c in countries.items():
+        g = c["government"]
+        need(tag in starts or c["old_tag"] not in starts, f"{tag}: a tag of year 1 was changed")
+        need(land.get(c["capital"], {}).get("owner") == tag, f"{tag}: the capital is not its own")
+        need(c["race"] in races and c["faith"] in faiths, f"{tag}: unknown race or faith")
+        need(faiths.get(c["faith"]) == "active" or c["faith"] in data["awake"], f"{tag}: its faith {c['faith']} sleeps")
+        need(c["patron"] is None or c["patron"] in gods, f"{tag}: unknown patron {c['patron']}")
+        need("ruler" in g or "regency" in g, f"{tag}: neither a ruler nor a regent")
+        need(c["areas"] or c["provinces"], f"{tag}: knows no land")
+        for k in [g.get(x) for x in ("ruler", "heir", "consort")] + [t["character"] for t in g["terms"]]:
+            need(k is None or k in people, f"{tag}: unknown person {k}")
+    seen = set()
+    for k, p in people.items():
+        need(p["tag"] in countries, f"{k}: belongs to no country")
+        need(all(p.get(x) is None or p[x] in seen for x in ("father", "mother")), f"{k}: comes before a parent")
+        need("spouse" not in p or people[p["spouse"]].get("spouse") == k, f"{k}: married on one side only")
+        need("dynasty" not in p or p["dynasty"] in data["dynasties"], f"{k}: unknown dynasty")
+        need("died" not in p or order(p["born"]) <= order(p["died"]), f"{k}: died before being born")
+        seen.add(k)
+    need(set(data["gods"]) == gods and all(len(g["relations"]) == len(gods) - 1 for g in data["gods"].values()),
+         "gods or their relations are missing")
+    start = order(str(content.load("play")["start"]))
+    latest = max(order(p["born"]) for p in people.values())
+    need(latest <= start, f"somebody is born on {latest}")
+    for part in ["buildings", "markets", "relations", "events", "institutions"]:
+        need(data[part], f"no {part}")
+    need(any(v["development"] for v in owned.values()), "no development")
+    need(not {t for x in data["relations"].values() for r in x for t in r[:2]} - set(countries), "relations with the dead")
+    for side in [t for w in data["wars"] for s in w for t in s]:
+        need(side in countries, f"a war of {side}, which does not exist")
+    alive = sum("died" not in p for p in people.values())
+    facts = (f"{data['run']}, {data['save_date']} becomes {start[0]}: {len(countries)} countries, {len(owned)} owned "
+             f"locations, {found / 1000:.1f} million people, {alive} living and {len(people) - alive} dead persons, "
+             f"{len(data['buildings'])} buildings, {len(data['wars'])} wars going on, faiths that woke: "
+             f"{', '.join(data['awake']) or 'none'}")
+    return errors, facts
+
+
+# --- the build ------------------------------------------------------------------------------------
+
+def make(seed, out=None):
+    """The build fu_play and chronicle.md from world.json. out: put both there instead."""
+    import build as builder                     # these need this module in turn
+    import chronicle
+    import placenames
+    data = load(seed)
+    places, tags = placenames.make(data)
+    target = builder.build("fu_play", seed=seed, **({"mod_dir": out} if out else {}))
+    paper = (out or folder(seed)) / "chronicle.md"
+    paper.write_text(chronicle.paper(chronicle.make(data, places, tags), tags), encoding="utf-8", newline="\n")
+    return target, paper
+
+
+def digests(target, paper):
+    """{file: its fingerprint}"""
+    return {str(f.relative_to(root)): hashlib.sha256(f.read_bytes()).hexdigest()
+            for root, files in [(target, target.rglob("*")), (paper.parent, [paper])] for f in files if f.is_file()}
+
+
+def differences(a, b):
+    return sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+
+
+def repeats(seed, name, made):
+    """Extraction and build once more in another process with another order of sets. Returns the files that differ."""
+    with tempfile.TemporaryDirectory() as tmp:
+        code = ("import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import export; "
+                "out = Path(sys.argv[2]); seed = int(sys.argv[3]); "
+                "text = export.dump(export.extract(seed, sys.argv[4] or None)); "
+                "(out / 'world.json').write_text(text, encoding='utf-8', newline='\\n'); export.make(seed, out)")
+        subprocess.run([sys.executable, "-c", code, str(Path(__file__).parent), tmp, str(seed), name or ""], check=True,
+                       env={**os.environ, "PYTHONHASHSEED": "7"})
+        again = digests(Path(tmp) / "fu_play", Path(tmp) / "chronicle.md")
+        same = (Path(tmp) / "world.json").read_bytes() == (folder(seed) / "world.json").read_bytes()
+    return differences(made, again) + ([] if same else ["world.json"])
+
+
+# --- the first day in the game --------------------------------------------------------------------
+
+def first_save(name):
+    """The save of the first days, of a run of fu_play made with --saves."""
+    from paths import RESULTS
+    saves = sorted((RESULTS / name).glob("scheduled_save*.eu5"), key=lambda f: order(read(f).date))
+    if not saves:
+        raise SystemExit(f"{RESULTS / name} has no save of the first days")
+    return saves[0]
+
+
+def state(world):
+    """What compare looks at. Every value is {key: something}, with tags and keys instead of numbers."""
+    s, tags, out = world.save, {c: str(t) for c, t in world.tags.items()}, {}
+    place = lambda i: world.keys[i - 1]
+    real = {c: tags[c] for c in world.owned() if world.countries[c].get("country_type") == "Real"}
+    land = {place(i): v for i, v in world.locations.items()}
+    out["owner"] = {k: real[v["owner"]] for k, v in land.items() if v.get("owner") in real}
+    for what, at in [("race", 0), ("faith", 1)]:
+        out[what] = Counter()
+        for i in world.locations:
+            for pair, n in world.mix([i]).items():
+                out[what][place(i), bare(pair[at])] += n
+    out["good"] = {k: v.get("raw_material") for k, v in land.items()}
+    out["rank"] = {k: v.get("rank") for k, v in land.items() if v.get("owner") in real}
+    out["development"] = {k: v.get("development", 0) for k, v in land.items() if v.get("owner") in real}
+    out["literacy"] = Counter()                     # who can read, in thousands
+    for i in world.locations:
+        for p in world.location_pops(i):
+            out["literacy"][place(i), p["type"]] += p.get("literacy", 0) * p.get("size", 0) / 100
+    names = {k: v["first_name"] for k, v in s["character_db"]["database"].items() if isinstance(v, dict)}
+    for what in ["advances", "laws", "reforms", "privileges", "ruler", "country faith", "capital", "values", "gold"]:
+        out[what] = {}
+    for c, tag in real.items():
+        v = world.countries[c]
+        g = v["government"]
+        out["advances"][tag] = set(v.get("researched_advances") or {})
+        out["laws"][tag] = {k: x["object"] for k, x in (g.get("implemented_laws") or {}).items()}
+        out["reforms"][tag] = {x["object"] for x in g.get("implemented_reforms") or []}
+        out["privileges"][tag] = {x["object"] for x in g.get("implemented_privileges") or []}
+        out["ruler"][tag] = names.get(g.get("ruler"))
+        out["country faith"][tag] = bare(world.religions[v["primary_religion"]])
+        out["capital"][tag] = place(v["capital"])
+        out["values"][tag] = {k: x for k, x in g["societal_values"].items() if x != UNSET}
+        out["gold"][tag] = v["currency_data"].get("gold", 0)
+    d = s["diplomacy_manager"]
+    pairs = lambda kind: {frozenset((tags.get(r.get("first")), tags.get(r.get("second")))) for r in many(d.get(kind))}
+    out["marriages"], out["mutual"] = pairs("royal_marriage"), pairs("scripted_mutual")
+    out["unions"] = {frozenset(tags.get(m) for m in v["all_members"]) for v in
+                     s["international_organization_manager"]["database"].values()
+                     if isinstance(v, dict) and v["type"] == "union"}
+    out["wars"] = sum(isinstance(w, dict) and w.get("previous") != "yes"
+                      for w in (s["war_manager"]["database"] or {}).values())
+    return out
+
+
+def compare(data, now):
+    """Owners, population and faiths must be those of the export (SPEC 9.4); the rest is compared as well."""
+    errors, facts, land, countries = [], [], data["locations"], data["countries"]
+
+    def same(what, then, share=1.0):
+        found = now[what]
+        wrong = sorted((k for k in then if found.get(k) != then[k]), key=str)
+        extra = sorted((k for k in found if k not in then), key=str) if what == "owner" else []
+        facts.append(f"{what} {1 - len(wrong) / max(1, len(then)):.1%}")
+        if len(wrong) > (1 - share) * len(then) or extra:
+            errors.append(f"{what}: {len(wrong)} of {len(then)} differ, {len(extra)} too many, as "
+                          + "; ".join(f"{k}: {found.get(k)} instead of {then.get(k)}" for k in (wrong + extra)[:3]))
+
+    def close(what, then, limit):
+        """The sum of all differences as a share of the whole."""
+        found = now[what]
+        off = sum(abs(found.get(k, 0) - then.get(k, 0)) for k in set(found) | set(then)) / max(1e-9, sum(map(abs, then.values())))
+        facts.append(f"{what} off by {off:.2%}")
+        if off > limit:
+            worst = sorted(set(found) | set(then), key=lambda k: (-abs(found.get(k, 0) - then.get(k, 0)), str(k)))[:3]
+            errors.append(f"{what}: off by {off:.1%}, as " + "; ".join(
+                f"{k}: {found.get(k, 0):.2f} instead of {then.get(k, 0):.2f}" for k in worst))
+
+    owned = {k: v for k, v in land.items() if "owner" in v}
+    same("owner", {k: v["owner"] for k, v in owned.items()})
+    for what, at in [("race", 2), ("faith", 3)]:
+        then = Counter()
+        for k, v in land.items():
+            for p in v["pops"]:
+                then[k, p[at]] += p[1]
+        close(what, then, 0.01)
+    same("good", {k: v["good"] for k, v in land.items() if v["good"]})
+    same("rank", {k: v["rank"] for k, v in owned.items()})
+    close("development", {k: v["development"] for k, v in owned.items()}, 0.05)
+    literate = Counter()
+    for k, v in land.items():
+        for kind, n, _, _, part in v["pops"]:
+            literate[k, kind] += n * part / 100
+    close("literacy", literate, 0.5)                 # the game starts with the most that a place allows
+    same("capital", {t: c["capital"] for t, c in countries.items()})
+    same("country faith", {t: c["faith"] for t, c in countries.items()})
+    same("ruler", {t: data["characters"][c["government"]["ruler"]]["name"] for t, c in countries.items()
+                   if "ruler" in c["government"]}, 0.98)
+    same("advances", {t: set(c["advances"]) for t, c in countries.items()}, 0.98)
+    now["laws"] = {t: {k: v for k, v in laws.items() if k in countries.get(t, {}).get("government", {}).get("laws", {})}
+                   for t, laws in now["laws"].items()}          # the build adds the laws that every country needs
+    same("laws", {t: c["government"]["laws"] for t, c in countries.items()}, 0.95)
+    for what in ["reforms", "privileges"]:
+        same(what, {t: set(c["government"][what]) for t, c in countries.items()}, 0.95)
+    close("gold", {t: c["currencies"].get("gold", 0) for t, c in countries.items()}, 0.1)
+    for what, then in [("marriages", {frozenset(m[:2]) for m in data["relations"]["marriages"]}),
+                       ("mutual", {frozenset(m[:2]) for m in data["relations"]["mutual"]}),
+                       ("unions", {frozenset(u["members"]) for u in data["unions"] if u["type"] == "union"})]:
+        facts.append(f"{what} {len(then & now[what])} of {len(then)}")
+        if len(then & now[what]) < 0.9 * len(then):
+            errors.append(f"{what}: only {len(then & now[what])} of {len(then)}")
+    if now["wars"]:
+        errors.append(f"{now['wars']} wars on the first day")
+    return errors, ", ".join(facts)
+
+
+def report(errors, facts):
+    for e, n in Counter(re.sub(r"^\w+: ", "", e) for e in errors).items():
+        if n > 5:
+            print("FAIL", n, "times:", e)
+    for e in errors[:20]:
+        print("FAIL", e)
+    print("FAILED" if errors else "OK", facts)
+    return 1 if errors else 0
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="cmd", required=True)
+    ex = sub.add_parser("extract")
+    ex.add_argument("--check", action="store_true")
+    ex.add_argument("--seed", type=int, default=1)
+    ex.add_argument("--name", help="run in .run/results")
+    bu = sub.add_parser("build")
+    bu.add_argument("--check-repeat", action="store_true", help="extract and build again and compare every file")
+    bu.add_argument("--seed", type=int, default=1)
+    bu.add_argument("--name", help="run that world.json was made from")
+    co = sub.add_parser("compare")
+    co.add_argument("--seed", type=int, default=1)
+    co.add_argument("--name", help="run of fu_play in .run/results, play_<seed> by default")
+    a = p.parse_args(argv)
+    if a.cmd == "compare":
+        world = read(first_save(a.name or f"play_{a.seed}"))
+        errors, facts = compare(load(a.seed), state(world))
+        return report(errors, f"{world.date}: {facts}")
+    if a.cmd == "build":
+        made = digests(*make(a.seed))
+        differ = repeats(a.seed, a.name, made) if a.check_repeat else []
+        return report([f"{f} differs" for f in differ], f"{len(made)} files" + (", the same twice" if a.check_repeat else ""))
+    data = extract(a.seed, a.name)
+    print(write(a.seed, data))
+    return report(*check_extract(a.seed, data)) if a.check else 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

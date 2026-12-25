@@ -17,7 +17,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - Only one copy of the game can run at a time. The time limit is 6 hours by default; raise it with `--limit`.
 - The first run of the real world: 10 years in 113 seconds, loading included, with 3,300 messages in `game.log`, nearly all from loading. `python tools/validate.py run --until 11` checks the run named `ten_years`; another one with `--name`.
 - Loading takes 45–170 seconds. To compare speed, leave out year 1: it contains one-off work.
-- `-handsoff_save_at_dates` accepts years. The date `1.2.1` produced no save; other full dates were not tried. The first possible save is in year 2, so a test run needs at least 13 months. A run without a save does not prove that time moved.
+- `-handsoff_save_at_dates` accepts years, and full dates only with leading zeros: `1337.04.02` works, `1.2.1` gave no save. Several are separated by `|`. A save by year needs at least 13 months. A run without a save does not prove that time moved.
 - `-userdir` points to `.run/userdir`, so the author's settings, playsets and saves are not touched. The game rewrites `playsets.json` there and adds the DLC itself.
 - With `-nographics` the game creates no interface, so nothing in `.gui` files runs.
 - The game's own timer, `logs/gametimer_*.tsv`, gives seconds per day; month and year rows are totals. It is not written when a run continues from a save.
@@ -152,6 +152,27 @@ python tools/validate.py accept --trend
 - The game has its own replay, the Campaign Timeline (button in the right panel). By its description it shows how borders and rankings changed; every save keeps data for it in `timeline_manager`. Not yet seen working on our saves.
 - To play from a save of a run: `-loadsave NAME` with our `-userdir`, without `-handsoff` and `-nographics`.
 - A vanilla country knows 62 advances in 1337, not the 17 that `starting_technology_level` suggests.
+
+## Export to 1337
+
+```
+python tools/export.py extract --seed 1 --check         save and log -> worlds/1/export/world.json
+python tools/export.py build --seed 1 --check-repeat    world.json -> fu_play and chronicle.md
+python tools/segment.py play_1 --mods fu_play --months 24 --saves "1337.04.02|1339"
+python tools/export.py compare --seed 1                 the first day in the game against world.json
+```
+
+- `data/play.yaml` names the run and the dates. Another run: `extract --name RUN`. `worlds/<seed>/export` is not in git; `chronicle.md` there is the whole chronicle for reading.
+- **The setup is read by the same code as a save**, so the notation of a save often works there although no vanilla file uses it: `researched_advances = { x = yes }`, or `royal_marriage` with `named_targets = { { flag = first target = { type = char identity = 5 } } ... }`. An unknown key is skipped without a message, so compare a save of the first day.
+- `identity` of a person is their place in `05_characters.txt`, counted from 0. A save keeps our key as `script`.
+- In `character_db` parents come before children, otherwise the game crashes, and `tag` comes last.
+- `literacy` in `define_pop` is ignored: everyone starts with the most that the place allows (the sum is 23% off).
+- The game gives every country some gold at the start. `set_gold` in `on_game_start` runs after that and restores the treasury.
+- The laws of an international organisation are a plain list of policies, not pairs.
+- Every country needs `marriage_law` and `heir_religion_law`; rebels that became countries do not have them in the save.
+- A town that shrank keeps buildings that a village cannot have. The setup refuses them, so the export drops them (9 hospitals).
+- Countries that were born during the history get tags of our own, because the game uses `AAA..` again in play.
+- Do not run `export.py build`, `validate.py setup fu_play` or `validate.py build fu_play` while the game is reading the build.
 
 ## Removing vanilla content
 

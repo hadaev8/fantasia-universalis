@@ -4,6 +4,7 @@
     python tools/validate.py data aspects
     python tools/validate.py seeds --count 1000
     python tools/validate.py spawns --seed 1
+    python tools/validate.py setup fu_play
 """
 import argparse
 import json
@@ -13,10 +14,14 @@ from collections import Counter
 
 import build as builder
 import checks
+import chronicle
 import content
 import errorlog
+import export
 import history
 import mapdata
+import placenames
+import playworld
 import raw_goods
 import removal
 import simworld
@@ -168,6 +173,85 @@ def check_setup(name, seed):
     return errors, f"{len(made)} countries, {people / 1000:.1f} million people, {found} markets"
 
 
+def records(target, rel, depth):
+    """{key: body} of the blocks at this depth of a setup file."""
+    tabs = "\t" * depth
+    return {m[1]: m[2] or m[3] for m in re.finditer(
+        rf"^{tabs}(\w+) = \{{(?: ([^\n]*) \}}$|\n(.*?)^{tabs}\}})", script(target, rel), re.M | re.S)}
+
+
+def check_play(name, seed):
+    """The setup of the build holds everything of worlds/<seed>/export/world.json, and nothing it refers to is missing."""
+    data, target, errors = export.load(seed), builder.build(name, seed=seed), []
+    folder = playworld.setup_folder(seed)
+
+    def need(ok, what):
+        if not ok:
+            errors.append(what)
+
+    made = records(target, f"{folder}/10_countries.txt", 2)
+    need(set(made) == set(data["countries"]) == set(top_keys(script(target, "in_game/setup/countries/fu_countries.txt")))
+         - {"DUMMY", "PIR", "MER"}, "the build and the export have different countries")
+    people = records(target, f"{folder}/05_characters.txt", 1)
+    houses = records(target, f"{folder}/04_dynasties.txt", 1)
+    need(set(people) == set(data["characters"]) and set(houses) == set(data["dynasties"]), "different persons or dynasties")
+    owner = {}
+    for tag, body in made.items():
+        for locs in re.findall(r"own_control_\w+ = \{ ([^}]*) \}", body):
+            for loc in locs.split():
+                need(loc not in owner, f"{loc} has two owners")
+                owner[loc] = tag
+        need(owner.get(re.search(r"\bcapital = (\w+)", body)[1]) == tag, f"{tag}: the capital is not its own")
+        for part in ["government = {", "ruler_term = {", "discovered_"]:
+            need(part in body, f"{tag}: no '{part}'")
+        for who in re.findall(r"(?:ruler|heir|consort|active_regent|character) = (\w+)", body):
+            need(who in people, f"{tag}: unknown person {who}")
+        need(set(re.findall(r"^\t\t\tdynasty = (\w+)", body, re.M)) <= set(houses), f"{tag}: unknown dynasty")
+    need(owner == {k: v["owner"] for k, v in data["locations"].items() if "owner" in v}, "other owners than in the export")
+    size = Counter()
+    for loc, body in records(target, f"{folder}/06_pops.txt", 1).items():
+        for n, race, faith in re.findall(r"size = ([\d.]+) culture = fu_(\w+) religion = fu_(\w+)", body):
+            size[race, faith] += float(n)
+    then = Counter()
+    for v in data["locations"].values():
+        for _, n, race, faith, _ in v["pops"]:
+            then[race, faith] += n
+    need(set(size) == set(then) and all(abs(size[k] - then[k]) < 0.01 * then[k] + 0.01 for k in then), "other people")
+    asleep = {m[1] for m in re.finditer(r"^fu_(\w+) = \{(?:(?!^\}).)*?enable = ", script(
+        target, "in_game/common/religions/fu_religions.txt"), re.M | re.S)}
+    need(not {f for _, f in size} & asleep, f"believers of faiths that sleep: {sorted({f for _, f in size} & asleep)}")
+    text = script(target, "in_game/map_data/location_templates.txt")
+    for loc, good in re.findall(r"^(\w+)\s*=\s*\{[^}]*?raw_material = (\w+)", text, re.M):
+        need(data["locations"].get(loc, {}).get("good", good) == good, f"{loc}: {good} is not its raw good")
+    foreign = {x for x in re.findall(r"\b(?:culture|religion) = (\w+)", text) if not x.startswith("fu_")}
+    need(not foreign, f"vanilla races or faiths: {sorted(foreign)[:5]}")
+    wars = script(target, f"{folder}/16_wars.txt")
+    need(wars.count("truce = {") == len(data["wars"]) and "war = {" not in wars, "a war that was going on has no truce")
+    for rel, words in [("12_diplomacy", r"(?:first|second) = (\w+)"), ("16_wars", r"(?:attacker|defender) = (\w+)"),
+                       ("07_cities_and_buildings", r"\btag = (\w+)"), ("05_characters", r"\btag = (\w+)")]:
+        need(set(re.findall(words, script(target, f"{folder}/{rel}.txt"))) <= set(made), f"{rel}: unknown countries")
+    bookmark = script(target, "main_menu/common/bookmarks/00_bookmarks.txt")
+    settings = content.load("play")
+    need(f"start_date = {settings['start']}" in bookmark and folder.removeprefix("main_menu/") in bookmark,
+         "the bookmark does not lead to this world")
+    present = {f.stem for f in (target / folder).glob("*.txt")}
+    wanted = {"02_core", "03_markets", "04_dynasties", "05_characters", "06_pops", "07_cities_and_buildings",
+              "08_institutions", "09_roads", "10_countries", "12_diplomacy", "14_development", "16_wars"}
+    need(wanted <= present, f"no files {sorted(wanted - present)}")
+    return errors, (f"{len(made)} countries, {len(owner)} owned locations, {sum(size.values()) / 1000:.1f} million people, "
+                    f"{len(people)} persons, {len(data['wars'])} truces")
+
+
+def check_names(seed):
+    data = export.load(seed)
+    return placenames.check(data, *placenames.make(data))
+
+
+def check_chronicle(seed):
+    data = export.load(seed)
+    return chronicle.check(data, chronicle.make(data, *placenames.make(data)))
+
+
 def check_m0():
     """tests/M0.md must answer all ten questions, and SPEC.md must refer to it."""
     path = ROOT / "tests" / "M0.md"
@@ -297,6 +381,8 @@ def main(argv=None):
     st = sub.add_parser("setup")
     st.add_argument("name", choices=builder.WORLDS)
     st.add_argument("--seed", type=int, default=1)
+    for cmd in ["names", "chronicle"]:
+        sub.add_parser(cmd).add_argument("--seed", type=int, default=1)
     sub.add_parser("errorlog")
     g = sub.add_parser("goods")
     g.add_argument("--seed", type=int, default=1)
@@ -316,7 +402,9 @@ def main(argv=None):
     a = p.parse_args(argv)
     errors, summary = {"build": lambda: check_build(a.name), "m0": check_m0, "data": lambda: data[a.name](),
                        "seeds": lambda: check_seeds(a.count), "map": checks.check_map,
-                       "spawns": lambda: check_spawns(a.seed), "setup": lambda: check_setup(a.name, a.seed),
+                       "spawns": lambda: check_spawns(a.seed), "names": lambda: check_names(a.seed),
+                       "chronicle": lambda: check_chronicle(a.seed),
+                       "setup": lambda: (check_play if a.name == "fu_play" else check_setup)(a.name, a.seed),
                        "goods": lambda: check_goods(a.seed, a.name),
                        "errorlog": check_errorlog, "run": lambda: check_run(a.name, a.until),
                        "events": lambda: with_errors(a.name, history.check_events(a.name, a.types)),

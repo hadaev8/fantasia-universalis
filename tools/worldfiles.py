@@ -102,7 +102,8 @@ def main_sphere(god):
     return aspects[max(god["aspects"], key=lambda a: aspects[a]["price"])]["sphere"]
 
 
-def faith_files(world):
+def faith_files(world, awake=()):
+    """awake: faiths that slept in year 1 and are there from the first day of this build."""
     gods = {g["id"]: g for g in world["gods"]}
     styles, heresies = content.load("lifestyles")["lifestyles"], content.load("heresies")["heresies"]
     outcasts, aspects = content.load("outcasts"), content.aspects()
@@ -113,7 +114,7 @@ def faith_files(world):
         opinions |= {f"fu_{k}": "enemy" for k in outcasts["faiths"]}
         religions.append(block(
             f"fu_{f['id']}", f"color = {rgb(shade(i, len(faiths)))}", f"group = fu_{f['pantheon']}",
-            "" if f["kind"] == "active" else f"enable = {NEVER}", "has_religious_influence = yes",
+            "" if f["kind"] == "active" or f["id"] in awake else f"enable = {NEVER}", "has_religious_influence = yes",
             modifiers("definition_modifier", {**fixed, "maximum_religious_influence": 100,
                                               **styles[f["lifestyle"]]["modifiers"]}),
             block("opinions", *(f"{k} = {v}" for k, v in opinions.items() if v != "neutral")),
@@ -122,7 +123,7 @@ def faith_files(world):
         texts[f"fu_{f['id']}_desc"] = (heresies[f["heresy"]] if f["heresy"] else styles[f["lifestyle"]])["desc"]
     for key, f in outcasts["faiths"].items():
         religions.append(block(
-            f"fu_{key}", f"color = {rgb(f['color'])}", "group = fu_godless", f"enable = {NEVER}" if f.get("dormant") else "",
+            f"fu_{key}", f"color = {rgb(f['color'])}", "group = fu_godless", f"enable = {NEVER}" if f.get("dormant") and key not in awake else "",
             f"has_{f['currency']} = yes" if "currency" in f else "",
             modifiers("definition_modifier", {**fixed, **f["modifiers"]}),
             block("opinions", *(f"fu_{o['id']} = enemy" for o in faiths)), "tags = { pagan_gfx }"))

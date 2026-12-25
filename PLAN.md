@@ -140,24 +140,24 @@ World acceptance needs necromancers, gods and schisms, so their basic versions a
 
 Can be built and tested on the save of the 100-year trial. The final world comes from 5.9, with other dates (337 to 1337), more people and more countries, so the export takes the years from the save and from the settings, not from constants.
 
-- [ ] **4.1 Save to world data**
+- [x] **4.1 Save to world data**
   - Result: everything listed in SPEC 9.4 is extracted.
   - Verify: `python tools/export.py extract --seed 1 --check`
-- [ ] **4.2 World data to `play` build**
+- [x] **4.2 World data to `play` build**
   - Result: a complete 1337 setup folder; active wars become truces; raw goods are those of the save.
   - Verify: `python tools/validate.py setup fu_play`
-- [ ] **4.3 Place names**
+- [x] **4.3 Place names**
   - Result: every location is named in its main race's language.
   - Verify: `python tools/validate.py names --seed 1`
-- [ ] **4.4 Chronicle**
+- [x] **4.4 Chronicle**
   - Result: 100–200 world events and 3–7 per country, in both languages.
   - Verify: `python tools/validate.py chronicle --seed 1`
-- [ ] **4.5 Repeatable export**
+- [x] **4.5 Repeatable export**
   - Result: two exports are identical.
   - Verify: `python tools/export.py build --seed 1 --check-repeat`
-- [ ] **4.6 🎮 Start in 1337**
+- [x] **4.6 🎮 Start in 1337**
   - Result: owners, population and faiths match the simulation save.
-  - Verify: `python tools/export.py compare --seed 1`
+  - Verify: `python tools/segment.py play_1 --mods fu_play --months 24 --saves "1337.04.02|1339"`, then `python tools/export.py compare --seed 1`
 
 ## M5. Raw goods and a denser history
 

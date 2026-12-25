@@ -1,0 +1,200 @@
+# Sentences of the chronicle (tools/chronicle.py). One of the variants is chosen for each event.
+# Names stay in the nominative, because generated names cannot be declined: "Держава X", "X и Y", not "войска X-а".
+# A chronicler knows what people saw. Nobody here knows what the gods are, and they do not tell (SPEC 2).
+# weight: how much the event counts in the history of the world; country: in the history of one country.
+#   A line without "country" never enters the history of a country, one with weight 0 never that of the world.
+# {who} {whom} countries, faiths or gods; {where} a place; {from} the old faith; {n} a number; {ruler} a person.
+
+events:
+  founded:
+    weight: 0
+    country: 200
+    en: ["{who} appears in the chronicles for the first time. Nobody wrote down what was there before.",
+         "The people of {where} light a hearth, raise a wall and call it {who}.",
+         "{who} begins with one settlement, {where}, and with great confidence."]
+    ru: ["{who} впервые появляется в летописях. Что здесь было раньше, никто не записал.",
+         "Жители места {where} разводят очаг, ставят стену и называют это {who}.",
+         "{who} начинается с одного поселения, {where}, и с большой уверенности в себе."]
+  daughter:
+    weight: 4
+    country: 200
+    en: ["Settlers from {whom} found {who} and promise to write home.",
+         "{who} is founded by people who left {whom} and took only what they could carry."]
+    ru: ["Переселенцы, чья родина {whom}, основывают страну {who} и обещают писать домой.",
+         "{who}: новая страна тех, кто покинул старую ({whom}) и унёс только то, что смог."]
+  overseas:
+    weight: 18
+    country: 200
+    en: ["Ships from {whom} reach an empty shore, and {who} is founded there.",
+         "Beyond the sea people from {whom} found {who}. The way back is not discussed."]
+    ru: ["Корабли страны {whom} достигают пустого берега. Там возникает {who}.",
+         "За морем появляется {who}, основатели прибыли из страны {whom}. Обратный путь не обсуждается."]
+  heir:
+    weight: 10
+    country: 200
+    en: ["{whom} falls apart, and {who} is what remains around {where}.",
+         "After the fall of {whom} the lands around {where} decide that they are {who}."]
+    ru: ["{whom} распадается. Вокруг места {where} остаётся {who}.",
+         "После падения страны {whom} земли вокруг места {where} решают, что теперь они {who}."]
+  rebels:
+    weight: 0
+    country: 200
+    en: ["{who} is born of a revolt. Its founders were called traitors in the morning and founders in the evening.",
+         "Rebels take {where} and do not give it back. Their country is called {who}."]
+    ru: ["{who} рождается из мятежа. Утром основателей звали изменниками, вечером основателями.",
+         "Мятежники занимают {where} и не отдают обратно. Их страна зовётся {who}."]
+  settled:
+    weight: 0
+    country: 22
+    en: ["{who} has settled new lands: {n} in all. The surveyors ask for a rest.",
+         "By this year settlers of {who} have taken {n} empty lands."]
+    ru: ["{who} заселяет новые земли, всего их {n}. Землемеры просят отдыха.",
+         "К этому году переселенцы страны {who} заняли пустующие земли, числом {n}."]
+  ruler:
+    weight: 0
+    country: 12
+    en: ["{ruler} comes to rule {who}.", "Power in {who} passes to a new ruler: {ruler}."]
+    ru: ["В стране {who} к власти приходит {ruler}.", "Власть в стране {who} переходит в новые руки: {ruler}."]
+  size:
+    weight: 0
+    country: 1
+    en: ["{who} counts its lands: {n}. The count is repeated, the result is the same."]
+    ru: ["{who} пересчитывает свои земли: {n}. Пересчёт повторяют, итог тот же."]
+  war:
+    weight: 26
+    country: 26
+    en: ["{who} declares war on {whom}. Both sides call it defence.",
+         "War: {who} against {whom}. The first aim is {where}.",
+         "Envoys of {who} bring {whom} a declaration of war and leave without supper."]
+    ru: ["{who} объявляет войну, противник {whom}. Обе стороны называют это обороной.",
+         "Война: {who} против {whom}. Первая цель {where}.",
+         "Послы страны {who} вручают объявление войны. {whom} не предлагает им ужина."]
+  victory:
+    weight: 24
+    country: 28
+    en: ["The war between {who} and {whom} ends. {who} celebrates.",
+         "{who} defeats {whom}. The songs are ready before the peace treaty."]
+    ru: ["Война стран {who} и {whom} окончена. {who} празднует.",
+         "{who} побеждает, {whom} терпит поражение. Песни готовы раньше мирного договора."]
+  revolt:
+    weight: 12
+    country: 14
+    en: ["Civil war in {who}: two courts issue decrees, and both sign them in the name of order.",
+         "{who} is at war with itself. Neighbours send condolences and scouts.",
+         "In {who} a pretender finds followers, and weapons are found for the followers."]
+    ru: ["Междоусобица, {who}: указы издают два двора, и оба во имя порядка.",
+         "{who} воюет сама с собой. Соседи шлют соболезнования и разведчиков.",
+         "{who}: у претендента на власть находятся сторонники, а у сторонников оружие."]
+  collapse:
+    weight: 58
+    country: 40
+    en: ["{who} collapses. In {where} the seal of the state is sold by weight.",
+         "The end of {who}: provinces stop answering letters, then stop receiving them."]
+    ru: ["{who} рушится. {where}: государственную печать продают на вес.",
+         "Конец страны {who}: провинции перестают отвечать на письма, потом перестают их получать."]
+  schism:
+    weight: 100
+    en: ["Schism. The faith {from} splits into {who} and {whom}, and each knows that it is the old one.",
+         "Two gods of one pantheon no longer stand each other. Of the faith {from} two are made: {who} and {whom}."]
+    ru: ["Раскол. Вера «{from}» делится на две: «{who}» и «{whom}». Каждая уверена, что именно она прежняя.",
+         "Боги одного пантеона больше не выносят друг друга. Из веры «{from}» выходят две: «{who}» и «{whom}»."]
+  heresy:
+    weight: 70
+    en: ["A heresy spreads among the followers of {whom}. It calls itself {who}.",
+         "Preachers of {who} are expelled from the temples of {whom}, which makes them famous."]
+    ru: ["Среди тех, чья вера «{whom}», расходится ересь. Её имя «{who}».",
+         "Проповедников учения «{who}» изгоняют из храмов веры «{whom}», чем их и прославляют."]
+  convert:
+    weight: 16
+    country: 45
+    en: ["{who} leaves the faith {from} for {whom}.",
+         "{who} accepts {whom}. Statues of the old faith, {from}, are moved to the cellar, just in case."]
+    ru: ["{who} меняет веру: прежде «{from}», теперь «{whom}».",
+         "{who} принимает новую веру, «{whom}». Статуи прежней, «{from}», на всякий случай убирают в подвал."]
+  apostate:
+    weight: 95
+    country: 150
+    en: ["{who} denies the gods and becomes a republic. The dead receive the right to vote and use it.",
+         "In {who} the assembly dismisses the gods by a majority of votes, some of them cast posthumously."]
+    ru: ["{who} отрекается от богов и становится республикой. Мёртвые получают право голоса и пользуются им.",
+         "{who}: собрание отправляет богов в отставку большинством голосов, часть из них подана посмертно."]
+  miracle_minor:
+    weight: 7
+    country: 18
+    en: ["{who} asks for a miracle, and {god} answers. Sphere of the miracle: {sphere}.",
+         "A small miracle in {where}. The priests of {who} thank {god} and ask for a larger one."]
+    ru: ["{who} просит о чуде, и {god} отвечает. Сфера чуда: {sphere}.",
+         "{where}: малое чудо. Благодарность получает {god}, вместе с просьбой о чуде побольше."]
+  miracle_medium:
+    weight: 26
+    country: 32
+    en: ["The whole of {who} sees the miracle of {god}. Sphere of the miracle: {sphere}. Sceptics ask for a second one."]
+    ru: ["Чудо видит вся страна {who}. Имя бога: {god}, сфера: {sphere}. Скептики просят повторить."]
+  miracle_great:
+    weight: 60
+    country: 60
+    en: ["A great miracle: {god} answers {who}. Sphere of the miracle: {sphere}. Neighbours review their plans."]
+    ru: ["Великое чудо: {god} отвечает на зов страны {who}. Сфера чуда: {sphere}. Соседи пересматривают планы."]
+  quarrel:
+    weight: 28
+    en: ["Priests of {who} and {whom} stop greeting each other. It seems that the gods have quarrelled.",
+         "{who} and {whom} fall out. Mortals learn of it from the demands of both."]
+    ru: ["Жрецы перестают здороваться: по всему видно, что {who} и {whom} в ссоре.",
+         "{who} и {whom} расходятся во мнениях. Смертные узнают об этом по требованиям обеих сторон."]
+  peace:
+    weight: 22
+    en: ["{who} and {whom} make peace. Neither side explains what the quarrel was about.",
+         "In the temples {who} and {whom} are named side by side again."]
+    ru: ["{who} и {whom} примиряются. О чём была ссора, не объясняет ни одна сторона.",
+         "В храмах снова рядом звучат два имени: {who} и {whom}."]
+  plague:
+    weight: 40
+    country: 30
+    en: ["Pestilence in {where}. The gods say that it is beyond them.",
+         "{where} closes its gates because of a pestilence, a week too late."]
+    ru: ["{where}: мор. Боги говорят, что это не в их власти.",
+         "{where} закрывает ворота из-за мора, опоздав на неделю."]
+  pandemic:
+    weight: 85
+    country: 60
+    en: ["The great pestilence begins in {where} and does not stop at any border."]
+    ru: ["{where}: начало великого мора. Границ он не признаёт."]
+  famine:
+    weight: 20
+    country: 24
+    en: ["Famine in {where}. The granaries are guarded, and there is nothing in them.",
+         "The harvest fails around {where}. Seed corn is eaten by spring."]
+    ru: ["{where}: голод. Житницы охраняют, хотя в них пусто.",
+         "{where}: неурожай. К весне съедено и посевное зерно."]
+  eruption:
+    weight: 34
+    country: 30
+    en: ["The mountain near {where} wakes up. Ash falls for forty days.",
+         "Eruption near {where}. The sunsets are praised, everything else is not."]
+    ru: ["{where}: просыпается гора. Пепел падает сорок дней.",
+         "{where}: извержение. Хвалят закаты, больше ничего."]
+  cataclysm:
+    weight: 55
+    country: 45
+    en: ["Something goes wrong with the magic around {where}. Birds fly backwards, then there are no birds.",
+         "A magical cataclysm in {where}. Witnesses agree only on the colour."]
+    ru: ["{where}: с магией что-то не так. Птицы летят задом наперёд, потом птиц нет.",
+         "{where}: магический катаклизм. Очевидцы сходятся только в том, какого он был цвета."]
+  doom:
+    weight: 120
+    country: 80
+    en: ["A great cataclysm strikes {where}. Whole countries fall silent, and for generations nobody goes there."]
+    ru: ["{where}: великий катаклизм. Целые страны замолкают, и поколениями туда никто не ходит."]
+  extinct:
+    weight: 110
+    en: ["The last of a people are gone: {who}. Their songs are sung by others, with mistakes."]
+    ru: ["Народ исчезает: {who}. Их песни поют другие, с ошибками."]
+
+titles:
+  page: {en: "Chronicle, {a} to {b}", ru: "Летопись, {a}–{b}"}
+  world: {en: Chronicle of the world, ru: Летопись мира}
+  countries: {en: Countries, ru: Страны}
+  bookmark: {en: "The World of {name}", ru: "Мир, имя которому {name}"}
+  bookmark_desc:
+    en: "{countries} countries, {faiths} faiths and {gods} gods who do not agree with each other. The chronicles go back to {year}; what was before, the gods prefer not to discuss."
+    ru: "Стран: {countries}, вер: {faiths}, богов: {gods}, и согласия между ними нет. Летописи ведутся с года {year}; о том, что было прежде, боги предпочитают не говорить."

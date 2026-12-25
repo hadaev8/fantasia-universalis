@@ -1,6 +1,6 @@
 # Fantasia Universalis: specification
 
-A fantasy mod for Europa Universalis V. Document version: 0.7, 25.12.2026. Corrected after milestone M0; the evidence is in [tests/M0.md](tests/M0.md). Version 0.7 adds the rules that the generator of M1 needed; all of them are **[P]**.
+A fantasy mod for Europa Universalis V. Document version: 0.8, 25.12.2026. Corrected after milestone M0; the evidence is in [tests/M0.md](tests/M0.md). Version 0.7 adds the rules that the generator of M1 needed, version 0.8 those of the export (9.4, 10.2); all of them are **[P]**.
 Canon source: "Фиксированные точки сеттинга.txt" (hereafter "the draft"). The full lists of races and aspects are kept there.
 This is the working version of the specification. The Russian original, version 0.4, is kept in `SPEC.ru.md` as an archive.
 
@@ -465,8 +465,10 @@ Types in v1: `SPAWN`, `EXPAND`, `WAR_START`, `WAR_END`, `COLLAPSE`, `CIVIL_WAR`,
 The last save provides location owners, population, countries, capitals, rulers and dynasties, development, buildings, diplomacy, enabled faiths, `R`, the gods' power and favour.
 
 - **Chronicle.** Events are weighted by scale. The 100–200 most important go into the world's history, and 3–7 into each country's description, in both languages.
-- **Names.** Locations, provinces and regions get names in the language of the dominant race. Earth names are not shown to the player **[P]**.
-- **What is absent at the start.** Active wars are ended with a truce **[P]**.
+- **Where it is read.** The world's history is in the encyclopedia, in pages of 20 events; a country's is in its description before the start. The chronicler tells what mortals saw and does not know what the gods are **[P]**.
+- **Names.** Locations, provinces and regions get names in the language of the dominant race. A location that was a country's first one keeps the name of that country. Earth names are not shown to the player **[P]**.
+- **What is absent at the start.** Active wars are ended with a truce of 5 years; the land stays with its owners **[P]**. Armies, loans and constructions are not carried over. Literacy is set by the game itself.
+- **What waits for M6.** The gods' power is kept in the exported data, but nothing in play uses it yet.
 
 ### 9.5. World acceptance [P]
 
@@ -540,7 +542,7 @@ fu_bookmark_sim = {
 }
 ```
 
-The "play" build has its own bookmark with the date 1337.4.1 and the folder `setup/fu_<seed>`. This allows several worlds to be shipped in one mod **[?]**. According to a comment in the game files, the bookmark's date takes priority over the date in `02_core.txt`. `START_DATE` in the defines must be changed too: `NGame = { START_DATE = "1.1.1" }` in `loading_screen/common/defines`. Without it the game still opens in year 1, but laws and ownership carry dates from 1337. The vanilla bookmark is hidden by our own file with the same name, `00_bookmarks.txt`.
+The "play" build has its own bookmark with the date 1337.4.1 and the folder `setup/fu_<seed>`. One mod holds one world **[P]**: raw goods, place names and country tags are in files that are common to all bookmarks. Several worlds have to be several mods. According to a comment in the game files, the bookmark's date takes priority over the date in `02_core.txt`. `START_DATE` in the defines must be changed too: `NGame = { START_DATE = "1.1.1" }` in `loading_screen/common/defines`. Without it the game still opens in year 1, but laws and ownership carry dates from 1337. The vanilla bookmark is hidden by our own file with the same name, `00_bookmarks.txt`.
 
 ### 10.3. Removing vanilla content
 

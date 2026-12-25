@@ -7,3 +7,6 @@ worlds/*/log/
 
 __pycache__/
 .pytest_cache/
+
+# what a history left behind; tools/export.py makes it again from the save
+worlds/*/export/
