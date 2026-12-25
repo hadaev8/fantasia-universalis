@@ -17,6 +17,7 @@ import content
 import errorlog
 import history
 import mapdata
+import raw_goods
 import removal
 import simworld
 import spawns
@@ -250,6 +251,30 @@ def check_run(name, until):
                     f"{summary.get('total_s')} s")
 
 
+def check_goods(seed, name):
+    """The build and the saves of a run have the goods of tools/raw_goods.py, and no populated region starved."""
+    target, wanted = builder.build("fu_sim", seed=seed), raw_goods.of_world(seed)
+    text = script(target, "in_game/map_data/location_templates.txt")
+    built = dict(re.findall(r"^(\w+)\s*=\s*\{[^}\n]*\braw_material = (\w+)", text, re.M))
+    errors, _ = run_errors(name)
+    wrong = [k for k, g in wanted.items() if built.get(k) != g]
+    errors += [f"{len(wrong)} locations of the build have another good: {wrong[:5]}"] if wrong else []
+    if not history.saves(name):
+        return errors, name
+    first, last = history.ends(name)
+    for world in (first, last):
+        found = world.goods()
+        wrong = [k for k, g in wanted.items() if found.get(k) != g]
+        if len(wrong) > len(wanted) / 1000:             # events of the game change a few
+            errors.append(f"{world.date}: {len(wrong)} locations have another good: {wrong[:5]}")
+    before, after = history.people_by_region(first), history.people_by_region(last)
+    change = {r: after.get(r, 0) / n for r, n in before.items() if n >= 100}
+    errors += [f"{r}: only {v:.0%} of the people are left" for r, v in change.items() if v < 0.5]
+    worst = sorted(change, key=change.get)[:3]
+    return errors, (f"{len(wanted)} locations, {len(set(wanted.values()))} goods, {first.date} to {last.date}, "
+                    "slowest regions: " + ", ".join(f"{r} {change[r]:.0%}" for r in worst))
+
+
 def with_errors(name, found):
     """A check of a run, together with what is wrong with the run itself."""
     return run_errors(name)[0] + found[0], found[1]
@@ -273,6 +298,9 @@ def main(argv=None):
     st.add_argument("name", choices=builder.WORLDS)
     st.add_argument("--seed", type=int, default=1)
     sub.add_parser("errorlog")
+    g = sub.add_parser("goods")
+    g.add_argument("--seed", type=int, default=1)
+    g.add_argument("--name", default="goods", help="run of fu_sim in .run/results")
     r = sub.add_parser("run")
     r.add_argument("--until", type=int, required=True, help="year that the run had to reach")
     r.add_argument("--name", default="ten_years", help="run in .run/results")
@@ -289,6 +317,7 @@ def main(argv=None):
     errors, summary = {"build": lambda: check_build(a.name), "m0": check_m0, "data": lambda: data[a.name](),
                        "seeds": lambda: check_seeds(a.count), "map": checks.check_map,
                        "spawns": lambda: check_spawns(a.seed), "setup": lambda: check_setup(a.name, a.seed),
+                       "goods": lambda: check_goods(a.seed, a.name),
                        "errorlog": check_errorlog, "run": lambda: check_run(a.name, a.until),
                        "events": lambda: with_errors(a.name, history.check_events(a.name, a.types)),
                        "tech": lambda: history.check_tech(a.name),

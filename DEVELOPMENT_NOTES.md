@@ -116,6 +116,9 @@ python tools/validate.py setup fu_sim
 - `tools/mapdata.py` reads neighbours, coasts and distances from the map picture (about 10 seconds) and keeps them in `.run/cache/map.json`.
 - `tools/spawns.py` places the countries. The quota of a place goes by subcontinent: by continent alone the tropics stayed almost empty.
 - `countries.yaml` lists tag, name, location, race, faith and government. Like `world.yaml`, it is the source for a played world.
+- `python tools/raw_goods.py --seed 1` compares the raw goods of a world with vanilla. `raw_goods.of_world(seed)` is what the build uses: without mammoths and anomalies until they have script of their own. `python tools/validate.py goods` compares the build and the saves of the run `goods` with it.
+- The game accepts a good in a place where its `location_potential` is false: after 25 years all 20,893 locations still had ours, and there was no new message in the logs.
+- After a change of `data/raw_goods.yaml` make the worlds again (`tools/worldgen.py`): the faiths of the countries depend on the goods.
 - A law that a country may not have is removed at the start with a message in `government.cpp`. Theocracies need `celibacy` and `heir_special_succession`.
 - A culture whose `tags` have no match for the sound of its people gives an error in `audio_culturetype.cpp`. Copy a whole set of tags from a vanilla culture.
 - Every religion group needs texts for `_ADJ` and `_desc` as well.

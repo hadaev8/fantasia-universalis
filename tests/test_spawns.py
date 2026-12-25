@@ -4,6 +4,7 @@ import pytest
 
 import checks
 import mapdata
+import raw_goods
 import spawns
 import worldgen
 from paths import GAME_DIR
@@ -19,6 +20,14 @@ def made():
 def test_countries_follow_the_rules(made):
     for world, countries in made:
         assert checks.check_countries(world, countries) == [], world["seed"]
+
+
+def test_faiths_see_the_goods_of_the_world(made, monkeypatch):
+    world, countries = made[0]
+    monkeypatch.setattr(raw_goods, "of_world", lambda seed: {k: p["goods"] for k, p in mapdata.locations().items()})
+    vanilla = spawns.make_countries(world)
+    assert [c["location"] for c in vanilla] == [c["location"] for c in countries]
+    assert [c["faith"] for c in vanilla] != [c["faith"] for c in countries]
 
 
 def test_race_counts_follow_the_shares():

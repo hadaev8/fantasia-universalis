@@ -9,6 +9,7 @@ import yaml
 
 import content
 import mapdata
+import raw_goods
 import simscript
 import worldfiles
 from paths import GAME_DIR, ROOT
@@ -125,16 +126,17 @@ def templates(countries, styles):
     return out
 
 
-def wild_people(countries):
-    """location_templates.txt with our races and faiths on the empty land."""
+def location_templates(countries, goods):
+    """The vanilla file with our raw goods, and with our races and faiths on the empty land."""
     text = (GAME_DIR / "in_game/map_data/location_templates.txt").read_text(encoding="utf-8-sig")
     near = nearest(countries, mapdata.locations())
     some = countries[0]
 
     def line(m):
         c = near.get(m[1], some)                    # wasteland has a race and a faith too, though nobody lives there
-        return re.sub(r"\breligion = \w+", f"religion = fu_{c['faith']}",
+        text = re.sub(r"\breligion = \w+", f"religion = fu_{c['faith']}",
                       re.sub(r"\bculture = \w+", f"culture = fu_{c['race']}", m[0]))
+        return re.sub(r"\braw_material = \w+", f"raw_material = {goods[m[1]]}", text) if m[1] in goods else text
 
     return re.sub(r"^(\w+)\s*=\s*\{[^}\n]*\}", line, text, flags=re.M)
 
@@ -178,7 +180,7 @@ def generate(seed=1):
         for c in countries))) + "\n"
 
     f[RULES_FILE] = game_rules()
-    f["in_game/map_data/location_templates.txt"] = wild_people(countries)
+    f["in_game/map_data/location_templates.txt"] = location_templates(countries, raw_goods.of_world(seed))
     # Dates of laws and the like are counted from this define, not from the bookmark (M0).
     f["loading_screen/common/defines/fu_defines.txt"] = (
         'NGame = {\n\tSTART_DATE = "1.1.1"\n}\n'

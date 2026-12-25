@@ -3,7 +3,7 @@
   name: {en: Baranagard, ru: Баранагард}
   location: hedesunda
   race: human
-  faith: faith_10
+  faith: faith_12
   government: monarchy
 - tag: A0B
   name: {en: Yargogakhor, ru: Яргогахор}
@@ -15,7 +15,7 @@
   name: {en: Norova, ru: Норова}
   location: aarhus
   race: human
-  faith: faith_22
+  faith: faith_12
   government: republic
 - tag: A0D
   name: {en: Pittahill, ru: Питтахилл}
@@ -39,37 +39,37 @@
   name: {en: Edoragard, ru: Эдорагард}
   location: solvesborg
   race: human
-  faith: faith_15
-  government: monarchy
+  faith: faith_12
+  government: republic
 - tag: A0H
   name: {en: Lommamogar, ru: Ломмамогар}
   location: arjeplog
   race: ogre
-  faith: faith_14
-  government: theocracy
+  faith: faith_07
+  government: monarchy
 - tag: A0I
   name: {en: Drovafell, ru: Дровафелл}
   location: kemijarvi
   race: troll
-  faith: faith_05
+  faith: faith_12
   government: monarchy
 - tag: A0J
   name: {en: Bramamead, ru: Брамамид}
   location: abo
   race: halfling
-  faith: faith_10
-  government: monarchy
+  faith: faith_12
+  government: republic
 - tag: A0K
   name: {en: Hrungafoss, ru: Хрунгафосс}
   location: laukas
   race: troll
-  faith: faith_05
-  government: monarchy
+  faith: faith_12
+  government: republic
 - tag: A0L
   name: {en: Perunda, ru: Перунда}
   location: halden
   race: human
-  faith: faith_07
+  faith: faith_12
   government: monarchy
 - tag: A0M
   name: {en: Bramabarn, ru: Брамабарн}
@@ -81,19 +81,19 @@
   name: {en: Khundundoor, ru: Хундундур}
   location: suledal
   race: ogre
-  faith: faith_12
-  government: republic
+  faith: faith_16
+  government: monarchy
 - tag: A0O
   name: {en: Farkabor, ru: Фаркабор}
   location: lillehammer
   race: werebeast
-  faith: faith_07
-  government: republic
+  faith: faith_10
+  government: monarchy
 - tag: A0P
   name: {en: Hravenoral, ru: Хравенорал}
   location: holtalen
   race: werebeast
-  faith: faith_07
+  faith: faith_03
   government: monarchy
 - tag: A0Q
   name: {en: Nabigrot, ru: Набигрот}
@@ -105,7 +105,7 @@
   name: {en: Vommomafoss, ru: Воммомафосс}
   location: paanajarvi
   race: troll
-  faith: faith_14
+  faith: faith_12
   government: monarchy
 - tag: A0S
   name: {en: Tarova, ru: Тарова}
@@ -117,7 +117,7 @@
   name: {en: Edastad, ru: Эдастад}
   location: amsterdam
   race: human
-  faith: faith_12
+  faith: faith_18
   government: monarchy
 - tag: A0U
   name: {en: Vladibor, ru: Владибор}
@@ -159,25 +159,25 @@
   name: {en: Vilarington, ru: Виларингтон}
   location: melsungen
   race: human
-  faith: faith_21
+  faith: faith_02
   government: monarchy
 - tag: A1B
   name: {en: Vilarastad, ru: Виларастад}
   location: dulmen
   race: human
-  faith: faith_06
+  faith: faith_02
   government: monarchy
 - tag: A1C
   name: {en: Vilamunda, ru: Виламунда}
   location: vechta
   race: human
-  faith: faith_13
-  government: steppe_horde
+  faith: faith_02
+  government: monarchy
 - tag: A1D
   name: {en: Orgurda, ru: Оргурда}
   location: einbeck
   race: orc
-  faith: faith_08
+  faith: faith_02
   government: monarchy
 - tag: A1E
   name: {en: Tilliningley, ru: Тиллининглей}
@@ -202,7 +202,7 @@
   location: slawno
   race: orc
   faith: faith_08
-  government: monarchy
+  government: steppe_horde
 - tag: A1I
   name: {en: Zikinook, ru: Зикинук}
   location: gryfow
@@ -213,26 +213,26 @@
   name: {en: Halunda, ru: Халунда}
   location: leoben
   race: human
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: A1K
   name: {en: Durnaldur, ru: Дурнальдур}
   location: cavalese
   race: dwarf
-  faith: faith_21
+  faith: faith_03
   government: monarchy
 - tag: A1L
   name: {en: Falinaburg, ru: Фалинабург}
   location: feldkirch
   race: human
-  faith: faith_06
+  faith: faith_08
   government: monarchy
 - tag: A1M
   name: {en: Yargakhor, ru: Яргахор}
   location: konstanz
   race: orc
-  faith: faith_08
-  government: steppe_horde
+  faith: faith_02
+  government: monarchy
 - tag: A1N
   name: {en: Morgurakhor, ru: Моргурахор}
   location: gunzburg
@@ -261,7 +261,7 @@
   name: {en: Baldaldur, ru: Бальдальдур}
   location: bavaria_regen
   race: dwarf
-  faith: faith_21
+  faith: faith_03
   government: monarchy
 - tag: A1S
   name: {en: Kazoratzi, ru: Казораци}
@@ -274,7 +274,7 @@
   location: litomysl
   race: orc
   faith: faith_08
-  government: monarchy
+  government: steppe_horde
 - tag: A1U
   name: {en: Sevidava, ru: Севидава}
   location: pontefract
@@ -339,13 +339,13 @@
   name: {en: Falarestow, ru: Фаларестов}
   location: belleme
   race: human
-  faith: faith_04
+  faith: faith_02
   government: monarchy
 - tag: A2F
   name: {en: Bryninavolk, ru: Брининавольк}
   location: vodable
   race: werebeast
-  faith: faith_02
+  faith: faith_13
   government: monarchy
 - tag: A2G
   name: {en: Rollomebarrow, ru: Ролломебарров}
@@ -369,8 +369,8 @@
   name: {en: Fenrinalesk, ru: Фенриналеск}
   location: mirepoix
   race: werebeast
-  faith: faith_02
-  government: monarchy
+  faith: faith_20
+  government: steppe_horde
 - tag: A2K
   name: {en: Garunda, ru: Гарунда}
   location: neufchateau_des_vosges
@@ -400,7 +400,7 @@
   location: lens
   race: human
   faith: faith_18
-  government: theocracy
+  government: monarchy
 - tag: A2P
   name: {en: Joragard, ru: Джорагард}
   location: saint_marceilin
@@ -411,19 +411,19 @@
   name: {en: Edaburg, ru: Эдабург}
   location: aguilar_de_campoo
   race: human
-  faith: faith_03
+  faith: faith_06
   government: monarchy
 - tag: A2R
   name: {en: Falafeld, ru: Фалафельд}
   location: escurial
   race: human
-  faith: faith_20
+  faith: faith_13
   government: monarchy
 - tag: A2S
   name: {en: Marvagrod, ru: Марвагрод}
   location: manresa
   race: werebeast
-  faith: faith_02
+  faith: faith_20
   government: monarchy
 - tag: A2T
   name: {en: Adrenburg, ru: Адренбург}
@@ -441,31 +441,31 @@
   name: {en: Joramenholm, ru: Джораменхольм}
   location: odemira
   race: human
-  faith: faith_20
-  government: steppe_horde
+  faith: faith_04
+  government: republic
 - tag: A2W
   name: {en: Nabobabog, ru: Набобабог}
   location: medina_sidonia
   race: goblin
-  faith: faith_22
-  government: monarchy
+  faith: faith_11
+  government: theocracy
 - tag: A2X
   name: {en: Vikagitrap, ru: Викагитрап}
   location: bari
   race: goblin
-  faith: faith_12
+  faith: faith_04
   government: monarchy
 - tag: A2Y
   name: {en: Fizzinook, ru: Физзинук}
   location: caserta
   race: goblin
-  faith: faith_12
-  government: republic
+  faith: faith_16
+  government: monarchy
 - tag: A2Z
   name: {en: Thorakhal, ru: Торахал}
   location: vallo
   race: dwarf
-  faith: faith_12
+  faith: faith_06
   government: monarchy
 - tag: A3A
   name: {en: Sammedale, ru: Саммедейл}
@@ -477,49 +477,49 @@
   name: {en: Kelinaford, ru: Келинафорд}
   location: salo_ita
   race: human
-  faith: faith_12
+  faith: faith_14
   government: monarchy
 - tag: A3C
   name: {en: Bromabakhal, ru: Бромабахал}
   location: susa
   race: dwarf
-  faith: faith_21
+  faith: faith_06
   government: monarchy
 - tag: A3D
   name: {en: Vargagrod, ru: Варгагрод}
   location: tratalias
   race: werebeast
-  faith: faith_12
+  faith: faith_23
   government: monarchy
 - tag: A3E
   name: {en: Dvararerag, ru: Дварарераг}
   location: mistretta
   race: dwarf
-  faith: faith_12
+  faith: faith_04
   government: monarchy
 - tag: A3F
   name: {en: Marvoral, ru: Марворал}
   location: cortona
   race: werebeast
-  faith: faith_12
+  faith: faith_21
   government: monarchy
 - tag: A3G
   name: {en: Sandestow, ru: Сандестов}
   location: venice
   race: human
-  faith: faith_12
-  government: republic
+  faith: faith_05
+  government: monarchy
 - tag: A3H
   name: {en: Loamareham, ru: Лоамарехэм}
   location: barlad
   race: halfling
-  faith: faith_02
-  government: monarchy
+  faith: faith_10
+  government: republic
 - tag: A3I
   name: {en: Rokhugumog, ru: Рохугумог}
   location: cetatea_alba
   race: orc
-  faith: faith_12
+  faith: faith_08
   government: monarchy
 - tag: A3J
   name: {en: Yoklalamyr, ru: Йоклаламир}
@@ -537,7 +537,7 @@
   name: {en: Dalorunda, ru: Далорунда}
   location: beregovo
   race: human
-  faith: faith_21
+  faith: faith_10
   government: monarchy
 - tag: A3M
   name: {en: Ulgoduvik, ru: Ульгодувик}
@@ -549,7 +549,7 @@
   name: {en: Vilinestow, ru: Вилинестов}
   location: esztergom
   race: human
-  faith: faith_21
+  faith: faith_10
   government: monarchy
 - tag: A3O
   name: {en: Stummomose, ru: Стуммомосе}
@@ -561,13 +561,13 @@
   name: {en: Vilinaburg, ru: Вилинабург}
   location: gurghiu
   race: human
-  faith: faith_21
+  faith: faith_10
   government: monarchy
 - tag: A3Q
   name: {en: Peraford, ru: Перафорд}
   location: slanic
   race: human
-  faith: faith_21
+  faith: faith_10
   government: monarchy
 - tag: A3R
   name: {en: Thrakugar, ru: Тракугар}
@@ -579,13 +579,13 @@
   name: {en: Tinninaval, ru: Тиннинавал}
   location: rauna
   race: fairy
-  faith: faith_10
+  faith: faith_12
   government: monarchy
 - tag: A3T
   name: {en: Pittebrook, ru: Питтебрук}
   location: poltsamaa
   race: halfling
-  faith: faith_05
+  faith: faith_12
   government: monarchy
 - tag: A3U
   name: {en: Ferneham, ru: Фернехэм}
@@ -609,14 +609,14 @@
   name: {en: Vargabor, ru: Варгабор}
   location: myslenice
   race: werebeast
-  faith: faith_22
+  faith: faith_08
   government: monarchy
 - tag: A3Y
   name: {en: Pittedale, ru: Питтедейл}
   location: birzai
   race: halfling
-  faith: faith_10
-  government: monarchy
+  faith: faith_12
+  government: republic
 - tag: A3Z
   name: {en: Zorenburg, ru: Зоренбург}
   location: tykocin
@@ -627,14 +627,14 @@
   name: {en: Vilamaburg, ru: Виламабург}
   location: czluchow
   race: human
-  faith: faith_13
+  faith: faith_17
   government: monarchy
 - tag: A4B
   name: {en: Zugadukh, ru: Зугадух}
   location: dzierzgon
   race: orc
-  faith: faith_08
-  government: monarchy
+  faith: faith_17
+  government: steppe_horde
 - tag: A4C
   name: {en: Peppahill, ru: Пеппахилл}
   location: kamienna_gora
@@ -652,31 +652,31 @@
   location: myrhorod
   race: orc
   faith: faith_08
-  government: steppe_horde
+  government: monarchy
 - tag: A4F
   name: {en: Alastad, ru: Аластад}
   location: mohyliv_podilskyi
   race: human
-  faith: faith_03
-  government: monarchy
+  faith: faith_10
+  government: republic
 - tag: A4G
   name: {en: Garagard, ru: Гарагард}
   location: buzhskyi
   race: human
-  faith: faith_03
+  faith: faith_10
   government: monarchy
 - tag: A4H
   name: {en: Hammamead, ru: Хаммамид}
   location: zvenyhorod
   race: halfling
-  faith: faith_02
+  faith: faith_10
   government: monarchy
 - tag: A4I
   name: {en: Fernolahill, ru: Фернолахилл}
   location: putyvl
   race: halfling
   faith: faith_10
-  government: monarchy
+  government: republic
 - tag: A4J
   name: {en: Hobbeham, ru: Хоббехэм}
   location: volodymyrets
@@ -688,49 +688,49 @@
   location: kamin
   race: troll
   faith: faith_10
-  government: republic
+  government: monarchy
 - tag: A4L
   name: {en: Snagigrot, ru: Снагигрот}
   location: chavusy
   race: goblin
-  faith: faith_05
-  government: monarchy
+  faith: faith_12
+  government: republic
 - tag: A4M
   name: {en: Oskamyr, ru: Оскамир}
   location: polotsk
   race: troll
-  faith: faith_05
+  faith: faith_12
   government: monarchy
 - tag: A4N
   name: {en: Rokhordum, ru: Рохордум}
   location: sebinkarahisar
   race: orc
-  faith: faith_08
+  faith: faith_17
   government: monarchy
 - tag: A4O
   name: {en: Shagadabad, ru: Шагадабад}
   location: surmali
   race: orc
-  faith: faith_12
+  faith: faith_17
   government: monarchy
 - tag: A4P
   name: {en: Falanenmark, ru: Фаланенмарк}
   location: kashatagh
   race: human
-  faith: faith_12
-  government: monarchy
+  faith: faith_17
+  government: steppe_horde
 - tag: A4Q
   name: {en: Yarguzgar, ru: Яргузгар}
   location: nakhchivan
   race: orc
-  faith: faith_08
-  government: steppe_horde
+  faith: faith_17
+  government: monarchy
 - tag: A4R
   name: {en: Oskolafeld, ru: Осколафельд}
   location: kvenipnevi
   race: human
-  faith: faith_12
-  government: republic
+  faith: faith_06
+  government: monarchy
 - tag: A4S
   name: {en: Mordundin, ru: Мордундин}
   location: oltu
@@ -741,38 +741,38 @@
   name: {en: Perington, ru: Перингтон}
   location: simsir
   race: human
-  faith: faith_12
+  faith: faith_17
   government: monarchy
 - tag: A4U
   name: {en: Urzobabad, ru: Урзобабад}
   location: javad
   race: orc
-  faith: faith_08
+  faith: faith_17
   government: steppe_horde
 - tag: A4V
   name: {en: Grukorgai, ru: Грукоргай}
   location: seyitler
   race: orc
   faith: faith_08
-  government: monarchy
+  government: steppe_horde
 - tag: A4W
   name: {en: Bolgarughal, ru: Больгаругал}
   location: armavir
   race: orc
-  faith: faith_12
-  government: monarchy
+  faith: faith_08
+  government: steppe_horde
 - tag: A4X
   name: {en: Nazgoburda, ru: Назгобурда}
   location: bereznehuvate
   race: orc
-  faith: faith_12
-  government: monarchy
+  faith: faith_08
+  government: steppe_horde
 - tag: A4Y
   name: {en: Nazgabadukh, ru: Назгабадух}
   location: rozdory
   race: orc
-  faith: faith_12
-  government: republic
+  faith: faith_08
+  government: monarchy
 - tag: A4Z
   name: {en: Loameraferry, ru: Лоамераферри}
   location: chernyanka
@@ -783,38 +783,38 @@
   name: {en: Skaradadukh, ru: Скарададух}
   location: shcherbinovka
   race: orc
-  faith: faith_12
-  government: monarchy
+  faith: faith_08
+  government: steppe_horde
 - tag: A5B
   name: {en: Thrakabukart, ru: Тракабукарт}
   location: belaya_kalitva
   race: orc
-  faith: faith_12
-  government: monarchy
+  faith: faith_08
+  government: steppe_horde
 - tag: A5C
   name: {en: Halinova, ru: Халинова}
   location: boguchar
   race: human
-  faith: faith_13
+  faith: faith_08
   government: monarchy
 - tag: A5D
   name: {en: Orgagakhor, ru: Оргагахор}
   location: raguli
   race: orc
-  faith: faith_12
-  government: monarchy
+  faith: faith_08
+  government: steppe_horde
 - tag: A5E
   name: {en: Khargulukart, ru: Харгулукарт}
   location: krasny_kut_pontic
   race: orc
   faith: faith_08
-  government: steppe_horde
+  government: monarchy
 - tag: A5F
   name: {en: Skarurda, ru: Скарурда}
   location: balakovo
   race: orc
-  faith: faith_17
-  government: steppe_horde
+  faith: faith_08
+  government: monarchy
 - tag: A5G
   name: {en: Skarugar, ru: Скаругар}
   location: zvenigorod
@@ -825,91 +825,91 @@
   name: {en: Fenningstead, ru: Феннингстеад}
   location: yukhnov
   race: halfling
-  faith: faith_10
-  government: monarchy
+  faith: faith_12
+  government: republic
 - tag: A5I
   name: {en: Philamir, ru: Филамир}
   location: bogorodskoye
   race: fairy
-  faith: faith_10
-  government: republic
+  faith: faith_12
+  government: monarchy
 - tag: A5J
   name: {en: Tillamingstead, ru: Тилламингстеад}
   location: shchuchye_smolensk
   race: halfling
-  faith: faith_10
+  faith: faith_12
   government: monarchy
 - tag: A5K
   name: {en: Gammeham, ru: Гаммехэм}
   location: lopasnya
   race: halfling
-  faith: faith_10
+  faith: faith_12
   government: monarchy
 - tag: A5L
   name: {en: Marabastad, ru: Марабастад}
   location: lunino
   race: human
-  faith: faith_05
+  faith: faith_12
   government: monarchy
 - tag: A5M
   name: {en: Loamebarrow, ru: Лоамебарров}
   location: suzdal
   race: halfling
-  faith: faith_10
+  faith: faith_12
   government: monarchy
 - tag: A5N
   name: {en: Burrahill, ru: Буррахилл}
   location: rzhev
   race: halfling
-  faith: faith_10
+  faith: faith_12
   government: monarchy
 - tag: A5O
   name: {en: Barington, ru: Барингтон}
   location: yaroslavl
   race: human
-  faith: faith_05
+  faith: faith_12
   government: monarchy
 - tag: A5P
   name: {en: Vilagard, ru: Вилагард}
   location: pokrovskoye_yaroslav
   race: human
-  faith: faith_05
-  government: monarchy
+  faith: faith_12
+  government: republic
 - tag: A5Q
   name: {en: Dalanova, ru: Даланова}
   location: golino
   race: human
-  faith: faith_05
+  faith: faith_12
   government: monarchy
 - tag: A5R
   name: {en: Durgamadal, ru: Дургамадал}
   location: neva
   race: troll
-  faith: faith_05
+  faith: faith_12
   government: monarchy
 - tag: A5S
   name: {en: Sludoddi, ru: Слудодди}
   location: ashevo
   race: troll
-  faith: faith_05
+  faith: faith_12
   government: monarchy
 - tag: A5T
   name: {en: Loddalund, ru: Лоддалунд}
   location: vershinino
   race: troll
-  faith: faith_08
-  government: steppe_horde
+  faith: faith_12
+  government: monarchy
 - tag: A5U
   name: {en: Vilastad, ru: Виластад}
   location: krasnaya_gorka
   race: human
-  faith: faith_17
-  government: steppe_horde
+  faith: faith_19
+  government: monarchy
 - tag: A5V
   name: {en: Lanelington, ru: Ланелингтон}
   location: arti
   race: human
-  faith: faith_15
+  faith: faith_19
   government: monarchy
 - tag: A5W
   name: {en: Hammingstead, ru: Хаммингстеад}
@@ -921,37 +921,37 @@
   name: {en: Korvaroral, ru: Корварорал}
   location: pazin
   race: werebeast
-  faith: faith_12
+  faith: faith_16
   government: monarchy
 - tag: A5Y
   name: {en: Maraport, ru: Марапорт}
   location: prizren
   race: human
-  faith: faith_21
+  faith: faith_05
   government: monarchy
 - tag: A5Z
   name: {en: Garanastad, ru: Гаранастад}
   location: brvenik
   race: human
-  faith: faith_21
+  faith: faith_14
   government: monarchy
 - tag: A6A
   name: {en: Dorakhal, ru: Дорахал}
   location: kotor
   race: dwarf
-  faith: faith_21
+  faith: faith_03
   government: monarchy
 - tag: A6B
   name: {en: Dhurabad, ru: Дурабад}
   location: kaliakra
   race: orc
-  faith: faith_08
+  faith: faith_17
   government: steppe_horde
 - tag: A6C
   name: {en: Nazgakhurda, ru: Назгахурда}
   location: cherven
   race: orc
-  faith: faith_08
+  faith: faith_17
   government: monarchy
 - tag: A6D
   name: {en: Edenmark, ru: Эденмарк}
@@ -963,205 +963,205 @@
   name: {en: Glimabog, ru: Глимабог}
   location: aytos
   race: goblin
-  faith: faith_12
+  faith: faith_21
   government: monarchy
 - tag: A6F
   name: {en: Vilenenmark, ru: Вилененмарк}
   location: arta
   race: human
-  faith: faith_06
+  faith: faith_21
   government: monarchy
 - tag: A6G
   name: {en: Tarenholm, ru: Таренхольм}
   location: sporades
   race: human
-  faith: faith_06
+  faith: faith_21
   government: monarchy
 - tag: A6H
   name: {en: Sikarekhat, ru: Сикарехат}
   location: oksu
   race: kobold
-  faith: faith_14
+  faith: faith_06
   government: monarchy
 - tag: A6I
   name: {en: Vrikisket, ru: Врикискет}
   location: roshtqala
   race: kobold
-  faith: faith_14
+  faith: faith_06
   government: monarchy
 - tag: A6J
   name: {en: Dhururda, ru: Дурурда}
   location: irek
   race: orc
-  faith: faith_17
-  government: steppe_horde
+  faith: faith_08
+  government: monarchy
 - tag: A6K
   name: {en: Jabinook, ru: Джабинук}
   location: khulm
   race: goblin
-  faith: faith_14
+  faith: faith_23
   government: monarchy
 - tag: A6L
   name: {en: Bizzibitrap, ru: Биззибитрап}
   location: amol_turkmenabad
   race: goblin
-  faith: faith_14
-  government: theocracy
+  faith: faith_23
+  government: monarchy
 - tag: A6M
   name: {en: Zugobughal, ru: Зугобугал}
   location: fergana
   race: orc
-  faith: faith_17
+  faith: faith_03
   government: monarchy
 - tag: A6N
   name: {en: Izzokarax, ru: Иззокаракс}
   location: isfara
   race: kobold
-  faith: faith_14
+  faith: faith_06
   government: monarchy
 - tag: A6O
   name: {en: Lommadumbal, ru: Ломмадумбал}
   location: raz
   race: ogre
-  faith: faith_14
+  faith: faith_06
   government: monarchy
 - tag: A6P
   name: {en: Krakiradak, ru: Кракирадак}
   location: farumad
   race: kobold
-  faith: faith_19
+  faith: faith_06
   government: monarchy
 - tag: A6Q
   name: {en: Thumbamogar, ru: Тумбамогар}
   location: narat
   race: ogre
-  faith: faith_06
-  government: monarchy
+  faith: faith_14
+  government: theocracy
 - tag: A6R
   name: {en: Draghoburda, ru: Драгобурда}
   location: seyitgazi
   race: orc
-  faith: faith_08
-  government: steppe_horde
+  faith: faith_17
+  government: monarchy
 - tag: A6S
   name: {en: Pimmileflor, ru: Пиммилефлор}
   location: candir_cil
   race: fairy
-  faith: faith_22
+  faith: faith_23
   government: monarchy
 - tag: A6T
   name: {en: Sammahill, ru: Саммахилл}
   location: manyas
   race: halfling
-  faith: faith_02
+  faith: faith_10
   government: monarchy
 - tag: A6U
   name: {en: Sandaport, ru: Сандапорт}
   location: birgi
   race: human
-  faith: faith_03
+  faith: faith_05
   government: monarchy
 - tag: A6V
   name: {en: Hvaranitz, ru: Хвараниц}
   location: megri
   race: werebeast
-  faith: faith_22
+  faith: faith_23
   government: monarchy
 - tag: A6W
   name: {en: Dakkuxal, ru: Даккуксал}
   location: qayyarah
   race: kobold
-  faith: faith_03
-  government: monarchy
+  faith: faith_17
+  government: steppe_horde
 - tag: A6X
   name: {en: Perafeld, ru: Перафельд}
   location: zardana
   race: human
-  faith: faith_03
+  faith: faith_05
   government: monarchy
 - tag: A6Y
   name: {en: Khargurabad, ru: Харгурабад}
   location: salamiyya
   race: orc
-  faith: faith_08
-  government: monarchy
+  faith: faith_17
+  government: steppe_horde
 - tag: A6Z
   name: {en: Hendoraford, ru: Хендорафорд}
   location: jableh
   race: human
-  faith: faith_04
+  faith: faith_05
   government: monarchy
 - tag: A7A
   name: {en: Khargughal, ru: Харгугал}
   location: karak
   race: orc
-  faith: faith_08
+  faith: faith_17
   government: steppe_horde
 - tag: A7B
   name: {en: Vandedazan, ru: Вандедазан}
   location: yalamlam
   race: dwarf
-  faith: faith_06
+  faith: faith_19
   government: monarchy
 - tag: A7C
   name: {en: Kobotep, ru: Коботеп}
   location: al_ukhaydir
   race: kobold
-  faith: faith_13
-  government: monarchy
+  faith: faith_17
+  government: steppe_horde
 - tag: A7D
   name: {en: Tikikesh, ru: Тикикеш}
   location: al_quway
   race: kobold
-  faith: faith_13
+  faith: faith_19
   government: monarchy
 - tag: A7E
   name: {en: Rakakotep, ru: Ракакотеп}
   location: qalat_bishah
   race: kobold
   faith: faith_13
-  government: monarchy
+  government: steppe_horde
 - tag: A7F
   name: {en: Tikakhet, ru: Тикахет}
   location: shabwa
   race: kobold
-  faith: faith_13
-  government: steppe_horde
+  faith: faith_19
+  government: monarchy
 - tag: A7G
   name: {en: Gargugar, ru: Гаргугар}
   location: tabriz
   race: orc
-  faith: faith_12
+  faith: faith_17
   government: monarchy
 - tag: A7H
   name: {en: Thrundagrund, ru: Трундагрунд}
   location: osnavieh
   race: dwarf
-  faith: faith_03
-  government: monarchy
+  faith: faith_06
+  government: republic
 - tag: A7I
   name: {en: Thrundagundin, ru: Трундагундин}
   location: sarbaz
   race: dwarf
-  faith: faith_19
-  government: monarchy
+  faith: faith_06
+  government: republic
 - tag: A7J
   name: {en: Mekkuxal, ru: Меккуксал}
   location: dehshir
   race: kobold
   faith: faith_06
-  government: monarchy
+  government: republic
 - tag: A7K
   name: {en: Kikizigrot, ru: Кикизигрот}
   location: dehram
   race: goblin
-  faith: faith_22
+  faith: faith_19
   government: monarchy
 - tag: A7L
   name: {en: Kixirak, ru: Киксирак}
   location: aspas
   race: kobold
-  faith: faith_13
+  faith: faith_06
   government: monarchy
 - tag: A7M
   name: {en: Kakhakir, ru: Кахакир}
@@ -1173,146 +1173,146 @@
   name: {en: Krakokarax, ru: Кракокаракс}
   location: khondab
   race: kobold
-  faith: faith_13
+  faith: faith_06
   government: monarchy
 - tag: A7O
   name: {en: Glimobibuk, ru: Глимобибук}
   location: khwar
   race: goblin
-  faith: faith_22
-  government: republic
+  faith: faith_06
+  government: monarchy
 - tag: A7P
   name: {en: Jabitrap, ru: Джабитрап}
   location: rabor
   race: goblin
-  faith: faith_22
+  faith: faith_19
   government: republic
 - tag: A7Q
   name: {en: Kakhotep, ru: Кахотеп}
   location: zarand_iran
   race: kobold
-  faith: faith_19
+  faith: faith_06
   government: monarchy
 - tag: A7R
   name: {en: Halelaport, ru: Халелапорт}
   location: somaleh
   race: human
-  faith: faith_12
-  government: republic
+  faith: faith_19
+  government: monarchy
 - tag: A7S
   name: {en: Migigrot, ru: Мигигрот}
   location: bisotun
   race: goblin
-  faith: faith_22
+  faith: faith_06
   government: republic
 - tag: A7T
   name: {en: Izzokhar, ru: Иззохар}
   location: sirdan
   race: kobold
-  faith: faith_22
+  faith: faith_06
   government: monarchy
 - tag: A7U
   name: {en: Peranunda, ru: Перанунда}
   location: astara
   race: human
-  faith: faith_12
+  faith: faith_19
   government: monarchy
 - tag: A7V
   name: {en: Jakasisket, ru: Джакасискет}
   location: zozan
   race: kobold
-  faith: faith_04
-  government: republic
+  faith: faith_06
+  government: monarchy
 - tag: A7W
   name: {en: Kazenstol, ru: Казенстол}
   location: firuzkuh_afghanistan
   race: dwarf
-  faith: faith_19
+  faith: faith_06
   government: monarchy
 - tag: A7X
   name: {en: Dhumambara, ru: Думамбара}
   location: chak
   race: ogre
-  faith: faith_14
+  faith: faith_23
   government: monarchy
 - tag: A7Y
   name: {en: Sikokhar, ru: Сикохар}
   location: maruf
   race: kobold
-  faith: faith_04
+  faith: faith_06
   government: monarchy
 - tag: A7Z
   name: {en: Vrikekikesh, ru: Врикекикеш}
   location: dowzdab
   race: kobold
-  faith: faith_19
+  faith: faith_06
   government: monarchy
 - tag: A8A
   name: {en: Chikakrat, ru: Чикакрат}
   location: rudbar_sistan
   race: goblin
-  faith: faith_22
-  government: monarchy
+  faith: faith_14
+  government: theocracy
 - tag: A8B
   name: {en: Vilkeden, ru: Вилькеден}
   location: jianyang
   race: werebeast
-  faith: faith_05
+  faith: faith_07
   government: monarchy
 - tag: A8C
   name: {en: Tammerahill, ru: Таммерахилл}
   location: jinjiang
   race: halfling
-  faith: faith_05
-  government: monarchy
+  faith: faith_07
+  government: republic
 - tag: A8D
   name: {en: Tikuzhole, ru: Тикужоле}
   location: mingxi
   race: goblin
   faith: faith_07
-  government: republic
+  government: monarchy
 - tag: A8E
   name: {en: Yorafeld, ru: Йорафельд}
   location: changning
   race: human
-  faith: faith_19
+  faith: faith_03
   government: monarchy
 - tag: A8F
   name: {en: Mordenstol, ru: Морденстол}
   location: lingxian
   race: dwarf
-  faith: faith_19
-  government: republic
+  faith: faith_03
+  government: monarchy
 - tag: A8G
   name: {en: Karnabor, ru: Карнабор}
   location: xinning_wugang
   race: dwarf
-  faith: faith_06
+  faith: faith_03
   government: monarchy
 - tag: A8H
   name: {en: Arvadenwald, ru: Арваденвальд}
   location: liuyang
   race: werebeast
-  faith: faith_05
+  faith: faith_07
   government: monarchy
 - tag: A8I
   name: {en: Sammeredale, ru: Саммередейл}
   location: huarong
   race: halfling
-  faith: faith_05
-  government: monarchy
+  faith: faith_07
+  government: republic
 - tag: A8J
   name: {en: Skrikibuk, ru: Скрикибук}
   location: yuanling
   race: goblin
-  faith: faith_07
+  faith: faith_22
   government: republic
 - tag: A8K
   name: {en: Tiradamar, ru: Тирадамар}
   location: luyang
   race: elf
-  faith: faith_23
-  government: theocracy
+  faith: faith_03
+  government: monarchy
 - tag: A8L
   name: {en: Tubbenebrook, ru: Туббенебрук}
   location: anlu
@@ -1323,20 +1323,20 @@
   name: {en: Blikiknob, ru: Бликикноб}
   location: luotian
   race: goblin
-  faith: faith_07
+  faith: faith_05
   government: monarchy
 - tag: A8N
   name: {en: Dvaragrund, ru: Дварагрунд}
   location: huanglong
   race: dwarf
-  faith: faith_19
+  faith: faith_03
   government: monarchy
 - tag: A8O
   name: {en: Grikibuk, ru: Грикибук}
   location: puqi
   race: goblin
-  faith: faith_07
-  government: republic
+  faith: faith_22
+  government: monarchy
 - tag: A8P
   name: {en: Tammabarn, ru: Таммабарн}
   location: zaoyang
@@ -1359,19 +1359,19 @@
   name: {en: Aeladuin, ru: Аэладуин}
   location: chongyi
   race: elf
-  faith: faith_23
+  faith: faith_03
   government: monarchy
 - tag: A8T
   name: {en: Glimitrap, ru: Глимитрап}
   location: jingan
   race: goblin
-  faith: faith_07
+  faith: faith_05
   government: monarchy
 - tag: A8U
   name: {en: Varenholm, ru: Варенхольм}
   location: tunxi
   race: human
-  faith: faith_23
+  faith: faith_22
   government: monarchy
 - tag: A8V
   name: {en: Gammebrook, ru: Гаммебрук}
@@ -1389,8 +1389,8 @@
   name: {en: Falastad, ru: Фаластад}
   location: huaining
   race: human
-  faith: faith_23
-  government: theocracy
+  faith: faith_22
+  government: monarchy
 - tag: A8Y
   name: {en: Oddingley, ru: Оддинглей}
   location: quanjiao
@@ -1407,14 +1407,14 @@
   name: {en: Nimmelolumi, ru: Ниммелолуми}
   location: daxue
   race: fairy
-  faith: faith_23
-  government: theocracy
+  faith: faith_07
+  government: monarchy
 - tag: A9B
   name: {en: Ulraport, ru: Ульрапорт}
   location: dongyang
   race: human
-  faith: faith_23
-  government: theocracy
+  faith: faith_22
+  government: republic
 - tag: A9C
   name: {en: Aelareril, ru: Аэларерил}
   location: minaminakagawa
@@ -1425,7 +1425,7 @@
   name: {en: Marova, ru: Марова}
   location: miyoshi_shikoku
   race: human
-  faith: faith_19
+  faith: faith_05
   government: monarchy
 - tag: A9E
   name: {en: Tikakidrop, ru: Тикакидроп}
@@ -1473,13 +1473,13 @@
   name: {en: Bromimazan, ru: Бромимазан}
   location: nangcheon
   race: dwarf
-  faith: faith_19
+  faith: faith_03
   government: monarchy
 - tag: A9M
   name: {en: Halinaford, ru: Халинафорд}
   location: boseongbu
   race: human
-  faith: faith_23
+  faith: faith_05
   government: monarchy
 - tag: A9N
   name: {en: Grukumog, ru: Грукумог}
@@ -1491,7 +1491,7 @@
   name: {en: Blikabog, ru: Бликабог}
   location: cheongju
   race: goblin
-  faith: faith_15
+  faith: faith_05
   government: monarchy
 - tag: A9P
   name: {en: Orgordum, ru: Оргордум}
@@ -1533,56 +1533,56 @@
   name: {en: Skaroborgai, ru: Скароборгай}
   location: kyakhta
   race: orc
-  faith: faith_17
-  government: steppe_horde
+  faith: faith_22
+  government: monarchy
 - tag: A9W
   name: {en: Yummumbal, ru: Юммумбал}
   location: haerhhana
   race: ogre
   faith: faith_07
-  government: monarchy
+  government: republic
 - tag: A9X
   name: {en: Ulrenholm, ru: Ульренхольм}
   location: yakhi
   race: human
-  faith: faith_17
+  faith: faith_22
   government: monarchy
 - tag: A9Y
   name: {en: Bammadoon, ru: Баммадун}
   location: choigan
   race: ogre
-  faith: faith_23
-  government: monarchy
+  faith: faith_07
+  government: republic
 - tag: A9Z
   name: {en: Klipidrop, ru: Клипидроп}
   location: den_terek
   race: goblin
-  faith: faith_17
-  government: steppe_horde
+  faith: faith_15
+  government: monarchy
 - tag: B0A
   name: {en: Khundakarm, ru: Хундакарм}
   location: santokhe
   race: ogre
-  faith: faith_23
+  faith: faith_07
   government: monarchy
 - tag: B0B
   name: {en: Orgukart, ru: Оргукарт}
   location: ningjin
   race: orc
-  faith: faith_17
+  faith: faith_15
   government: monarchy
 - tag: B0C
   name: {en: Ugagash, ru: Угагаш}
   location: julu
   race: orc
-  faith: faith_17
-  government: steppe_horde
+  faith: faith_15
+  government: monarchy
 - tag: B0D
   name: {en: Ugorgai, ru: Угоргай}
   location: zunhua
   race: orc
-  faith: faith_17
-  government: steppe_horde
+  faith: faith_15
+  government: monarchy
 - tag: B0E
   name: {en: Varorafeld, ru: Варорафельд}
   location: dongan_shuntian
@@ -1593,25 +1593,25 @@
   name: {en: Halestow, ru: Халестов}
   location: yanling
   race: human
-  faith: faith_23
+  faith: faith_22
   government: monarchy
 - tag: B0G
   name: {en: Rokhumog, ru: Рохумог}
   location: yique
   race: orc
-  faith: faith_17
-  government: steppe_horde
+  faith: faith_15
+  government: monarchy
 - tag: B0H
   name: {en: Bromenstol, ru: Броменстол}
   location: zhuyang
   race: dwarf
-  faith: faith_19
+  faith: faith_03
   government: monarchy
 - tag: B0I
   name: {en: Snikuzhole, ru: Сникужоле}
   location: gegou
   race: goblin
-  faith: faith_15
+  faith: faith_05
   government: monarchy
 - tag: B0J
   name: {en: Barliledale, ru: Барлиледейл}
@@ -1623,331 +1623,331 @@
   name: {en: Brakhadukh, ru: Брахадух}
   location: guancheng
   race: orc
-  faith: faith_17
+  faith: faith_22
   government: monarchy
 - tag: B0L
   name: {en: Gullafell, ru: Гуллафелл}
   location: shouzhang
   race: troll
-  faith: faith_15
+  faith: faith_05
   government: monarchy
 - tag: B0M
   name: {en: Sprigakrat, ru: Спригакрат}
   location: licheng
   race: goblin
-  faith: faith_15
+  faith: faith_05
   government: monarchy
 - tag: B0N
   name: {en: Bizzigrot, ru: Биззигрот}
   location: xincheng_jinan
   race: goblin
-  faith: faith_15
+  faith: faith_05
   government: monarchy
 - tag: B0O
   name: {en: Thrakordum, ru: Тракордум}
   location: fengzhou
   race: orc
-  faith: faith_17
-  government: steppe_horde
+  faith: faith_22
+  government: republic
 - tag: B0P
   name: {en: Grukogugar, ru: Грукогугар}
   location: taizhou
   race: orc
-  faith: faith_17
+  faith: faith_15
   government: monarchy
 - tag: B0Q
   name: {en: Morderag, ru: Мордераг}
   location: heshun
   race: dwarf
-  faith: faith_19
+  faith: faith_03
   government: republic
 - tag: B0R
   name: {en: Lorinost, ru: Лориност}
   location: qingyang_luan
   race: elf
-  faith: faith_23
+  faith: faith_03
   government: monarchy
 - tag: B0S
   name: {en: Urzughal, ru: Урзугал}
   location: fushan
   race: orc
-  faith: faith_17
+  faith: faith_22
   government: monarchy
 - tag: B0T
   name: {en: Thrakabugar, ru: Тракабугар}
   location: wanquan
   race: orc
-  faith: faith_17
+  faith: faith_15
   government: monarchy
 - tag: B0U
   name: {en: Drummamambara, ru: Друммамамбара}
   location: luchuan
   race: ogre
-  faith: faith_23
+  faith: faith_03
   government: monarchy
 - tag: B0V
   name: {en: Ralelenmark, ru: Ралеленмарк}
   location: shilong
   race: human
-  faith: faith_07
-  government: republic
+  faith: faith_23
+  government: monarchy
 - tag: B0W
   name: {en: Larorien, ru: Ларориен}
   location: xiaodong
   race: elf
-  faith: faith_23
+  faith: faith_03
   government: monarchy
 - tag: B0X
   name: {en: Bromerag, ru: Бромераг}
   location: pantian
   race: dwarf
-  faith: faith_19
+  faith: faith_03
   government: monarchy
 - tag: B0Y
   name: {en: Karnamenhall, ru: Карнаменхалл}
   location: zuokeng
   race: dwarf
-  faith: faith_19
+  faith: faith_03
   government: monarchy
 - tag: B0Z
   name: {en: Hobbilingstead, ru: Хоббилингстеад}
   location: qianjiang_binzhou
   race: halfling
-  faith: faith_07
-  government: republic
+  faith: faith_22
+  government: monarchy
 - tag: B1A
   name: {en: Grimoraldur, ru: Гриморальдур}
   location: nadi
   race: dwarf
-  faith: faith_06
+  faith: faith_03
   government: monarchy
 - tag: B1B
   name: {en: Yikababog, ru: Йикабабог}
   location: langning
   race: goblin
-  faith: faith_07
+  faith: faith_04
   government: monarchy
 - tag: B1C
   name: {en: Garaford, ru: Гарафорд}
   location: baise
   race: human
-  faith: faith_23
+  faith: faith_04
   government: monarchy
 - tag: B1D
   name: {en: Yoranaburg, ru: Йоранабург}
   location: liucheng
   race: human
-  faith: faith_07
+  faith: faith_23
   government: monarchy
 - tag: B1E
   name: {en: Skrikizak, ru: Скрикизак}
   location: cenxi
   race: goblin
-  faith: faith_19
+  faith: faith_22
   government: monarchy
 - tag: B1F
   name: {en: Vandenstol, ru: Ванденстол}
   location: mulian
   race: dwarf
-  faith: faith_06
+  faith: faith_23
   government: monarchy
 - tag: B1G
   name: {en: Galdodrum, ru: Гальдодрум}
   location: dayao
   race: dwarf
-  faith: faith_06
+  faith: faith_03
   government: monarchy
 - tag: B1H
   name: {en: Hardamundin, ru: Хардамундин}
   location: zhenkang
   race: dwarf
-  faith: faith_06
-  government: monarchy
+  faith: faith_23
+  government: theocracy
 - tag: B1I
   name: {en: Alestow, ru: Алестов}
   location: gengdang
   race: human
-  faith: faith_06
+  faith: faith_23
   government: monarchy
 - tag: B1J
   name: {en: Zugabordum, ru: Зугабордум}
   location: jiangchuan
   race: orc
-  faith: faith_06
-  government: republic
+  faith: faith_23
+  government: monarchy
 - tag: B1K
   name: {en: Norabamdol, ru: Норабамдол}
   location: yuanjiang_yuanjiang
   race: dwarf
-  faith: faith_06
+  faith: faith_03
   government: monarchy
 - tag: B1L
   name: {en: Dribizak, ru: Дрибизак}
   location: caka
   race: goblin
-  faith: faith_07
+  faith: faith_03
   government: monarchy
 - tag: B1M
   name: {en: Lommabundoor, ru: Ломмабундур}
   location: dartang
   race: ogre
-  faith: faith_07
+  faith: faith_03
   government: monarchy
 - tag: B1N
   name: {en: Ommogar, ru: Оммогар}
   location: nalinggele
   race: ogre
   faith: faith_07
-  government: monarchy
+  government: republic
 - tag: B1O
   name: {en: Tikekhat, ru: Тикехат}
   location: cemar
   race: kobold
-  faith: faith_06
+  faith: faith_03
   government: monarchy
 - tag: B1P
   name: {en: Norarvik, ru: Норарвик}
   location: tengchen
   race: dwarf
-  faith: faith_06
+  faith: faith_14
   government: monarchy
 - tag: B1Q
   name: {en: Borbumadoon, ru: Борбумадун}
   location: khordong
   race: ogre
-  faith: faith_06
+  faith: faith_07
   government: monarchy
 - tag: B1R
   name: {en: Baldamdol, ru: Бальдамдол}
   location: tsakhalkho
   race: dwarf
-  faith: faith_06
+  faith: faith_03
   government: monarchy
 - tag: B1S
   name: {en: Kakhirarax, ru: Кахираракс}
   location: karpokhar
   race: kobold
-  faith: faith_14
-  government: theocracy
+  faith: faith_06
+  government: monarchy
 - tag: B1T
   name: {en: Dhumumakarm, ru: Думумакарм}
   location: dzongkar
   race: ogre
-  faith: faith_04
+  faith: faith_23
   government: monarchy
 - tag: B1U
   name: {en: Stornabor, ru: Сторнабор}
   location: tirkong
   race: dwarf
-  faith: faith_06
+  faith: faith_14
   government: monarchy
 - tag: B1V
   name: {en: Dorundin, ru: Дорундин}
   location: nedong
   race: dwarf
   faith: faith_14
-  government: monarchy
+  government: theocracy
 - tag: B1W
   name: {en: Dvarenhall, ru: Дваренхалл}
   location: nyemo
   race: dwarf
   faith: faith_14
-  government: theocracy
+  government: monarchy
 - tag: B1X
   name: {en: Takkekakhet, ru: Таккекахет}
   location: huizhou_gongchang
   race: kobold
-  faith: faith_17
+  faith: faith_03
   government: monarchy
 - tag: B1Y
   name: {en: Sandenmark, ru: Санденмарк}
   location: amchok
   race: human
-  faith: faith_19
+  faith: faith_07
   government: monarchy
 - tag: B1Z
   name: {en: Sandafeld, ru: Сандафельд}
   location: longan
   race: human
-  faith: faith_19
+  faith: faith_07
   government: monarchy
 - tag: B2A
   name: {en: Bolgorgai, ru: Больгоргай}
   location: pucheng
   race: orc
-  faith: faith_17
+  faith: faith_22
   government: monarchy
 - tag: B2B
   name: {en: Mellinewell, ru: Меллиневелл}
   location: yongchuan
   race: halfling
-  faith: faith_05
+  faith: faith_07
   government: monarchy
 - tag: B2C
   name: {en: Nilathil, ru: Нилатил}
   location: fengjie
   race: elf
-  faith: faith_23
-  government: theocracy
+  faith: faith_03
+  government: republic
 - tag: B2D
   name: {en: Ralamova, ru: Раламова}
   location: xiushan
   race: human
-  faith: faith_19
-  government: republic
+  faith: faith_03
+  government: monarchy
 - tag: B2E
   name: {en: Galdunagrund, ru: Гальдунагрунд}
   location: dechang
   race: dwarf
-  faith: faith_06
+  faith: faith_03
   government: monarchy
 - tag: B2F
   name: {en: Dorerag, ru: Дорераг}
   location: dongchuan
   race: dwarf
-  faith: faith_06
+  faith: faith_03
   government: monarchy
 - tag: B2G
   name: {en: Garenmark, ru: Гаренмарк}
   location: qingshen
   race: human
-  faith: faith_05
+  faith: faith_07
   government: monarchy
 - tag: B2H
   name: {en: Hendastad, ru: Хендастад}
   location: yuechi
   race: human
-  faith: faith_05
+  faith: faith_07
   government: monarchy
 - tag: B2I
   name: {en: Lullinimer, ru: Луллинимер}
   location: zhaohua
   race: fairy
-  faith: faith_23
+  faith: faith_07
   government: monarchy
 - tag: B2J
   name: {en: Bararova, ru: Барарова}
   location: shiquan_maozhou
   race: human
-  faith: faith_19
+  faith: faith_07
   government: monarchy
 - tag: B2K
   name: {en: Fundalarvik, ru: Фундаларвик}
   location: sanju
   race: dwarf
-  faith: faith_14
+  faith: faith_06
   government: monarchy
 - tag: B2L
   name: {en: Mekkekhat, ru: Меккехат}
   location: maralbexi
   race: kobold
-  faith: faith_14
-  government: theocracy
+  faith: faith_06
+  government: republic
 - tag: B2M
   name: {en: Tommumogar, ru: Томмумогар}
   location: miran
   race: ogre
-  faith: faith_06
+  faith: faith_07
   government: monarchy
 - tag: B2N
   name: {en: Durgobalund, ru: Дургобалунд}
@@ -1971,25 +1971,25 @@
   name: {en: Darelaford, ru: Дарелафорд}
   location: cherlak
   race: human
-  faith: faith_15
+  faith: faith_14
   government: monarchy
 - tag: B2R
   name: {en: Klufoddi, ru: Клуфодди}
   location: tarankol
   race: troll
-  faith: faith_15
-  government: monarchy
+  faith: faith_14
+  government: theocracy
 - tag: B2S
   name: {en: Sludabekk, ru: Слудабекк}
   location: kuchukskoye
   race: troll
-  faith: faith_07
+  faith: faith_15
   government: monarchy
 - tag: B2T
   name: {en: Alabagard, ru: Алабагард}
   location: minusinsk
   race: human
-  faith: faith_07
+  faith: faith_15
   government: monarchy
 - tag: B2U
   name: {en: Glumamyr, ru: Глумамир}
@@ -2001,140 +2001,140 @@
   name: {en: Lommongar, ru: Ломмонгар}
   location: ichera
   race: ogre
-  faith: faith_23
-  government: theocracy
+  faith: faith_22
+  government: monarchy
 - tag: B2W
   name: {en: Nikizak, ru: Никизак}
   location: dyunkun
   race: goblin
-  faith: faith_23
+  faith: faith_22
   government: monarchy
 - tag: B2X
   name: {en: Vrikikesh, ru: Врикикеш}
   location: palana
   race: kobold
-  faith: faith_19
+  faith: faith_01
   government: monarchy
 - tag: B2Y
   name: {en: Yummobumbal, ru: Юммобумбал}
   location: buksunda
   race: ogre
-  faith: faith_19
-  government: republic
+  faith: faith_01
+  government: monarchy
 - tag: B2Z
   name: {en: Durgubamyr, ru: Дургубамир}
   location: dve_viski
   race: troll
-  faith: faith_01
+  faith: faith_21
   government: monarchy
 - tag: B3A
   name: {en: Vommabadal, ru: Воммабадал}
   location: sybaatayy
   race: troll
-  faith: faith_21
-  government: monarchy
+  faith: faith_08
+  government: steppe_horde
 - tag: B3B
   name: {en: Hrungomose, ru: Хрунгомосе}
   location: suturuoxa
   race: troll
-  faith: faith_23
-  government: theocracy
+  faith: faith_22
+  government: republic
 - tag: B3C
   name: {en: Skrodamyr, ru: Скродамир}
   location: tala
   race: troll
-  faith: faith_19
+  faith: faith_14
   government: monarchy
 - tag: B3D
   name: {en: Narvoral, ru: Нарворал}
   location: moi_urusta
   race: werebeast
-  faith: faith_19
-  government: monarchy
+  faith: faith_17
+  government: steppe_horde
 - tag: B3E
   name: {en: Lykenavolk, ru: Ликенавольк}
   location: ketanda
   race: werebeast
-  faith: faith_17
+  faith: faith_05
   government: monarchy
 - tag: B3F
   name: {en: Lollaval, ru: Лоллавал}
   location: irakinda
   race: fairy
-  faith: faith_15
-  government: monarchy
+  faith: faith_22
+  government: republic
 - tag: B3G
   name: {en: Pikitrap, ru: Пикитрап}
   location: uhun
   race: goblin
-  faith: faith_23
+  faith: faith_22
   government: monarchy
 - tag: B3H
   name: {en: Vaelireril, ru: Ваэлирерил}
   location: sydybyl
   race: elf
-  faith: faith_23
+  faith: faith_22
   government: monarchy
 - tag: B3I
   name: {en: Vharomorr, ru: Вароморр}
   location: dulgalakh
   race: ogre
-  faith: faith_23
+  faith: faith_22
   government: monarchy
 - tag: B3J
   name: {en: Durgolm, ru: Дургольм}
   location: nelgese
   race: troll
-  faith: faith_23
+  faith: faith_19
   government: monarchy
 - tag: B3K
   name: {en: Bizzagiknob, ru: Биззагикноб}
   location: sayylyk
   race: goblin
-  faith: faith_23
+  faith: faith_22
   government: monarchy
 - tag: B3L
   name: {en: Pittewell, ru: Питтевелл}
   location: sheohar
   race: halfling
-  faith: faith_04
+  faith: faith_23
   government: monarchy
 - tag: B3M
   name: {en: Darunda, ru: Дарунда}
   location: chunar
   race: human
-  faith: faith_04
-  government: monarchy
+  faith: faith_14
+  government: theocracy
 - tag: B3N
   name: {en: Sammilingstead, ru: Саммилингстеад}
   location: korra
   race: halfling
-  faith: faith_04
+  faith: faith_14
   government: monarchy
 - tag: B3O
   name: {en: Migakibuk, ru: Мигакибук}
   location: sargadwari
   race: goblin
-  faith: faith_22
-  government: monarchy
+  faith: faith_14
+  government: theocracy
 - tag: B3P
   name: {en: Fennaferry, ru: Феннаферри}
   location: saharanpur
   race: halfling
-  faith: faith_04
-  government: republic
+  faith: faith_05
+  government: monarchy
 - tag: B3Q
   name: {en: Shagorgai, ru: Шагоргай}
   location: rohtak
   race: orc
-  faith: faith_04
+  faith: faith_05
   government: monarchy
 - tag: B3R
   name: {en: Aelelond, ru: Аэлелонд}
   location: nurpur
   race: elf
   faith: faith_14
-  government: theocracy
+  government: monarchy
 - tag: B3S
   name: {en: Thrundakhal, ru: Трундахал}
   location: suket
@@ -2151,13 +2151,13 @@
   name: {en: Krakekhat, ru: Кракехат}
   location: mardan
   race: kobold
-  faith: faith_14
+  faith: faith_06
   government: monarchy
 - tag: B3V
   name: {en: Sekkuxal, ru: Секкуксал}
   location: punial
   race: kobold
-  faith: faith_14
+  faith: faith_06
   government: monarchy
 - tag: B3W
   name: {en: Ylarenor, ru: Иларенор}
@@ -2182,7 +2182,7 @@
   location: maibong
   race: human
   faith: faith_14
-  government: theocracy
+  government: monarchy
 - tag: B4A
   name: {en: Jorington, ru: Джорингтон}
   location: chisobibra
@@ -2193,7 +2193,7 @@
   name: {en: Ulrova, ru: Ульрова}
   location: madaran
   race: human
-  faith: faith_04
+  faith: faith_14
   government: monarchy
 - tag: B4C
   name: {en: Saelathil, ru: Саэлатил}
@@ -2206,13 +2206,13 @@
   location: baniachang
   race: elf
   faith: faith_14
-  government: monarchy
+  government: theocracy
 - tag: B4E
   name: {en: Marolastad, ru: Мароластад}
   location: jangipur
   race: human
-  faith: faith_04
-  government: monarchy
+  faith: faith_14
+  government: theocracy
 - tag: B4F
   name: {en: Thorabor, ru: Торабор}
   location: zhongkar
@@ -2229,85 +2229,85 @@
   name: {en: Yikikatak, ru: Йикикатак}
   location: kalingapattanam
   race: goblin
-  faith: faith_22
+  faith: faith_04
   government: monarchy
 - tag: B4I
   name: {en: Lanafeld, ru: Ланафельд}
   location: jyotipur
   race: human
-  faith: faith_04
+  faith: faith_14
   government: monarchy
 - tag: B4J
   name: {en: Gargagash, ru: Гаргагаш}
   location: sindkedh
   race: orc
-  faith: faith_22
+  faith: faith_04
   government: monarchy
 - tag: B4K
   name: {en: Nabatak, ru: Набатак}
   location: bastar
   race: goblin
-  faith: faith_22
+  faith: faith_04
   government: monarchy
 - tag: B4L
   name: {en: Oskorenmark, ru: Оскоренмарк}
   location: chhatarpur
   race: human
-  faith: faith_04
+  faith: faith_14
   government: monarchy
 - tag: B4M
   name: {en: Ragaduzgar, ru: Рагадузгар}
   location: bundi
   race: orc
-  faith: faith_22
+  faith: faith_03
   government: monarchy
 - tag: B4N
   name: {en: Trokisket, ru: Трокискет}
   location: makrana
   race: kobold
-  faith: faith_04
+  faith: faith_03
   government: monarchy
 - tag: B4O
   name: {en: Vikopik, ru: Викопик}
   location: modasa
   race: goblin
-  faith: faith_22
+  faith: faith_14
   government: monarchy
 - tag: B4P
   name: {en: Uguzgar, ru: Угузгар}
   location: sehwan
   race: orc
-  faith: faith_22
+  faith: faith_05
   government: monarchy
 - tag: B4Q
   name: {en: Fizzabog, ru: Физзабог}
   location: motupalli
   race: goblin
-  faith: faith_22
-  government: republic
+  faith: faith_04
+  government: monarchy
 - tag: B4R
   name: {en: Alandor, ru: Аландор}
   location: amrabad
   race: elf
-  faith: faith_22
-  government: monarchy
+  faith: faith_04
+  government: republic
 - tag: B4S
   name: {en: Ailelond, ru: Айлелонд}
   location: athani
   race: elf
-  faith: faith_22
+  faith: faith_04
   government: monarchy
 - tag: B4T
   name: {en: Tikizak, ru: Тикизак}
   location: chaisri
   race: goblin
-  faith: faith_22
+  faith: faith_04
   government: monarchy
 - tag: B4U
   name: {en: Skaldimenstol, ru: Скальдименстол}
   location: ngape
   race: dwarf
-  faith: faith_06
+  faith: faith_23
   government: monarchy
 - tag: B4V
   name: {en: Lorandor, ru: Лорандор}
@@ -2325,121 +2325,121 @@
   name: {en: Snagopik, ru: Снагопик}
   location: sdok_kok_thom
   race: goblin
-  faith: faith_22
+  faith: faith_23
   government: monarchy
 - tag: B4Y
   name: {en: Skrikopik, ru: Скрикопик}
   location: wiang_fang
   race: goblin
-  faith: faith_07
+  faith: faith_04
   government: monarchy
 - tag: B4Z
   name: {en: Vandakhal, ru: Вандахал}
   location: muang_sing
   race: dwarf
-  faith: faith_06
+  faith: faith_23
   government: monarchy
 - tag: B5A
   name: {en: Zikigiknob, ru: Зикигикноб}
   location: muang_thaeng
   race: goblin
-  faith: faith_07
+  faith: faith_04
   government: monarchy
 - tag: B5B
   name: {en: Migikakrat, ru: Мигикакрат}
   location: hoan_chau
   race: goblin
-  faith: faith_07
+  faith: faith_04
   government: monarchy
 - tag: B5C
   name: {en: Alunda, ru: Алунда}
   location: loc_chau
   race: human
   faith: faith_23
-  government: theocracy
+  government: monarchy
 - tag: B5D
   name: {en: Bereraford, ru: Берерафорд}
   location: tuyen_hoa
   race: human
-  faith: faith_06
+  faith: faith_23
   government: monarchy
 - tag: B5E
   name: {en: Durnazan, ru: Дурназан}
   location: namhkan
   race: dwarf
-  faith: faith_06
-  government: monarchy
+  faith: faith_23
+  government: theocracy
 - tag: B5F
   name: {en: Pikaguzhole, ru: Пикагужоле}
   location: taunggyi
   race: goblin
-  faith: faith_07
+  faith: faith_04
   government: monarchy
 - tag: B5G
   name: {en: Tikakrat, ru: Тикакрат}
   location: nagara_borneo
   race: goblin
-  faith: faith_22
+  faith: faith_23
   government: monarchy
 - tag: B5H
   name: {en: Dellidell, ru: Деллиделл}
   location: sangata
   race: fairy
-  faith: faith_22
+  faith: faith_07
   government: monarchy
 - tag: B5I
   name: {en: Rundagrund, ru: Рундагрунд}
   location: baleh
   race: dwarf
-  faith: faith_19
+  faith: faith_07
   government: monarchy
 - tag: B5J
   name: {en: Pikizibuk, ru: Пикизибук}
   location: tojo
   race: goblin
-  faith: faith_07
+  faith: faith_22
   government: monarchy
 - tag: B5K
   name: {en: Vinnaluna, ru: Винналуна}
   location: kalumpang
   race: fairy
-  faith: faith_23
+  faith: faith_07
   government: monarchy
 - tag: B5L
   name: {en: Bororaldur, ru: Бороральдур}
   location: pakembangan
   race: dwarf
-  faith: faith_19
+  faith: faith_07
   government: monarchy
 - tag: B5M
   name: {en: Gimodamdol, ru: Гимодамдол}
   location: cibal
   race: dwarf
-  faith: faith_19
+  faith: faith_23
   government: monarchy
 - tag: B5N
   name: {en: Bizzukatak, ru: Биззукатак}
   location: binangonan
   race: goblin
-  faith: faith_07
-  government: republic
+  faith: faith_22
+  government: monarchy
 - tag: B5O
   name: {en: Toredodrum, ru: Торедодрум}
   location: botolan
   race: dwarf
-  faith: faith_19
+  faith: faith_22
   government: monarchy
 - tag: B5P
   name: {en: Hardodamdol, ru: Хардодамдол}
   location: cateel
   race: dwarf
-  faith: faith_19
+  faith: faith_07
   government: monarchy
 - tag: B5Q
   name: {en: Tikidrop, ru: Тикидроп}
   location: sarangani
   race: goblin
-  faith: faith_07
+  faith: faith_22
   government: monarchy
 - tag: B5R
   name: {en: Pikigidrop, ru: Пикигидроп}
@@ -2451,68 +2451,68 @@
   name: {en: Snaguzhole, ru: Снагужоле}
   location: bingin
   race: goblin
-  faith: faith_22
+  faith: faith_23
   government: monarchy
 - tag: B5T
   name: {en: Fanneflor, ru: Фаннефлор}
   location: ganda
   race: fairy
-  faith: faith_16
-  government: monarchy
+  faith: faith_13
+  government: steppe_horde
 - tag: B5U
   name: {en: Dribakrat, ru: Дрибакрат}
   location: ambaca
   race: goblin
   faith: faith_13
-  government: steppe_horde
+  government: monarchy
 - tag: B5V
   name: {en: Norington, ru: Норингтон}
   location: moyenga
   race: human
   faith: faith_20
-  government: monarchy
+  government: steppe_horde
 - tag: B5W
   name: {en: Kragagash, ru: Крагагаш}
   location: jagga_kalemba
   race: orc
   faith: faith_20
-  government: steppe_horde
+  government: monarchy
 - tag: B5X
   name: {en: Zikatak, ru: Зикатак}
   location: north_letota
   race: goblin
   faith: faith_13
-  government: steppe_horde
+  government: monarchy
 - tag: B5Y
   name: {en: Ileril, ru: Илерил}
   location: kisenga
   race: elf
-  faith: faith_11
+  faith: faith_13
   government: monarchy
 - tag: B5Z
   name: {en: Blikakatak, ru: Бликакатак}
   location: north_pumpu
   race: goblin
   faith: faith_13
-  government: monarchy
+  government: steppe_horde
 - tag: B6A
   name: {en: Lissamir, ru: Лиссамир}
   location: mukurru_bunkela
   race: fairy
-  faith: faith_14
-  government: monarchy
+  faith: faith_13
+  government: steppe_horde
 - tag: B6B
   name: {en: Saeladorien, ru: Саэладориен}
   location: komango
   race: elf
-  faith: faith_01
-  government: monarchy
+  faith: faith_13
+  government: steppe_horde
 - tag: B6C
   name: {en: Tilvimaluna, ru: Тильвималуна}
   location: pambala
   race: fairy
-  faith: faith_16
-  government: republic
+  faith: faith_13
+  government: monarchy
 - tag: B6D
   name: {en: Brillelolumi, ru: Бриллелолуми}
   location: tumba
@@ -2530,13 +2530,13 @@
   location: debarwa
   race: orc
   faith: faith_13
-  government: monarchy
+  government: steppe_horde
 - tag: B6G
   name: {en: Urzurda, ru: Урзурда}
   location: al_matamma
   race: orc
   faith: faith_13
-  government: steppe_horde
+  government: monarchy
 - tag: B6H
   name: {en: Rokhabad, ru: Рохабад}
   location: kadugli
@@ -2553,20 +2553,20 @@
   name: {en: Drakadak, ru: Дракадак}
   location: maduna
   race: kobold
-  faith: faith_13
-  government: steppe_horde
+  faith: faith_19
+  government: monarchy
 - tag: B6K
   name: {en: Kragukart, ru: Крагукарт}
   location: baidoa
   race: orc
   faith: faith_13
-  government: steppe_horde
+  government: monarchy
 - tag: B6L
   name: {en: Mekkadak, ru: Меккадак}
   location: maasai
   race: kobold
   faith: faith_13
-  government: monarchy
+  government: steppe_horde
 - tag: B6M
   name: {en: Lurgordum, ru: Лургордум}
   location: datooga
@@ -2578,55 +2578,55 @@
   location: ngiyepakuno
   race: orc
   faith: faith_13
-  government: monarchy
+  government: steppe_horde
 - tag: B6O
   name: {en: Nilamar, ru: Ниламар}
   location: akilonda
   race: elf
-  faith: faith_14
+  faith: faith_11
   government: monarchy
 - tag: B6P
   name: {en: Bizzuzhole, ru: Биззужоле}
   location: kabuta
   race: goblin
   faith: faith_13
-  government: steppe_horde
+  government: monarchy
 - tag: B6Q
   name: {en: Sandorenholm, ru: Сандоренхольм}
   location: west_lomwe
   race: human
-  faith: faith_11
+  faith: faith_13
   government: monarchy
 - tag: B6R
   name: {en: Skrikuzhole, ru: Скрикужоле}
   location: west_hehe
   race: goblin
   faith: faith_13
-  government: monarchy
+  government: steppe_horde
 - tag: B6S
   name: {en: Fizzuzhole, ru: Физзужоле}
   location: tinnis
   race: goblin
-  faith: faith_08
+  faith: faith_17
   government: monarchy
 - tag: B6T
   name: {en: Fizzabibuk, ru: Физзабибук}
   location: akhmim
   race: goblin
-  faith: faith_13
+  faith: faith_17
   government: steppe_horde
 - tag: B6U
   name: {en: Kelafeld, ru: Келафельд}
   location: barca
   race: human
-  faith: faith_04
+  faith: faith_23
   government: monarchy
 - tag: B6V
   name: {en: Dhurughal, ru: Дуругал}
   location: boumalne_dades
   race: orc
   faith: faith_20
-  government: steppe_horde
+  government: monarchy
 - tag: B6W
   name: {en: Trokisadak, ru: Трокисадак}
   location: ameskour
@@ -2649,7 +2649,7 @@
   name: {en: Chikizibuk, ru: Чикизибук}
   location: kuku
   race: goblin
-  faith: faith_16
+  faith: faith_15
   government: monarchy
 - tag: B7A
   name: {en: Edestow, ru: Эдестов}
@@ -2704,7 +2704,7 @@
   location: gui
   race: orc
   faith: faith_20
-  government: monarchy
+  government: steppe_horde
 - tag: B7J
   name: {en: Sekkotep, ru: Секкотеп}
   location: aakhoe
@@ -2715,7 +2715,7 @@
   name: {en: Caelanenor, ru: Каэланенор}
   location: chisvingo
   race: elf
-  faith: faith_14
+  faith: faith_13
   government: monarchy
 - tag: B7L
   name: {en: Brillaglen, ru: Бриллаглен}
@@ -2733,7 +2733,7 @@
   name: {en: Aeleril, ru: Аэлерил}
   location: zuba
   race: elf
-  faith: faith_11
+  faith: faith_16
   government: monarchy
 - tag: B7O
   name: {en: Ilalorien, ru: Илалориен}
@@ -2746,13 +2746,13 @@
   location: ikorundu
   race: goblin
   faith: faith_16
-  government: republic
+  government: monarchy
 - tag: B7Q
   name: {en: Jabidrop, ru: Джабидроп}
   location: irawo
   race: goblin
-  faith: faith_16
-  government: monarchy
+  faith: faith_13
+  government: steppe_horde
 - tag: B7R
   name: {en: Fizzikizak, ru: Физзикизак}
   location: oshogbo
@@ -2770,13 +2770,13 @@
   location: marandet
   race: kobold
   faith: faith_13
-  government: steppe_horde
+  government: monarchy
 - tag: B7U
   name: {en: Gargurughal, ru: Гаргуругал}
   location: bura
   race: orc
   faith: faith_13
-  government: monarchy
+  government: steppe_horde
 - tag: B7V
   name: {en: Draghukart, ru: Драгукарт}
   location: mourdiah
@@ -2800,7 +2800,7 @@
   location: kirikongo
   race: orc
   faith: faith_13
-  government: monarchy
+  government: steppe_horde
 - tag: B7Z
   name: {en: Ghorogorgai, ru: Горогоргай}
   location: tanda
@@ -2866,61 +2866,61 @@
   location: manitowik
   race: human
   faith: faith_18
-  government: theocracy
+  government: monarchy
 - tag: B8K
   name: {en: Siladaduin, ru: Силададуин}
   location: wabaseemong
   race: elf
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: B8L
   name: {en: Caelalion, ru: Каэлалион}
   location: mistutikumak
   race: elf
-  faith: faith_03
+  faith: faith_11
   government: monarchy
 - tag: B8M
   name: {en: Moggoddi, ru: Моггодди}
   location: nueltin
   race: troll
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: B8N
   name: {en: Oskamolm, ru: Оскамольм}
   location: pagashi
   race: troll
-  faith: faith_18
+  faith: faith_21
   government: monarchy
 - tag: B8O
   name: {en: Trondodufen, ru: Трондодуфен}
   location: moosonee
   race: troll
   faith: faith_18
-  government: monarchy
+  government: theocracy
 - tag: B8P
   name: {en: Hardamazan, ru: Хардамазан}
   location: bayaquitiri
   race: dwarf
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: B8Q
   name: {en: Jabikizak, ru: Джабикизак}
   location: boya
   race: goblin
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: B8R
   name: {en: Gimazan, ru: Гимазан}
   location: yaquimo
   race: dwarf
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: B8S
   name: {en: Barestow, ru: Барестов}
   location: woonsocket
   race: human
   faith: faith_18
-  government: theocracy
+  government: monarchy
 - tag: B8T
   name: {en: Lanabaport, ru: Ланабапорт}
   location: kennebec
@@ -2932,13 +2932,13 @@
   location: pemetic
   race: human
   faith: faith_18
-  government: monarchy
+  government: theocracy
 - tag: B8V
   name: {en: Garaburg, ru: Гарабург}
   location: saratoga
   race: human
   faith: faith_18
-  government: theocracy
+  government: monarchy
 - tag: B8W
   name: {en: Ilelond, ru: Илелонд}
   location: wawassan
@@ -2962,7 +2962,7 @@
   location: kiokee
   race: elf
   faith: faith_18
-  government: monarchy
+  government: theocracy
 - tag: B9A
   name: {en: Oskanington, ru: Осканингтон}
   location: pelisipi
@@ -2986,7 +2986,7 @@
   location: tiatiki
   race: human
   faith: faith_18
-  government: theocracy
+  government: monarchy
 - tag: B9E
   name: {en: Tarington, ru: Тарингтон}
   location: sheboygan
@@ -3004,7 +3004,7 @@
   location: ciwat
   race: human
   faith: faith_11
-  government: theocracy
+  government: monarchy
 - tag: B9H
   name: {en: Jabakrat, ru: Джабакрат}
   location: utiangue
@@ -3027,25 +3027,25 @@
   name: {en: Urzoburda, ru: Урзобурда}
   location: mistaiyohe
   race: orc
-  faith: faith_03
-  government: monarchy
+  faith: faith_21
+  government: republic
 - tag: B9L
   name: {en: Gromadukh, ru: Громадух}
   location: iyawakagapi
   race: orc
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: B9M
   name: {en: Nazgurabad, ru: Назгурабад}
   location: huupalikooche
   race: orc
   faith: faith_01
-  government: monarchy
+  government: theocracy
 - tag: B9N
   name: {en: Kobakuxal, ru: Кобакуксал}
   location: kanpeska
   race: kobold
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: B9O
   name: {en: Urzagorgai, ru: Урзагоргай}
@@ -3063,8 +3063,8 @@
   name: {en: Ghorumog, ru: Горумог}
   location: minnewaukan
   race: orc
-  faith: faith_11
-  government: theocracy
+  faith: faith_21
+  government: monarchy
 - tag: B9R
   name: {en: Bakirirak, ru: Бакирирак}
   location: tecozautla
@@ -3082,13 +3082,13 @@
   location: tecamachalco
   race: human
   faith: faith_11
-  government: monarchy
+  government: theocracy
 - tag: B9U
   name: {en: Khundadogar, ru: Хундадогар}
   location: cuitzeo
   race: ogre
   faith: faith_11
-  government: theocracy
+  government: monarchy
 - tag: B9V
   name: {en: Mirarabrun, ru: Мирарабрун}
   location: tinguindin
@@ -3100,7 +3100,7 @@
   location: tlacalahuastla
   race: kobold
   faith: faith_11
-  government: theocracy
+  government: monarchy
 - tag: B9X
   name: {en: Faelelond, ru: Фаэлелонд}
   location: cutzalan
@@ -3111,44 +3111,44 @@
   name: {en: Galdakhal, ru: Гальдахал}
   location: ocotepec
   race: dwarf
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: B9Z
   name: {en: Jakokotep, ru: Джакокотеп}
   location: natages
   race: kobold
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C0A
   name: {en: Kixisket, ru: Киксискет}
   location: huhuhla
   race: kobold
-  faith: faith_03
-  government: monarchy
+  faith: faith_21
+  government: republic
 - tag: C0B
   name: {en: Gimakhal, ru: Гимахал}
   location: chinipas
   race: dwarf
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C0C
   name: {en: Hardenhall, ru: Харденхалл}
   location: papasquiaro
   race: dwarf
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C0D
   name: {en: Rikkurakir, ru: Риккуракир}
   location: tehua
   race: kobold
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C0E
   name: {en: Brakhumog, ru: Брахумог}
   location: cabias
   race: orc
   faith: faith_11
-  government: monarchy
+  government: theocracy
 - tag: C0F
   name: {en: Saeladathil, ru: Саэладатил}
   location: aays
@@ -3165,19 +3165,19 @@
   name: {en: Kobikesh, ru: Кобикеш}
   location: tsiya
   race: kobold
-  faith: faith_03
-  government: republic
+  faith: faith_21
+  government: monarchy
 - tag: C0I
   name: {en: Drakotep, ru: Дракотеп}
   location: nadah_dogalnine
   race: kobold
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C0J
   name: {en: Kazenhall, ru: Казенхалл}
   location: tepecan
   race: dwarf
-  faith: faith_03
+  faith: faith_11
   government: monarchy
 - tag: C0K
   name: {en: Vargarnik, ru: Варгарник}
@@ -3190,7 +3190,7 @@
   location: kaghasuq
   race: troll
   faith: faith_01
-  government: monarchy
+  government: theocracy
 - tag: C0M
   name: {en: Radisoveni, ru: Радисовени}
   location: sakitawahk
@@ -3202,19 +3202,19 @@
   location: mutsun
   race: human
   faith: faith_01
-  government: theocracy
+  government: monarchy
 - tag: C0O
   name: {en: Fundararvik, ru: Фундарарвик}
   location: nisenan
   race: dwarf
   faith: faith_01
-  government: monarchy
+  government: theocracy
 - tag: C0P
   name: {en: Volkalesk, ru: Волькалеск}
   location: sinkyone
   race: werebeast
   faith: faith_01
-  government: theocracy
+  government: monarchy
 - tag: C0Q
   name: {en: Tibamort, ru: Тибаморт}
   location: ewksikni
@@ -3225,25 +3225,25 @@
   name: {en: Jakasikesh, ru: Джакасикеш}
   location: tumpisa
   race: kobold
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C0S
   name: {en: Mekkotep, ru: Меккотеп}
   location: wadadokado
   race: kobold
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C0T
   name: {en: Skalderag, ru: Скальдераг}
   location: seneca
   race: dwarf
   faith: faith_01
-  government: monarchy
+  government: theocracy
 - tag: C0U
   name: {en: Krakakhet, ru: Кракахет}
   location: hazelton
   race: kobold
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C0V
   name: {en: Kazodrum, ru: Казодрум}
@@ -3256,25 +3256,25 @@
   location: elkhorn
   race: werebeast
   faith: faith_01
-  government: theocracy
+  government: monarchy
 - tag: C0X
   name: {en: Drummandum, ru: Друммандум}
   location: moanunts
   race: ogre
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C0Y
   name: {en: Zugagagash, ru: Зугагагаш}
   location: routt
   race: orc
   faith: faith_11
-  government: theocracy
+  government: monarchy
 - tag: C0Z
   name: {en: Arvinamark, ru: Арвинамарк}
   location: umpqua
   race: werebeast
   faith: faith_01
-  government: monarchy
+  government: theocracy
 - tag: C1A
   name: {en: Sandova, ru: Сандова}
   location: stlpulmsh
@@ -3292,7 +3292,7 @@
   location: duwamish
   race: human
   faith: faith_01
-  government: monarchy
+  government: theocracy
 - tag: C1D
   name: {en: Tommambara, ru: Томмамбара}
   location: squamish
@@ -3309,86 +3309,86 @@
   name: {en: Gimenstol, ru: Гименстол}
   location: coyaima
   race: dwarf
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C1G
   name: {en: Galdamdol, ru: Гальдамдол}
   location: cocorna
   race: dwarf
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C1H
   name: {en: Baldodrum, ru: Бальдодрум}
   location: caly
   race: dwarf
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C1I
   name: {en: Naelalion, ru: Наэлалион}
   location: haliti
   race: elf
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C1J
   name: {en: Sillamir, ru: Силламир}
   location: arraias
   race: fairy
-  faith: faith_21
+  faith: faith_16
   government: monarchy
 - tag: C1K
   name: {en: Valenamar, ru: Валенамар}
   location: guajara
   race: elf
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C1L
   name: {en: Maelamar, ru: Маэламар}
   location: cataguases
   race: elf
-  faith: faith_16
-  government: republic
+  faith: faith_19
+  government: monarchy
 - tag: C1M
   name: {en: Yarvavolk, ru: Ярвавольк}
   location: cananeia
   race: werebeast
   faith: faith_16
-  government: monarchy
+  government: republic
 - tag: C1N
   name: {en: Beroraford, ru: Берорафорд}
   location: jose_calcado
   race: human
   faith: faith_16
-  government: republic
+  government: monarchy
 - tag: C1O
   name: {en: Alington, ru: Алингтон}
   location: serro
   race: human
-  faith: faith_21
+  faith: faith_16
   government: monarchy
 - tag: C1P
   name: {en: Lanenenmark, ru: Ланененмарк}
   location: nova_friburgo
   race: human
-  faith: faith_21
+  faith: faith_16
   government: monarchy
 - tag: C1Q
   name: {en: Naelorien, ru: Наэлориен}
   location: santa_barbara
   race: elf
   faith: faith_16
-  government: monarchy
+  government: republic
 - tag: C1R
   name: {en: Elaninost, ru: Эланиност}
   location: lorena
   race: elf
   faith: faith_16
-  government: republic
+  government: monarchy
 - tag: C1S
   name: {en: Trillaval, ru: Триллавал}
   location: paraibuna
   race: fairy
   faith: faith_16
-  government: monarchy
+  government: republic
 - tag: C1T
   name: {en: Vilanastad, ru: Виланастад}
   location: sao_jose_pinhais
@@ -3400,109 +3400,109 @@
   location: iguazu
   race: fairy
   faith: faith_16
-  government: republic
+  government: monarchy
 - tag: C1V
   name: {en: Kobarotep, ru: Кобаротеп}
   location: quito
   race: kobold
-  faith: faith_03
+  faith: faith_21
   government: monarchy
 - tag: C1W
   name: {en: Kakhadak, ru: Кахадак}
   location: pukiupukio
   race: kobold
-  faith: faith_21
-  government: monarchy
+  faith: faith_19
+  government: republic
 - tag: C1X
   name: {en: Zekkarax, ru: Зеккаракс}
   location: quilca
   race: kobold
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C1Y
   name: {en: Kobekarn, ru: Кобекарн}
   location: cobija
   race: kobold
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C1Z
   name: {en: Thrundorabor, ru: Трундорабор}
   location: samaipata
   race: dwarf
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C2A
   name: {en: Gormadoon, ru: Гормадун}
   location: waricoto
   race: ogre
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C2B
   name: {en: Gambanagorn, ru: Гамбанагорн}
   location: wari_peru
   race: ogre
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C2C
   name: {en: Hardamakhal, ru: Хардамахал}
   location: challwanqa
   race: dwarf
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C2D
   name: {en: Dvarabor, ru: Дварабор}
   location: pampa
   race: dwarf
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C2E
   name: {en: Ralaburg, ru: Ралабург}
   location: iskanwaya
   race: human
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C2F
   name: {en: Lurguzgar, ru: Лургузгар}
   location: matarjawira
   race: orc
-  faith: faith_21
-  government: republic
+  faith: faith_19
+  government: monarchy
 - tag: C2G
   name: {en: Mammakarm, ru: Маммакарм}
   location: chumbivilcas
   race: ogre
-  faith: faith_21
-  government: monarchy
+  faith: faith_19
+  government: republic
 - tag: C2H
   name: {en: Baramenholm, ru: Бараменхольм}
   location: ullantaytampu
   race: human
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C2I
   name: {en: Vharadagorn, ru: Варадагорн}
   location: huallumarca
   race: ogre
-  faith: faith_21
+  faith: faith_19
   government: monarchy
 - tag: C2J
   name: {en: Marlebarrow, ru: Марлебарров}
   location: chipion
   race: halfling
-  faith: faith_16
+  faith: faith_19
   government: monarchy
 - tag: C2K
   name: {en: Caelamar, ru: Каэламар}
   location: nakaigetergehe
   race: elf
-  faith: faith_16
+  faith: faith_19
   government: monarchy
 - tag: C2L
   name: {en: Lykenwald, ru: Ликенвальд}
   location: palmeira
   race: werebeast
   faith: faith_16
-  government: republic
+  government: monarchy
 - tag: C2M
   name: {en: Nilandor, ru: Ниландор}
   location: kaleap
@@ -3513,8 +3513,8 @@
   name: {en: Vrikadak, ru: Врикадак}
   location: bunuba
   race: kobold
-  faith: faith_19
-  government: monarchy
+  faith: faith_23
+  government: theocracy
 - tag: C2O
   name: {en: Alalenor, ru: Алаленор}
   location: lamalama
@@ -3525,7 +3525,7 @@
   name: {en: Nakkikekhat, ru: Наккикехат}
   location: margany
   race: kobold
-  faith: faith_19
+  faith: faith_07
   government: monarchy
 - tag: C2Q
   name: {en: Tarabafeld, ru: Тарабафельд}
@@ -3537,19 +3537,19 @@
   name: {en: Saelenor, ru: Саэленор}
   location: dja_dja_wurrung
   race: elf
-  faith: faith_22
+  faith: faith_23
   government: monarchy
 - tag: C2S
   name: {en: Tirinost, ru: Тириност}
   location: gadubanud
   race: elf
-  faith: faith_22
+  faith: faith_07
   government: republic
 - tag: C2T
   name: {en: Vaeliath, ru: Ваэлиат}
   location: pyemmairrener
   race: elf
-  faith: faith_22
+  faith: faith_23
   government: monarchy
 - tag: C2U
   name: {en: Eiladarion, ru: Эйладарион}
@@ -3585,17 +3585,17 @@
   name: {en: Lororien, ru: Лорориен}
   location: agob
   race: elf
-  faith: faith_23
+  faith: faith_22
   government: monarchy
 - tag: C3A
   name: {en: Snikigrot, ru: Сникигрот}
   location: baruga
   race: goblin
-  faith: faith_07
+  faith: faith_22
   government: monarchy
 - tag: C3B
   name: {en: Migobuzhole, ru: Мигобужоле}
   location: kanum
   race: goblin
-  faith: faith_07
+  faith: faith_22
   government: monarchy

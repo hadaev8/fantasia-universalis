@@ -9,6 +9,7 @@ from functools import cache
 import content
 import mapdata
 import names
+import raw_goods
 from paths import GAME_DIR
 from rng import Rng
 
@@ -126,9 +127,10 @@ def place_races(rng):
     return sorted(taken, key=lambda t: order[t[0]])
 
 
-def spread_faiths(rng, faiths, spots):
+def spread_faiths(rng, faiths, spots, goods):
     """{location: faith}. Each faith starts in a place that suits it and grows from there."""
-    land, races, styles = places(), content.load("races")["races"], content.load("lifestyles")["lifestyles"]
+    land = {loc: places()[loc] | {"goods": goods[loc]} for loc, _ in spots}
+    races, styles = content.load("races")["races"], content.load("lifestyles")["lifestyles"]
     out = {loc: BLOOD_COVENANT for loc, race in spots if races[race].get("outcast")}
     left = {loc: race for loc, race in spots if loc not in out}
 
@@ -192,7 +194,7 @@ def make_countries(world):
     seed = world["seed"]
     faiths = [f for f in world["faiths"] if f["kind"] == "active"]
     spots = place_races(Rng(seed, "spawn points"))
-    faith_of = spread_faiths(Rng(seed, "spawn faiths"), faiths, spots)
+    faith_of = spread_faiths(Rng(seed, "spawn faiths"), faiths, spots, raw_goods.of_world(seed))
     government = choose_governments(Rng(seed, "spawn governments"), spots, faith_of, faiths)
     name_rng, generators = Rng(seed, "country names"), content.load("names")["races"]
     taken, out = set(), []

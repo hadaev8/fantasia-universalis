@@ -5,9 +5,11 @@
 import argparse
 import math
 from collections import Counter, defaultdict
+from functools import cache
 from heapq import nsmallest
 
 import content
+import mapdata
 from rng import Rng
 
 FIELDS = ("topography", "vegetation", "climate")
@@ -236,12 +238,18 @@ def _add_anomalies(seed, land, weights, out, surplus, data):
     return marked
 
 
-def assign(seed, land, *, include_new=False):
+def assign(seed, land, *, include_new=False, anomalies=True):
     """Return just the goods, including any anomalies, without changing the input."""
-    return assign_with_anomalies(seed, land, include_new=include_new)[0]
+    return assign_with_anomalies(seed, land, include_new=include_new, anomalies=anomalies)[0]
 
 
-def assign_with_anomalies(seed, land, *, include_new=False):
+@cache
+def of_world(seed):
+    """{location: good} as the mod builds it. Mammoths and anomalies need script of their own first (PLAN 3a.3)."""
+    return assign(seed, mapdata.locations(), anomalies=False)
+
+
+def assign_with_anomalies(seed, land, *, include_new=False, anomalies=True):
     """Return ({location: good}, {exceptional location: anomaly id}).
 
     Set include_new only when the mod defines the optional goods in the YAML.
@@ -260,8 +268,8 @@ def assign_with_anomalies(seed, land, *, include_new=False):
     out = _place(rng, counts, weights)
     _mix(rng, land, weights, out, data["neighbour_bonus"])
     surplus = _feed_regions(rng, land, weights, out, set(data["food"]))
-    anomalies = _add_anomalies(seed, land, weights, out, surplus, data)
-    return {k: out[k] for k in weights}, anomalies
+    marked = _add_anomalies(seed, land, weights, out, surplus, data) if anomalies else {}
+    return {k: out[k] for k in weights}, marked
 
 
 def report(land, made, *, all_goods=False):
@@ -292,7 +300,6 @@ def report(land, made, *, all_goods=False):
 
 
 if __name__ == "__main__":
-    import mapdata
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--all", action="store_true", help="compare every good in each group")

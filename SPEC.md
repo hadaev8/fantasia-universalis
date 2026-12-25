@@ -419,6 +419,8 @@ seed + data/*.yaml
 - Four countries of five are monarchies. The rest have the other government that suits the lifestyle of their faith, a republic, a theocracy or a horde; some lifestyles take one more readily than others (`data/lifestyles.yaml`) **[P]**.
 - Vampires always follow the Blood Covenant and rule over people of a neighbouring race. Necromancers do not exist in year 1; the first ones appear during the run.
 
+**Raw goods.** Every world has its own **[D]**. `tools/raw_goods.py` gives each location one good from the seed before the countries are placed, because miners and traders look for certain goods. Terrain, vegetation, climate and coast make a good more or less likely, but seldom forbid it: gold is more common in mountains, wool on grassy plains. The number of locations per good stays as in vanilla **[P]**. The weights are in `data/raw_goods.yaml`.
+
 ### 9.2. Simulation rules
 
 | Rule | Description |

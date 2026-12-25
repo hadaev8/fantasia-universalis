@@ -3,6 +3,8 @@ import re
 import pytest
 
 import errorlog
+import mapdata
+import raw_goods
 import removal
 import simworld
 import vanilla
@@ -49,6 +51,16 @@ def test_wild_people_are_ours(files):
     text = files["in_game/map_data/location_templates.txt"]
     for kind in ["religion", "culture"]:
         assert all(k.startswith("fu_") for k in re.findall(rf"\b{kind} = (\w+)", text))
+
+
+def test_raw_goods_are_those_of_the_world(files):
+    text = files["in_game/map_data/location_templates.txt"]
+    built = dict(re.findall(r"^(\w+)\s*=\s*\{[^}\n]*\braw_material = (\w+)", text, re.M))
+    goods, land = raw_goods.of_world(1), mapdata.locations()
+    assert {k: built[k] for k in land} == goods
+    assert sum(g != land[k]["goods"] for k, g in goods.items()) > len(land) / 2
+    assert "mammoths" not in built.values()
+    assert not any(g == "rice" and land[k]["climate"] in ("arctic", "subpolar") for k, g in goods.items())
 
 
 def test_game_rules(files):

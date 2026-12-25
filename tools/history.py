@@ -5,6 +5,7 @@ from collections import Counter
 import accept
 import content
 import eventlog
+import mapdata
 import simscript
 from paths import RESULTS
 from worldread import World
@@ -31,6 +32,14 @@ def ends(name):
 
 def millions(world):
     return sum(p.get("size", 0) for p in world.pops.values()) / 1000
+
+
+def people_by_region(world):
+    """{region: thousands in owned locations}"""
+    land, out = mapdata.locations(), Counter()
+    for loc in (loc for locs in world.owned().values() for loc in locs):
+        out[land[world.keys[int(loc) - 1]]["region"]] += sum(p.get("size", 0) for p in world.location_pops(loc))
+    return out
 
 
 def check_events(name, types):

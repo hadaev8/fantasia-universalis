@@ -14,6 +14,7 @@ class World:
         self.date = str(s["metadata"]["date"])
         self.pops = _db(s["population"])
         self.locations = {k: v for k, v in s["locations"]["locations"].items() if isinstance(v, dict)}
+        self.keys = s["metadata"]["compatibility"]["locations"]     # location 1 is the first of them
         countries = s["countries"]
         self.tags = countries["tags"]
         self.by_tag = {v: k for k, v in self.tags.items()}
@@ -23,6 +24,10 @@ class World:
 
     def location_pops(self, loc_id):
         return [self.pops[i] for i in self.locations[loc_id].get("population", {}).get("pops") or [] if i in self.pops]
+
+    def goods(self):
+        """{location key: its raw good}"""
+        return {self.keys[int(i) - 1]: loc["raw_material"] for i, loc in self.locations.items() if "raw_material" in loc}
 
     def owned(self):
         out = defaultdict(list)
