@@ -17,7 +17,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - Only one copy of the game can run at a time. The time limit is 6 hours by default; raise it with `--limit`.
 - The first run of the real world: 10 years in 113 seconds, loading included, with 3,300 messages in `game.log`, nearly all from loading. `python tools/validate.py run --until 11` checks the run named `ten_years`; another one with `--name`.
 - Loading takes 45–170 seconds. To compare speed, leave out year 1: it contains one-off work.
-- `-handsoff_save_at_dates` accepts years, and full dates only with leading zeros: `1337.04.02` works, `1.2.1` gave no save. Several are separated by `|`. A save by year needs at least 13 months. A run without a save does not prove that time moved.
+- `-handsoff_save_at_dates` accepts years, and full dates only with leading zeros: `1337.04.02` works, `1.2.1` gave no save. Several are separated by `|`; with a comma the run ends normally but writes no save at all. A save by year needs at least 13 months. A run without a save does not prove that time moved.
 - `-userdir` points to `.run/userdir`, so the author's settings, playsets and saves are not touched. The game rewrites `playsets.json` there and adds the DLC itself.
 - With `-nographics` the game creates no interface, so nothing in `.gui` files runs.
 - The game's own timer, `logs/gametimer_*.tsv`, gives seconds per day; month and year rows are totals. It is not written when a run continues from a save.
@@ -25,7 +25,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - A crash while loading leaves the reason near the end of `game.log` and `debug.log`; `crashes/*/exception.txt` has no function names. Compare the build with the last good one.
 - Do not build `fu_sim` while the game is loading it. `validate.py build`, `validate.py setup` and `removal.py` build it too. If `removal.py` is killed, the build may be left with only some categories removed: build it again.
 - Logs are written in blocks, so the last lines appear with a delay.
-- Useful options not used yet: `-profile_ticktasks` (which tasks take the time), `-bookmark_debug_save` (the starting world as text), `-validate_gs`.
+- Useful options not used yet: `-profile_ticktasks` (which tasks take the time), `-validate_gs`.
 
 ## Memory
 
@@ -168,6 +168,12 @@ python tools/export.py compare --seed 1                 the first day in the gam
 - In `character_db` parents come before children, otherwise the game crashes, and `tag` comes last.
 - `literacy` in `define_pop` is ignored: everyone starts with the most that the place allows (the sum is 23% off).
 - The game gives every country some gold at the start. `set_gold` in `on_game_start` runs after that and restores the treasury.
+- `-bookmark_debug_save` wrote no file in a hands-off run. A save of the second day (`1337.04.02`) shows the starting world instead.
+- A `truce` in `16_wars.txt` does not appear under that word in a save. Both countries get `last_war = <start date>` in their relations, and the define `TRUCE_YEARS` (5) should do the rest. All 6 pairs had it, and the two sides had not fought again after 21 months.
+- `compare` does not look at buildings, institutions, markets, rivals and currencies other than gold. Checked once by hand: markets and rivals are complete; of the other currencies only `political_influence` differs by more than 1, in 7 countries. For buildings and institutions see KNOWN_ISSUES.
+- Countries born in a civil war have no `SPAWN` line in the log (12 in the trial), and the log calls rebels `X_REVOLT_n`. The game gives a tag of a dead country to a new one, so a tag means the last `SPAWN` before the event.
+- The run `quick` is a quick test of the export without the game: it has schisms, collapses, republics and 19 faiths that woke, which the trial lacks. Extraction, names, chronicle and the files of `fu_play` were made from it without errors. Only the world of the trial was started in the game.
+- `fu_play` needs 47 seconds to load and 3.1 GB; two years take less than half a minute.
 - The laws of an international organisation are a plain list of policies, not pairs.
 - Every country needs `marriage_law` and `heir_religion_law`; rebels that became countries do not have them in the save.
 - A town that shrank keeps buildings that a village cannot have. The setup refuses them, so the export drops them (9 hospitals).
