@@ -245,7 +245,7 @@ def assign(seed, land, *, include_new=False, anomalies=True):
 
 @cache
 def of_world(seed):
-    """{location: good} as the mod builds it. Mammoths and anomalies need script of their own first (PLAN 3a.3)."""
+    """{location: good} as the mod builds it. Mammoths and anomalies need script of their own first (PLAN 5.3)."""
     return assign(seed, mapdata.locations(), anomalies=False)
 
 

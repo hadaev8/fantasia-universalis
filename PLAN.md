@@ -102,7 +102,7 @@ Based on [SPEC.md](SPEC.md) version 0.5. Approved 25.12.2026.
 
 ## M3. Simulation
 
-World acceptance needs necromancers, gods and schisms, so their basic versions are built here (3.7–3.9) and completed in M5 and M6.
+World acceptance needs necromancers, gods and schisms, so their basic versions are built here (3.7–3.9) and completed in M6 and M7.
 
 - [x] **3.1 Event log format**
   - Result: all 13 types parse; duplicates are removed.
@@ -134,60 +134,11 @@ World acceptance needs necromancers, gods and schisms, so their basic versions a
 - [x] **3.10 🎮 100-year trial**
   - Result: no crash; trends are heading towards the 9.5 limits; speed is measured again on the real world.
   - Verify: `python tools/validate.py accept --trend`
-- **3.11 Full run to 1337**: replaced by a run of 1000 years with more mixing (3a.9). M3 was closed by the author on 25.12.2026.
-
-## M3a. Raw goods and a denser history
-
-Decided by the author on 25.12.2026: the history lasts 1000 years, and countries and peoples mix in it as much as in about 10,000. Research keeps its normal speed. Raw goods come from the seeded generator, and they come first, because food decides how people grow.
-
-**One number for the mixing.** `mixing: 10` in `data/simulation.yaml` drives the rules below, so that chances, terms and growth cannot drift apart. The numbers are first guesses from the 100-year trial (12.1 to 25.6 million people, 695 to 2774 locations) and have to be measured.
-
-| What | Now | With mixing | How |
-|---|---|---|---|
-| Settling, new countries, collapses, civil wars, disasters | Once a year | 10 times a year | Run these rules in 10 of the 12 months (`monthly_country_pulse`, `weather_monthly_pulse`). The chances stay as they are; multiplied by 10, some would pass 100% |
-| Empty land after a disaster or a great cataclysm | 50 and 100–300 years | 5 and 10–30 years | Divide by the number. Otherwise the whole world would lie empty |
-| Growth of people | +0.3% a year | About +2.5% | It has to pay for 10 times more disasters (about 3% a year) and still lead from 12 to about 260 million in 1000 years |
-| Crowding | 0.5% at 18 people per location | Stronger, in step with growth | Otherwise people overshoot between disasters |
-| Movement of peoples | Settlers only | To be tried | `global_migration_speed_modifier`; refugees who flee from disasters and collapses to other countries (`split_pop`) |
-| Weak control | Our collapses look only at the number of locations | Land under weak control breaks away **[P]** | Two or more locations of one area with `local_control` below 25%, without the capital, become a country (`fu_found_country`, `fu_give_to_heir`). The chance has to be measured. The rebels of the game cannot do this, see below |
-
-**Why not the rebels of the game (checked on 25.12.2026).** Nationalist rebels always belong to another race than the country, religious ones to another faith. But 89% of the people have the race and the faith of their country, and in 485 of 607 countries other races are under 5%. Weak control only speeds up rebels that exist. A new category of rebels is impossible, the list is fixed in the game. Nationalists of the country's own race can be made by script, but they are weak: of 15 such revolts 14 were over within a year. When the same kind of land became a country directly, 23 of 37 new countries were alive after 10 years and 18 after 20.
-
-**Not changed:** research and institutions, quarrels of the gods, schisms and heresies (their reserve of faiths would run out), necromancers, wars, and the lives of people. Assimilation stays blocked, or races would merge.
-
-**Calendar.** Years 337 to 1337, so that no date has to be converted. A start in a year other than 1 has not been tried with our world; if it fails, run years 1 to 1001 and shift the dates by 336 at export. At the pace of the trial 1000 years take about 2.3 hours, probably more with 10 times as many events.
-
-- [x] **3a.1 Raw goods generator**
-  - Result: `data/raw_goods.yaml`, `tools/raw_goods.py` and their tests are in `main`; no warm goods in cold land except the anomalies.
-  - Verify: `python -m pytest tests/test_raw_goods.py -q`
-- [x] **3a.2 🎮 Raw goods in the build**
-  - Result: goods are chosen before the starting countries are placed; a save has the generated good in every location; no region loses half of its people in 25 years.
-  - Verify: `python tools/validate.py goods --seed 1`
-- [ ] **3a.3 🎮 Anomalies and mammoths**
-  - Result: 1–2 cold locations per world grow magical rice, with a modifier that explains it and raises its output, and a country starts nearby; mammoths are a good of the cold, and a building makes ivory from them. Goods from the brainstorm that the author chooses are added the same way.
-  - Verify: `python tools/validate.py goods --seed 1 --special`
-- [ ] **3a.4 Mixing**
-  - Result: `mixing` drives the table above; with `mixing: 1` the build is the same as before; the bookmark, `accept`, `tech` and `--trend` take the first and the last year from one place.
-  - Verify: `python -m pytest tests/test_simscript.py tests/test_history.py -q`
-- [ ] **3a.5 🎮 Traits of the races**
-  - Result: the traits that the author chooses after the brainstorm are in `data/races.yaml`, for a country, a location and a character; bonuses on a kind of land come from script, by the main race of a location. A run shows whether `location_modifier` and `character_modifier` of a culture work. No race fills the world in 100 years.
-  - Verify: `python tools/validate.py data races`
-- [ ] **3a.6 🎮 New catastrophes and uneven times**
-  - Result: the plain `cataclysm` and `doom` get causes and characters from the brainstorm, as chosen by the author; each kind has its own line in the log. Short and strong bonuses strike random countries, regions, kinds of land or goods, so that regions specialise; they exist only in the history, not in play. Spread between regions (people, towns, buildings, development) is measured with and without them.
-  - Verify: `python tools/validate.py events DISASTER`
-- [ ] **3a.7 🎮 Weather**
-  - Result: weather brings good harvests, floods and magical storms, in the history and in play. The game has `start_weather_system` (fronts, cyclones, tornadoes along a route) and calls `on_storm_reached_location` for every location that is reached; vanilla leaves that hook empty. Our effects go there, with `add_extended_winter` for long winters. First check what the game's own monsoons cost in time per year.
-  - Verify: `python tools/validate.py events WEATHER`
-- [ ] **3a.8 🎮 Tuning, 100 years**
-  - Result: people and land are on the way to the limits of SPEC 9.5; disasters are frequent and do not wipe out the world; land changes hands about 10 times as often as in the trial, and races and faiths are more mixed. Technology is on the way to 62 advances in 1000 years; if not, only `RESEARCH_COST` changes. Change one number at a time.
-  - Verify: `python tools/validate.py accept --trend --name mixing`
-- [ ] **3a.9 🎮 The history, 1000 years**
-  - Result: the world passes acceptance, with towns, at least 10 living races, 2 necromancer republics and at least one schism; the run time is measured. SPEC 9.2 and M3 in its list of milestones, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
-  - Verify: `python tools/validate.py accept --seed 1`
+- **3.11 Full run to 1337**: replaced by a run of 1000 years with more mixing (5.9). M3 was closed by the author on 25.12.2026.
 
 ## M4. Export
 
-Can be built and tested on the save of the 100-year trial. The final world comes from 3a.9, with other dates (337 to 1337), more people and more countries, so the export takes the years from the save and from the settings, not from constants.
+Can be built and tested on the save of the 100-year trial. The final world comes from 5.9, with other dates (337 to 1337), more people and more countries, so the export takes the years from the save and from the settings, not from constants.
 
 - [ ] **4.1 Save to world data**
   - Result: everything listed in SPEC 9.4 is extracted.
@@ -208,59 +159,108 @@ Can be built and tested on the save of the 100-year trial. The final world comes
   - Result: owners, population and faiths match the simulation save.
   - Verify: `python tools/export.py compare --seed 1`
 
-## M5. Gods in play
+## M5. Raw goods and a denser history
 
-- [ ] **5.1 🎮 Full power pool**
+Decided by the author on 25.12.2026: the history lasts 1000 years, and countries and peoples mix in it as much as in about 10,000. Research keeps its normal speed. Raw goods come from the seeded generator, and they come first, because food decides how people grow.
+
+**One number for the mixing.** `mixing: 10` in `data/simulation.yaml` drives the rules below, so that chances, terms and growth cannot drift apart. The numbers are first guesses from the 100-year trial (12.1 to 25.6 million people, 695 to 2774 locations) and have to be measured.
+
+| What | Now | With mixing | How |
+|---|---|---|---|
+| Settling, new countries, collapses, civil wars, disasters | Once a year | 10 times a year | Run these rules in 10 of the 12 months (`monthly_country_pulse`, `weather_monthly_pulse`). The chances stay as they are; multiplied by 10, some would pass 100% |
+| Empty land after a disaster or a great cataclysm | 50 and 100–300 years | 5 and 10–30 years | Divide by the number. Otherwise the whole world would lie empty |
+| Growth of people | +0.3% a year | About +2.5% | It has to pay for 10 times more disasters (about 3% a year) and still lead from 12 to about 260 million in 1000 years |
+| Crowding | 0.5% at 18 people per location | Stronger, in step with growth | Otherwise people overshoot between disasters |
+| Movement of peoples | Settlers only | To be tried | `global_migration_speed_modifier`; refugees who flee from disasters and collapses to other countries (`split_pop`) |
+| Weak control | Our collapses look only at the number of locations | Land under weak control breaks away **[P]** | Two or more locations of one area with `local_control` below 25%, without the capital, become a country (`fu_found_country`, `fu_give_to_heir`). The chance has to be measured. The rebels of the game cannot do this, see below |
+
+**Why not the rebels of the game (checked on 25.12.2026).** Nationalist rebels always belong to another race than the country, religious ones to another faith. But 89% of the people have the race and the faith of their country, and in 485 of 607 countries other races are under 5%. Weak control only speeds up rebels that exist. A new category of rebels is impossible, the list is fixed in the game. Nationalists of the country's own race can be made by script, but they are weak: of 15 such revolts 14 were over within a year. When the same kind of land became a country directly, 23 of 37 new countries were alive after 10 years and 18 after 20.
+
+**Not changed:** research and institutions, quarrels of the gods, schisms and heresies (their reserve of faiths would run out), necromancers, wars, and the lives of people. Assimilation stays blocked, or races would merge.
+
+**Calendar.** Years 337 to 1337, so that no date has to be converted. A start in a year other than 1 has not been tried with our world; if it fails, run years 1 to 1001 and shift the dates by 336 at export. At the pace of the trial 1000 years take about 2.3 hours, probably more with 10 times as many events.
+
+- [x] **5.1 Raw goods generator**
+  - Result: `data/raw_goods.yaml`, `tools/raw_goods.py` and their tests are in `main`; no warm goods in cold land except the anomalies.
+  - Verify: `python -m pytest tests/test_raw_goods.py -q`
+- [x] **5.2 🎮 Raw goods in the build**
+  - Result: goods are chosen before the starting countries are placed; a save has the generated good in every location; no region loses half of its people in 25 years.
+  - Verify: `python tools/validate.py goods --seed 1`
+- [ ] **5.3 🎮 Anomalies and mammoths**
+  - Result: 1–2 cold locations per world grow magical rice, with a modifier that explains it and raises its output, and a country starts nearby; mammoths are a good of the cold, and a building makes ivory from them. Goods from the brainstorm that the author chooses are added the same way.
+  - Verify: `python tools/validate.py goods --seed 1 --special`
+- [ ] **5.4 Mixing**
+  - Result: `mixing` drives the table above; with `mixing: 1` the build is the same as before; the bookmark, `accept`, `tech` and `--trend` take the first and the last year from one place.
+  - Verify: `python -m pytest tests/test_simscript.py tests/test_history.py -q`
+- [ ] **5.5 🎮 Traits of the races**
+  - Result: the traits that the author chooses after the brainstorm are in `data/races.yaml`, for a country, a location and a character; bonuses on a kind of land come from script, by the main race of a location. A run shows whether `location_modifier` and `character_modifier` of a culture work. No race fills the world in 100 years.
+  - Verify: `python tools/validate.py data races`
+- [ ] **5.6 🎮 New catastrophes and uneven times**
+  - Result: the plain `cataclysm` and `doom` get causes and characters from the brainstorm, as chosen by the author; each kind has its own line in the log. Short and strong bonuses strike random countries, regions, kinds of land or goods, so that regions specialise; they exist only in the history, not in play. Spread between regions (people, towns, buildings, development) is measured with and without them.
+  - Verify: `python tools/validate.py events DISASTER`
+- [ ] **5.7 🎮 Weather**
+  - Result: weather brings good harvests, floods and magical storms, in the history and in play. The game has `start_weather_system` (fronts, cyclones, tornadoes along a route) and calls `on_storm_reached_location` for every location that is reached; vanilla leaves that hook empty. Our effects go there, with `add_extended_winter` for long winters. First check what the game's own monsoons cost in time per year.
+  - Verify: `python tools/validate.py events WEATHER`
+- [ ] **5.8 🎮 Tuning, 100 years**
+  - Result: people and land are on the way to the limits of SPEC 9.5; disasters are frequent and do not wipe out the world; land changes hands about 10 times as often as in the trial, and races and faiths are more mixed. Technology is on the way to 62 advances in 1000 years; if not, only `RESEARCH_COST` changes. Change one number at a time.
+  - Verify: `python tools/validate.py accept --trend --name mixing`
+- [ ] **5.9 🎮 The history, 1000 years**
+  - Result: the world passes acceptance, with towns, at least 10 living races, 2 necromancer republics and at least one schism; the run time is measured. The world is exported again with the commands of M4. SPEC 9.2, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
+  - Verify: `python tools/validate.py accept --seed 1`
+
+## M6. Gods in play
+
+- [ ] **6.1 🎮 Full power pool**
   - Result: yearly income matches the formula in SPEC 5.1.
   - Verify: `python tools/validate.py pools`
-- [ ] **5.2 🎮 Favour and patron**
+- [ ] **6.2 🎮 Favour and patron**
   - Result: favour rises and falls; changing patron halves it.
   - Verify: `python tools/validate.py favour`
-- [ ] **5.3 🎮 Miracle requests**
+- [ ] **6.3 🎮 Miracle requests**
   - Result: highest favour goes first; refusals return 75%.
   - Verify: `python tools/validate.py requests`
-- [ ] **5.4 🎮 Miracles for 14 spheres**
+- [ ] **6.4 🎮 Miracles for 14 spheres**
   - Result: minor, medium and great versions all work.
   - Verify: `python tools/validate.py miracles --spheres`
-- [ ] **5.5 🎮 25 special aspects**
+- [ ] **6.5 🎮 25 special aspects**
   - Result: each has its own working miracle.
   - Verify: `python tools/validate.py miracles --special`
-- [ ] **5.6 🎮 Demands**
+- [ ] **6.6 🎮 Demands**
   - Result: one every 4–8 years, with 4 possible answers.
   - Verify: `python tools/validate.py demands`
-- [ ] **5.7 🎮 AI**
+- [ ] **6.7 🎮 AI**
   - Result: follows SPEC 5.5; at most one request a year.
   - Verify: `python tools/validate.py ai`
-- [ ] **5.8 🎮 Full necromancers**
+- [ ] **6.8 🎮 Full necromancers**
   - Result: conversion, purity, shield and both movements work.
   - Verify: `python tools/validate.py necromancers`
-- [ ] **5.9 🎮 Full vampires**
+- [ ] **6.9 🎮 Full vampires**
   - Result: blood tax and outcast penalties work.
   - Verify: `python tools/validate.py vampires`
-- [ ] **5.10 🎮 100-year observation**
+- [ ] **6.10 🎮 100-year observation**
   - Result: the AI asks for miracles, some requests are refused, and no pool stays empty or full.
   - Verify: `python tools/validate.py balance --years 100`
 
-## M6. Schism and release
+## M7. Schism and release
 
-- [ ] **6.1 🎮 Omens and rupture**
+- [ ] **7.1 🎮 Omens and rupture**
   - Result: the crisis starts by the rules; reconciliation cancels it.
   - Verify: `python tools/validate.py crisis --phases 1-2`
-- [ ] **6.2 🎮 War of faiths and outcome**
+- [ ] **7.2 🎮 War of faiths and outcome**
   - Result: all outcomes are reachable.
   - Verify: `python tools/validate.py crisis --phases 3-4`
-- [ ] **6.3 Texts**
+- [ ] **7.3 Texts**
   - Result: no missing Russian or English keys.
   - Verify: `python tools/validate.py loc`
-- [ ] **6.4 🎮 Performance**
+- [ ] **7.4 🎮 Performance**
   - Result: at most 25% slower than vanilla.
   - Verify: `python tools/validate.py perf`
-- [ ] **6.5 🎮 Full game**
+- [ ] **7.5 🎮 Full game**
   - Result: runs from 1337 to the end date without a crash.
   - Verify: `python tools/validate.py run --until 1836`
-- [ ] **6.6 🎮 Choose worlds**
+- [ ] **7.6 🎮 Choose worlds**
   - Result: 1–3 worlds pass acceptance; the author makes the final choice.
   - Verify: `python tools/validate.py accept --all`
-- [ ] **6.7 Release**
+- [ ] **7.7 Release**
   - Result: the package is complete; it is published only after the author approves.
   - Verify: `python tools/validate.py release`

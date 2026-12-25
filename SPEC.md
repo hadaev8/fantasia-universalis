@@ -587,16 +587,20 @@ Races, faiths, spawn points, vanilla content removed.
 
 ### M3. Simulation
 Settlement, collapses, disasters, schisms, log, technology.
-**Done when** a full run reaches 1337 and passes the acceptance check in 9.5.
+**Done when** the rules work in the game and a run of 100 years shows no crash. Closed by the author on 25.12.2026; the full history moved to M5.
 
 ### M4. Export
 **Done when** the "play" build starts in 1337; owners, population and faiths match the save; every country has a chronicle.
 
-### M5. Gods in play
+### M5. Raw goods and a denser history
+Raw goods of each world, traits of the races, weather, catastrophes and random events, faster mixing of countries and peoples.
+**Done when** a history of 1000 years passes the acceptance check in 9.5 and is exported with the tools of M4.
+
+### M6. Gods in play
 Pools, favour, miracles, demands, AI, necromancers, vampires.
 **Done when**, over 100 years of observation, the AI asks for miracles, some requests are refused, and no pool stays at zero or at its maximum the whole time.
 
-### M6. Schism and release
+### M7. Schism and release
 The crisis, texts in two languages, selection of worlds.
 **Done when** the schism goes through all four phases, a game can be played to the end without a crash, and 1–3 worlds have been published.
 
@@ -610,7 +614,7 @@ The crisis, texts in two languages, selection of worlds.
 | The AI cannot cope with an empty world | Extinction or stagnation | Scripted settlement and initial help |
 | Assimilation is blocked by a modifier, which other bonuses could outweigh | Races assimilate | Check the race counts in each run; a yearly correction by script as a reserve |
 | A shared culture brings countries of one race together | More alliances, slower conquest inside a race | Lower the opinion bonus for a shared culture; several "peoples" within a race as a reserve |
-| 114 aspects: a lot of text in two languages | M1 and M6 drag on | Sphere templates; texts can be added in parts, as the mechanics do not depend on them |
+| 114 aspects: a lot of text in two languages | M1 and M7 drag on | Sphere templates; texts can be added in parts, as the mechanics do not depend on them |
 | A game update breaks the mod | Rework | Pin the game version for the duration of a milestone |
 | The development computer has about 16 GB of memory | The vanilla world with graphics takes about 13.5 GB and can crowd out other programs | Simulate without graphics (`-nographics`): 600 countries take about 4 GB. Check the play build with other programs closed |
 | About 50 GB of free disk space | Not enough room for saves and logs | Save once every 25 years; delete intermediate saves after export |
