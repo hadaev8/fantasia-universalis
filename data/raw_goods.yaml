@@ -1,0 +1,500 @@
+# Raw goods on ownable land. The starting counts are for EU5 1.4.10 (20,893 locations).
+# For a map of reference_size, count gives the target. If the sum changes, targets scale to fit.
+# Other map sizes keep their own totals by good. To move a good, edit its weights.
+# For each good, prefer lists suitable values and avoid lists unsuitable values.
+# Every field outside a preference multiplies its weight by outside_weight, once per field.
+# Use "only" and "exclude" for absolute limits. No Earth-specific region bans.
+# The other fields multiply the weight. An unlisted value means 1, 2 favours, 0.5 discourages.
+# Coast applies only beside the sea. Wool on grassy flatland starts at 2.5 x 2.5.
+reference_size: 20893
+outside_weight: 0.10
+# Each extra matching land border favours a trade by this factor. 1 removes the bonus.
+neighbour_bonus: 1.65
+# Working list for the regional food check. Adjust it here if the food basket changes.
+food: [livestock, wild_game, fish, wheat, legumes, fruit, millet, rice, maize, potato]
+
+# Named exceptions to ordinary placement. Each gets a separate region, across all types.
+# The inclusive count is drawn per world. Only "where" restricts the new site.
+# Swap with an existing source of the good, keeping totals and regional food floors.
+anomalies:
+  winter_rice:
+    good: rice
+    count: [1, 2]
+    where: {climate: [arctic, subpolar], topography: [flatland, wetlands, plateau, hills]}
+
+# All conditions in "where" must match. List alternatives inside each field.
+# Multiply each base weight by the factors from all matching types.
+# Use 0 to rule out a good. An omitted good keeps its weight. Coast takes [true] or [false].
+# Add a named entry here to define a type. The map has no river or lake flag.
+province_types:
+  cold_land:
+    where: {climate: [arctic, subpolar]}
+    goods: {rice: 0, tea: 0, cotton: 0, camels: 0, chili: 0, incense: 0, sugar: 0,
+            olives: 0, pepper: 0, tobacco: 0, cocoa: 0, coffee: 0, cloves: 0, silk: 0}
+  tundra:
+    where: {climate: [arctic, subpolar], vegetation: [sparse, grasslands]}
+    goods: {mammoths: 20, ivory: 4, fur: 1.5}
+  hot_forest:
+    where: {climate: [tropical, subtropical], vegetation: [jungle, forest, woods]}
+    goods: {elephants: 6, ivory: 2.5, pepper: 2, cocoa: 2}
+  steppe:
+    where: {climate: [cold_semi_arid, cold_arid, continental], vegetation: [sparse, grasslands], topography: [flatland, plateau]}
+    goods: {horses: 2, livestock: 1.5, wool: 1.4, millet: 1.3}
+  high_mountains:
+    where: {topography: [mountains, mountain_wasteland], vegetation: [sparse, desert]}
+    goods: {goods_gold: 1.5, silver: 1.5, iron: 1.3, gems: 1.4}
+  fertile_plains:
+    where: {topography: [flatland], vegetation: [farmland, grasslands]}
+    goods: {wheat: 1.6, legumes: 1.5, maize: 1.4}
+  warm_wetlands:
+    where: {topography: [wetlands], climate: [tropical, subtropical]}
+    goods: {rice: 2, sugar: 1.5, clay: 1.4}
+  hot_desert:
+    where: {climate: [arid, hot_semi_arid], vegetation: [desert, sparse]}
+    goods: {camels: 3, incense: 2, salt: 1.5, sand: 1.5}
+  cold_coast:
+    where: {climate: [arctic, subpolar], coast: [true]}
+    goods: {fish: 1.5, ivory: 1.7, amber: 1.5}
+  warm_coast:
+    where: {climate: [tropical, subtropical], coast: [true]}
+    goods: {pearls: 2, salt: 1.3, fish: 1.2}
+  mediterranean_hills:
+    where: {climate: [mediterranean], topography: [hills, plateau]}
+    goods: {wine: 2, olives: 2, fruit: 1.4}
+  boreal_forest:
+    where: {climate: [subpolar, continental], vegetation: [forest, woods]}
+    goods: {fur: 1.7, wild_game: 1.6, lumber: 1.2}
+
+goods:
+  lumber:
+    count: 2523
+    only: {vegetation: [woods, forest, jungle]}
+    topography: {hills: 1.3}
+    vegetation: {forest: 2, woods: 1.3}
+    climate: {continental: 1.3, subpolar: 1.2}
+    coast: 1
+
+  livestock:
+    count: 2017
+    prefer: {topography: [plateau, flatland, hills]}
+    avoid: {vegetation: [jungle, forest, woods], climate: [arctic]}
+    topography: {plateau: 1.5, hills: 1.2}
+    vegetation: {grasslands: 1.6, sparse: 1.2, desert: 0.35}
+    climate: {oceanic: 1.2, arid: 0.6}
+    coast: 1
+
+  wild_game:
+    count: 1969
+    topography: {hills: 1.2, wetlands: 1.2}
+    vegetation: {forest: 2, woods: 1.8, jungle: 1.5, farmland: 0.4, desert: 0.5}
+    climate: {continental: 1.2, subpolar: 1.4}
+    coast: 1
+
+  fish:
+    count: 1599
+    # Coast misses rivers and lakes. Keep an inland chance, especially in wetlands.
+    topography: {wetlands: 2, atoll: 2, mountains: 0.5}
+    vegetation: {desert: 0.4}
+    climate: {arid: 0.7, oceanic: 1.2}
+    coast: 40
+
+  wheat:
+    count: 951
+    prefer: {topography: [flatland, plateau]}
+    avoid: {vegetation: [desert, jungle, forest], climate: [tropical, arid, arctic]}
+    topography: {flatland: 1.6}
+    vegetation: {farmland: 3, grasslands: 1.5, sparse: 0.6}
+    climate: {continental: 1.5, mediterranean: 1.5, subpolar: 0.4}
+    coast: 1
+
+  fur:
+    count: 907
+    topography: {hills: 1.3, mountains: 1.3}
+    vegetation: {forest: 2, woods: 1.5, desert: 0.3, farmland: 0.5}
+    climate: {subpolar: 4, arctic: 3, continental: 2, tropical: 0.3, arid: 0.3}
+    coast: 1
+
+  legumes:
+    count: 840
+    topography: {flatland: 1.6, hills: 1.2}
+    vegetation: {farmland: 2, grasslands: 1.5, desert: 0.3}
+    climate: {mediterranean: 1.5, subtropical: 1.4, arctic: 0.2}
+    coast: 1
+
+  fruit:
+    count: 822
+    topography: {flatland: 1.2, hills: 1.5}
+    vegetation: {farmland: 2, woods: 1.3, desert: 0.2}
+    climate: {mediterranean: 2, subtropical: 2, tropical: 1.5, subpolar: 0.3, arctic: 0.1}
+    coast: 1.2
+
+  millet:
+    count: 761
+    prefer: {topography: [flatland, hills, plateau]}
+    avoid: {vegetation: [desert, jungle, forest], climate: [arctic]}
+    topography: {plateau: 1.4}
+    vegetation: {farmland: 1.5, sparse: 1.4, grasslands: 1.3}
+    climate: {hot_semi_arid: 2, cold_semi_arid: 1.7, subpolar: 0.4}
+    coast: 1
+
+  wool:
+    count: 733
+    prefer: {topography: [flatland, hills, plateau]}
+    avoid: {vegetation: [jungle, desert], climate: [tropical, arctic]}
+    topography: {flatland: 2.5, hills: 0.6}
+    vegetation: {grasslands: 2.5, sparse: 1.2, forest: 0.5}
+    climate: {oceanic: 1.3, cold_semi_arid: 1.3}
+    coast: 1
+
+  fiber_crops:
+    count: 555
+    topography: {flatland: 1.8, wetlands: 1.4}
+    vegetation: {farmland: 2, grasslands: 1.4, desert: 0.3}
+    climate: {oceanic: 1.5, subtropical: 1.4, arctic: 0.1}
+    coast: 1
+
+  rice:
+    count: 539
+    prefer:
+      topography: [flatland, wetlands]
+      climate: [subtropical, tropical, cold_semi_arid, hot_semi_arid, subpolar]
+    avoid: {vegetation: [desert, sparse]}
+    topography: {wetlands: 3}
+    vegetation: {farmland: 2, jungle: 1.4}
+    climate: {tropical: 3, subtropical: 2.5, subpolar: 0.2}
+    coast: 1.2
+
+  clay:
+    count: 473
+    topography: {wetlands: 2.5, flatland: 1.3}
+    vegetation: {sparse: 1.2}
+    climate: {}
+    coast: 1.1
+
+  stone:
+    count: 444
+    topography: {mountains: 2.5, hills: 2, plateau: 1.4, wetlands: 0.4}
+    vegetation: {sparse: 1.6, farmland: 0.5}
+    climate: {}
+    coast: 1
+
+  cotton:
+    count: 441
+    prefer: {topography: [flatland]}
+    avoid: {vegetation: [desert, jungle, forest], climate: [continental, oceanic, arctic]}
+    topography: {}
+    vegetation: {farmland: 2, grasslands: 1.4}
+    climate: {subtropical: 3, tropical: 2, hot_semi_arid: 2, subpolar: 0.15}
+    coast: 1
+
+  iron:
+    count: 434
+    topography: {mountains: 3, hills: 2, plateau: 1.5, wetlands: 0.6}
+    vegetation: {sparse: 1.4}
+    climate: {}
+    coast: 1
+
+  beeswax:
+    count: 432
+    avoid: {vegetation: [desert], climate: [arctic]}
+    topography: {hills: 1.4}
+    vegetation: {woods: 2.5, forest: 1.4, farmland: 1.5, sparse: 0.4}
+    climate: {oceanic: 1.5, mediterranean: 1.5, subpolar: 0.4}
+    coast: 1
+
+  salt:
+    count: 414
+    topography: {wetlands: 1.6, plateau: 1.4}
+    vegetation: {desert: 2, sparse: 1.4}
+    climate: {arid: 2, cold_arid: 1.5}
+    coast: 2.5
+
+  horses:
+    count: 337
+    prefer: {topography: [plateau, flatland, hills]}
+    avoid: {vegetation: [jungle, forest], climate: [tropical, arctic]}
+    topography: {plateau: 1.6, flatland: 1.3}
+    vegetation: {grasslands: 3, sparse: 1.3, desert: 0.5}
+    climate: {cold_semi_arid: 2, continental: 1.6}
+    coast: 0.8
+
+  medicaments:
+    count: 313
+    topography: {hills: 1.4, mountains: 1.5}
+    vegetation: {jungle: 2.5, woods: 1.6, forest: 1.4}
+    climate: {tropical: 1.8, subtropical: 1.5, arctic: 0.3}
+    coast: 1
+
+  maize:
+    count: 275
+    prefer: {topography: [flatland, hills], vegetation: [farmland, forest, woods, grasslands]}
+    avoid: {climate: [arid, cold_arid, arctic]}
+    topography: {flatland: 1.4}
+    vegetation: {farmland: 2.5, grasslands: 1.5}
+    climate: {subtropical: 2, tropical: 1.5, subpolar: 0.2}
+    coast: 1
+
+  sand:
+    count: 254
+    topography: {flatland: 1.4, atoll: 1.5}
+    vegetation: {desert: 3, sparse: 1.5}
+    climate: {arid: 2, cold_arid: 1.4}
+    coast: 2
+
+  goods_gold:
+    count: 254
+    topography: {mountains: 5, hills: 2, plateau: 1.5, flatland: 1, wetlands: 0.35}
+    vegetation: {sparse: 1.2}
+    climate: {}
+    coast: 1
+
+  copper:
+    count: 223
+    topography: {mountains: 3, hills: 2.5, plateau: 1.6}
+    vegetation: {sparse: 1.5}
+    climate: {cold_arid: 1.2}
+    coast: 1
+
+  wine:
+    count: 210
+    prefer:
+      topography: [plateau, flatland, hills, mountains]
+      climate: [cold_arid, mediterranean, oceanic, continental, cold_semi_arid, hot_semi_arid, subpolar]
+    avoid: {vegetation: [jungle, forest]}
+    topography: {hills: 3, mountains: 0.5}
+    vegetation: {farmland: 2.5, desert: 0.2}
+    climate: {mediterranean: 5, oceanic: 1.5, subpolar: 0.2}
+    coast: 1.2
+
+  ivory:
+    count: 139
+    topography: {flatland: 1.4}
+    vegetation: {grasslands: 2, jungle: 2, woods: 1.4, desert: 0.3}
+    climate: {tropical: 2, subtropical: 1.6, hot_semi_arid: 1.3, arctic: 6, subpolar: 5}
+    coast: 1
+
+  gems:
+    count: 136
+    topography: {mountains: 3, hills: 2, plateau: 1.5}
+    vegetation: {sparse: 1.4}
+    climate: {}
+    coast: 1
+
+  silk:
+    count: 133
+    topography: {flatland: 1.5, hills: 1.3}
+    vegetation: {farmland: 2, woods: 1.5}
+    climate: {subtropical: 3, mediterranean: 2, tropical: 1.5, arctic: 0.1}
+    coast: 1
+
+  silver:
+    count: 131
+    topography: {mountains: 5, hills: 2.5, plateau: 1.5, wetlands: 0.5}
+    vegetation: {sparse: 1.3}
+    climate: {}
+    coast: 1
+
+  dyes:
+    count: 125
+    topography: {wetlands: 1.4}
+    vegetation: {jungle: 2, woods: 1.5, farmland: 1.5}
+    climate: {tropical: 2, subtropical: 2, arctic: 0.2}
+    coast: 1.3
+
+  sugar:
+    count: 123
+    prefer:
+      topography: [plateau, flatland, wetlands]
+      climate: [tropical, subtropical, mediterranean, cold_semi_arid, hot_semi_arid, subpolar]
+    avoid: {vegetation: [desert, sparse]}
+    topography: {wetlands: 2, flatland: 1.6}
+    vegetation: {farmland: 2, jungle: 1.4}
+    climate: {tropical: 4, subtropical: 3, subpolar: 0.1}
+    coast: 1.5
+
+  lead:
+    count: 109
+    topography: {hills: 2.5, mountains: 2.5, plateau: 1.4}
+    vegetation: {sparse: 1.4}
+    climate: {}
+    coast: 1
+
+  coal:
+    count: 108
+    topography: {hills: 2.5, plateau: 1.5, wetlands: 1.3}
+    vegetation: {forest: 1.5, woods: 1.3}
+    climate: {continental: 1.4}
+    coast: 1
+
+  marble:
+    count: 98
+    topography: {mountains: 3, hills: 2.5, wetlands: 0.4}
+    vegetation: {sparse: 1.5}
+    climate: {mediterranean: 1.4}
+    coast: 1
+
+  olives:
+    count: 92
+    prefer:
+      topography: [flatland, hills, plateau]
+      climate: [mediterranean, cold_arid, cold_semi_arid, hot_semi_arid, subpolar]
+    avoid: {vegetation: [desert, jungle, forest]}
+    topography: {hills: 2}
+    vegetation: {farmland: 2, sparse: 1.3}
+    climate: {mediterranean: 6, subpolar: 0.1}
+    coast: 1.5
+
+  tea:
+    count: 92
+    topography: {hills: 3, mountains: 1.6, plateau: 1.5}
+    vegetation: {woods: 1.5, jungle: 1.5, desert: 0.1}
+    climate: {subtropical: 3, tropical: 2, oceanic: 1.5, arctic: 0.1}
+    coast: 1
+
+  tin:
+    count: 91
+    topography: {hills: 2.5, mountains: 2, plateau: 1.3}
+    vegetation: {sparse: 1.3}
+    climate: {}
+    coast: 1.1
+
+  pearls:
+    count: 87
+    topography: {atoll: 4, wetlands: 1.6}
+    vegetation: {desert: 0.5}
+    climate: {tropical: 2, subtropical: 1.5, arctic: 0.2}
+    coast: 35
+
+  camels:
+    count: 79
+    topography: {flatland: 1.5, plateau: 1.5}
+    vegetation: {desert: 5, sparse: 2, jungle: 0.1}
+    climate: {arid: 4, hot_semi_arid: 2, cold_arid: 2, arctic: 0.1}
+    coast: 0.7
+
+  # Opt in with include_new=True or --include-new only after adding the good to the mod.
+  # take_from sets the total (40 here). On a subset, cap it at the available donors and habitat.
+  mammoths:
+    new: true
+    take_from: {fur: 20, wild_game: 20}
+    only: {climate: [arctic, subpolar]}
+    topography: {flatland: 1.4, plateau: 1.2}
+    vegetation: {forest: 0.6, woods: 0.8}
+    climate: {}
+    coast: 1
+
+  elephants:
+    count: 79
+    exclude: {climate: [arctic, subpolar, cold_arid, cold_semi_arid]}
+    topography: {flatland: 1.5, wetlands: 1.3}
+    vegetation: {jungle: 3, grasslands: 2, woods: 1.5, desert: 0.2}
+    climate: {tropical: 4, subtropical: 2, hot_semi_arid: 1.5}
+    coast: 1
+
+  alum:
+    count: 70
+    topography: {hills: 2, mountains: 2, plateau: 1.5}
+    vegetation: {sparse: 1.5, desert: 1.5}
+    climate: {arid: 1.4}
+    coast: 1
+
+  pepper:
+    count: 67
+    prefer: {topography: [plateau, flatland, hills], vegetation: [jungle, woods, forest], climate: [tropical]}
+    topography: {hills: 1.5}
+    vegetation: {jungle: 2, woods: 1.4}
+    climate: {}
+    coast: 1.2
+
+  saffron:
+    count: 58
+    prefer:
+      topography: [plateau, flatland, hills]
+      vegetation: [sparse, grasslands, farmland]
+      climate: [arid, cold_arid, mediterranean, cold_semi_arid, hot_semi_arid, subpolar]
+    topography: {hills: 2, plateau: 1.6}
+    vegetation: {farmland: 1.7, sparse: 1.4}
+    climate: {mediterranean: 3, cold_semi_arid: 1.6, subpolar: 0.2}
+    coast: 1
+
+  chili:
+    count: 57
+    prefer: {topography: [wetlands, flatland, hills, plateau]}
+    avoid: {vegetation: [desert, jungle], climate: [arid, cold_arid, arctic]}
+    topography: {flatland: 1.4, hills: 1.3}
+    vegetation: {farmland: 2}
+    climate: {tropical: 2, subtropical: 2, hot_semi_arid: 1.4, subpolar: 0.2}
+    coast: 1
+
+  incense:
+    count: 50
+    topography: {hills: 2, plateau: 1.6}
+    vegetation: {sparse: 2, desert: 1.5}
+    climate: {arid: 3, hot_semi_arid: 2.5, subpolar: 0.2, arctic: 0.1}
+    coast: 1.4
+
+  cocoa:
+    count: 41
+    prefer: {climate: [tropical, subtropical, mediterranean, cold_semi_arid, hot_semi_arid, subpolar]}
+    avoid: {topography: [atoll, wetlands], vegetation: [desert, sparse, grasslands]}
+    topography: {hills: 1.5, flatland: 1.4}
+    vegetation: {jungle: 2.5, woods: 1.5}
+    climate: {tropical: 4, subtropical: 2, subpolar: 0.1}
+    coast: 1
+
+  saltpeter:
+    count: 38
+    topography: {plateau: 1.8, hills: 1.4}
+    vegetation: {desert: 2, sparse: 1.7}
+    climate: {arid: 2, cold_arid: 2, hot_semi_arid: 1.5}
+    coast: 1
+
+  tobacco:
+    count: 37
+    prefer: {topography: [flatland, hills]}
+    avoid: {vegetation: [desert], climate: [arid, cold_arid, arctic]}
+    topography: {flatland: 1.5}
+    vegetation: {farmland: 2, woods: 1.4}
+    climate: {subtropical: 2.5, tropical: 2, subpolar: 0.2}
+    coast: 1
+
+  mercury:
+    count: 35
+    topography: {mountains: 3, hills: 2, plateau: 1.5}
+    vegetation: {sparse: 1.4}
+    climate: {}
+    coast: 1
+
+  potato:
+    count: 32
+    avoid: {vegetation: [desert], climate: [tropical, arid, cold_arid, arctic]}
+    topography: {plateau: 2.5, mountains: 2, hills: 1.5}
+    vegetation: {farmland: 2, grasslands: 1.4}
+    climate: {continental: 2, oceanic: 1.6, subpolar: 1.4}
+    coast: 1
+
+  amber:
+    count: 31
+    topography: {flatland: 1.4, wetlands: 1.5}
+    vegetation: {forest: 2, woods: 1.5}
+    climate: {continental: 2, oceanic: 1.5}
+    coast: 3
+
+  cloves:
+    count: 21
+    prefer: {topography: [plateau, flatland, hills], vegetation: [jungle], climate: [tropical]}
+    topography: {hills: 1.5}
+    vegetation: {}
+    climate: {}
+    coast: 1.5
+
+  coffee:
+    count: 14
+    prefer:
+      topography: [flatland, hills, plateau, mountains]
+      vegetation: [woods, jungle, forest]
+      climate: [subtropical, tropical, cold_semi_arid, hot_semi_arid, subpolar]
+    topography: {hills: 2.5, mountains: 2, plateau: 2}
+    vegetation: {woods: 1.5, jungle: 1.5}
+    climate: {tropical: 3, subtropical: 2.5, subpolar: 0.2}
+    coast: 1
