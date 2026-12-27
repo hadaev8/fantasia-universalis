@@ -102,7 +102,7 @@ def fading(years):
 def numbers(quick):
     data, values = content.load("simulation"), rates(quick)
     crowded, growth = data["crowding"], values.pop("growth_bonus")
-    young = {"fu_young_world": {"global_population_growth": round(growth / 1000, 6)}, "fu_young_prices": data["young_world"]}
+    young = {"fu_young_world": {"global_population_growth": round(growth / 1000, 6), **data["every_age"]}, "fu_young_prices": data["young_world"]}
     return {"in_game/common/script_values/fu_rates.txt": join([
         f"fu_crowding = {crowding(crowded)}", f"fu_young_share = {fading(data['young_fades'])}",
         *(f"fu_{k} = {crowded_value(v) if k in crowded['rates'] else script_value(k, v)}" for k, v in values.items())]),
@@ -285,6 +285,17 @@ def capacity(part):
     return out
 
 
+def loose_cores():
+    """The integration levels of the game without the control that integrated land and cores have at any distance.
+    In the history only the reach of the capital counts."""
+    rel = "main_menu/common/static_modifiers/integration.txt"
+    text = vanilla.generate()["files"].get(rel, (GAME_DIR / rel).read_text(encoding="utf-8-sig"))
+    out, n = re.subn(r"(?m)^[ \t]*local_max_control = 0\.\d+[ \t]*\n", "", text)
+    if n != 2:
+        raise ValueError(f"{rel}: control comes from {n} levels, not from integrated and core")
+    return {rel: out}
+
+
 def windfalls(seed):
     """Short and strong bonuses for a country, a region, a kind of land or the places of one good (data/windfalls.yaml)."""
     data, land = content.load("windfalls"), mapdata.locations().values()
@@ -350,5 +361,5 @@ def generate(world):
         "in_game/common/scripted_effects/fu_world.txt": world_effects(world),
         "main_menu/common/static_modifiers/fu_miracles.txt": join(
             static_modifier(f"fu_miracle_{k}", "country", effects) for k, effects in SPHERES.items() if k in used),
-        **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(content.load("simulation")["capacity"]), **colors(), **subject_kinds(),
+        **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(content.load("simulation")["capacity"]), **loose_cores(), **colors(), **subject_kinds(),
         **loc_file("fu_sim", texts)}

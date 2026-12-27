@@ -53,7 +53,7 @@ def test_modifiers_exist(script, made):
     for f in (GAME_DIR / "main_menu/common/modifier_type_definitions").glob("*.txt"):
         keys.update(re.findall(r"^(\w+)\s*=", f.read_text(encoding="utf-8-sig"), re.M))
     assert {m for effects in simscript.SPHERES.values() for m in effects} <= keys
-    assert set(content.load("simulation")["young_world"]) <= keys
+    assert set(content.load("simulation")["young_world"]) | set(content.load("simulation")["every_age"]) <= keys
     shared = races.generate() | years.generate()
     static = made["main_menu/common/static_modifiers/fu_miracles.txt"] + made[
         "main_menu/common/static_modifiers/fu_young_world.txt"] + shared["main_menu/common/static_modifiers/fu_races.txt"] + shared[
@@ -176,7 +176,7 @@ def test_the_young_world_helps_the_poor(made):
     """Two modifiers: the size of the prices fades with the years, the growth of the people does not."""
     text = made["main_menu/common/static_modifiers/fu_young_world.txt"]
     assert "global_population_growth = 0.0255" in text and "create_market_cost_modifier = -0.75" in text
-    assert "global_integration_speed_modifier = 1" in text.split("fu_young_prices")[1]
+    assert "global_distance_from_capital_speed_propagation = 1" in text.split("fu_young_prices")[0]             # to the end
     assert "price" not in text.split("fu_young_prices")[0] and "cost_modifier" not in text.split("fu_young_prices")[0]
     rates = made["in_game/common/script_values/fu_rates.txt"]
     assert "fu_young_share = { value = 900 subtract = current_year divide = 300 min = 0 max = 1 }" in rates
@@ -243,6 +243,29 @@ def effect(name):
         if found:
             return found[1]
     raise KeyError(name)
+
+
+def test_control_comes_only_from_the_reach_of_the_capital(made):
+    """A core had 20% at any distance, so land that the capital did not reach was never lost."""
+    levels = made["main_menu/common/static_modifiers/integration.txt"]
+    assert re.findall(r"local_max_control = (\S+)", levels) == ["-0.10"]                   # of conquered land
+    assert [k for k in re.findall(r"^\ufeff?(\w+) = \{", levels, re.M)] == [
+        "integration_none", "integration_conquered", "integration_colonized", "integration_integrated", "integration_core"]
+    assert not list((MOD_SRC / "play").rglob("integration.txt")) + list((MOD_SRC / "common").rglob("integration.txt"))
+
+
+def test_settled_land_is_a_core_after_five_to_ten_years():
+    assert "add_core" not in effect("fu_settle_land") and "change_integration_level = conquered" in effect("fu_settle_land")
+    rates = simscript.rates()
+    assert 100 / rates["root_step"] == 10 and 0 < rates["root_chance"] < 100
+    assert effect("fu_take_root").count("change_integration_progress = fu_root_step") == 2
+    assert "fu_take_root = yes" in (SIM / "in_game/common/on_action/fu_sim.txt").read_text(encoding="utf-8")
+
+
+def test_a_country_forgets_the_land_that_left_it():
+    """The AI wants its cores back, and would fight for land that it can not hold."""
+    assert "fu_forget_land = yes" in effect("fu_found_country") and "fu_forget_land = yes" in effect("fu_give_to_heir")
+    assert "remove_core = root" in effect("fu_forget_land")
 
 
 def test_dice_break_only_the_mightiest():

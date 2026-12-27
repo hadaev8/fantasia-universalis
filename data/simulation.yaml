@@ -33,7 +33,11 @@ young_world:
   expand_rgo_gathering_cost_modifier: -0.5
   expand_rgo_forestry_cost_modifier: -0.5
   casus_belli_creation_speed_modifier: 0.5    # small countries far apart rarely had a reason for war (author, 27.12.2026)
-  global_integration_speed_modifier: 1        # conquered land is integrated twice as fast (author, 27.12.2026); a core also needs its culture
+
+# For every country through the whole history (author, 27.12.2026). In year 801 the capital did not reach 42% of the land at all,
+# and a core has no control of its own any more (tools/simscript.py, loose_cores). So the capital reaches farther.
+every_age:
+  global_distance_from_capital_speed_propagation: 1     # reach is lost half as fast on the way
 
 # Part of the population capacity of the game that a place has in the history. In the game even vanilla uses only a
 # quarter of it, and our people multiply much faster. The world of the player keeps the whole of it.
@@ -59,6 +63,8 @@ rates:
   civil_war_from: 8
   civil_war_per_location: 0.008
   heir_chance: 65               # that a part of a fallen country goes its own way
+  root_step: 10                 # % of integration that conquered and settled land gains in a year without a minister, and as much again in
+  root_chance: 50               # so many years of a hundred: a core after 5 to 10 years, about 4 with a minister, if its people are of the country
   lost_control: 0.05            # control below which a place is out of reach of its country: 25% of the land in vanilla, 3% in our 1337
   lost_least: 3                 # so many such places in one area go their own way
   own_people_chance: 2          # a year, that they become a people of their own

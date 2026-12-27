@@ -93,8 +93,7 @@ fu_settle_land = {
 		scope:fu_land = {
 			change_location_owner = root
 			fu_join_country = yes
-			add_core = root
-			change_integration_level = core
+			change_integration_level = conquered		# no core yet: fu_take_root. The game makes a core of a colony within a year
 		}
 		scope:fu_home = {
 			every_pop = {
@@ -115,6 +114,27 @@ fu_settle_land = {
 	}
 }
 
+# Once a year. Conquered and settled land grows into the country, also without a minister; the game makes a core of what is
+# integrated and has the people of the country.
+fu_take_root = {
+	every_owned_location = {
+		limit = { integration_level = conquered }
+		change_integration_progress = fu_root_step
+		random = {
+			chance = fu_root_chance
+			change_integration_progress = fu_root_step
+		}
+	}
+}
+
+# this = location that root has lost. With a core left behind the AI would come back for land that it cannot reach.
+fu_forget_land = {
+	if = {
+		limit = { is_core_of = root }
+		remove_core = root
+	}
+}
+
 # This location, owned by root, becomes a country of these people and this faith, governed like root. Leaves scope:fu_heir.
 fu_found_country = {
 	save_scope_as = fu_seat
@@ -127,6 +147,7 @@ fu_found_country = {
 		fu_new_color = yes
 		fu_choose_patron = yes
 	}
+	fu_forget_land = yes
 	# Settlers may all be of a minority. Then some of its people come along from the old capital, or the country would have none.
 	if = {
 		limit = {
@@ -323,6 +344,7 @@ fu_give_to_heir = {
 	change_location_owner = scope:fu_heir
 	add_core = scope:fu_heir
 	change_integration_level = core
+	fu_forget_land = yes
 }
 
 fu_start_civil_war = {

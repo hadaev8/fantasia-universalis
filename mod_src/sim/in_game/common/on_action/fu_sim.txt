@@ -46,6 +46,7 @@ fu_yearly_country = {
 		fu_follow_overlord = yes
 		fu_check_faith = yes
 		fu_young_world_effect = yes
+		fu_take_root = yes
 		fu_learn = yes
 		fu_feed_gods = yes
 		fu_ask_for_miracle = yes
