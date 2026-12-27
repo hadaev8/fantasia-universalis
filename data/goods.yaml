@@ -183,9 +183,9 @@ modifiers:
     name: {en: Winter Paddies, ru: Зимние чеки}
     desc: {en: "Rice grows here through the snow, and grows well. Priests of three faiths have each explained it differently, and the farmers thanked all three.", ru: "Рис растёт здесь прямо из-под снега, и растёт хорошо. Жрецы трёх вер объяснили это по-разному, и крестьяне поблагодарили всех троих."}
     effects: {local_rice_output_modifier: 1}
-  glass_dunes:
-    name: {en: Glass Dunes, ru: Стеклянные дюны}
-    desc: {en: "Lightning comes here often and always to the same dunes. People dig up what it leaves, blow the sand out and sell it as bottles. The glassmakers' guild calls this unfair.", ru: "Молнии бьют сюда часто и всегда в одни и те же дюны. Люди выкапывают то, что осталось, вытряхивают песок и продают как бутылки. Гильдия стекольщиков считает, что так нечестно."}
+  breathing_ground:
+    name: {en: Breathing Ground, ru: Дышащая земля}
+    desc: {en: "At night the ground here breathes out, and what it breathes out is glass. No two bottles are alike, and all are still warm in the morning. The glassmakers' guild calls this unfair.", ru: "По ночам земля здесь выдыхает, и выдыхает она стекло. Двух одинаковых бутылок не бывает, и утром все они ещё тёплые. Гильдия стекольщиков считает, что так нечестно."}
     effects: {local_glass_output_modifier: 0.5}
   grief:                            # for ten years after a disaster or a lost siege
     name: {en: A Good Year for Moths, ru: Хороший год для мотыльков}

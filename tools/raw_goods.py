@@ -398,16 +398,16 @@ def _world(seed):
                 donor = rng.pick(fit or donors)
                 out[loc], out[donor] = out[donor], out[loc]
     closed = {k for v in places.of_world(seed)[0].values() for k in v}
-    found = find(seed, land, out, data["found"], closed)
+    found = find(seed, land, {k: g for k, g in out.items() if g not in food and k not in marked}, data["found"], closed)
     return out | {k: data["found"][name]["good"] for k, name in found.items()}, marked, found
 
 
 def find(seed, land, goods, rules, closed=()):
-    """{location: key of "found"}. Drawn last and with a chance of its own, so nothing else moves."""
+    """{location: key of "found"}. goods: the places that may be taken. Drawn last and with a chance of its own, so nothing else moves."""
     out = {}
     for name, rule in rules.items():
         rng = Rng(seed, "goods found ready", name)
-        sites = [k for k in sorted(land) if goods[k] in rule["instead_of"] and k not in closed and _matches(land[k], rule["where"])]
+        sites = [k for k in sorted(goods) if k not in closed]
         sites.sort(key=lambda _: rng.random())
         wanted, regions = rng.integer(*rule["count"]), {land[k]["region"] for k in out}
         for site in sites:

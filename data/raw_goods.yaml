@@ -63,15 +63,13 @@ anomalies:
     count: [1, 2]
     where: {climate: [arctic, subpolar], topography: [flatland, wetlands, plateau, hills]}
 
-# Goods that are only made in buildings elsewhere, found ready in a few places (author, 27.12.2026). They take the place of
-# "instead_of" after everything else is laid out, each in a region of its own, so the rest of the world stays as it was.
+# Goods that are only made in buildings elsewhere, found ready in a few places (author, 27.12.2026). They lie anywhere, in
+# place of anything but food, each in a region of its own, and come after everything else, so the rest of the world stays as it was.
 # The game has to know the good as a raw one too: see "raw" in mod_src/common/vanilla.yaml.
 found:
-  glass_dunes:
+  breathing_ground:                 # magic does not ask about the climate (author, 27.12.2026)
     good: glass
-    count: [4, 5]                   # in the world of year 801 about a third of such places is still free land
-    instead_of: [sand]
-    where: {vegetation: [desert], climate: [arid, cold_arid, hot_semi_arid, cold_semi_arid]}
+    count: [4, 5]                   # in the world of year 801 about a third of the land is still free
 
 # All conditions in "where" must match. List alternatives inside each field.
 # Multiply each base weight by the factors from all matching types.

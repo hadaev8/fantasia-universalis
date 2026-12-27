@@ -36,18 +36,30 @@ def number_of(culture):
 
 
 @cache
-def in_year_1():
-    """{race: peoples that live in year 1}, in proportion to the share of the race, at least one."""
+def slots():
+    """{race: number of its cultures}, in proportion to the share of the race."""
     data, races = content.load("peoples"), content.load("races")["races"]
     total = sum(r["share"] for r in races.values())
-    return {k: 1 if k in data["one_people"] else max(1, round(data["in_year_1"] * r["share"] / total)) for k, r in races.items()}
+    parts = {k: max(1, round(data["parts"] * r["share"] / total)) for k, r in races.items()}
+    return {k: 1 if k in data["one_people"] else max(data["least_slots"], n * data["slots_of_a_part"]) for k, n in parts.items()}
 
 
-@cache
-def slots():
-    """{race: number of its cultures}"""
-    data = content.load("peoples")
-    return {k: 1 if k in data["one_people"] else max(data["least_slots"], n * (1 + data["spare"])) for k, n in in_year_1().items()}
+def heart(places):
+    """The place nearest to all the others."""
+    land = mapdata.locations()
+    return min(sorted(places), key=lambda p: sum(mapdata.distance(land[p], land[q]) for q in places))
+
+
+def homelands(places):
+    """{place: number of its people}, with as few peoples as it takes for nobody to live too far from the heart of their own."""
+    land, reach = mapdata.locations(), content.load("peoples")["homeland"]
+    for count in range(1, len(places) + 1):
+        out, mine = homes(places, count), defaultdict(list)
+        for p, n in out.items():
+            mine[n].append(p)
+        if all(mapdata.distance(land[p], land[middle]) <= reach for v in mine.values() for middle in [heart(v)] for p in v):
+            return out
+    return {}
 
 
 def homes(places, count):
@@ -70,21 +82,20 @@ def homes(places, count):
 
 def of_countries(countries):
     """{tag: culture} for the countries of year 1."""
-    out = {}
-    for race, count in in_year_1().items():
+    out, one = {}, content.load("peoples")["one_people"]
+    for race in slots():
         mine = {c["location"]: c["tag"] for c in countries if c["race"] == race}
-        out |= {mine[place]: key(race, n) for place, n in homes(mine, count).items()}
+        out |= {mine[place]: key(race, n) for place, n in (homes(mine, 1) if race in one else homelands(mine)).items()}
     return out
 
 
 def first_homes(countries):
     """{culture: place} of year 1: the place nearest to all the others of its people."""
-    land, of = mapdata.locations(), of_countries(countries)
+    of = of_countries(countries)
     places = {}
     for c in countries:
         places.setdefault(of[c["tag"]], []).append(c["location"])
-    return {culture: min(sorted(mine), key=lambda p: sum(mapdata.distance(land[p], land[q]) for q in mine))
-            for culture, mine in sorted(places.items())}
+    return {culture: heart(mine) for culture, mine in sorted(places.items())}
 
 
 def specialties(locations):

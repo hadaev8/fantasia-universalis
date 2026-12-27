@@ -1,8 +1,10 @@
 # Peoples inside the races (SPEC 3.2, stage 5.7b of PLAN.md). A race is a culture group, a people is a culture of it.
 # Cultures cannot be made in a running game, so each race has a number of prepared ones, its slots: fu_orc_1, fu_orc_2 ...
 
-in_year_1: 60                   # peoples in year 1, shared out by the share of the race; a small race still has one, so about 75
-spare: 15                       # empty slots for each people of year 1; the game carries 2,087 cultures of its own
+homeland: 800                   # pixels. In year 1 nobody lives farther from the heart of their people; whoever does is another people.
+                                # The map is 16,384 wide and western Europe 4,200, so about 150 peoples
+parts: 60                       # the slots are shared out by the share of the race in so many parts, at least one for each race ...
+slots_of_a_part: 16             # ... with so many slots in each. The game carries 2,087 cultures of its own
 least_slots: 20                 # of a race, however small
 one_people: [undead]            # races that are a single people: whoever joins them forgets where they came from
 

@@ -14,12 +14,12 @@ RACES = content.load("races")["races"]
 
 
 def test_there_are_enough_slots():
-    first, all_of_them = peoples.in_year_1(), peoples.slots()
-    assert 60 <= sum(first.values()) <= 80 and min(first.values()) == 1
+    first, all_of_them = Counter(map(peoples.race_of, set(peoples.of_countries(simworld.load(1)[1]).values()))), peoples.slots()
+    assert 120 <= sum(first.values()) <= 200 and min(first.values()) == 1
     assert sum(all_of_them.values()) < 2087              # what the game carries of its own
-    assert first["undead"] == all_of_them["undead"] == 1
+    assert all_of_them["undead"] == 1
     assert all(all_of_them[r] >= 3 * first[r] for r in RACES if r != "undead")
-    assert first["human"] == max(first.values())
+    assert all_of_them["human"] == max(all_of_them.values())
 
 
 def test_a_culture_knows_its_race():
@@ -32,10 +32,14 @@ def test_every_people_of_year_1_is_a_region():
     countries, land = simworld.load(1)[1], mapdata.locations()
     of = peoples.of_countries(countries)
     assert set(of) == {c["tag"] for c in countries}
-    count = Counter(of.values())
-    for r, n in peoples.in_year_1().items():
-        mine = {k for k in count if peoples.race_of(k) == r}
-        assert mine == {peoples.key(r, i + 1) for i in range(len(mine))} and len(mine) == min(n, sum(c["race"] == r for c in countries))
+    where, reach = {}, content.load("peoples")["homeland"]
+    for c in countries:
+        where.setdefault(of[c["tag"]], []).append(c["location"])
+    for r in RACES:
+        mine = {k for k in where if peoples.race_of(k) == r}
+        assert mine == {peoples.key(r, i + 1) for i in range(len(mine))}
+    for culture, home in peoples.first_homes(countries).items():
+        assert max(mapdata.distance(land[home], land[p]) for p in where[culture]) <= reach
     place = {c["tag"]: land[c["location"]] for c in countries}
     near = same = 0
     for c in countries:                         # the next country of the race is mostly of the same people
@@ -43,7 +47,7 @@ def test_every_people_of_year_1_is_a_region():
         if others:
             friend = min(others, key=lambda o: mapdata.distance(place[c["tag"]], place[o["tag"]]))
             near, same = near + 1, same + (of[friend["tag"]] == of[c["tag"]])
-    assert same > 0.8 * near
+    assert same > 0.7 * near
     assert of == peoples.of_countries(list(reversed(countries)))
 
 

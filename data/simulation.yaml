@@ -32,6 +32,7 @@ young_world:
   expand_rgo_hunting_cost_modifier: -0.5
   expand_rgo_gathering_cost_modifier: -0.5
   expand_rgo_forestry_cost_modifier: -0.5
+  casus_belli_creation_speed_modifier: 0.5    # small countries far apart rarely had a reason for war (author, 27.12.2026)
   global_integration_speed_modifier: 1        # conquered land is integrated twice as fast (author, 27.12.2026); a core also needs its culture
 
 # Part of the population capacity of the game that a place has in the history. In the game even vanilla uses only a
