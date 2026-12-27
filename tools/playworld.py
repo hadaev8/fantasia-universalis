@@ -4,7 +4,7 @@ generate(seed) returns {path in the mod: text}. The files of the bookmark's fold
 """
 import copy
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import cache, lru_cache
 
 import chronicle
@@ -146,11 +146,30 @@ def countries(data):
 
 # --- land and what stands on it --------------------------------------------------------------------
 
+def without_surplus(place):
+    """The pops of a place as the start of the game wants them. It begins with works for a tenth of the peasants (RGO_LOAD_TIME_*
+    in the defines) and turns every worker beyond that into a peasant of the first people of the country. So the surplus is
+    written as peasants of their own people; first_day() sets the true levels, and they go back to work."""
+    size = Counter()
+    for kind, n, *_ in place["pops"]:
+        size[kind] += n
+    stay = max(0, size["laborers"] - place.get("works", size["laborers"])) + size["peasants"] // 10
+    if "works" not in place or size["laborers"] <= stay:
+        return place["pops"]
+    out, share = Counter(), stay / size["laborers"]
+    for kind, n, *who in place["pops"]:
+        if kind == "laborers":
+            out["peasants", *who] += n * (1 - share)
+            n *= share
+        out[kind, *who] += n
+    return [[kind, n, *who] for (kind, *who), n in out.items() if n]
+
+
 def pops(data):
     """Without literacy: the game ignores it here and gives everyone the most that the place allows."""
     return block("locations", *(block(loc, *(
         f"define_pop = {{ type = {kind} size = {num(size)} culture = {peoples.key(race, n)} religion = fu_{faith} }}"
-        for kind, size, race, faith, _, n in v["pops"])) for loc, v in data["locations"].items() if v["pops"])) + "\n"
+        for kind, size, race, faith, _, n in without_surplus(v))) for loc, v in data["locations"].items() if v["pops"])) + "\n"
 
 
 def cities(data):
@@ -243,9 +262,12 @@ def unions(data):
 
 
 def first_day(data):
-    """The game gives every country some gold at the start; the treasury has to be that of the history."""
+    """What the game sets by itself at the start and the history knows better: the gold of a country and the levels of the
+    works for raw goods. Workers beyond those levels become peasants of the first people of the country on the same day."""
+    works = (f"location:{loc} = {{ change_max_raw_material_workers = {{ value = {v['works']} subtract = rgo_level }} }}"
+             for loc, v in data["locations"].items() if "works" in v)
     return block("on_game_start", "on_actions = { fu_play_start }") + "\n" + block("fu_play_start", block("effect", *(
-        f"c:{tag} = {{ set_gold = {num(c['currencies'].get('gold', 0))} }}" for tag, c in [*data["countries"].items(), *((t, {"currencies": {"gold": o["gold"]}}) for t, o in data["others"].items())]))) + "\n"
+        f"c:{tag} = {{ set_gold = {num(c['currencies'].get('gold', 0))} }}" for tag, c in [*data["countries"].items(), *((t, {"currencies": {"gold": o["gold"]}}) for t, o in data["others"].items())]), *works)) + "\n"
 
 
 # --- all of it --------------------------------------------------------------------------------------

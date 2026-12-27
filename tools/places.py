@@ -83,7 +83,7 @@ def of_world(seed):
 def deposits(seed):
     """{location: number of its deposit}. A place that is special already gets none."""
     places, near = of_world(seed)
-    special = {k for part in (places, near) for v in part.values() for k in v} | set(raw_goods.anomalies_of(seed))
+    special = {k for part in (places, near) for v in part.values() for k in v} | set(raw_goods.anomalies_of(seed)) | set(raw_goods.found_in(seed))
     levels = [d["above"] for d in content.load("places")["deposits"]]
     rng, out = Rng(seed, "rich deposits"), {}
     for loc in sorted(mapdata.locations()):

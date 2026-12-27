@@ -397,19 +397,42 @@ def _world(seed):
                 fit = [k for k in donors if _scores(data, land[k], [out[loc]])[out[loc]]]
                 donor = rng.pick(fit or donors)
                 out[loc], out[donor] = out[donor], out[loc]
-    return out, marked
+    closed = {k for v in places.of_world(seed)[0].values() for k in v}
+    found = find(seed, land, out, data["found"], closed)
+    return out | {k: data["found"][name]["good"] for k, name in found.items()}, marked, found
+
+
+def find(seed, land, goods, rules, closed=()):
+    """{location: key of "found"}. Drawn last and with a chance of its own, so nothing else moves."""
+    out = {}
+    for name, rule in rules.items():
+        rng = Rng(seed, "goods found ready", name)
+        sites = [k for k in sorted(land) if goods[k] in rule["instead_of"] and k not in closed and _matches(land[k], rule["where"])]
+        sites.sort(key=lambda _: rng.random())
+        wanted, regions = rng.integer(*rule["count"]), {land[k]["region"] for k in out}
+        for site in sites:
+            if wanted and land[site]["region"] not in regions:
+                out[site] = name
+                regions.add(land[site]["region"])
+                wanted -= 1
+    return out
 
 
 @cache
 def of_world(seed):
     """{location: good} with the names of the game: our own goods (tools/goods.py) begin with fu_."""
     rules = content.load("raw_goods")["goods"]
-    return {k: f"fu_{g}" if rules[g].get("new") else g for k, g in _world(seed)[0].items()}
+    return {k: f"fu_{g}" if rules.get(g, {}).get("new") else g for k, g in _world(seed)[0].items()}
 
 
 def anomalies_of(seed):
     """{location: anomaly id}"""
     return _world(seed)[1]
+
+
+def found_in(seed):
+    """{location: key of "found"}: goods that other places only make in buildings."""
+    return _world(seed)[2]
 
 
 def _start(seed, land, include_new):

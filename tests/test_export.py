@@ -1,6 +1,7 @@
 """Export of a history (tools/export.py, playworld.py, placenames.py, chronicle.py). Small made-up data where possible;
 the tests of the whole world need worlds/1/export/world.json, which `python tools/export.py extract --seed 1` makes."""
 import copy
+import json
 import re
 from collections import Counter
 from types import SimpleNamespace
@@ -13,6 +14,7 @@ import export
 import mapdata
 import placenames
 import playworld
+import raw_goods
 import worldfiles
 from paths import MOD_SRC
 
@@ -183,6 +185,7 @@ def test_compare_sees_what_differs(data):
     now = {"owner": {k: v["owner"] for k, v in owned.items()} | camps, "race": race, "faith": faith, "literacy": literate, "people": people,
            "good": {k: v["good"] for k, v in land.items()}, "rank": {k: v["rank"] for k, v in owned.items()},
            "rights": {k: v["rights"] for k, v in owned.items() if "rights" in v},
+           "works": {k: v["works"] for k, v in owned.items()},
            "development": {k: v["development"] for k, v in owned.items()},
            "capital": {t: c["capital"] for t, c in countries.items()},
            "country faith": {t: c["faith"] for t, c in countries.items()},
@@ -244,10 +247,24 @@ def test_a_home_without_a_level_of_integration_is_core_land():
     world = SimpleNamespace(locations={7: place, 8: place, 9: place | {"integration_data": [{"integration": "integrated", "integration_owner": 3}]}},
                             countries={3: {"capital": 7}}, location_pops=lambda i: [])
     one = SimpleNamespace(world=world, tag={3: "A0A"}, place=str, rights=lambda: {5: "staple_port", 6: "granary_town"})
-    place["town_rights"] = [5, 6]
+    place |= {"town_rights": [5, 6], "max_raw_material_workers": 12}
     out = export.Extract.locations(one)
     assert {k: v["status"] for k, v in out.items()} == {"7": "core", "8": "conquered", "9": "integrated"}
     assert out["7"]["rights"] == ["granary_town", "staple_port"] and "rights" not in out["9"]
+    assert out["7"]["works"] == 12 and out["9"]["works"] == 0
+
+
+def test_workers_without_works_start_as_peasants_of_their_own_people():
+    pops = [["laborers", 6.0, "orc", "f", 5, 1], ["laborers", 6.0, "elf", "f", 5, 2], ["peasants", 20.0, "elf", "f", 5, 2]]
+    out = playworld.without_surplus({"pops": pops, "works": 8})             # 4 in buildings, 2 for a tenth of the peasants
+    assert {(p[0], p[2]): round(p[1], 3) for p in out} == {("laborers", "orc"): 3, ("peasants", "orc"): 3, ("laborers", "elf"): 3, ("peasants", "elf"): 23}
+    assert playworld.without_surplus({"pops": pops, "works": 1}) == pops == playworld.without_surplus({"pops": pops})
+
+
+def test_the_first_day_sets_the_works_and_the_gold():
+    data = {"countries": {"A0A": {"currencies": {"gold": 5}}}, "others": {}, "locations": {"here": {"owner": "A0A", "works": 12}, "wild": {}}}
+    text = playworld.first_day(data)
+    assert "location:here = { change_max_raw_material_workers = { value = 12 subtract = rgo_level } }" in text and "wild" not in text
 
 
 def test_a_law_of_inheritance_fits_the_government():
@@ -256,3 +273,11 @@ def test_a_law_of_inheritance_fits_the_government():
     assert export.inheritance("theocracy", "bishopric_elective") == "bishopric_elective"
     assert export.inheritance("republic", "fu_queens") == "fu_council_of_women"
     assert export.inheritance("monarchy", "fu_queens") == "fu_queens"
+
+
+def test_glass_lies_in_a_world_whose_history_did_not_know_it(tmp_path, monkeypatch):
+    found = raw_goods.found_in(1)
+    (tmp_path / "world.json").write_text(json.dumps({"locations": {k: {"good": "sand"} for k in [*found, "elsewhere"]}}), encoding="utf-8")
+    monkeypatch.setattr(export, "folder", lambda seed: tmp_path)
+    made = export.history_end(1)["locations"]
+    assert {k for k, v in made.items() if v["good"] == "glass"} == set(found) and made["elsewhere"]["good"] == "sand"

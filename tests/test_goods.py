@@ -6,6 +6,8 @@ import yaml
 
 import content
 import goods
+import mapdata
+import places
 import raw_goods
 from paths import GAME_DIR, ROOT
 
@@ -61,6 +63,17 @@ def test_anomalies_have_a_modifier_and_a_place(files):
     for loc, name in raw_goods.anomalies_of(1).items():
         assert f"location:{loc} = {{ add_location_modifier = {{ modifier = fu_{name} " in text
         assert name in content.load("goods")["modifiers"]
+
+
+def test_glass_is_found_in_a_few_deserts(files):
+    text, found, land = files["in_game/common/on_action/fu_goods.txt"], raw_goods.found_in(1), mapdata.locations()
+    assert 4 <= len(found) <= 5 and len({land[k]["region"] for k in found}) == len(found)
+    for loc, name in found.items():
+        assert land[loc]["vegetation"] == "desert" and raw_goods.of_world(1)[loc] == "glass" and loc not in places.deposits(1)
+        assert f"location:{loc} = {{ add_location_modifier = {{ modifier = fu_{name} " in text
+    assert sum(g == "glass" for g in raw_goods.of_world(1).values()) == len(found)
+    ordinary = {k: g for k, g in raw_goods._world(1)[0].items() if k not in found}
+    assert "sand" in ordinary.values() and "glass" not in ordinary.values()
 
 
 def test_pictures_are_vanilla_pictures(files):

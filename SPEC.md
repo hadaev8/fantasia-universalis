@@ -484,7 +484,7 @@ seed + data/*.yaml
 | Gaitwood | Cold woods and wetlands | Treadle Pumps, which make mines larger, and repair sets |
 | Citizen's Repair Set | Made in workshops of the necromancer republics and in ports | The undead need it as the living need food |
 
-**Anomalies [D].** One or two cold locations of a world grow winter rice, twice as much as an ordinary rice field. A modifier in the location explains it, and a country starts nearby.
+**Anomalies [D].** One or two cold locations of a world grow winter rice, twice as much as an ordinary rice field. A modifier in the location explains it, and a country starts nearby. In four or five deserts lightning has already made the sand into glass, and it is dug up instead of blown **[D]** (author, 27.12.2026); half as much again as an ordinary field gives **[P]**.
 
 ### 9.2. Simulation rules
 

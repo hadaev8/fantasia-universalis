@@ -144,6 +144,11 @@ categories:
       in_game/common/generic_actions/government_conversions.txt:
         tribal_to_monarchy: {ai_will_do: "{ value = 100 }", ai_tick: monthly, ai_tick_frequency: 12}
 
+  goods:                # glass is also found in the ground (found in data/raw_goods.yaml); buildings go on making it
+    change:
+      in_game/common/goods/02_produced_goods.txt:
+        glass: {category: raw_material, method: gathering}
+
   errors:               # scripts of the game that fill the error log: they ask a thing that may be missing. "?=" answers "no" without an error
     replace:
       in_game/common/customizable_localization/ru_EU5_custom_loc.txt: {"location_rank = location_rank:": "location_rank ?= location_rank:"}
@@ -159,6 +164,9 @@ categories:
       in_game/common/international_organizations/independence_movement.txt:
         "is_at_war_with = root.international_organization_target": "root.international_organization_target ?= { is_at_war_with = scope:recipient }"
         "scope:target = {": "scope:target ?= {"
+      in_game/common/levies/06_tribal_levies.txt: {"\t\t\tmarket = {": "\t\t\tmarket ?= {"}      # 260,000 lines in ten years: tribes live beyond the markets
+      in_game/common/building_types/foreign_buildings.txt:
+        "NOT = { continent = scope:actor.capital.continent }": "exists = scope:actor.capital NOT = { continent = scope:actor.capital.continent }"
 
   hooks:                # asks for the owner of Venice, where nobody may live, and has no events left
     disable:
