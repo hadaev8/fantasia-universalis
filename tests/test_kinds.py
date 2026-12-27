@@ -207,7 +207,7 @@ def test_one_people_in_eight_has_the_habit_in_year_1(year_1):
     _, countries, _ = year_1
     living = set(peoples.of_countries(countries).values())
     chosen = kinds.of_year_1(countries, 1)
-    assert set(chosen) <= living and len(chosen) == round(len(living) * kinds.settings()["history"]["slaves"]["slavers"])
+    assert set(chosen) <= living and len(chosen) == round(len(living) * kinds.settings()["slaves"]["slavers"])
 
 
 def test_countries_of_a_save_are_taken_and_the_rest_of_the_empty_land_gets_societies(before):

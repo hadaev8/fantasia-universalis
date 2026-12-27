@@ -100,89 +100,89 @@ Likeliest schism: Orvuna against Velkudika (+10 and +16).
 
 | Race | Countries | Europe | Asia | Africa | America | Oceania |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Humans** | 49 | 31 | 15 | 2 | 1 |  |
-| **Orcs** | 32 | 8 | 11 | 5 | 8 |  |
-| **Goblins** | 29 | 5 | 8 | 9 | 5 | 2 |
-| **Halflings** | 24 | 16 | 1 |  | 7 |  |
-| **Dwarves** | 24 | 5 | 13 | 1 | 5 |  |
-| **Elves** | 22 | 2 | 7 | 2 | 10 | 1 |
-| **Kobolds** | 20 |  | 9 | 4 | 7 |  |
-| **Trolls** | 12 |  | 5 |  | 7 |  |
-| **Giants and ogres** | 10 | 2 | 5 |  | 3 |  |
-| **Werebeasts** | 10 |  | 10 |  |  |  |
-| **Fairies** | 8 | 5 | 2 |  | 1 |  |
-| **Harpies** | 7 | 6 |  |  | 1 |  |
-| **Satyrs** | 7 | 2 | 1 | 4 |  |  |
-| **Nagas** | 7 | 1 |  | 6 |  |  |
-| **Centaurs** | 7 | 1 | 6 |  |  |  |
-| **Minotaurs** | 7 |  | 6 |  |  | 1 |
-| **Witches** | 7 |  |  |  | 7 |  |
-| **Vampires** | 5 | 5 |  |  |  |  |
-| **Ravenfolk** | 4 | 4 |  |  |  |  |
-| **Bearfolk** | 4 | 2 | 2 |  |  |  |
+| **Humans** | 49 | 17 | 17 | 2 | 11 | 2 |
+| **Orcs** | 32 | 7 | 14 | 6 | 4 | 1 |
+| **Goblins** | 29 | 8 | 7 | 4 | 7 | 3 |
+| **Halflings** | 24 | 13 | 5 |  | 6 |  |
+| **Dwarves** | 24 | 1 | 11 | 3 | 9 |  |
+| **Elves** | 22 | 4 | 6 | 5 | 6 | 1 |
+| **Kobolds** | 20 |  | 12 | 1 | 7 |  |
+| **Trolls** | 12 | 4 | 6 |  | 2 |  |
+| **Werebeasts** | 10 | 5 | 1 |  | 3 | 1 |
+| **Giants and ogres** | 10 |  | 7 |  | 3 |  |
+| **Fairies** | 8 | 1 | 2 | 3 | 2 |  |
+| **Minotaurs** | 7 | 2 | 5 |  |  |  |
+| **Satyrs** | 7 | 2 | 4 |  | 1 |  |
+| **Nagas** | 7 | 1 | 4 | 1 | 1 |  |
+| **Centaurs** | 7 | 1 | 2 | 1 | 3 |  |
+| **Harpies** | 7 |  | 7 |  |  |  |
+| **Witches** | 7 |  | 4 | 2 | 1 |  |
+| **Vampires** | 5 | 3 | 1 |  | 1 |  |
+| **Ponies** | 4 | 3 |  |  | 1 |  |
+| **Hivefolk** | 4 | 2 | 2 |  |  |  |
+| **Selkies** | 4 | 3 |  |  | 1 |  |
 | **Bogfolk** | 4 | 4 |  |  |  |  |
-| **Hivefolk** | 4 | 3 |  | 1 |  |  |
-| **Ponies** | 4 | 4 |  |  |  |  |
-| **Mothfolk** | 4 | 1 | 3 |  |  |  |
-| **Crabfolk** | 4 |  | 2 |  |  | 2 |
-| **Salamanders** | 4 |  | 2 |  |  | 2 |
-| **Gnolls** | 4 |  | 4 |  |  |  |
-| **Birdfolk** | 4 |  | 4 |  |  |  |
-| **Ratkin** | 4 |  | 4 |  |  |  |
-| **Foxfolk** | 4 |  | 4 |  |  |  |
-| **Molefolk** | 4 |  | 4 |  |  |  |
-| **Selkies** | 4 |  | 3 |  | 1 |  |
-| **Spiders** | 4 |  | 4 |  |  |  |
-| **Fishfolk** | 4 |  | 2 |  | 2 |  |
-| **Lizardfolk** | 4 |  | 1 |  |  | 3 |
-| **Frogfolk** | 4 |  |  | 1 | 3 |  |
-| **Catfolk** | 4 |  |  | 3 | 1 |  |
-| **Otters** | 4 |  |  |  | 4 |  |
-| **Cloud people** | 3 | 1 |  | 2 |  |  |
-| **Knotfolk** | 3 | 3 |  |  |  |  |
-| **Glass people** | 3 | 1 | 2 |  |  |  |
-| **Snagfolk** | 3 |  | 3 |  |  |  |
-| **Gardeners** | 3 |  | 3 |  |  |  |
-| **Mushroom folk** | 3 |  | 3 |  |  |  |
-| **Antfolk** | 3 |  | 1 | 2 |  |  |
-| **Shellfolk** | 3 |  | 2 |  |  | 1 |
-| **Slimes** | 3 |  | 3 |  |  |  |
-| **Crawlers** | 3 |  | 1 |  | 2 |  |
-| **Dryads** | 3 |  |  |  | 3 |  |
+| **Ravenfolk** | 4 | 3 |  |  | 1 |  |
+| **Otters** | 4 | 4 |  |  |  |  |
+| **Ratkin** | 4 | 2 |  | 1 | 1 |  |
+| **Molefolk** | 4 | 1 | 2 |  |  | 1 |
+| **Crabfolk** | 4 | 1 | 2 |  | 1 |  |
+| **Foxfolk** | 4 | 2 | 2 |  |  |  |
+| **Bearfolk** | 4 | 2 | 2 |  |  |  |
+| **Gnolls** | 4 |  | 2 | 2 |  |  |
+| **Salamanders** | 4 |  | 3 |  |  | 1 |
+| **Mothfolk** | 4 |  | 3 |  | 1 |  |
+| **Fishfolk** | 4 |  | 2 |  | 1 | 1 |
+| **Frogfolk** | 4 |  | 3 |  | 1 |  |
+| **Spiders** | 4 |  | 1 | 1 | 2 |  |
+| **Birdfolk** | 4 |  | 2 | 1 |  | 1 |
+| **Catfolk** | 4 |  | 1 | 2 | 1 |  |
+| **Lizardfolk** | 4 |  | 2 | 1 | 1 |  |
+| **Knotfolk** | 3 | 1 |  |  | 2 |  |
+| **Snagfolk** | 3 | 1 |  | 1 | 1 |  |
+| **Slimes** | 3 | 2 |  | 1 |  |  |
+| **Shellfolk** | 3 | 1 | 2 |  |  |  |
+| **Dryads** | 3 | 2 | 1 |  |  |  |
+| **Glass people** | 3 | 1 | 1 | 1 |  |  |
+| **Gardeners** | 3 | 1 | 2 |  |  |  |
+| **Antfolk** | 3 |  | 1 | 1 |  | 1 |
+| **Cloud people** | 3 |  | 2 | 1 |  |  |
+| **Crawlers** | 3 |  |  | 2 | 1 |  |
+| **Mushroom folk** | 3 |  |  |  | 3 |  |
 
 | Faith | Countries | Europe | Asia | Africa | America | Oceania |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Vigil of Orvuna** | 23 | 10 |  |  | 13 |  |
-| **Forge of Zarim** | 23 | 2 | 20 | 1 |  |  |
-| **Granary of Orvima** | 23 | 9 |  | 1 | 13 |  |
-| **Caravan of Vorno** | 23 |  | 17 |  |  | 6 |
-| **Vigil of Ostar** | 22 | 2 | 19 | 1 |  |  |
-| **Banner of Ostar** | 22 | 2 | 19 | 1 |  |  |
-| **Chisel of Namilia** | 21 | 2 | 8 |  | 11 |  |
-| **Scales of Namilia** | 21 |  | 15 | 1 |  | 5 |
-| **Loom of Orvuna** | 21 |  | 5 | 4 | 12 |  |
-| **Bell of Namilia** | 21 |  |  | 8 | 13 |  |
+| **Forge of Zarim** | 23 | 1 | 16 | 6 |  |  |
+| **Granary of Orvima** | 23 | 2 | 21 |  |  |  |
+| **Caravan of Vorno** | 23 |  | 18 |  |  | 5 |
+| **Vigil of Orvuna** | 23 |  |  | 8 | 15 |  |
+| **Vigil of Ostar** | 22 | 18 | 4 |  |  |  |
+| **Banner of Ostar** | 22 | 13 | 8 | 1 |  |  |
+| **Scales of Namilia** | 21 | 6 |  | 4 | 11 |  |
+| **Bell of Namilia** | 21 |  | 14 |  |  | 7 |
+| **Loom of Orvuna** | 21 |  | 10 |  | 11 |  |
+| **Chisel of Namilia** | 21 |  | 4 |  | 16 | 1 |
 | **Sheaf of Zarim** | 19 | 18 |  | 1 |  |  |
-| **Loom of Orvima** | 19 | 16 | 1 | 2 |  |  |
-| **Caravan of Ostar** | 17 | 17 |  |  |  |  |
-| **Campfire of Vorno** | 16 | 3 | 12 |  |  | 1 |
-| **Granary of Azhira** | 13 | 1 | 12 |  |  |  |
-| **Hoof of Azhira** | 13 |  | 11 | 2 |  |  |
-| **Scales of Azhira** | 13 |  | 4 |  | 9 |  |
-| **Candle of Zarim** | 12 |  |  | 5 | 7 |  |
-| **Hoof of Orvuna** | 11 | 8 | 3 |  |  |  |
-| **Coin of Galia** | 11 | 10 | 1 |  |  |  |
-| **Coin of Orvima** | 11 |  | 9 | 2 |  |  |
-| **Orchard of Vorno** | 10 | 7 |  | 3 |  |  |
+| **Loom of Orvima** | 19 | 1 | 18 |  |  |  |
+| **Caravan of Ostar** | 17 | 13 | 1 | 3 |  |  |
+| **Campfire of Vorno** | 16 |  | 14 | 2 |  |  |
+| **Granary of Azhira** | 13 | 5 |  |  | 8 |  |
+| **Hoof of Azhira** | 13 | 1 | 12 |  |  |  |
+| **Scales of Azhira** | 13 |  | 2 |  | 11 |  |
+| **Candle of Zarim** | 12 |  |  |  | 12 |  |
+| **Coin of Galia** | 11 | 11 |  |  |  |  |
+| **Coin of Orvima** | 11 | 1 | 9 |  | 1 |  |
+| **Hoof of Orvuna** | 11 | 2 | 1 | 8 |  |  |
+| **Orchard of Vorno** | 10 | 10 |  |  |  |  |
 | **Bell of Galia** | 10 |  |  | 10 |  |  |
-| **Blood Covenant** | 5 | 5 |  |  |  |  |
+| **Blood Covenant** | 5 | 3 | 1 |  | 1 |  |
 
 | Government | Countries | Europe | Asia | Africa | America | Oceania |
 | --- | --- | --- | --- | --- | --- | --- |
-| **monarchy** | 320 | 95 | 123 | 29 | 63 | 10 |
-| **republic** | 27 | 8 | 11 | 2 | 5 | 1 |
-| **steppe_horde** | 27 | 6 | 19 | 1 |  | 1 |
-| **theocracy** | 26 | 3 | 3 | 10 | 10 |  |
+| **monarchy** | 320 | 86 | 127 | 30 | 66 | 11 |
+| **steppe_horde** | 33 | 7 | 19 | 7 |  |  |
+| **republic** | 27 | 7 | 4 | 3 | 12 | 1 |
+| **theocracy** | 20 | 5 | 3 | 3 | 8 | 1 |
 
 ## Ties
 

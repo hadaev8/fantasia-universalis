@@ -21,8 +21,6 @@ NEAR = 1                                        # steps from an anomaly to the c
 ROOM = 5                                        # locations that can be reached by land or strait from the start
 ISLAND = 60                                     # a landmass of at most so many locations is a small island
 CANDIDATES = 120                                # places compared for each country
-SMALL = 10                                      # a race with at most so many countries has one homeland: it looks at more ...
-SMALL_CANDIDATES = 300                          # ... places and rarely settles far from its own
 FREE_SHARE = 0.2                                # countries that are not monarchies (SPEC 2)
 BLOOD_COVENANT = "faith_blood"      # the same in every world, see data/outcasts.yaml
 
@@ -116,7 +114,8 @@ def beside(rng, sites, races):
 
 
 def place_races(rng, first=None):
-    """[(location, race)]. A subcontinent that is behind its part of the land attracts more.
+    """[(location, race)]. A subcontinent that is behind its part of the land attracts more. Countries of one race do not
+    look for each other: a race that lived in one region would be gone with one great cataclysm (author, 27.12.2026).
 
     first: {location: race} of countries that are placed before all others.
     """
@@ -140,22 +139,18 @@ def place_races(rng, first=None):
     for name, race in (first or {}).items():
         counts[race] -= 1
         settle(name, race)
-    small = {r for r, n in race_counts().items() if n <= SMALL}
     for race in shuffled(rng, [r for r, n in counts.items() for _ in range(n)]):
-        own = [land[loc] for loc, r in taken if r == race]
         found, tries = {}, 0
-        while len(found) < (SMALL_CANDIDATES if race in small else CANDIDATES) and tries < 20000:
+        while len(found) < CANDIDATES and tries < 20000:
             tries += 1
             name = rng.pick(free)
             if name in found or name in blocked:
                 continue
             place = land[name]
-            near = nearest(place, own, 0)
-            kin = 1 / (1 + (near / 800) ** 2)                       # a race keeps together, but not in one lump
             harsh = 0.3 if place["climate"] == "arctic" and "arctic" not in races[race]["prefers"].get("climate", []) else 1
             here = place["subcontinent"]
             behind = max(0.1, 1 - started[here] / (COUNTRIES * part[here] / len(land)))
-            found[name] = (fits(place, races[race]["prefers"]) ** 2 * ((0.05 if race in small else 0.3) + kin) * harsh * behind) ** 2
+            found[name] = (fits(place, races[race]["prefers"]) ** 2 * harsh * behind) ** 2
         if not found:
             raise ValueError("no free place for another country")
         settle(rng.weighted(found), race)

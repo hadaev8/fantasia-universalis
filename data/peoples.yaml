@@ -5,7 +5,7 @@ homeland: 800                   # pixels. In year 1 nobody lives farther from th
                                 # The map is 16,384 wide and western Europe 4,200, so about 150 peoples
 parts: 60                       # the slots are shared out by the share of the race in so many parts, at least one for each race ...
 slots_of_a_part: 16             # ... with so many slots in each. The game carries 2,087 cultures of its own
-least_slots: 20                 # of a race, however small
+least_slots: 24                 # of a race, however small
 one_people: [undead]            # races that are a single people: whoever joins them forgets where they came from
 
 # The engine alone assimilated two equally large minorities at the same pace even with a shared group.

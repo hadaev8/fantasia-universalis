@@ -56,13 +56,12 @@ def test_fits():
 
 
 @pytest.mark.parametrize("seed", SEEDS)
-def test_a_small_race_has_a_homeland(seed):
-    """Or its few countries lie alone among strangers on four continents."""
-    land, near = mapdata.locations(), []
-    for race in [r for r, n in spawns.race_counts().items() if n <= spawns.SMALL]:
-        own = [land[c["location"]] for c in made(seed)[1] if c["race"] == race]
-        near += [min(mapdata.distance(a, b) for b in own if b is not a) < 1500 for a in own]
-    assert sum(near) > 0.8 * len(near)
+def test_no_cataclysm_takes_a_whole_race(seed):
+    """It strikes one subcontinent. The few countries of a small race lie in several, unless its land is all in one."""
+    land, lands = mapdata.locations(), {}
+    for c in made(seed)[1]:
+        lands.setdefault(c["race"], set()).add(land[c["location"]]["subcontinent"])
+    assert sum(len(v) == 1 for v in lands.values()) <= 3
 
 
 def test_mistakes_are_caught():

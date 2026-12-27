@@ -15,7 +15,7 @@ RACES = content.load("races")["races"]
 
 def test_there_are_enough_slots():
     first, all_of_them = Counter(map(peoples.race_of, set(peoples.of_countries(simworld.load(1)[1]).values()))), peoples.slots()
-    assert 120 <= sum(first.values()) <= 200 and min(first.values()) == 1
+    assert 200 <= sum(first.values()) <= 300 and min(first.values()) >= 1
     assert sum(all_of_them.values()) < 2087              # what the game carries of its own
     assert all_of_them["undead"] == 1
     assert all(all_of_them[r] >= 3 * first[r] for r in RACES if r != "undead")
@@ -42,12 +42,13 @@ def test_every_people_of_year_1_is_a_region():
         assert max(mapdata.distance(land[home], land[p]) for p in where[culture]) <= reach
     place = {c["tag"]: land[c["location"]] for c in countries}
     near = same = 0
-    for c in countries:                         # the next country of the race is mostly of the same people
+    for c in countries:                         # the next country of the race is mostly of the same people, if it is not far
         others = [o for o in countries if o["race"] == c["race"] and o is not c]
         if others:
             friend = min(others, key=lambda o: mapdata.distance(place[c["tag"]], place[o["tag"]]))
-            near, same = near + 1, same + (of[friend["tag"]] == of[c["tag"]])
-    assert same > 0.7 * near
+            if mapdata.distance(place[c["tag"]], place[friend["tag"]]) <= reach / 2:
+                near, same = near + 1, same + (of[friend["tag"]] == of[c["tag"]])
+    assert near > 50 and same > 0.7 * near
     assert of == peoples.of_countries(list(reversed(countries)))
 
 

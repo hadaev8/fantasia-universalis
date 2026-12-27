@@ -105,7 +105,7 @@ Example: peaceful northern orc craftsmen and southern orc nomads belong to the s
 
 **Consequences**
 
-- **Peoples [D].** A race has several peoples, about 150 in the whole world in year 1: countries of one race that start far from each other are different peoples, so Europe may have its own humans and South America others (author, 27.12.2026). A new one is born only where a country has lost control of its land, and none after 1337. The rules are in stage 5.7b of `PLAN.md`.
+- **Peoples [D].** A race has several peoples, about 250 in the whole world in year 1: countries of one race that start far from each other are different peoples, so Europe may have its own humans and South America others (author, 27.12.2026). A new one is born only where a country has lost control of its land, and none after 1337. The rules are in stage 5.7b of `PLAN.md`.
 - **Assimilation is on [D]**, between races too: an elf can become an orc in the second generation. A shared group alone did not speed it up in the paired trial. Ordinary faiths now give `global_pop_assimilation_speed_modifier = -1.9` and the shared group bonus remains 1.2. Once a year 2.5% of each minority pop over 100 of the same race joins the primary people where they already live **[P]**. The faiths of vampires and necromancers keep -10 and their countries skip this rule. See `data/peoples.yaml` and the measurements in DEVELOPMENT_NOTES.
 - `culture_locked = yes` does not stop assimilation: it only protects people who have not yet taken the owner's faith.
 - **The main people of a country** can change to another people of the same race only **[P]**: the vanilla action `change_primary_culture` is limited to that, and all other vanilla scripts that change it are removed (10.3). The AI does it in peace when the other people is larger by 10 percentage points.
@@ -321,7 +321,7 @@ No race has a bonus or a penalty to the growth of people **[D]**.
 
 Spawn shares **[P]**: the stranger the race, the fewer of them there are **[D]**.
 
-Of 400 countries in year 1 **[P]**, fewer than the first 800 **[D]** (author, 27.12.2026). The author added 37 races on 26.12.2026 **[D]**: nearly the whole draft except the most esoteric ones, the strange ones and those with magic in place of blood, which wait on the bench. A race that dies out in the history is no loss **[D]**. Women rule the witches **[D]**: only women inherit the throne, lead armies and sit in the cabinet **[P]**.
+Of 400 countries in year 1 **[P]**, fewer than the first 800 **[D]** (author, 27.12.2026). Countries of one race do not look for each other **[D]**: a race that lived in one region would be gone with one great cataclysm. The author added 37 races on 26.12.2026 **[D]**: nearly the whole draft except the most esoteric ones, the strange ones and those with magic in place of blood, which wait on the bench. A race that dies out in the history is no loss **[D]**. Women rule the witches **[D]**: only women inherit the throne, lead armies and sit in the cabinet **[P]**.
 
 | Race | Share | Prefers | Special trait |
 |---|---|---|---|
