@@ -330,7 +330,7 @@ Of 400 countries in year 1 **[P]**, fewer than the first 800 **[D]** (author, 27
 | Goblins | 7.3% | Any land, including poor land | Low output of raw goods |
 | Dwarves | 6% | Mountains | Mining, fortresses |
 | Halflings | 6% | Plains | Food and trade, weak army |
-| Elves | 5.5% | Forests | Long-lived rulers, strong traditions |
+| Elves | 5.5% | Forests | Every elf lives 40 years longer, strong traditions |
 | Kobolds | 4.9% | Mountains, arid lands | Cheap defence, collective labour |
 | Trolls | 3% | Swamps, cold | Devastated land recovers quickly, few in number |
 | Giants and ogres | 2.4% | Mountains, tundra | Powerful units, enormous food consumption |
@@ -377,6 +377,8 @@ Of 400 countries in year 1 **[P]**, fewer than the first 800 **[D]** (author, 27
 
 The undead are not part of the general draw; see section 7.
 
+**Long life [D]** (author, 28.12.2026) is a trait of the character: 40 more years for an elf, 1,000 for one of the undead. It goes by the character's own people, so an elf at a human court has it and a human at an elven court does not. Who becomes undead gets it within a year, and who is an elf no longer loses it **[P]**. In countries of vampires everybody lives 40 years longer for now (`TODO.md`).
+
 ### 6.2. Implementation
 
 - Each race is a culture group with one language. Its peoples are cultures of that group, prepared before the game starts, because cultures cannot be made in a running game.
@@ -405,7 +407,7 @@ Republics of antitheists waging war on the gods. Their image is that of revoluti
 - **Not a separate race.** The "Necromancers" from group 5 of the draft are the "undead" race plus an ideology and their own faith **[D]**.
 - **Faith:** the "Teaching of the Apostate", without gods. Its followers contribute nothing to any pool.
 - **Population** is mixed: living citizens of various races and undead.
-- **Undead** are a separate race **[D]**. They do not reproduce, eat or fall ill. Conversion erases the original race **[D]**; for characters it remains in texts.
+- **Undead** are a separate race **[D]**. They do not reproduce, eat or fall ill. A character of theirs lives 1,000 years longer **[D]** (6.1). Conversion erases the original race **[D]**; for characters it remains in texts.
 - **Conversion:** an action that turns part of the living citizens into undead through `change_pop_culture`. The larger the share of undead, the lower the country's growth.
 - **Upkeep:** bodies need maintenance, so undead require money or goods instead of food.
 - **Constructs:** mindless undead exist only as units, not as population.

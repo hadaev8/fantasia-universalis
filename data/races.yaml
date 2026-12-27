@@ -75,7 +75,7 @@ races:
     lifestyles: {temple: 3, artisans: 2, horde: 0.3}
     people: 12
     look: [east_asian_gfx]
-    modifiers: {global_life_expectancy: 40, cultural_tradition_modifier: 0.2}
+    modifiers: {cultural_tradition_modifier: 0.2}
   kobold:
     share: 4.9
     name: {en: Kobolds, ru: Кобольды}
@@ -523,4 +523,4 @@ races:
     bad: {topography: [wetlands], vegetation: [jungle]}
     people: 0
     look: [middle_east_gfx]
-    modifiers: {global_life_expectancy: 40, global_disease_resistance: 0.5}
+    modifiers: {global_disease_resistance: 0.5}

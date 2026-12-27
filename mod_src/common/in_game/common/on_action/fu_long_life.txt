@@ -1,0 +1,41 @@
+# The long life of elves and undead is a trait of the character, by its own culture and not by its country. The traits and
+# fu_check_long_life, which gives or takes them, come from long_life in data/race_traits.yaml through tools/races.py.
+# The game also makes characters without telling any script, and a character can change its culture. Hence the yearly look.
+
+on_game_start = { on_actions = { fu_long_life_start } }
+yearly_country_pulse = { on_actions = { fu_long_life_year } }
+on_character_birth = { on_actions = { fu_long_life_newborn } }
+on_character_created = { on_actions = { fu_long_life_created } }		# only by the effect create_character
+
+fu_long_life_start = {
+	effect = {
+		every_country = {
+			every_character = {
+				limit = { is_alive = yes }
+				fu_check_long_life = yes
+			}
+		}
+	}
+}
+
+# Every country, also one without land: armies, leagues and rebels have characters too.
+fu_long_life_year = {
+	effect = {
+		every_character = {
+			limit = { is_alive = yes }
+			fu_check_long_life = yes
+		}
+	}
+}
+
+# root = country, scope:character = newborn
+fu_long_life_newborn = {
+	effect = {
+		scope:character = { fu_check_long_life = yes }
+	}
+}
+
+# root = character
+fu_long_life_created = {
+	effect = { fu_check_long_life = yes }
+}

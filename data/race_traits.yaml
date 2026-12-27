@@ -89,6 +89,28 @@ crafts:
     knotfolk: {global_road_building_time: -0.05}
     undead: {global_production_efficiency: 0.03}
 
+# Races whose people live long: a trait of the character, by its own culture, wherever it lives. Everybody has 40 years to
+# begin with (character_base_values in the game's files). icon: a trait of the game that lends its picture.
+# oldest_age: the game kills everybody at 100 whatever the trait says, so this limit is raised. It has to be above 40 and
+# the most years here together.
+long_life:
+  oldest_age: 1200
+  of:
+    elf:
+      years: 40
+      icon: stargazer
+      name: {en: Elven Years, ru: Эльфийский век}
+      desc: {en: "Lives decades longer than the neighbours. The gods were asked why and changed the subject.", ru: "Живёт на десятки лет дольше соседей. Богов спросили почему, и они сменили тему."}
+      born: {en: "has been born with the trait $TRAIT$ and is in no hurry to grow up.", ru: "[Select_CString(target_character.IsFemale, 'родилась', 'родился')] со свойством «$TRAIT$» и взрослеть не торопится."}
+      died: {en: "The neighbours had long stopped expecting it. So had their grandchildren.", ru: "Соседи давно перестали этого ждать. Их внуки тоже."}
+    undead:
+      years: 1000
+      icon: ascetic
+      name: {en: Death Is Behind, ru: Смерть позади}
+      desc: {en: "Has died once already and sees no need to repeat it. What wears out gets replaced.", ru: "Один раз умереть уже довелось, повторять незачем. Что износилось, то меняют."}
+      born: {en: "has arrived with the trait $TRAIT$, and nobody asks how.", ru: "[Select_CString(target_character.IsFemale, 'родилась', 'родился')] со свойством «$TRAIT$», и как это вышло, никто не спрашивает."}
+      died: {en: "This time it is final. The parts will be used again.", ru: "На этот раз окончательно. Запчасти ещё пригодятся."}
+
 # Laws of inheritance for the races with `rulers: women`.
 laws_of_women:
   fu_queens:
