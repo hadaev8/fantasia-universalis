@@ -33,7 +33,8 @@ def test_a_place_with_a_gift_has_a_warm_good_and_the_world_keeps_its_goods():
     before, after = raw_goods.natural(1)[0], raw_goods._world(1)[0]
     lake = places.of_world(1)[0]["warm_lake"]
     assert len({after[k] for k in lake}) == 1 and after[lake[0]] in content.load("places")["places"]["warm_lake"]["gives"]
-    assert Counter(before.values()) == Counter(after.values())
+    ready = raw_goods.found_in(1)                   # these are new to the world
+    assert Counter(before.values()) == Counter("sand" if k in ready else g for k, g in after.items())
 
 
 def test_deposits_are_few_and_never_a_second_bonus():
