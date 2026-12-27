@@ -390,9 +390,9 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
     - any number of names that are a whole phrase (author, 26.12.2026): `phrases_per_pantheon` in `data/naming_rules.yaml` is `null`;
     - no name after the god for goddesses called Sharia or Maria **[P]**;
     - names are given after the history, when the world is exported, like those of countries. Then it is known which faith is the largest. The spare faiths that may still wake up in play get names too **[P]**.
-  - **Russian.** Every faith and pantheon needs the stem of an adjective, because the game adds the ending (292 of 293 vanilla faiths have a stem on -к). Now it is the bare name, which gives "Сноп Заримаой". The stem of a name of several words is short and written by hand.
+  - **Russian.** Every faith and pantheon needs an adjective in two forms: the whole word in `_ADJ` ("Орвимаитская"), because the map writes it bare, and its stem in `fu_creed_*`, to which the texts add the ending (`creed()` in `tools/worldfiles.py`, `tools/endings.py`). Vanilla has only a stem on -к in `_ADJ` (292 of 293 faiths). The stem of a name of several words is short and written by hand.
   - **State on 27.12.2026.** The dictionary and the generator are ready, and the names, adjectives and reasons are in `fu_play`. The adjectives of pantheons and outcast faiths are written too. Checked on 27.12.2026 in the game: every country’s faith shows its name and its adjective in both languages. The phrases for the aspects may also help with the descriptions of the gods (`TODO.md`).
-  - Result: every faith, pantheon, heresy and outcast faith of a world has a name of its own and an adjective stem in Russian.
+  - Result: every faith, pantheon, heresy and outcast faith of a world has a name of its own and, in Russian, a whole adjective and its stem.
   - Verify: `python tools/validate.py names --seed 1`
 - [x] **5.7e 🎮 Gods remember the dead**
   - Decided by the author on 26.12.2026: wars spoil the relations of two gods by the losses and not by the fact of a war; old wars are forgotten, recent ones weigh much. Two empires that fought a great war ten years before the start leave gods who dislike each other, and so do the followers of these gods in other countries.

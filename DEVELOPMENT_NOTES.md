@@ -69,7 +69,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - **Unlocking by an event.** An advance shows itself only to those who meet its `potential`, and does not appear later when the condition becomes true (the game's readme). For something that an event gives, the unmodded game uses scripted effects such as `unlock_building_effect = { type = x }`: they set the variable `unlocked_building_x`, and the building asks for it in its condition. The same exists for units, laws, policies, reforms, privileges, religious aspects, cabinet actions and heir selections. Read in the files, not tried yet.
 - Paradox's notes on file formats are the `readme.txt` files in the game's folders, mostly `game/in_game/common/<type>/readme.txt`.
 - `religious_influence` and `purity` stop at their limits by themselves; script does not have to check.
-- A faith's modifier protects only its own followers. A minority that converts to its ruler's faith gets the modifier of the new faith, so **every** faith must block assimilation.
+- A faith's modifier protects only its own followers. A minority that converts to its ruler's faith gets the modifier of the new faith, so the speed of assimilation has to be set in **every** faith: -1.9 in ordinary ones, because assimilation is on (SPEC 3.2), and -10, which blocks it, only in those of vampires and necromancers (`data/peoples.yaml`).
 
 ## Interface and debug tools
 

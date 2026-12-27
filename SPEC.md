@@ -112,7 +112,7 @@ Example: peaceful northern orc craftsmen and southern orc nomads belong to the s
 - **What peoples think of each other** changes in five steps, by war with a neighbour, by peace and by faith **[P]**, in the history and in play. The export carries it over.
 - Faith, and the lifestyle with it, can be changed. An orc can adopt the elven lifestyle and remain an orc.
 - In M0, when a race was one culture, countries of one race allied more often and survived longer. Whether that still holds with several peoples in a race is not measured.
-- In the interface, "culture" is renamed to "race" and "religion" to "faith".
+- In the interface, "culture group" becomes "race", "culture" becomes "people" and "religion" becomes "faith". Not done yet: no text of the mod renames them.
 - The cultural schism from the draft becomes a schism of faith.
 
 ### 3.3. Dormant faiths
@@ -380,7 +380,7 @@ The undead are not part of the general draw; see section 7.
 ### 6.2. Implementation
 
 - Each race is a culture group with one language. Its peoples are cultures of that group, prepared before the game starts, because cultures cannot be made in a running game.
-- The bonuses of a race are the `country_modifier` of its group (`data/races.yaml`). `location_modifier` and `character_modifier` are not used and not tested **[?]**. What depends on the land comes from script, as a location modifier (`data/race_traits.yaml`).
+- The bonuses of a race are the `country_modifier` of its group (`data/races.yaml`). `location_modifier` works and carries the trade of a people, on its culture; `character_modifier` is not used and not tested **[?]**. What depends on the land comes from script, as a location modifier (`data/race_traits.yaml`).
 - Appearance: the closest vanilla human models. This is a v1 limitation; an icon and a flag show the race in place of models **[P]**.
 
 ### 6.3. Vampires as outcasts
@@ -514,7 +514,7 @@ seed + data/*.yaml
 | Upheavals | About 280 in a history, half of them after year 937, because their traces wash away **[P]**. Fourteen kinds without a story **[D]**: a boom; a region that dies out; lean or fat years for a region; one of the ten richest countries falls apart, if they hold too much; a small country with a very strong army for 16 years; a strong army for one generation; a people that moves to another region; an emptied border between two countries; the small countries of an area become one; a huge country that rots at the edge, under the same condition as the collapse of a rich one **[D]**; war cheap on one continent and dear on another; a league of tiny countries; a country that collapses and disasters pass by for 200 years. |
 | Bonuses | Short and strong, so that regions differ: half as much raw goods again, 30% better crafts or 40% cheaper buildings, for 20 years. They strike a random country, a region, one kind of land or all places of one raw good on a continent, about 12 at the same time **[P]**. Only in the history **[D]** (`data/windfalls.yaml`) |
 | Great learning | So that some countries know much more than others **[D]** (author, 27.12.2026): two a year learn three times as fast for 40 years, about 80 at the same time **[P]**. Only countries with three or more locations. The limit of 62 advances holds for them too, so the difference is largest in the middle of the history |
-| Good and bad years | Harvests, floods, long winters, storms, luck in crafts and trade: small modifiers for 1 to 5 years, about 25 a year in the world **[P]** (`data/years.yaml`). Only in the history, not in play **[D]**; until stage 5.6 is done they are in play too. A magical storm marks every place on its way |
+| Good and bad years | Harvests, floods, long winters, storms, luck in crafts and trade: small modifiers for 1 to 5 years, about 25 a year in the world **[P]** (`data/years.yaml`). Only in the history, not in play **[D]**. A magical storm marks every place on its way |
 | Quarrels of gods | A quarrel takes two gods whose followers went to war in that year, peace two whose followers are not fighting **[D]**. The god of the dead also blames the god of the other side: 4 points for a thousand dead of a great battle, more and more slowly up to 80. Half of a grudge is forgotten in 20 years, half of a quarrel without a war in 100 **[D]** |
 | Home land | A race has about a fifth more room on the land that it likes and a fifth less on land that does not suit it; settlers choose home land twice as often and bad land half as often **[D]** |
 | Schisms and heresies | Enable dormant faiths. They use no more than half of the reserve; the rest is left for the player |
@@ -717,7 +717,7 @@ Texts in two languages, selection of worlds.
 |---|---|---|
 | A full history takes about 10 hours | One world per night | Runs in parts that go on from the last save (`tools/long_run.py`) |
 | The AI cannot cope with an empty world | Extinction or stagnation | Scripted settlement and initial help |
-| Assimilation is on, and its real speed is not measured | A race or many peoples disappear | Check the race counts in each run; change the numbers in `data/peoples.yaml` |
+| Assimilation is on; its speed was measured only over short runs (3.2), not over a whole history | A race or many peoples disappear | Check the race counts in each run; change the numbers in `data/peoples.yaml` |
 | A shared people brings countries together | More alliances, slower conquest inside a people | Lower the opinion bonus for a shared culture |
 | 114 aspects: a lot of text in two languages | M1 and M7 drag on | Sphere templates; texts can be added in parts, as the mechanics do not depend on them |
 | A game update breaks the mod | Rework | Pin the game version for the duration of a milestone |
