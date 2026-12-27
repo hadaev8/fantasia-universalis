@@ -80,6 +80,7 @@ fu_yearly_world = {
 		fu_end_peoples = yes
 		fu_weigh_powers = yes
 		fu_upheavals = yes
+		fu_insights = yes
 		fu_windfalls = yes
 	}
 }

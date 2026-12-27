@@ -3,6 +3,10 @@
 boom:
   {for: country, effects: {global_population_growth: 0.03, global_population_capacity_modifier: 1, global_monthly_food_modifier: 0.5, global_max_control: 0.2},
    name: {en: Boom, ru: Расцвет}, desc: {en: "Everything grows, the bills too.", ru: "Растёт всё, и счета тоже."}}
+# Not an upheaval: two countries a year (fu_insights), so that some know much more than others.
+insight:
+  {for: country, effects: {research_speed_modifier: 2},
+   name: {en: Great Learning, ru: Время великой учёности}, desc: {en: "Everybody has a theory, and some of them work.", ru: "У каждого есть теория, и некоторые работают."}}
 hunger:
   {for: location, effects: {local_monthly_food_modifier: -0.5},
    name: {en: Lean Years, ru: Тощие годы}, desc: {en: "The land gives half.", ru: "Земля отдаёт половину."}}

@@ -190,6 +190,11 @@ events:
     country: 60
     en: ["In {who} every cradle is full, and the carpenters are asked for more."]
     ru: ["{who}: все колыбели заняты, у плотников просят новых."]
+  up_insight:
+    weight: 8
+    country: 50
+    en: ["In {who} the scholars are given a roof, a stove and no questions. The neighbours will regret it."]
+    ru: ["{who}: учёным дали крышу, печку и не задают вопросов. Соседи об этом пожалеют."]
   up_silence:
     weight: 100
     country: 80

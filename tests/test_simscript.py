@@ -216,7 +216,7 @@ def test_every_upheaval_is_drawn_and_told(script):
     rules = (SIM / "in_game/common/scripted_effects/fu_upheavals.txt").read_text(encoding="utf-8")
     kinds = set(re.findall(r"fu_(?:upheaval_line|region_food) = \{ kind = (\w+)", rules))
     told = {k.removeprefix("up_") for k in content.load("chronicle")["events"] if k.startswith("up_")}
-    assert kinds == told and len(kinds) == 15
+    assert kinds == told and len(kinds) == 16
     lands = (SIM / "in_game/common/scripted_effects/fu_lands.txt").read_text(encoding="utf-8")
     other = set(re.findall(r"fu_up_\w+", lands))
     assert other == {"fu_up_struck", "fu_up_unreached"}
@@ -266,6 +266,15 @@ def test_a_country_forgets_the_land_that_left_it():
     """The AI wants its cores back, and would fight for land that it can not hold."""
     assert "fu_forget_land = yes" in effect("fu_found_country") and "fu_forget_land = yes" in effect("fu_give_to_heir")
     assert "remove_core = root" in effect("fu_forget_land")
+
+
+def test_a_few_countries_learn_much_faster(made):
+    rates, bonus = simscript.rates(), content.load("upheavals")["insight"]["effects"]
+    assert bonus["research_speed_modifier"] >= 1
+    at_once = rates["insight_tries"] * rates["insight_chance"] / 100 * rates["insight_years"]
+    assert 40 <= at_once <= 160                                         # of about a thousand countries
+    assert "modifier = fu_up_insight years = fu_insight_years" in effect("fu_insights")
+    assert "fu_insights = yes" in (SIM / "in_game/common/on_action/fu_sim.txt").read_text(encoding="utf-8")
 
 
 def test_dice_break_only_the_mightiest():

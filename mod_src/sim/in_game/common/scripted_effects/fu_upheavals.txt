@@ -73,6 +73,32 @@ fu_boom = {
 	}
 }
 
+# A few countries at a time learn much faster than the others.
+fu_insights = {
+	while = {
+		count = fu_insight_tries
+		random = {
+			chance = fu_insight_chance
+			clear_saved_scope = fu_owner
+			random_country = {
+				limit = {
+					is_real_country = yes
+					is_rebel_country = no
+					num_locations >= 3						# the smallest seldom live long enough
+					NOT = { has_country_modifier = fu_up_insight }
+				}
+				save_scope_as = fu_owner
+				capital = { save_scope_as = fu_site }
+			}
+			if = {
+				limit = { exists = scope:fu_owner }
+				scope:fu_owner = { add_country_modifier = { modifier = fu_up_insight years = fu_insight_years mode = replace } }
+				fu_upheaval_line = { kind = insight }
+			}
+		}
+	}
+}
+
 # A whole region dies out. Not while much of the world is empty anyway.
 fu_silence = {
 	if = {
