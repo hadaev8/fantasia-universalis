@@ -277,6 +277,17 @@ def test_a_few_countries_learn_much_faster(made):
     assert "fu_insights = yes" in (SIM / "in_game/common/on_action/fu_sim.txt").read_text(encoding="utf-8")
 
 
+def test_a_cataclysm_leaves_tribesmen_behind():
+    """Not everybody dies, and those who lose their country found societies at once (author, 27.12.2026)."""
+    for rule in ("fu_start_doom", "fu_silence"):
+        text = effect(rule)
+        assert "area = { add_to_list = fu_struck_areas }" in text and text.index("fu_ruin = yes") < text.index("fu_gather_survivors = yes")
+    dead = [float(x) for x in re.search(r"multiply = \{ (\S+) (\S+) \} multiply = -1", effect("fu_start_doom")).groups()]
+    assert 0.5 <= dead[0] < dead[1] <= 0.9
+    assert "fu_found_society = yes" in effect("fu_gather_survivors") and "fu_is_wild = yes" in effect("fu_gather_survivors")
+    assert "change_pop_type = pop_type:tribesmen" in effect("fu_found_society")
+
+
 def test_dice_break_only_the_mightiest():
     """Countries break where they lose their reach; chance alone may only strike one of a few that hold too much."""
     dice = effect("fu_break_up")

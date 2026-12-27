@@ -501,7 +501,8 @@ fu_disasters = {
 	fu_doom = yes
 }
 
-# A great cataclysm empties a whole subcontinent for generations. More likely while little land is empty: the player
+# A great cataclysm takes the countries of a whole subcontinent and most of its people. Those who are left live on as tribesmen,
+# in societies that own no land, until settlers come. More likely while little land is empty: the player
 # should find some to settle, as in the vanilla game.
 fu_doom = {
 	set_global_variable = {
@@ -528,8 +529,9 @@ fu_start_doom = {
 			fu_strike = { kind = doom }
 			every_pop = {
 				limit = { pop_size > 0.05 }
-				add_pop_size = { value = pop_size multiply = { 0.8 0.95 } multiply = -1 }
+				add_pop_size = { value = pop_size multiply = { 0.7 0.9 } multiply = -1 }
 			}
+			area = { add_to_list = fu_struck_areas }
 			random = {
 				chance = 85
 				fu_ruin = yes
@@ -539,6 +541,30 @@ fu_start_doom = {
 					1 = { set_variable = { name = fu_ruined value = yes years = fu_doom_years_3 } }
 					1 = { set_variable = { name = fu_ruined value = yes years = fu_doom_years_4 } }
 				}
+			}
+		}
+	}
+	fu_gather_survivors = yes
+}
+
+# In each area of the list fu_struck_areas those who are left without a country become societies of tribesmen at once: the
+# largest people first. The yearly rule (fu_wild_people) looks at a few places of the whole world and has a limit.
+fu_gather_survivors = {
+	every_in_list = {
+		list = fu_struck_areas
+		while = {
+			count = fu_survivor_peoples
+			clear_saved_scope = fu_seat
+			ordered_location_in_area = {
+				limit = { fu_is_wild = yes population >= fu_society_people }
+				order_by = population
+				max = 1
+				check_range_bounds = no
+				save_scope_as = fu_seat
+			}
+			if = {
+				limit = { exists = scope:fu_seat }
+				scope:fu_seat = { fu_found_society = yes }
 			}
 		}
 	}

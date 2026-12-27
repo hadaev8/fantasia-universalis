@@ -99,7 +99,7 @@ fu_insights = {
 	}
 }
 
-# A whole region dies out. Not while much of the world is empty anyway.
+# A whole region loses its countries and most of its people; the rest live on as in a great cataclysm. Not while much of the world is empty anyway.
 fu_silence = {
 	if = {
 		limit = { current_year >= fu_doom_year global_var:fu_empty < fu_silence_limit }
@@ -111,8 +111,9 @@ fu_silence = {
 				fu_strike = { kind = silence }
 				every_pop = {
 					limit = { pop_size > 0.05 }
-					add_pop_size = { value = pop_size multiply = -0.95 }
+					add_pop_size = { value = pop_size multiply = -0.85 }
 				}
+				area = { add_to_list = fu_struck_areas }
 				random = {
 					chance = 90
 					fu_ruin = yes
@@ -120,6 +121,7 @@ fu_silence = {
 				}
 			}
 		}
+		fu_gather_survivors = yes
 	}
 }
 

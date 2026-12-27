@@ -103,6 +103,7 @@ rates:
   doom_years_2: 170
   doom_years_3: 230
   doom_years_4: 300
+  survivor_peoples: 3           # societies of tribesmen that those who are left found at once in each area, one for each people [P]
   doom_chance: 0.5              # a year, of a great cataclysm that empties a subcontinent
   doom_chance_full: 3           # the same while less than doom_goal % of the land is empty
   doom_goal: 30
