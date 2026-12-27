@@ -8,9 +8,11 @@ part logged after the save where the next one began is left out, because it did 
 With --join only the last step is made. With --resume the run goes on after the parts that are there.
 """
 import argparse
+import ctypes
 import json
 import re
 import shutil
+import time
 
 import eventlog
 import history
@@ -60,9 +62,27 @@ def join(name):
     return summary
 
 
+def stay_awake():
+    """Windows does not go to sleep by itself until this program ends, whatever happens to the one that started it."""
+    ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)         # continuous, system required
+
+
+def segment_run(*args, tries=3, pause=120, **kwargs):
+    """segment.run, once more after a while if Steam did not start the game: nobody may be there, and no internet either."""
+    for left in reversed(range(tries)):
+        try:
+            return segment.run(*args, **kwargs)
+        except SystemExit as error:
+            if not left:
+                raise
+            print(f"{error}; trying again", flush=True)
+            time.sleep(pause)
+
+
 def run(name, mods, first, last, saves, step, options, limit_h, resume=False):
     if (RESULTS / name).exists() or parts(name) and not resume:
         raise SystemExit(f"{name} is there already; rename it first")
+    stay_awake()
     done = parts(name)
     load = history.saves(done[-1].name)[-1] if done else None
     now, number, failed = history.year_of(load) if load else first, len(done), 0
@@ -71,7 +91,7 @@ def run(name, mods, first, last, saves, step, options, limit_h, resume=False):
         end = min(last, now + step)
         stops = sorted({y for y in saves if y > now} | {end})
         part = f"{name}_part{number}"
-        s = segment.run(part, mods, (end - now) * 12 + 1, "|".join(map(str, stops)), load, limit_s=limit_h * 3600, options=options)
+        s = segment_run(part, mods, (end - now) * 12 + 1, "|".join(map(str, stops)), load, limit_s=limit_h * 3600, options=options)
         (RESULTS / part / "from.json").write_text(json.dumps({"year": now, "save": load and load.name}), encoding="utf-8")
         made = history.saves(part)
         print(json.dumps(s | {"from": now, "last_save": made and history.year_of(made[-1])}), flush=True)

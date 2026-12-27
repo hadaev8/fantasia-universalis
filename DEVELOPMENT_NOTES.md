@@ -205,7 +205,7 @@ python tools/validate.py accept --trend --name mixing
 - The full run: `python tools/long_run.py world_1 --mods fu_sim --last 1337 --step 200 --saves "2|26|51|101|151|...|1301|1337" --option=-seed --option=1`. It closes the game every 200 years and goes on from the last save, which frees memory; `--resume` goes on after an interrupted run. Do not build `fu_sim` until it ends: every part loads the build again, and `validate.py goods` builds it too.
 - While a game of a late century runs, do not read a large save: the memory guard stops the game (it happened twice).
 - What it needs: 9.7 seconds a year in the first century, 18 in the second, 25 to 27 from year 500 on, 7.0 hours to year 1101. Saves grow from 32 to 565 MB. Have 40 GB of disk free and close other programs.
-- **Without internet a run goes on, but a new start does not:** Steam opens a window about cloud saves and waits for a click. A script that restarts the game after a stop cannot get past it.
+- **Without internet a run goes on, but a new start does not:** Steam opens a window about cloud saves and waits for a click. A script that restarts the game after a stop cannot get past it. With Steam switched to its offline mode beforehand there is no window: one start and two restarts went through on 27.12.2026 (the internet itself was still on).
 - `debug.log` has one line `FU_STATE` a year, the quickest look at a long run. It counts the people inside countries; `accept` counts everybody, about 10% more.
 - Reading a save of 500 MB takes about 2 minutes and several GB of memory. Read them one after another; `accept --trend` holds three at once.
 - The world of the long run (seed 1, `mixing: 10`):
