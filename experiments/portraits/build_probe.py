@@ -9,7 +9,8 @@ A gallery opens over the map and shows a character of each kind, with the camera
 The interface files of the game's windows are not touched, so the cards show wherever a character does.
 Humans keep the 3D models for comparison.
 
---art: a folder with real pictures named <race>_<m|f>_<number>.png; they replace the placeholders.
+--art: the folder with the pilot pictures of ART.md. Orc and human men become layers cut by cut_art.py and share
+their coats, slimes one whole card. Women of both races keep the 3D models for comparison.
 """
 import argparse
 import io
@@ -25,11 +26,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "tools"))
 from paths import GAME_DIR, MOD_DIR  # noqa: E402
 
+import cut_art  # noqa: E402
 import placeholder_art as art  # noqa: E402
 
 OUT = MOD_DIR / "fu_portraits"
-CARD, VARIANTS = ["kobold", "goblin"], 3
+VARIANTS = 3
 LAYERS = ["skin", "common", "noble", "face", "hair"]     # from back to front; common and noble exclude each other
+FOLDER = "in_game/gfx/models/portraits/fu_cards"
 BODIES = {"m": "male_body/male_body.mesh", "f": "female_body/female_body.mesh"}
 
 
@@ -171,6 +174,15 @@ PixelShader =
 		SampleModeU = "Clamp"
 		SampleModeV = "Clamp"
 	}
+	TextureSampler SkinMask
+	{
+		Index = 2
+		MagFilter = "Linear"
+		MinFilter = "Linear"
+		MipFilter = "Linear"
+		SampleModeU = "Clamp"
+		SampleModeV = "Clamp"
+	}
 
 	VertexStruct PS_COLOR_SSAO
 	{
@@ -252,9 +264,11 @@ PixelShader =
 				Art.a *= Inside.x * Inside.y;
 
 				#if defined( FU_TINT_SKIN )
-					// The skin gene says how light the skin is; the race says which colours that means
+					// The skin gene says how light the skin is; the ramp of the race says what that does to the painted
+					// colours (stored halved); the mask leaves out eyes and tusks
 					float Light = sqrt( saturate( dot( vPaletteColorSkin.rgb, float3( 0.2126f, 0.7152f, 0.0722f ) ) ) );
-					Art.rgb *= PdxTex2DLod0( RaceRamp, float2( Light, 0.5f ) ).rgb;
+					float3 Factor = 2.0f * PdxTex2DLod0( RaceRamp, float2( Light, 0.5f ) ).rgb;
+					Art.rgb *= lerp( vec3( 1.0f ), Factor, PdxTex2D( SkinMask, Input.UV0 ).r );
 				#elif defined( FU_TINT_HAIR )
 					Art.rgb *= vPaletteColorHair.rgb;
 				#endif
@@ -361,16 +375,17 @@ def write(rel, text, bom=True):
     path.write_text(text, encoding="utf-8-sig" if bom else "utf-8", newline="\n")
 
 
-def cards(pictures):
-    """Assets, accessories, genes and portrait modifiers of the card technique."""
-    folder = "in_game/gfx/models/portraits/fu_cards"
+def cards(pictures, whole, layered):
+    """Assets, accessories, genes and portrait modifiers of the card technique.
+    pictures: (group, sex, number), whole: races that are one card, layered: {race: {layer: group}}"""
+    folder = FOLDER
     for sex, body in BODIES.items():
         write_mesh(OUT / folder / f"fu_card_{sex}.mesh", card_mesh(GAME_DIR / "in_game/gfx/models/portraits" / body))
     assets, accessories = [], []
     shaders = {"skin": "fu_card_skin", "common": "fu_layer_1", "noble": "fu_layer_1", "face": "fu_layer_2", "hair": "fu_layer_3_hair"}
     for race, sex, n in pictures:
         key, layer = f"fu_card_{race}_{sex}_{n}", race.partition("-")[2]
-        properties = "orc_skin_ramp" if layer == "skin" else f"{race}_{sex}_{n}"
+        properties, mask = (f"{race}_ramp", f"{race}_{sex}_{n}_mask") if layer == "skin" else (f"{race}_{sex}_{n}",) * 2
         assets.append(f"""pdxmesh = {{
 	name = "{key}_mesh"
 	file = "fu_card_{sex}.mesh"
@@ -378,7 +393,7 @@ def cards(pictures):
 		name = "fu_cardShape"
 		index = 0
 		texture_diffuse = "{race}_{sex}_{n}.dds"
-		texture_normal = "{race}_{sex}_{n}.dds"
+		texture_normal = "{mask}.dds"
 		texture_specular = "{properties}.dds"
 		shader = "{shaders.get(layer, 'fu_card')}"
 		shader_file = "gfx/FX/fu_card.shader"
@@ -394,8 +409,8 @@ entity = {{
     write("main_menu/gfx/portraits/accessories/fu_cards.txt", "".join(accessories))
     write("loading_screen/gfx/FX/fu_card.shader", SHADER, bom=False)
     genes, modifiers = [], []
-    stacks(pictures)
-    for i, race in enumerate(CARD):
+    stacks(pictures, layered)
+    for i, race in enumerate(whole):
         lists = {s: " ".join(f"1 = fu_card_{r}_{x}_{n}" for r, x, n in pictures if r == race and x == s) for s in "mf"}
         genes.append(f"""		fu_{race} = {{
 			index = {i + 1}
@@ -440,19 +455,25 @@ accessory_genes = {
 """ + "".join(modifiers) + "}\n")
 
 
-def stacks(pictures):
+def stacks(pictures, layered):
     """One gene and one group of modifiers for each layer, so that every layer is drawn by lot on its own."""
     genes, groups = [], []
     for layer in LAYERS:
-        lists = {s: " ".join(f"1 = fu_card_{r}_{x}_{n}" for r, x, n in pictures if r == f"orc-{layer}" and x == s) for s in "mf"}
+        races = [race for race in layered if layer in layered[race]]
         role = {"common": "is_ruler = no", "noble": "is_ruler = yes"}.get(layer, "")
         empty = "boy = { 1 = empty } girl = { 1 = empty } infant = { 1 = empty }"
-        genes.append(f"""	fu_layer_{layer} = {{
-		inheritable = no
-		fu_none = {{ index = 0 male = {{ 1 = empty }} female = male adolescent_boy = male adolescent_girl = male {empty} }}
-		fu_orc = {{ index = 1 male = {{ {lists['m']} }} female = {{ {lists['f']} }} adolescent_boy = male adolescent_girl = female {empty} }}
+        templates = f"		fu_none = {{ index = 0 male = {{ 1 = empty }} female = male adolescent_boy = male adolescent_girl = male {empty} }}\n"
+        chosen = ""
+        for i, race in enumerate(races):
+            lists = {s: " ".join(f"1 = fu_card_{g}_{x}_{n}" for g, x, n in pictures if g == layered[race][layer] and x == s) or "1 = empty" for s in "mf"}
+            templates += (f"		fu_{race} = {{ index = {i + 1} male = {{ {lists['m']} }} female = {{ {lists['f']} }} "
+                          f"adolescent_boy = male adolescent_girl = female {empty} }}\n")
+            chosen += f"""	fu_{race} = {{
+		dna_modifiers = {{ accessory = {{ mode = add gene = fu_layer_{layer} template = fu_{race} range = {{ 0 1 }} }} }}
+		weight = {{ base = 0 modifier = {{ add = 1000 {race_test(race)} {role} }} }}
 	}}
-""")
+"""
+        genes.append(f"	fu_layer_{layer} = {{\n		inheritable = no\n{templates}	}}\n")
         groups.append(f"""fu_layer_{layer} = {{
 	usage = game
 	selection_behavior = weighted_random
@@ -462,24 +483,25 @@ def stacks(pictures):
 		dna_modifiers = {{ accessory = {{ mode = add gene = fu_layer_{layer} template = fu_none range = {{ 0 1 }} }} }}
 		weight = {{ base = 1 }}
 	}}
-	fu_orc = {{
-		dna_modifiers = {{ accessory = {{ mode = add gene = fu_layer_{layer} template = fu_orc range = {{ 0 1 }} }} }}
-		weight = {{ base = 0 modifier = {{ add = 1000 {race_test("orc")} {role} }} }}
-	}}
-}}
+{chosen}}}
 """)
     write("in_game/common/genes/fu_genes_layers.txt", "special_genes = {\naccessory_genes = {\n" + "".join(genes) + "}\n}\n")
     write("main_menu/gfx/portraits/portrait_modifiers/zz_fu_layers.txt", "".join(groups))
 
 
-PEOPLE = [("orc", "no"), ("orc", "no"), ("orc", "yes"), ("kobold", "no"), ("goblin", "no"), ("human", "no")]
+# race, is_female, is_ruler, 3D or not; those of the first, fifth and sixth also stand in the other cameras
+PLACEHOLDERS = [("orc", "no", "yes", "card"), ("orc", "no", "no", "card"), ("orc", "yes", "no", "card"),
+                ("kobold", "no", "no", "card"), ("goblin", "no", "no", "card"), ("human", "no", "no", "3D")]
+PILOT = [("orc", "no", "yes", "card"), ("orc", "no", "no", "card"), ("orc", "no", "no", "card"), ("human", "no", "no", "card"),
+         ("human", "no", "yes", "card"), ("slime", "no", "no", "card"), ("human", "yes", "no", "3D"), ("orc", "yes", "no", "3D")]
 CAMERAS = ["camera_torso", "camera_body", "camera_torso_right_further_out"]
 
 
-def gallery():
+def gallery(people):
     """Sample characters in global variables, and a window over the map that shows them."""
-    who = [f'is_alive = yes is_adult = yes is_female = {female} is_ruler = {"yes" if i == 0 else "no"} {race_test(race)}'
-           for i, (race, female) in enumerate(PEOPLE)]
+    who = [f'is_alive = yes is_adult = yes is_female = {female} is_ruler = {ruler} {race_test(race)}'
+           + "".join(f" NOT = {{ this = global_var:fu_p_{j} }}" for j in range(i) if people[j] == people[i])
+           for i, (race, female, ruler, _) in enumerate(people)]
     picks = "".join(f"""		random_country = {{
 			limit = {{ NOT = {{ has_global_variable = fu_p_{i} }} any_character = {{ {who[i]} }} }}
 			random_character = {{
@@ -488,29 +510,31 @@ def gallery():
 				debug_log = "FU_PORTRAIT|{i}|{race}|[THIS.GetCharacter.GetNameWithNoTooltip]"
 			}}
 		}}
-""" for i, (race, female) in enumerate(PEOPLE))
+""" for i, (race, *_) in enumerate(people))
     write("in_game/common/on_action/fu_portraits.txt", "on_game_start = { on_actions = { fu_portraits_pick } }\n"
           "weather_monthly_pulse = { on_actions = { fu_portraits_pick } }\nfu_portraits_pick = {\n	effect = {\n" + picks + "	}\n}\n")
     cells = ""
     full = ("portrait_standard_full_body_center_button = {{ position = {{ {x} {y} }} size = {{ 150 200 }} "
             "mask = \"gfx/portraits/portrait_mask_full_gradient.dds\" portrait_texture = "
             "\"[Character.GetAnimatedPortrait( 'full_torso', '{camera}', 'idle', PdxGetWidgetScreenSize(PdxGuiWidget.Self) )]\" }}\n")
-    for i, (race, _) in enumerate(PEOPLE):
+    for i, (race, female, ruler, kind) in enumerate(people):
         x = 10 + i * 156
+        wide = 10 + len(people) * 156
         body = ("portrait_standard_full_body_center_button = { position = { 0 30 } size = { 150 225 } }\n"
                 "portrait_standard_head_framed_button = { position = { 0 265 } }\n"
                 "portrait_standard_head_button = { position = { 70 250 } }\n"
                 + full.format(x=0, y=360, camera="camera_torso_right"))
-        if race in ("goblin", "human") or i == 0:       # the other cameras of the game, in the free space on the right
-            row = {"orc": 0, "goblin": 1, "human": 2}[race]
-            body += "".join(full.format(x=946 - x + c * 210, y=30 + row * 205, camera=name) for c, name in enumerate(CAMERAS))
+        if i in (0, 4, 5):       # the other cameras of the game, in the free space on the right
+            row = (0, 4, 5).index(i)
+            side = CAMERAS[:(1590 - wide) // 155]
+            body += "".join(full.format(x=wide - x + c * 155, y=30 + row * 205, camera=name) for c, name in enumerate(side))
         cells += f"""
 			widget = {{
 				position = {{ {x} 40 }}
 				size = {{ 155 600 }}
 				visible = "[GetGlobalVariable('fu_p_{i}').IsSet]"
 				datacontext = "[GetGlobalVariable('fu_p_{i}').GetCharacter]"
-				text_single = {{ raw_text = "{'card' if race != 'human' else '3D'}: {race}" autoresize = yes }}
+				text_single = {{ raw_text = "{kind}: {race}{' ruler' if ruler == 'yes' else ''}" autoresize = yes }}
 				{body}
 			}}"""
     widget = f"""
@@ -545,25 +569,39 @@ def main(folder):
 	"relationships": [],
 	"game_custom_data": {}
 }""", bom=False)
-    pictures = []
-    for race in CARD:
+    pictures, whole, layered = [], [], {}
+
+    def add(group, sex, n, im, mask=None):
+        pictures.append((group, sex, n))
+        save_dds(im, OUT / FOLDER / f"{group}_{sex}_{n}.dds")
+        if group.endswith("-skin"):
+            save_dds(mask or Image.new("RGB", (16, 16), "white"), OUT / FOLDER / f"{group}_{sex}_{n}_mask.dds")
+    if folder:
+        parts, whole = cut_art.cut(folder), list(cut_art.WHOLE)
+        for race, im in parts["whole"].items():
+            for sex in "mf":
+                add(race, sex, 0, im)
+        for kind, coats in parts["coats"].items():
+            for n, im in enumerate(coats):
+                add(f"coat-{kind}", "m", n, im)
+        for race, heads in parts["heads"].items():
+            layered[race] = {"skin": f"{race}-skin", **{kind: f"coat-{kind}" for kind in parts["coats"]}}
+            for n, (im, mask) in enumerate(heads):
+                add(f"{race}-skin", "m", n, im, mask)
+            save_dds(cut_art.ramp(race), OUT / FOLDER / f"{race}-skin_ramp.dds")
+    else:
+        whole, layered = ["kobold", "goblin"], {"orc": {layer: f"orc-{layer}" for layer in LAYERS}}
         for sex in "mf":
-            for n in range(1 if race == "goblin" else VARIANTS):
-                name = f"{race}_{sex}_{n}"
-                real = folder and folder / f"{name}.png"
-                im = (Image.open(real).convert("RGBA").resize((art.W, art.H), Image.LANCZOS) if real and real.exists()
-                      else art.calibration() if race == "goblin" else art.portrait(race, sex == "f", n))
-                pictures.append((race, sex, n))
-                save_dds(im, OUT / f"in_game/gfx/models/portraits/fu_cards/{name}.dds")
-    for sex in "mf":
-        for layer, images in art.layers(sex == "f").items():
-            for n, im in enumerate(images):
-                pictures.append((f"orc-{layer}", sex, n))
-                save_dds(im, OUT / f"in_game/gfx/models/portraits/fu_cards/orc-{layer}_{sex}_{n}.dds")
-    save_dds(art.skin_ramp(), OUT / "in_game/gfx/models/portraits/fu_cards/orc_skin_ramp.dds")
+            for n in range(VARIANTS):
+                add("kobold", sex, n, art.portrait("kobold", sex == "f", n))
+            add("goblin", sex, 0, art.calibration())
+            for layer, images in art.layers(sex == "f").items():
+                for n, im in enumerate(images):
+                    add(f"orc-{layer}", sex, n, im)
+        save_dds(art.skin_ramp().convert("RGB").point(lambda v: v // 2), OUT / FOLDER / "orc-skin_ramp.dds")
     save_dds(Image.new("RGBA", (16, 16), (70, 62, 52, 255)), OUT / "main_menu/gfx/interface/fu_portraits/backdrop.dds")
-    cards(pictures)
-    gallery()
+    cards(pictures, whole, layered)
+    gallery(PILOT if folder else PLACEHOLDERS)
     print(OUT, sum(1 for f in OUT.rglob("*") if f.is_file()), "files")
 
 

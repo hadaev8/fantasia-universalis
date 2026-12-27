@@ -1,6 +1,7 @@
 # 2D cards in place of the 3D characters
 
-A trial, separate from the mod. It works in the game (1.4.10, seen on 27.12.2026); the drawings are crude placeholders.
+A trial, separate from the mod. It works in the game (1.4.10, seen on 27.12.2026), with crude placeholders and with the
+six real pictures of the pilot batch. The photo below shows the placeholders; the real pictures are not in this repository.
 
 ![Gallery in the game](gallery.png)
 
@@ -28,7 +29,23 @@ each character gets one of the variants. The same characters had the same faces 
 - The real windows: character, event with moving figures, end of the game. They use the same cameras.
 - Children keep the 3D models. Old age has no art.
 - Speed and memory with hundreds of pictures. One picture of 512 x 768 takes about 0.5 MB.
-- Real art: waiting for the pilot batch of [ART.md](ART.md).
+
+## The pilot batch (27.12.2026)
+
+Six pictures by a general image model: an orc, the same orc with another face and in two coats, a human, a slime.
+`cut_art.py` cuts them into layers. Seen in the game: both orc faces, the common and the ruler's coat, the same two coats
+on humans, the slime as one whole card.
+
+- An edited picture keeps its place: the head moves by 1 pixel at most. The outline of the human differs from the orc's by
+  up to 13 pixels of 1024 on the rows measured, and the orc's coats fit him.
+- The model repaints the whole picture a little at every edit. So the script takes the head only from the bare picture and
+  only the coat from the dressed one, cuts out the neck opening by the hue of the skin, and hides bare shoulders that
+  stick out beside a coat.
+- Painted skin needs no grey version. The skin gene multiplies the painted colours by a ramp of the race; a mask leaves out
+  eyes and tusks. The first ramp made light orcs pinkish; the new one has not been seen in the game.
+- Colours: the slime comes back within 3 of 255 on average, the coats within 6.
+- Weak points: everybody is bald, the slime has no face, two faces are far too few. See the plan in [ART.md](ART.md).
+- The rule for the neck opening needs green skin under the coat. With masks from the start it would not be needed.
 
 ## Tried and dropped
 
@@ -37,7 +54,9 @@ window with a portrait would have to be changed.
 
 ## Running it
 
-    python experiments/portraits/build_probe.py      builds mod/fu_portraits
+    python experiments/portraits/build_probe.py      builds mod/fu_portraits with placeholders
+    python experiments/portraits/build_probe.py --art FOLDER      with the pilot pictures
+    python experiments/portraits/cut_art.py FOLDER SHEET.png      all combinations on one sheet, without the game
     python experiments/portraits/run_probe.py start  starts the game with it in a window, about 3 minutes
     python experiments/portraits/run_probe.py shot FILE.png
     python experiments/portraits/run_probe.py stop
