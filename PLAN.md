@@ -421,7 +421,8 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - Whether 1337 has all of them is seen in 5.10.
   - Verify: `python tools/validate.py kinds --seed 1`
 - [ ] **5.10 🎮 The history to 1337**
-  - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5, 5.6 and 5.7a–5.7e. Stopped there by the author's decision; the last 236 years were left out. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. Not exported.
+  - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5, 5.6 and 5.7a–5.7e. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. The run was then taken on to 1337, about 10 hours in all, and ended with too many people and cities; the years 1201 to 1337 were made again with new rules. That world was exported on 26.12.2026 and passes every limit but the number of countries (1803 of 1800). Numbers in DEVELOPMENT_NOTES, "Results of 26.12.2026".
+  - Still to do: a run from year 1 with the rules of today.
   - Result: the world passes acceptance, with towns, at least 25 living races, 2 necromancer republics and at least one schism; the run time is measured. The world is exported again with the commands of M4. SPEC 9.2, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
   - Verify: `python tools/validate.py accept --seed 1`
 
