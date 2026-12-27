@@ -13,15 +13,15 @@ import raw_goods
 from paths import GAME_DIR
 from rng import Rng
 
-COUNTRIES = 800
-MIN_PER_RACE = 5
+COUNTRIES = 400
+MIN_PER_RACE = 3
 SPACING = 45                                    # pixels between two capitals ...
 HOPS = 3                                        # ... and steps from one to the other: two empty locations between
 NEAR = 1                                        # steps from an anomaly to the country that starts beside it
 ROOM = 5                                        # locations that can be reached by land or strait from the start
 ISLAND = 60                                     # a landmass of at most so many locations is a small island
-CANDIDATES = 40                                 # places compared for each country
-SMALL = 20                                      # a race with at most so many countries has one homeland: it looks at more ...
+CANDIDATES = 120                                # places compared for each country
+SMALL = 10                                      # a race with at most so many countries has one homeland: it looks at more ...
 SMALL_CANDIDATES = 300                          # ... places and rarely settles far from its own
 FREE_SHARE = 0.2                                # countries that are not monarchies (SPEC 2)
 BLOOD_COVENANT = "faith_blood"      # the same in every world, see data/outcasts.yaml

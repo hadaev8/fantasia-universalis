@@ -376,7 +376,7 @@ def check_map():
 
 
 def check_countries(world, countries):
-    """SPEC 9.1: about 800 countries, all continents, at least 5 per race, spacing, faiths in regions."""
+    """SPEC 9.1: about 400 countries, all continents, at least 3 per race, spacing, faiths in regions."""
     land, races, errors = mapdata.locations(), content.load("races")["races"], []
     if abs(len(countries) / spawns.COUNTRIES - 1) > 0.05:
         errors.append(f"{len(countries)} countries")
@@ -397,7 +397,7 @@ def check_countries(world, countries):
             errors.append(f"{c['tag']}: {c['race']} with {c['faith']}")
     for key, r in races.items():
         own = by_race.get(key, [])
-        if key != "undead" and (len(own) < 5 or abs(len(own) / len(countries) - r["share"] / 100) > 0.01):
+        if key != "undead" and (len(own) < spawns.MIN_PER_RACE or abs(len(own) / len(countries) - r["share"] / 100) > 0.01):
             errors.append(f"{key}: {len(own)} countries, the share is {r['share']}%")
         if own and sum(spawns.fits(p, r["prefers"]) == 1 for p in own) < len(own) / 2:
             errors.append(f"{key}: most countries lie on land that does not suit the race")

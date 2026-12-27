@@ -38,7 +38,7 @@ def test_faiths_see_the_goods_of_the_world(monkeypatch):
 
 def test_race_counts_follow_the_shares():
     counts = spawns.race_counts()
-    assert sum(counts.values()) == spawns.COUNTRIES and counts["human"] == max(counts.values()) == 97 and min(counts.values()) == 5
+    assert sum(counts.values()) == spawns.COUNTRIES and counts["human"] == max(counts.values()) == 49 and min(counts.values()) == 3
 
 
 def test_fits():

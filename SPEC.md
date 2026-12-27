@@ -105,7 +105,7 @@ Example: peaceful northern orc craftsmen and southern orc nomads belong to the s
 
 **Consequences**
 
-- **Peoples [D].** A race has several peoples, about 60 in the whole world in year 1. A new one is born only where a country has lost control of its land, and none after 1337. The rules are in stage 5.7b of `PLAN.md`.
+- **Peoples [D].** A race has several peoples, about 150 in the whole world in year 1: countries of one race that start far from each other are different peoples, so Europe may have its own humans and South America others (author, 27.12.2026). A new one is born only where a country has lost control of its land, and none after 1337. The rules are in stage 5.7b of `PLAN.md`.
 - **Assimilation is on [D]**, between races too: an elf can become an orc in the second generation. A shared group alone did not speed it up in the paired trial. Ordinary faiths now give `global_pop_assimilation_speed_modifier = -1.9` and the shared group bonus remains 1.2. Once a year 2.5% of each minority pop over 100 of the same race joins the primary people where they already live **[P]**. The faiths of vampires and necromancers keep -10 and their countries skip this rule. See `data/peoples.yaml` and the measurements in DEVELOPMENT_NOTES.
 - `culture_locked = yes` does not stop assimilation: it only protects people who have not yet taken the owner's faith.
 - **The main people of a country** can change to another people of the same race only **[P]**: the vanilla action `change_primary_culture` is limited to that, and all other vanilla scripts that change it are removed (10.3). The AI does it in peace when the other people is larger by 10 percentage points.
@@ -321,7 +321,7 @@ No race has a bonus or a penalty to the growth of people **[D]**.
 
 Spawn shares **[P]**: the stranger the race, the fewer of them there are **[D]**.
 
-Of 800 countries in year 1 **[P]**. The author added 37 races on 26.12.2026 **[D]**: nearly the whole draft except the most esoteric ones, the strange ones and those with magic in place of blood, which wait on the bench. A race that dies out in the history is no loss **[D]**. Women rule the witches **[D]**: only women inherit the throne, lead armies and sit in the cabinet **[P]**.
+Of 400 countries in year 1 **[P]**, fewer than the first 800 **[D]** (author, 27.12.2026). The author added 37 races on 26.12.2026 **[D]**: nearly the whole draft except the most esoteric ones, the strange ones and those with magic in place of blood, which wait on the bench. A race that dies out in the history is no loss **[D]**. Women rule the witches **[D]**: only women inherit the throne, lead armies and sit in the cabinet **[P]**.
 
 | Race | Share | Prefers | Special trait |
 |---|---|---|---|
@@ -466,9 +466,9 @@ seed + data/*.yaml
 
 ### 9.1. Spawn points
 
-- About 800 one-location countries **[P]**, on all continents **[D]**.
+- About 400 one-location countries **[P]**, on all continents **[D]**. Each starts with twice the people of its race's number, to make up for the 800 there were before **[P]**.
 - Race is chosen by the shares in 6.1, the place by the race's preferences, the faith by place and race.
-- A minimum distance between points. At least 5 points per race.
+- A minimum distance between points. At least 3 points per race.
 - Neighbouring points of the same race more often share a faith, so that regions form.
 - Four countries of five are monarchies. The rest have the other government that suits the lifestyle of their faith, a republic, a theocracy or a horde; some lifestyles take one more readily than others (`data/lifestyles.yaml`) **[P]**.
 - Vampires always follow the Blood Covenant and rule over people of a neighbouring race. Necromancers do not exist at the start; the first ones appear during the run.
@@ -484,7 +484,7 @@ seed + data/*.yaml
 | Gaitwood | Cold woods and wetlands | Treadle Pumps, which make mines larger, and repair sets |
 | Citizen's Repair Set | Made in workshops of the necromancer republics and in ports | The undead need it as the living need food |
 
-**Anomalies [D].** One or two cold locations of a world grow winter rice, twice as much as an ordinary rice field. A modifier in the location explains it, and a country starts nearby. In four or five deserts lightning has already made the sand into glass, and it is dug up instead of blown **[D]** (author, 27.12.2026); half as much again as an ordinary field gives **[P]**.
+**Anomalies [D].** One or two cold locations of a world grow winter rice, twice as much as an ordinary rice field. A modifier in the location explains it, and a country starts nearby. In four or five places, in any land and at random, the ground itself breathes out glass **[D]** (author, 27.12.2026); half as much again as an ordinary deposit gives **[P]**.
 
 ### 9.2. Simulation rules
 
@@ -505,7 +505,7 @@ seed + data/*.yaml
 | Governments | When fewer than 18% or more than 22% of countries are non-monarchies, one country a year changes its government to one that suits its faith **[P]** |
 | Growth | People multiply faster than in the game, and disasters take it back **[D]**: 0.3% a year without mixing, 2.55% with it **[P]** |
 | Markets | While the world has fewer than 130 markets (vanilla has 128 in 1338), one a year appears by itself in the largest place that has no access to any and at least 10 thousand people **[P]**. It stands in for the AI, which founds hardly any |
-| The young world | The same modifier that makes people multiply makes development cheaper for every country **[D]**: buildings (efficiency +50%), new markets, towns and cities (−75%), levels of raw goods (−50%) **[P]**. Conquered land is integrated faster **[D]** (author, 27.12.2026), at twice the speed **[P]**. The world grows old: the discounts are whole until year 600 and fade to nothing by year 900 **[D]**; the growth of people stays |
+| The young world | The same modifier that makes people multiply makes development cheaper for every country **[D]**: buildings (efficiency +50%), new markets, towns and cities (−75%), levels of raw goods (−50%) **[P]**. Conquered land is integrated faster **[D]** (author, 27.12.2026), at twice the speed **[P]**. Spies find a cause for war half as fast again **[P]**. The world grows old: the discounts are whole until year 600 and fade to nothing by year 900 **[D]**; the growth of people stays |
 | Shrunken towns | A city with fewer than 15,000 people becomes a town, a town with fewer than 2,500 a village **[D]**, with a chance of 20% a year **[P]**. Without an owner it already happens below 30,000 and 5,000, one step every year. The game never takes a rank away by itself |
 | Disasters | Pestilence, famine, eruptions, magical cataclysms. A location with fewer than a thousand people left loses its owner and stays empty for 50 years, divided by the mixing **[P]**. Some of the survivors flee to a neighbouring country and take their race and faith with them **[P]** |
 | A crowded world | Pestilence, pandemics and famine come more often when the world is full: as usual up to 350 million people, evenly more above that, 3 times as often from 475 million on **[D]**. Eruptions and cataclysms do not, because they take countries and markets with them |

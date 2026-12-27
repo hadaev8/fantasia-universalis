@@ -20,6 +20,7 @@ from paths import GAME_DIR, ROOT
 SETUP = "main_menu/setup/fu_sim"
 MARKETS = 70                                    # the vanilla world of 1337 has 80
 PEOPLE = {"nobles": 0.015, "clergy": 0.015, "burghers": 0.03, "soldiers": 0.015, "laborers": 0.04}   # per peasant
+CROWD = 2                                       # times the "people" of its race that a country starts with: there are half as many as at first
 # What harsh land can feed. With the full number a place in subpolar land lost half of its people in 25 years.
 HARSH = {"arctic": 0.45, "subpolar": 0.5, "arid": 0.75, "cold_arid": 0.75}
 FEWEST = 5                                      # thousands of peasants, whatever the land
@@ -108,7 +109,7 @@ def population(countries, seed=1):
     for faith in sorted({c["faith"] for c in countries}):
         stranger |= nearest([c for c in countries if c["faith"] != faith], [c["location"] for c in countries if c["faith"] == faith])
     for c in countries:
-        size = races[c["race"]]["people"]
+        size = races[c["race"]]["people"] * CROWD
         size = max(min(size, FEWEST), round(size * HARSH.get(mapdata.locations()[c["location"]]["climate"], 1), 1))
         pops = [(kind, round(size * part, 3), people[c["tag"]], c["faith"]) for kind, part in PEOPLE.items()]
         if races[c["race"]].get("outcast"):         # a thin ruling layer above people of another race
