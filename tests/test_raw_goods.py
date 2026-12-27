@@ -389,6 +389,17 @@ def test_homes_do_not_depend_on_the_order_of_the_map():
     assert raw_goods.assign_with_anomalies(1, land) == raw_goods.assign_with_anomalies(1, reverse)
 
 
+def test_a_home_prefers_the_better_land(monkeypatch):
+    data = tuned(monkeypatch, goods={"pearls": {"homes": [1, 1]}})
+    # Two equal coasts far from each other, one warm and one cool. All of it is good enough for a home.
+    land = {f"{c}{i}": dict(x=x + i * 10, y=100, climate=c) for c, x in (("tropical", 0), ("oceanic", 8000)) for i in range(200)}
+    warm = data["goods"]["pearls"]["climate"]["tropical"]
+    weights = {k: {"pearls": warm if p["climate"] == "tropical" else 1} for k, p in land.items()}
+    found = Counter(land[raw_goods._draw_homes(seed, land, {"pearls": 14}, weights, data)["pearls"][0][0]]["climate"]
+                    for seed in range(100))
+    assert found["tropical"] > 65 and found["oceanic"]
+
+
 def tuned(monkeypatch, **special):
     data = deepcopy(content.load("raw_goods"))
     data["special"].update(special)

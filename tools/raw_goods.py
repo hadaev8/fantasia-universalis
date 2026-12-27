@@ -134,8 +134,8 @@ def _draw_homes(seed, land, counts, weights, data):
                 here = land[middle]
                 near = nsmallest(size, ((_apart(here, land[k]), k) for k in free))
                 radius = near[-1][0] + 1
-                # Prefer compact homes, and those that leave the homes drawn before alone.
-                chance = 1 / radius
+                # Prefer good land, compact homes, and those that leave the homes drawn before alone.
+                chance = weights[middle][good] / radius
                 for other, r in drawn:
                     chance *= min(1, _apart(here, land[other]) / (2 * (radius + r)) + 0.01)
                 tries[middle] = chance, radius, [k for _, k in near]

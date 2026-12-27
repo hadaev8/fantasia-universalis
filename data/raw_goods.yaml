@@ -411,7 +411,7 @@ goods:
     count: 87
     topography: {atoll: 4, wetlands: 1.6}
     vegetation: {desert: 0.5}
-    climate: {tropical: 2, subtropical: 1.5, arctic: 0.2}
+    climate: {tropical: 5, subtropical: 1.5, arctic: 0.2}    # mostly warm seas, now and then a northern one (author, 27.12.2026)
     coast: 35
 
   camels:
@@ -492,7 +492,7 @@ goods:
     avoid: {vegetation: [desert, jungle], climate: [arid, cold_arid, arctic]}
     topography: {flatland: 1.4, hills: 1.3}
     vegetation: {farmland: 2}
-    climate: {tropical: 2, subtropical: 2, hot_semi_arid: 1.4, subpolar: 0.2}
+    climate: {tropical: 3, subtropical: 2, hot_semi_arid: 1.4, subpolar: 0.2}
     coast: 1
 
   incense:
