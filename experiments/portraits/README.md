@@ -3,6 +3,8 @@
 A trial, separate from the mod. It works in the game (1.4.10, seen on 27.12.2026), with crude placeholders and with the
 six real pictures of the pilot batch. The photo below shows the placeholders; the real pictures are not in this repository.
 
+Going on from here: [PLAN.md](PLAN.md), [DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [ART.md](ART.md).
+
 ![Gallery in the game](gallery.png)
 
 ## How it works
