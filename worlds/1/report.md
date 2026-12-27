@@ -152,37 +152,37 @@ Likeliest schism: Orvuna against Velkudika (+10 and +16).
 
 | Faith | Countries | Europe | Asia | Africa | America | Oceania |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Caravan of Vorno** | 23 | 2 | 17 |  | 2 | 2 |
-| **Granary of Orvima** | 23 | 5 |  | 1 | 17 |  |
-| **Vigil of Orvuna** | 23 | 1 |  | 2 | 20 |  |
-| **Forge of Zarim** | 23 | 4 | 19 |  |  |  |
-| **Vigil of Ostar** | 22 | 5 | 17 |  |  |  |
-| **Banner of Ostar** | 22 | 3 | 16 | 3 |  |  |
-| **Loom of Orvuna** | 21 | 10 |  | 1 | 10 |  |
-| **Chisel of Namilia** | 21 |  | 18 |  |  | 3 |
-| **Scales of Namilia** | 21 |  | 18 | 2 |  | 1 |
-| **Bell of Namilia** | 21 |  |  | 9 | 12 |  |
-| **Loom of Orvima** | 19 | 3 | 15 | 1 |  |  |
-| **Sheaf of Zarim** | 19 | 16 |  | 3 |  |  |
-| **Caravan of Ostar** | 17 | 9 | 4 | 4 |  |  |
-| **Campfire of Vorno** | 16 | 13 | 3 |  |  |  |
-| **Scales of Azhira** | 13 | 1 |  | 5 | 1 | 6 |
-| **Hoof of Azhira** | 13 | 4 | 9 |  |  |  |
-| **Granary of Azhira** | 13 | 2 | 11 |  |  |  |
-| **Candle of Zarim** | 12 | 2 |  |  | 10 |  |
-| **Coin of Orvima** | 11 | 2 | 9 |  |  |  |
-| **Coin of Galia** | 11 | 11 |  |  |  |  |
-| **Hoof of Orvuna** | 11 |  |  | 11 |  |  |
-| **Orchard of Vorno** | 10 | 10 |  |  |  |  |
-| **Bell of Galia** | 10 | 4 |  |  | 6 |  |
+| **Vigil of Orvuna** | 23 | 10 |  |  | 13 |  |
+| **Forge of Zarim** | 23 | 2 | 20 | 1 |  |  |
+| **Granary of Orvima** | 23 | 9 |  | 1 | 13 |  |
+| **Caravan of Vorno** | 23 |  | 17 |  |  | 6 |
+| **Vigil of Ostar** | 22 | 2 | 19 | 1 |  |  |
+| **Banner of Ostar** | 22 | 2 | 19 | 1 |  |  |
+| **Chisel of Namilia** | 21 | 2 | 8 |  | 11 |  |
+| **Scales of Namilia** | 21 |  | 15 | 1 |  | 5 |
+| **Loom of Orvuna** | 21 |  | 5 | 4 | 12 |  |
+| **Bell of Namilia** | 21 |  |  | 8 | 13 |  |
+| **Sheaf of Zarim** | 19 | 18 |  | 1 |  |  |
+| **Loom of Orvima** | 19 | 16 | 1 | 2 |  |  |
+| **Caravan of Ostar** | 17 | 17 |  |  |  |  |
+| **Campfire of Vorno** | 16 | 3 | 12 |  |  | 1 |
+| **Granary of Azhira** | 13 | 1 | 12 |  |  |  |
+| **Hoof of Azhira** | 13 |  | 11 | 2 |  |  |
+| **Scales of Azhira** | 13 |  | 4 |  | 9 |  |
+| **Candle of Zarim** | 12 |  |  | 5 | 7 |  |
+| **Hoof of Orvuna** | 11 | 8 | 3 |  |  |  |
+| **Coin of Galia** | 11 | 10 | 1 |  |  |  |
+| **Coin of Orvima** | 11 |  | 9 | 2 |  |  |
+| **Orchard of Vorno** | 10 | 7 |  | 3 |  |  |
+| **Bell of Galia** | 10 |  |  | 10 |  |  |
 | **Blood Covenant** | 5 | 5 |  |  |  |  |
 
 | Government | Countries | Europe | Asia | Africa | America | Oceania |
 | --- | --- | --- | --- | --- | --- | --- |
-| **monarchy** | 320 | 93 | 130 | 24 | 62 | 11 |
-| **republic** | 31 | 7 | 12 | 7 | 4 | 1 |
-| **theocracy** | 27 | 5 | 6 | 4 | 12 |  |
-| **steppe_horde** | 22 | 7 | 8 | 7 |  |  |
+| **monarchy** | 320 | 95 | 123 | 29 | 63 | 10 |
+| **republic** | 27 | 8 | 11 | 2 | 5 | 1 |
+| **steppe_horde** | 27 | 6 | 19 | 1 |  | 1 |
+| **theocracy** | 26 | 3 | 3 | 10 | 10 |  |
 
 ## Ties
 
