@@ -209,7 +209,16 @@ fu_crown_women = {
 	}
 }
 
-# A country that is no longer one of the witches.
+# Necromancers: a ruler for five years. Whoever rules is marked every year, and the mark outlasts two terms of others.
+fu_keep_terms = {
+	if = {
+		limit = { NOT = { succession_law ?= heir_selection:fu_five_years } }
+		change_heir_selection = heir_selection:fu_five_years
+	}
+	ruler ?= { set_variable = { name = fu_held_office value = yes years = 10 } }
+}
+
+# A country that is no longer one of the witches, or of the necromancers: back to the usual law of its government.
 fu_forget_women = {
 	if = {
 		limit = { government_type = government_type:monarchy NOT = { succession_law ?= heir_selection:cognatic_primogeniture } }

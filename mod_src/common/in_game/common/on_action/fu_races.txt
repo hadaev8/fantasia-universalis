@@ -23,7 +23,11 @@ fu_yearly_race = {
 			fu_crown_women = yes
 		}
 		else_if = {
-			limit = { fu_has_law_of_women = yes }
+			limit = { fu_elects_for_five_years = yes }
+			fu_keep_terms = yes
+		}
+		else_if = {
+			limit = { OR = { fu_has_law_of_women = yes succession_law ?= heir_selection:fu_five_years } }
 			fu_forget_women = yes
 		}
 		if = {

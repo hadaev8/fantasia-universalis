@@ -1,6 +1,6 @@
-# The laws of heir_selections/fu_women.txt. INJECT adds a line to an object of the game.
+# The laws of heir_selections/fu_women.txt and fu_five_years.txt. INJECT adds a line to an object of the game.
 INJECT:monarchy = { heir_selection = fu_queens }
-INJECT:republic = { heir_selection = fu_council_of_women }
+INJECT:republic = { heir_selection = fu_council_of_women heir_selection = fu_five_years }
 INJECT:theocracy = { heir_selection = fu_priestesses }
 INJECT:steppe_horde = { heir_selection = fu_clan_mothers }
 INJECT:tribe = { heir_selection = fu_clan_mothers }

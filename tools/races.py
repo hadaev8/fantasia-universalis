@@ -76,7 +76,8 @@ def long_life():
     traits, checks, texts, pictures = [], [], {}, {}
     for race, v in data["of"].items():
         key, own = life(race), f"culture ?= {peoples.is_of(race)}"
-        traits.append(block(key, block("allow", own), "category = health", f"modifier = {{ character_life_expectancy = {v['years']} }}"))
+        effects = {"character_life_expectancy": v["years"], **v.get("effects", {})}
+        traits.append(block(key, block("allow", own), "category = health", block("modifier", *(f"{k} = {n}" for k, n in effects.items()))))
         checks += [block("if", f"limit = {{ has_trait = {key} NOT = {{ {own} }} }}", f"remove_trait = trait:{key}"),
                    block("else_if", f"limit = {{ NOT = {{ has_trait = {key} }} {own} }}", f"add_trait = trait:{key}")]
         texts |= {key: v["name"], f"desc_{key}": v["desc"], f"{key}_born_with": v["born"], f"{key}_die_desc": v["died"]}
@@ -92,6 +93,8 @@ def generate():
     script, texts = static_modifiers(modifiers())
     for k, law in content.load("race_traits")["laws_of_women"].items():
         texts |= {k: law["name"], f"{k}_desc": law["desc"]}
+    law = content.load("race_traits")["five_years"]
+    texts |= {"fu_five_years": law["name"], "fu_five_years_desc": law["desc"], "FU_HELD_OFFICE_DESC": law["held_office"]}
     return {"in_game/common/scripted_triggers/fu_races.txt": triggers(),
             "in_game/common/scripted_effects/fu_crafts.txt": crafts(),
             "main_menu/common/static_modifiers/fu_races.txt": script,

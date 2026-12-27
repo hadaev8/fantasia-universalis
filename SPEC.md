@@ -407,7 +407,7 @@ Republics of antitheists waging war on the gods. Their image is that of revoluti
 - **Not a separate race.** The "Necromancers" from group 5 of the draft are the "undead" race plus an ideology and their own faith **[D]**.
 - **Faith:** the "Teaching of the Apostate", without gods. Its followers contribute nothing to any pool.
 - **Population** is mixed: living citizens of various races and undead.
-- **Undead** are a separate race **[D]**. They do not reproduce, eat or fall ill. A character of theirs lives 1,000 years longer **[D]** (6.1). Conversion erases the original race **[D]**; for characters it remains in texts.
+- **Undead** are a separate race **[D]**. They do not reproduce, eat or fall ill; characters neither **[D]**. A character of theirs lives 1,000 years longer **[D]** (6.1). Conversion erases the original race **[D]**; for characters it remains in texts.
 - **Conversion:** an action that turns part of the living citizens into undead through `change_pop_culture`. The larger the share of undead, the lower the country's growth.
 - **Upkeep:** bodies need maintenance, so undead require money or goods instead of food.
 - **Constructs:** mindless undead exist only as units, not as population.
@@ -420,6 +420,7 @@ Changed by the author on 26.12.2026; it replaces the single scale of purity. The
 - **Nine movements:** Orthodox, Liquidators, Humanists, Radicals, Revisionists, Avant-gardists, Collectivists, Restorers and Deliverers. The Deliverers put the search for the afterlife first: they want to bring captured citizens home from it. The game never says whether there is one.
 - **The shield** weakens what hostile gods send. A republic can hold 300 points of all movements together; everything above that weakens the shield. All movements at 100 mean no shield. The number is not final. **[P]** One point of shield for every three points above 300.
 - **People belong to movements:** rulers, ministers and candidates. An election win raises the movement of the winner strongly.
+- **A ruler has a term [D]** (author, 28.12.2026): five years **[P]**. Women may be elected too, age counts for nothing, and whoever ruled in the last ten years is chosen only when there is nobody else **[P]**. In a republic of witches the council of women still elects for life.
 - There is no shared pool: each republic relies on itself.
 - The politics get a window of their own.
 - Open **[P]**: how fast values rise and fall, what rituals cost, and whether the built-in currency `purity` (0 to 100, checked in M0) shows the shield.

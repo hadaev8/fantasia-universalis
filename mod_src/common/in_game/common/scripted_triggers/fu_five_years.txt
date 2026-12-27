@@ -1,0 +1,6 @@
+# this = country. Necromancers, except where women rule: those have a law of their own.
+fu_elects_for_five_years = {
+	religion = religion:fu_faith_apostate
+	government_type = government_type:republic
+	fu_women_rule = no
+}

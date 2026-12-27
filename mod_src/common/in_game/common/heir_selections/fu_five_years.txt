@@ -1,0 +1,65 @@
+# The republics of the necromancers elect their ruler for five years (SPEC 7.3). An undead character lives a thousand years, and
+# the usual law, oligarchic_elective, is for life and counts every year of age: the oldest would rule for centuries.
+# Here age counts for nothing. Whoever has just ruled is at the end of the list and not off it, because the courts are small and
+# somebody has to rule. The variable fu_held_office comes from the yearly look at the ruler (fu_keep_terms).
+
+fu_five_years = {
+	potential = { fu_elects_for_five_years = yes }
+	locked = { fu_elects_for_five_years = yes }
+	custom_tags = { cannot_be_transferred }
+	allow_female = yes
+	use_election = yes
+	term_duration = 60				# months
+	max_possible_candidates = 4
+	allowed_estates = { nobles_estate burghers_estate }
+	heir_is_allowed = { }
+	calc = {
+		if = {
+			limit = { exists = root }
+			add = {
+				desc = "HEIR_SELECTION_ADM_DESC"
+				value = root.adm
+			}
+			add = {
+				desc = "HEIR_SELECTION_DIP_DESC"
+				value = root.dip
+			}
+			add = {
+				desc = "HEIR_SELECTION_MIL_DESC"
+				value = root.mil
+			}
+			if = {
+				limit = { has_variable = fu_held_office }
+				add = {
+					desc = "FU_HELD_OFFICE_DESC"
+					value = -500
+				}
+			}
+			if = {
+				limit = { modifier:blocked_from_being_ruler = yes }
+				add = {
+					desc = "HEIR_SELECTION_IS_UNSUITED_TO_RULE_DESC"
+					value = -1000
+				}
+			}
+		}
+		else = {				# what the interface shows of the law
+			add = {
+				desc = "HEIR_SELECTION_ADM_DESC"
+				value = 1
+			}
+			add = {
+				desc = "HEIR_SELECTION_DIP_DESC"
+				value = 1
+			}
+			add = {
+				desc = "HEIR_SELECTION_MIL_DESC"
+				value = 1
+			}
+			add = {
+				desc = "FU_HELD_OFFICE_DESC"
+				value = -500
+			}
+		}
+	}
+}

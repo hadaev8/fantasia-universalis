@@ -40,7 +40,7 @@ PASSING = {"secessionists"}                     # subjects only while a civil wa
 
 def inheritance(government, law):
     """The law of inheritance, or the usual one when a country kept that of an earlier government, which the game allows."""
-    if law in laws_of_inheritance()[government] or law == simworld.WOMEN[government]:
+    if law in laws_of_inheritance()[government] or law == simworld.WOMEN[government] or (government, law) == ("republic", "fu_five_years"):
         return law
     return (simworld.WOMEN if law in simworld.WOMEN.values() else simworld.HEIRS)[government]
 

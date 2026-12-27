@@ -273,6 +273,8 @@ def test_a_law_of_inheritance_fits_the_government():
     assert export.inheritance("theocracy", "bishopric_elective") == "bishopric_elective"
     assert export.inheritance("republic", "fu_queens") == "fu_council_of_women"
     assert export.inheritance("monarchy", "fu_queens") == "fu_queens"
+    assert export.inheritance("republic", "fu_five_years") == "fu_five_years"
+    assert export.inheritance("monarchy", "fu_five_years") == "cognatic_primogeniture"
 
 
 def test_glass_lies_in_a_world_whose_history_did_not_know_it(tmp_path, monkeypatch):

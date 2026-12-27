@@ -36,6 +36,7 @@ def test_each_race_has_a_trait_with_its_own_number(made):
     for race in ("elf", "undead"):
         body = traits[races.life(race)]
         assert re.findall(r"culture_group:(\w+)", body) == [peoples.group(race)] and "category = health" in body
+        assert ("character_fertility = -1000" in body) == (race == "undead")        # they do not reproduce (SPEC 7.2)
         assert "chance" not in body         # neither taken away by the game nor given at birth a second time
 
 
