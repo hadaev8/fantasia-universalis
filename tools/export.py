@@ -25,6 +25,7 @@ import history
 import lives
 import mapdata
 import peoples
+import raw_goods
 import spawns
 import simworld
 import vanilla
@@ -317,6 +318,7 @@ class Extract:
                 one |= {"owner": self.tag[owner], "status": STATUS[stage],
                         "cores": sorted(self.tag[c] for c in v.get("cores", []) if c in self.tag and c != owner),
                         "institutions": v.get("institutions") or {}}
+                one["works"] = round(v.get("max_raw_material_workers") or 0)
                 if held := sorted(rights[i] for i in v.get("town_rights") or [] if i in rights):
                     one["rights"] = held
             out[self.place(i)] = one
@@ -529,7 +531,13 @@ def history_end(seed):
     text = path.read_text(encoding="utf-8")
     for n in content.load("play")["unlucky_persons"]:
         text = text.replace(f'"{person(n)}"', f'"fu_cx_{n}"')
-    return json.loads(text)
+    data = json.loads(text)
+    for k, name in raw_goods.found_in(seed).items():    # a history may be older than these goods
+        data["locations"][k]["good"] = content.load("raw_goods")["found"][name]["good"]
+    for c in data.get("countries", {}).values():        # it asks the market of the capital, and the start has none yet
+        if c["government"].get("laws", {}).get("coin_laws") == "barter_exchange":
+            del c["government"]["laws"]["coin_laws"]
+    return data
 
 
 # --- checks --------------------------------------------------------------------------------------
@@ -679,6 +687,7 @@ def state(world):
     out["rank"] = {k: v.get("rank") for k, v in land.items() if v.get("owner") in real}
     out["development"] = {k: v.get("development", 0) for k, v in land.items() if v.get("owner") in real}
     kinds_of = {i: v["type"] for i, v in entries(s["townrights_manager"]).items()}
+    out["works"] = {k: round(v.get("max_raw_material_workers") or 0) for k, v in land.items()}
     out["rights"] = {k: sorted(kinds_of[i] for i in v.get("town_rights") or []) for k, v in land.items()}
     out["literacy"] = Counter()                     # who can read, in thousands
     for i in world.locations:
@@ -748,6 +757,7 @@ def compare(data, now):
     close("people", then, 0.01)
     same("good", {k: v["good"] for k, v in land.items() if v["good"]})
     same("rank", {k: v["rank"] for k, v in owned.items()})
+    same("works", {k: v["works"] for k, v in owned.items() if "works" in v}, 0.99)
     same("rights", {k: v["rights"] for k, v in owned.items() if "rights" in v})
     close("development", {k: v["development"] for k, v in owned.items()}, 0.05)
     literate = Counter()
