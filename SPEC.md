@@ -377,7 +377,7 @@ Of 400 countries in year 1 **[P]**, fewer than the first 800 **[D]** (author, 27
 
 The undead are not part of the general draw; see section 7.
 
-**Long life [D]** (author, 28.12.2026) is a trait of the character: 40 more years for an elf, 1,000 for one of the undead. It goes by the character's own people, so an elf at a human court has it and a human at an elven court does not. Who becomes undead gets it within a year, and who is an elf no longer loses it **[P]**. In countries of vampires everybody lives 40 years longer for now (`TODO.md`).
+**Long life [D]** (author, 28.12.2026): a character lives 40 years longer as an elf and 1,000 as one of the undead. It goes by the character's own people, so an elf at a human court has it and a human at an elven court does not. Whoever changes their people gains or loses it at once. In countries of vampires everybody lives 40 years longer for now (`TODO.md`).
 
 ### 6.2. Implementation
 

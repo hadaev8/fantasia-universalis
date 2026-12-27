@@ -51,7 +51,8 @@ def race_files(called=None, locations=None, views=None, slavers=()):
             texts.update({prefix + n.lower(): v for n, v in taken.items()})
         color = rgb(shade(i, len(races)))
         dialects = []
-        groups.append(block(peoples.group(key), modifiers("country_modifier", race["modifiers"])))
+        groups.append(block(peoples.group(key), modifiers("country_modifier", race["modifiers"]),
+                            modifiers("character_modifier", race.get("character"))))
         for n in range(1, peoples.slots()[key] + 1):
             culture = peoples.key(key, n)
             dialect = f"{culture}_dialect"

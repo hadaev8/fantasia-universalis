@@ -2,10 +2,7 @@
 import content
 import peoples
 from blocks import block, chain, join, loc_file, static_modifiers
-from paths import GAME_DIR
 
-
-ICONS = "main_menu/gfx/interface/icons/traits"         # the game finds the picture of a trait by its key
 YES = {"by_sea": "is_coastal", "river": "has_river"}        # true in the data -> the trigger of the game
 
 
@@ -64,29 +61,10 @@ def crafts():
         for k in keys))])
 
 
-def life(race):
-    """The trait of a race that lives long."""
-    return f"fu_long_life_{race}"
-
-
-def long_life():
-    """A trait of the character for each race that lives long, and the effect that keeps it with the right people. The hooks
-    are in mod_src/common/in_game/common/on_action/fu_long_life.txt."""
-    data = content.load("race_traits")["long_life"]
-    traits, checks, texts, pictures = [], [], {}, {}
-    for race, v in data["of"].items():
-        key, own = life(race), f"culture ?= {peoples.is_of(race)}"
-        effects = {"character_life_expectancy": v["years"], **v.get("effects", {})}
-        traits.append(block(key, block("allow", own), "category = health", block("modifier", *(f"{k} = {n}" for k, n in effects.items()))))
-        checks += [block("if", f"limit = {{ has_trait = {key} NOT = {{ {own} }} }}", f"remove_trait = trait:{key}"),
-                   block("else_if", f"limit = {{ NOT = {{ has_trait = {key} }} {own} }}", f"add_trait = trait:{key}")]
-        texts |= {key: v["name"], f"desc_{key}": v["desc"], f"{key}_born_with": v["born"], f"{key}_die_desc": v["died"]}
-        pictures[f"{ICONS}/{key}.dds"] = (GAME_DIR / f"{ICONS}/{v['icon']}.dds").read_bytes()
-    return {"in_game/common/traits/fu_long_life.txt": join(traits),
-            "in_game/common/scripted_effects/fu_long_life.txt": join(["# this = character", block("fu_check_long_life", *checks)]),
-            "loading_screen/common/defines/fu_long_life.txt": block(
-                "NCharacter", f"MAX_CHARACTER_AGE = {data['oldest_age']}", f"MAX_AGE_SETUP_ERROR_LOG = {data['oldest_age']}"),
-            **loc_file("fu_long_life", texts), **pictures}
+def oldest_age():
+    """The game's own limit goes before every bonus to life expectancy, such as that of elves and undead."""
+    age = content.load("race_traits")["oldest_age"]
+    return block("NCharacter", f"MAX_CHARACTER_AGE = {age}", f"MAX_AGE_SETUP_ERROR_LOG = {age}")
 
 
 def generate():
@@ -98,4 +76,5 @@ def generate():
     return {"in_game/common/scripted_triggers/fu_races.txt": triggers(),
             "in_game/common/scripted_effects/fu_crafts.txt": crafts(),
             "main_menu/common/static_modifiers/fu_races.txt": script,
-            **loc_file("fu_race_traits", texts), **long_life()}
+            **loc_file("fu_race_traits", texts),
+            "loading_screen/common/defines/fu_long_life.txt": oldest_age()}
