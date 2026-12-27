@@ -1,9 +1,9 @@
-"""All modifiers that the game knows, with Russian names and the numbers of the unmodded game, as one page to search in.
+"""All modifiers that the game knows, with Russian names and the numbers of the unmodded game, and bonuses of other kinds, as one page to search in.
 
     python tools/modifier_list.py [--out .run/modifiers.html]
 
-Our own selection for aspects of gods, customs and peoples is data/modifier_ideas.yaml; the page opens with it. Needs only the
-files of the game, no run.
+Our own selection for aspects of gods, customs and peoples is data/modifier_ideas.yaml; the page opens with it. Bonuses that are more
+than a number (units, buildings, laws, one-time effects) are in data/bonus_ideas.yaml. Needs only the files of the game, no run.
 """
 import argparse
 import html
@@ -19,7 +19,9 @@ from paths import GAME_DIR, ROOT, RUN_DIR
 
 DEFINITIONS = "main_menu/common/modifier_type_definitions"
 IDEAS = ROOT / "data" / "modifier_ideas.yaml"
-KINDS = {"a": "аспект", "t": "традиция", "c": "народ"}
+BONUSES = ROOT / "data" / "bonus_ideas.yaml"
+KINDS = {"a": "аспект", "t": "традиция", "c": "народ", "h": "история"}
+EFFORT = {1: "просто", 2: "средне", 3: "своя система"}
 SPHERES = {"growth": "Рост", "death": "Смерть", "elements": "Стихии", "paths": "Пути", "order": "Порядок", "change": "Раздор", "war": "Война",
            "concord": "Согласие", "prosperity": "Достаток", "knowledge": "Знание", "secrecy": "Тайны", "fate": "Судьба", "feelings": "Чувства", "faith": "Вера"}
 SCOPES = {"country": "страна", "location": "место", "character": "герой", "unit": "войско", "internationalorganization": "союз", "religion": "вера",
@@ -116,9 +118,27 @@ def ideas():
     return [(theme["theme"], *idea) for theme in yaml.safe_load(IDEAS.read_text(encoding="utf-8")) for idea in theme["ideas"]]
 
 
+def titles(keys):
+    """{key: Russian name} of things of the game."""
+    out = {}
+    for f in [*(GAME_DIR / "main_menu/localization/russian").rglob("*.yml"), *(GAME_DIR / "dlc").glob("*/main_menu/localization/russian/**/*.yml")]:
+        for key, text in re.findall(r'^\s*(\w+):\d*\s*"(.*)"', f.read_text(encoding="utf-8-sig", errors="replace"), re.M):
+            if key in keys and "$" not in text and "[" not in text:
+                out[key] = plain(text)
+    return out
+
+
+def bonuses():
+    """The ideas of bonuses that are more than a number, ready for the page."""
+    themes = yaml.safe_load(BONUSES.read_text(encoding="utf-8"))
+    found = titles({v.split("/")[1] for t in themes for i in t["ideas"] for v in i["vanilla"]})
+    return [{"theme": t["theme"], "name": i["name"], "who": [KINDS[w] for w in i["who"]], "effort": EFFORT[i["effort"]], "game": i["game"], "ours": i["ours"],
+             "vanilla": [{"key": v, "ru": found.get(v.split("/")[1], "")} for v in i["vanilla"]], "commands": i["commands"]} for t in themes for i in t["ideas"]]
+
+
 def ours():
     """Every word of our own data and script, to mark the modifiers that the mod gives already."""
-    files = [f for f in (ROOT / "data").glob("*.yaml") if f != IDEAS] + [*(ROOT / "mod_src").rglob("*.txt")] + [*(ROOT / "tools").glob("*.py")]
+    files = [f for f in (ROOT / "data").glob("*.yaml") if f not in (IDEAS, BONUSES)] + [*(ROOT / "mod_src").rglob("*.txt")] + [*(ROOT / "tools").glob("*.py")]
     return set(re.findall(r"\w+", "\n".join(f.read_text(encoding="utf-8-sig", errors="replace") for f in files)))
 
 
@@ -155,9 +175,12 @@ input[type=search]{flex:1 1 16rem;max-width:26rem}input,select{font:inherit;padd
 table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:.4rem .6rem .4rem 0;border-bottom:1px solid var(--line)}
 th{font-weight:600}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}code{font-size:.8rem;opacity:.75;overflow-wrap:anywhere}
 tr.theme td{font-weight:600;background:var(--soft);padding:.45rem .6rem}.try{color:var(--mark);font-weight:600}.small{font-size:.85rem;opacity:.8}
-.wrap{overflow-x:auto}
+.wrap{overflow-x:auto}ul{margin:0;padding-left:1.1rem}[hidden]{display:none!important}
+nav{display:flex;gap:.5rem;margin:.75rem 0}nav button{font:inherit;padding:.4rem .9rem;cursor:pointer}nav button[aria-pressed=true]{font-weight:600;border-color:var(--mark)}
 </style>
-<h1>Модификаторы Europa Universalis V</h1>
+<h1>Бонусы Europa Universalis V</h1>
+<nav><button id="t1" aria-pressed="true">Модификаторы</button><button id="t2" aria-pressed="false">Другие бонусы</button></nav>
+<section id="s1">
 <p>Сначала показан наш отбор: IDEAS_COUNT штук для аспектов богов, традиций и отдельных народов. Снимите галочку, чтобы искать среди всех ALL_COUNT. Числа отбора
 это первая прикидка. «Обычно» значит, что так чаще всего пишет сама игра.</p>
 <div class="bar"><input type="search" id="q" placeholder="Поиск: еда, осада, glass…" aria-label="Поиск"><label><input type="checkbox" id="only" checked> только отбор</label>
@@ -165,8 +188,16 @@ tr.theme td{font-weight:600;background:var(--soft);padding:.45rem .6rem}.try{col
 <select id="sphere" aria-label="Сфера"><option value="">любая сфера</option></select>
 <select id="scope" aria-label="Действует на"><option value="">на что угодно</option></select><span id="count" class="small"></span></div>
 <div class="wrap"><table><thead><tr><th>Модификатор<th>Попробовать<th>Обычно<th>Кому<th>Зачем</thead><tbody id="body"></tbody></table></div>
+</section><section id="s2" hidden>
+<p>Что ваниль даёт отдельным странам, народам и верам кроме чисел и что из этого можно сделать у нас. «История» значит, что бонус даёт прошлое страны до 1337 года.
+В игре ничего из этого ещё не пробовали.</p>
+<div class="bar"><select id="who2" aria-label="Кому"><option value="">кому угодно</option><option>аспект</option><option>традиция</option><option>народ</option><option>история</option></select>
+<select id="effort" aria-label="Сколько работы"><option value="">сколько угодно работы</option><option>просто</option><option>средне</option><option>своя система</option></select>
+<span id="count2" class="small"></span></div>
+<div class="wrap"><table><thead><tr><th>Бонус<th>Как в ванили<th>Как у нас<th>Кому</thead><tbody id="body2"></tbody></table></div>
+</section>
 <script>
-const R=DATA, $=i=>document.getElementById(i), LIMIT=400;
+const R=DATA, B=BONUS, $=i=>document.getElementById(i), LIMIT=400;
 const fill=(id,v)=>v.forEach(x=>$(id).add(new Option(x)));
 fill('sphere',[...new Set(R.flatMap(r=>r.spheres))].sort());fill('scope',[...new Set(R.map(r=>r.scope))].sort());
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e};
@@ -185,23 +216,35 @@ function draw(){
  $('count').textContent=f.length>LIMIT?`показаны ${LIMIT} из ${f.length}, уточните поиск`:`${f.length} шт.`}
 for(const i of ['q','only','who','sphere','scope'])$(i).addEventListener('input',draw);
 draw();
+function draw2(){
+ const w=$('who2').value,e=$('effort').value,f=B.filter(r=>(!w||r.who.includes(w))&&(!e||r.effort===e)),b=$('body2');b.replaceChildren();let theme=null;
+ for(const r of f){
+  if(r.theme!==theme){theme=r.theme;const t=el('tr','theme'),d=el('td','',theme);d.colSpan=4;t.append(d);b.append(t)}
+  const t=el('tr'),a=el('td');a.append(el('div','try',r.name),el('div','small',r.effort));
+  const g=el('td','',r.game);for(const v of r.vanilla)g.append(el('div','small',v.ru),el('code','',v.key));if(r.commands.length)g.append(el('div','small','команды:'),el('code','',r.commands.join(', ')));
+  const o=el('td'),u=el('ul');for(const x of r.ours)u.append(el('li','',x));o.append(u);t.append(a,g,o,el('td','',r.who.join(', ')));b.append(t)}
+ $('count2').textContent=f.length+' шт.'}
+for(const i of ['who2','effort'])$(i).addEventListener('input',draw2);
+const tab=n=>{for(const i of [1,2]){$('s'+i).hidden=i!==n;$('t'+i).setAttribute('aria-pressed',i===n)}};
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);if(location.hash==='#other')tab(2);
+draw2();
 </script></html>
 """
 
 
-def page(table):
-    data = json.dumps(table, ensure_ascii=False).replace("<", "\\u003c")
-    return PAGE.replace("IDEAS_COUNT", html.escape(str(sum(bool(r["theme"]) for r in table)))).replace("ALL_COUNT", str(len(table))).replace("DATA", data, 1)
+def page(table, other):
+    data, more = (json.dumps(d, ensure_ascii=False).replace("<", "\\u003c") for d in (table, other))
+    return PAGE.replace("IDEAS_COUNT", html.escape(str(sum(bool(r["theme"]) for r in table)))).replace("ALL_COUNT", str(len(table))).replace("BONUS", more, 1).replace("DATA", data, 1)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", type=Path, default=RUN_DIR / "modifiers.html")
     out = p.parse_args().out
-    table = rows()
+    table, other = rows(), bonuses()
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(table), encoding="utf-8", newline="\n")
-    print(f"{out}: {len(table)} modifiers, {sum(bool(r['theme']) for r in table)} chosen")
+    out.write_text(page(table, other), encoding="utf-8", newline="\n")
+    print(f"{out}: {len(table)} modifiers, {sum(bool(r['theme']) for r in table)} chosen; {len(other)} bonuses of other kinds")
 
 
 if __name__ == "__main__":

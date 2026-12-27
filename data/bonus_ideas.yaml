@@ -1,0 +1,321 @@
+# Bonuses that are more than a number: what the unmodded game gives to single countries, peoples and faiths, and what we can make of it.
+# Collected from its special advances, 4321 events of single countries, and actions, laws and buildings with a condition on a country.
+# Nothing reads this file but tools/modifier_list.py. Nothing here has been tried in play.
+# who: a = aspect of a god, t = custom, c = people, h = what happened to the country before 1337.
+# effort: 1 = a few lines of data, 2 = data, texts and a condition, 3 = a system of its own with work for the AI.
+# vanilla: folder/key in in_game/common; commands: effects of the game.
+- theme: "Открыть новое навсегда"
+  ideas:
+    - name: "Своя технология"
+      who: tch
+      effort: 1
+      vanilla: [advances/polders_advance, advances/samanta_advance]
+      commands: [research_advance]
+      game: "Около 2700 технологий из 3600 видны не всем, а одной стране, народу, вере или краю. Они стоят во всех шести эпохах, поэтому особенность народа растёт всю игру"
+      ours:
+        - "Твой пример: голод до 1337 года даёт технологию «Пашут всё» и +10% еды"
+        - "По одной на эпоху для каждого большого народа: у гномов первая про шахты, последняя про паровые насосы"
+        - "Чудо Знания: сразу изучить одну технологию из уже доступных"
+    - name: "Свой отряд"
+      who: tc
+      effort: 1
+      vanilla: [unit_types/a_wagenburg, unit_types/a_dahomey_amazons, unit_types/a_winged_hussars, unit_types/n_turtle_ship]
+      commands: [create_sub_unit]
+      game: "121 раз технология открывает особый отряд. Он копирует обычный и меняет две-три черты: амазонки сильнее в джунглях, вагенбург прикрывает фланги, гусары сильно бьют по морали"
+      ours:
+        - "Пауки: пехота, которая хороша только в лесу"
+        - "Кротолюды: пушка слабее обычной, зато при осаде вдвое лучше"
+        - "Картинка берётся у похожего отряда, новых моделей не нужно"
+    - name: "Своё ополчение"
+      who: tc
+      effort: 2
+      vanilla: [levies/levy_a_longbowmen, levies/levy_a_paik]
+      commands: [raise_levies]
+      game: "Крестьяне Англии приходят лучниками, а не толпой с вилами"
+      ours:
+        - "Кентавры: ополчение сразу конное"
+        - "Обычай «Каждый стреляет»: крестьяне приходят лучниками, но знать недовольна"
+    - name: "Своё здание"
+      who: atch
+      effort: 2
+      vanilla: [building_types/polders, building_types/terraces, building_types/ostrog, building_types/tambo, building_types/janissary_barracks]
+      commands: [construct_building, change_building_level_in_location]
+      game: "48 раз. У здания бывает условие места: польдеры только на болотах у воды, террасы только на холмах и в горах, острог держит власть там, куда столица не дотягивается"
+      ours:
+        - "Лягушколюди: болотные грядки, болото кормит как поле"
+        - "Муравьиды: сквозной ход, острог под землёй в горах"
+        - "Бог Полезной пустоты: пустой амбар, запас еды без работников"
+        - "В казармах янычар служат рабы: готовый образец для народов-рабовладельцев"
+    - name: "Свой способ производства"
+      who: tch
+      effort: 2
+      vanilla: [advances/scottish_whisky]
+      commands: []
+      game: "Та же мастерская делает товар из другого сырья: оружие из обсидиана, инструменты из меди. Так страна без железа всё равно вооружена"
+      ours:
+        - "Стекляне: оружие из песка и угля вместо железа"
+        - "Дриады: инструменты из дерева, хуже, зато без шахт"
+        - "Микониды: пиво из грибов вместо зерна"
+    - name: "Права города"
+      who: tch
+      effort: 1
+      vanilla: [town_rights/scandinavian_fishing_privileges, town_rights/lubeck_town_rights]
+      commands: []
+      game: "Город получает хартию: рыбный промысел на 50% больше, или десять лишних рынков. При завоевании хартия может пропасть"
+      ours:
+        - "Город, который до 1337 года пережил осаду, получает право не платить налог на стены"
+        - "Город, который был столицей мёртвой страны, хранит своё право, и завоеватель решает, оставить ли его"
+    - name: "Дороги, крепости, корабли раньше других"
+      who: ac
+      effort: 1
+      vanilla: [government_reforms/wayfinders_reform]
+      commands: [add_road_to, construct_building]
+      game: "Микронезийцы с самого начала нанимают путешественников и плавают в открытое море"
+      ours:
+        - "Рыболюды и ракушечники: дальние плавания с первой эпохи"
+        - "Чудо Дорог: дорога от столицы до выбранного города готова за ночь"
+- theme: "Закон, двор и сословия"
+  ideas:
+    - name: "Свой закон"
+      who: t
+      effort: 1
+      vanilla: [laws/mesta_council_law, laws/ira_alcohol_ban, laws/imperial_examination_law]
+      commands: [add_policy]
+      game: "У закона два-четыре варианта, и каждый нравится своему сословию. Запрет вина закрывает его ввоз и вывоз, Совет Месты даёт до +50% шерсти"
+      ours:
+        - "Лучшая форма для обычаев: игрок сам выбирает вариант, а компьютер умеет выбирать законы и так"
+        - "«Кому говорить правду»: всем, только своим, никому. Меняет шпионов, купцов и суд"
+        - "«Что делать с чужими богами»: налог, молчание или место в храме"
+    - name: "Привилегия сословия"
+      who: tch
+      effort: 1
+      vanilla: [estate_privileges/peasants_yeomanry, estate_privileges/kabyle_tajmaat_pact, estate_privileges/ghazi_privilege]
+      commands: [grant_estate_privilege, revoke_estate_privilege]
+      game: "171 привилегия из 331 принадлежит одной стране, народу или вере. Сословие довольно и сильно, а взамен что-то даёт"
+      ours:
+        - "«Право последнего амбара» после голода: крестьяне сами держат запас, корона не может его забрать"
+        - "Ведьмы: ковен выбирает советницу, взамен половина знатных не воюет"
+        - "Чудо Клятв: дать привилегию, которую нельзя отобрать 50 лет"
+    - name: "Своё сословие"
+      who: c
+      effort: 3
+      vanilla: [estates/cossacks_estate, estates/dhimmi_estate]
+      commands: [add_estate_satisfaction]
+      game: "Кроме обычных есть казаки и иноверцы: своя сила, свой налог, шесть своих привилегий"
+      ours:
+        - "Почётные мёртвые у некромантов: сословие, которое не ест, не платит и голосует"
+        - "Только одно на весь мод. Число классов населения менять рискованно"
+    - name: "Реформа власти"
+      who: tch
+      effort: 1
+      vanilla: [government_reforms/iron_ring_reform, government_reforms/basic_timariot_system]
+      commands: [add_reform, remove_reform]
+      game: "194 реформы из 384 принадлежат одной стране, народу или вере. «Железное кольцо»: крепости вдвое дешевле, две лишние, а прочие стройки на четверть дороже"
+      ours:
+        - "Страна, где до 1337 года трижды была гражданская война: «Совет с тремя ключами»"
+        - "Роевики: «Одна мысль на всех», порядок лучше, новое приживается хуже"
+    - name: "Порядок наследования"
+      who: atc
+      effort: 2
+      vanilla: [heir_selections/tanistry_elective, heir_selections/fratricide_succesion, heir_selections/ritual_selection]
+      commands: [change_heir_selection]
+      game: "Танистри: наследует лучший из рода. Братоубийство: братьев не остаётся. Ритуальные выборы: почти жребий"
+      ours:
+        - "Женская линия у ведьм уже сделана так"
+        - "Бог Случайностей: наследника выбирает жребий, зато никто не спорит"
+        - "Обычай «Предпоследний»: наследует второй с конца, старшим незачем травить друг друга"
+    - name: "Ведомство"
+      who: t
+      effort: 2
+      vanilla: [bureaucracies/court_eunuchs_bureaucracy, bureaucracies/barid_bureaucracy, bureaucracies/mazalim_court_bureaucracy]
+      commands: [add_bureaucracy, remove_bureaucracy]
+      game: "48 из 60 принадлежат одной стране или вере. Страна содержит ведомство: чем больше платит, тем сильнее польза, а без денег оно вредит"
+      ours:
+        - "Министерство утраченных провинций (из прошлого брейнсторма) ложится сюда почти готовым"
+        - "Бог Очередей: «Палата очередей», порядок за деньги"
+    - name: "Дело для советника"
+      who: atc
+      effort: 2
+      vanilla: [cabinet_actions/summon_santa_hermandad, cabinet_actions/support_patriarchate]
+      commands: []
+      game: "Советник занят этим делом вместо другого, и это честная цена"
+      ours:
+        - "«Просить за всех»: милость бога растёт, место в совете занято"
+        - "Лисолюди: «Перепутать письма», соседу труднее заключать союзы"
+    - name: "Вопросы и вид парламента"
+      who: tch
+      effort: 2
+      vanilla: [parliament_issues/tolerance_of_non_hindus, parliament_types/tribal_jamaa_parliament]
+      commands: [change_parliament_issue_support, set_parliament_type]
+      game: "Парламент обсуждает то, чего нет у других"
+      ours:
+        - "Некроманты: вопрос о праве живых голосовать"
+    - name: "Своя пара ценностей"
+      who: ch
+      effort: 3
+      vanilla: [societal_values/sinicized_vs_unsinicized, societal_values/latinization_vs_hellenization]
+      commands: [change_societal_value, set_societal_value]
+      game: "Две из семнадцати пар видны одной стране или народу. Каждая сторона даёт своё, и сползание видно на экране"
+      ours:
+        - "Одна новая пара на весь мод: «Просят богов» и «Обходятся сами»"
+- theme: "Соседи и война"
+  ideas:
+    - name: "Свой вид вассала"
+      who: ct
+      effort: 2
+      vanilla: [subject_types/samanta, subject_types/uc_bey, subject_types/hanseatic_member]
+      commands: [make_subject_of]
+      game: "Уч-бей воюет на границе сам, саманта почти не слушается, но всегда приходит на войну"
+      ours:
+        - "Муравьиды: вассал-колония, платит едой, не деньгами"
+        - "Вампиры: «кормящий город», платит людьми и потому ненавидит"
+    - name: "Повод к войне"
+      who: ath
+      effort: 1
+      vanilla: [casus_belli/cb_deus_vult]
+      commands: [add_casus_belli, add_core]
+      game: "События 347 раз дают повод к войне и 93 раза законное право на землю"
+      ours:
+        - "Забытая обида: бог сам называет соседа, причину никто не помнит"
+        - "Земля, потерянная до 1337 года меньше чем за век: право вернуть её дёшево"
+    - name: "Договор, союз, орден"
+      who: tch
+      effort: 3
+      vanilla: [chivalric_orders/order_of_the_golden_fleece]
+      commands: [create_international_organization, add_trust_equilibrium, join_chivalric_order]
+      game: "Рыцарские ордена собирают героев разных стран, постоянное доверие держится само, без улучшения отношений"
+      ours:
+        - "Два народа, что полюбили друг друга до 1337 года: доверие, которое не остывает"
+        - "Бог Имён: орден для героев с прозвищем"
+    - name: "Приём на поле боя"
+      who: tc
+      effort: 3
+      vanilla: [unit_abilities/absorb_pops, unit_abilities/sacrifice_prisoners, unit_abilities/gather_food, unit_abilities/execute_prisoners]
+      commands: []
+      game: "Кнопка у армии. Кочевники забирают жителей с собой, ацтеки приносят пленных в жертву"
+      ours:
+        - "Некроманты: поднять павших после битвы"
+        - "Слизни: впитать жителей занятого места, если выбран этот обычай"
+        - "Обычай «Пленных отпускаем»: теряем выкуп, получаем отношения"
+    - name: "Наёмники и гости"
+      who: ath
+      effort: 1
+      vanilla: [generic_actions/make_unit_available_for_hire]
+      commands: [create_mercenary, hire_mercenary, create_sub_unit]
+      game: "События приводят отряд с именем и домом: Белый отряд пришёл во Флоренцию вдвое дешевле"
+      ours:
+        - "Остатки армии уничтоженной страны нанимаются отрядом под её старым именем"
+        - "Чудо Войны: полк появляется сразу, но его содержание не отменить пять лет"
+    - name: "Беда для врага"
+      who: a
+      effort: 1
+      vanilla: []
+      commands: [add_breach, add_food_percentage, support_rebel, change_control, damage_unit_morale_percent]
+      game: "Пролом в стене осаждённой крепости, сгоревшие запасы, деньги мятежникам, потеря власти в провинции, упавший дух войска"
+      ours:
+        - "Бог Дверей: в одной осаждённой крепости открывается дверь, про которую забыли"
+        - "Бог Ржавчины: один полк врага слабеет на год, один наш тоже"
+    - name: "Экспедиция"
+      who: ac
+      effort: 2
+      vanilla: [expedition_types/mining_survey_expedition, expedition_types/grand_tour_expedition, expedition_types/treasure_fleet_expedition]
+      commands: [start_expedition]
+      game: "Отряд идёт по карте, по дороге события, в конце находка: разведка руды, большое путешествие, золотой флот"
+      ours:
+        - "Паломничество к месту чуда своего бога"
+        - "Герой Любопытства идёт к уникальному месту и возвращается другим"
+- theme: "Один раз и сильно"
+  ideas:
+    - name: "Страна"
+      who: ah
+      effort: 1
+      vanilla: []
+      commands: [add_gold, add_stability, add_research_progress, add_accepted_culture, set_country_rank, add_yearly_gold]
+      game: "Деньги, порядок, наука рывком, признанный народ, королевство вместо графства, доход на годы вперёд"
+      ours:
+        - "Бог Второго шанса: проигранная война кончается сегодня, без контрибуции, один раз на правителя"
+        - "Бог Долга платит долг страны и приходит за ним через десять лет"
+    - name: "Место"
+      who: ah
+      effort: 1
+      vanilla: [generic_actions/move_ow_good_to_new_location]
+      commands: [change_raw_material, change_max_raw_material_workers, change_location_rank, change_prosperity, change_development, create_holy_site, rename_location]
+      game: "События 13 раз меняют сырьё места и 17 раз размер шахты или поля. Город получает ранг, святыню или новое имя"
+      ours:
+        - "Твои примеры: золото в провинции, навсегда лучшее поле. Команды для них есть, игра сама ими пользуется"
+        - "Бог Имён переименовывает место, и прежний владелец теряет на него право"
+        - "Бог Воды: солёное озеро, вместо зерна соль"
+    - name: "Герой"
+      who: ah
+      effort: 1
+      vanilla: []
+      commands: [add_trait, remove_trait, add_adm, add_dip, add_mil, set_nickname, add_artist_skill, add_fertility, make_saint]
+      game: "События 333 раза дают герою черту и 356 раз навык. Есть прозвище, святость, лишняя чуткость к детям и к искусству"
+      ours:
+        - "Твои примеры: вылечить наследника, сделать умнее"
+        - "Бог Незаслуженной уверенности: +15 ко всем навыкам на год, потом всё как было, и все это видели"
+        - "Герой, победивший трижды до 1337 года, живёт с прозвищем, и дети его помнят"
+    - name: "Население"
+      who: ah
+      effort: 1
+      vanilla: []
+      commands: [add_pop, add_pop_size, add_migration, split_pop, change_pop_type, change_pop_religion]
+      game: "События приводят переселенцев из названного места, меняют веру или занятие жителей"
+      ours:
+        - "Бог Незваных гостей: из соседней страны приходит деревня, и сосед об этом узнаёт"
+        - "Бог Превращений: рабы одного города просыпаются крестьянами"
+    - name: "Рынок"
+      who: ah
+      effort: 1
+      vanilla: [goods_demand/great_bombard, goods_demand/mal_need_for_firearms]
+      commands: [add_temporary_demand, add_goods_supply, sell_goods_to_market, add_merchant_power, relocate_market]
+      game: "Рынок на годы требует товара, которого не хотел, или склад вдруг полон. Рынок можно перенести в другой город"
+      ours:
+        - "Бог Опьянения: праздник, весь рынок два года хочет вина"
+        - "Бог Потерянных вещей: на складе находится груз, который все искали"
+    - name: "Корона, право, гражданская война"
+      who: ah
+      effort: 2
+      vanilla: []
+      commands: [set_new_ruler, marry_character, divorce_character, start_civil_war, set_regent, cancel_subject]
+      game: "События меняют правителя, заключают и рвут браки, освобождают вассала, начинают гражданскую войну"
+      ours:
+        - "Бог Окончаний: один союз, брак или вассалитет в мире прекращается, любой, даже чужой"
+        - "Бог Первой любви: брак с чужим двором, которому нельзя отказать"
+- theme: "Своя игра внутри игры"
+  ideas:
+    - name: "Своя шкала"
+      who: atc
+      effort: 3
+      vanilla: [generic_actions/perform_yoga]
+      commands: [add_karma, add_doom, add_harmony, add_honor, add_self_control]
+      game: "У вер есть карма, рок, гармония, честь, самообладание: растёт от одних дел, падает от других"
+      ours:
+        - "У нас уже есть милость бога, вторая шкала рядом запутает. Брать только для необычных: жажда вампиров, страх перед луной у оборотней"
+    - name: "Кнопка действия"
+      who: atch
+      effort: 2
+      vanilla: [generic_actions/raid_the_shores, generic_actions/host_olympiad, generic_actions/hire_granadan_jinetes]
+      commands: []
+      game: "187 действий из 530 связаны с одной страной, народом или верой: набег на побережье, олимпиада раз в четыре года, пир для воинов, шествие с иконой"
+      ours:
+        - "Почти все ритуалы бога лягут сюда: цена, срок между разами, условие, выбор цели и компьютер уже умеют"
+        - "Сатиры: праздник, после которого неделю никто не работает"
+    - name: "Беда со сценарием"
+      who: ch
+      effort: 3
+      vanilla: [disasters/decline_of_mali, disasters/rise_of_the_szlachta]
+      commands: []
+      game: "28 бедствий из 38 написаны для одной страны или веры: условия начала, шаги, конец и награда за выход"
+      ours:
+        - "Страна, где до 1337 года был раскол: он может вернуться, и готовиться можно заранее"
+        - "Две-три на мод, больше не успеем проверить"
+    - name: "Новая страна и новое имя"
+      who: ch
+      effort: 2
+      vanilla: [formable_countries/SPA_f]
+      commands: [form_country, change_country_name, change_country_flag, change_country_color, create_country_from_location]
+      game: "Собрал земли, стал другой страной: новое имя, флаг и цвет"
+      ours:
+        - "Восстановить мёртвую страну из истории мира, если держишь её старую столицу. Имя и цвет у нас записаны"
+        - "Лучшая из больших идей: для каждого мира получается сама"

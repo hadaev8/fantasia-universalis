@@ -1,4 +1,7 @@
 """The list of modifiers: our selection names only what the game knows, and numbers are written as the interface writes them."""
+import re
+from collections import defaultdict
+
 import pytest
 
 import modifier_list
@@ -37,5 +40,20 @@ def test_the_game_knows_every_idea():
     assert all(r["ru"] and "$" not in r["ru"] for r in table if r["theme"])
     food = next(r for r in table if r["key"] == "global_monthly_food_modifier")
     assert food["usual"].endswith("%"), "the game writes this one as a named number"
-    text = modifier_list.page(table)
+    text = modifier_list.page(table, modifier_list.bonuses())
     assert "</script></html>" in text and text.count("<script>") == 1
+
+
+@pytest.mark.skipif(not GAME_DIR.exists(), reason="needs the game")
+def test_the_game_knows_every_other_bonus():
+    """Each example exists in its folder, and each command is used somewhere in the game's own script."""
+    ideas = modifier_list.bonuses()
+    wanted, defined, used = {c for i in ideas for c in i["commands"]}, defaultdict(set), set()
+    for root in [GAME_DIR / "in_game", *(GAME_DIR / "dlc").glob("*/in_game")]:
+        for f in [*(root / "common").rglob("*.txt"), *(root / "events").rglob("*.txt")]:
+            text, parts = f.read_text(encoding="utf-8-sig", errors="replace"), f.relative_to(root).parts
+            defined[parts[1]] |= set(re.findall(r"^(\w+)\s*=", text, re.M))
+            used |= wanted & set(re.findall(r"\w+", text))
+    assert not wanted - used
+    assert not [v["key"] for i in ideas for v in i["vanilla"] if v["key"].split("/")[1] not in defined[v["key"].split("/")[0]]]
+    assert all(i["who"] and i["game"] and i["ours"] for i in ideas)
