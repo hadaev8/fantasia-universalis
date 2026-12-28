@@ -10,6 +10,7 @@ import argparse
 import ctypes
 import json
 import sys
+import time
 from ctypes import wintypes
 from pathlib import Path
 
@@ -23,9 +24,11 @@ USER = RUN_DIR / "userdir_portraits"
 PID = USER / "pid.txt"
 
 
-def start(mods, months, interactive=False):
+def start(mods, months, interactive=False, output=None):
     if game.pids():
         raise SystemExit("eu5.exe is already running")
+    if output and (output.exists() or not output.parent.is_dir() or interactive):
+        raise SystemExit('Use a new CSV path in an existing directory and timed observer mode')
     game.USERDIR = USER
     game.prepare_userdir(mods)
     s = json.loads((USER / "pdx_settings.json").read_text(encoding="utf-8"))
@@ -34,10 +37,14 @@ def start(mods, months, interactive=False):
     args = ["-debug_mode", "-nosounds", "-userdir", USER]
     if not interactive:
         args.extend(["-skip", "-handsoff", "-timed_handsoff", str(months)])
+    started = time.monotonic()
     pid = game.launch(args)
     PID.write_text(str(pid))
     game.set_priority(pid)
     print("pid", pid)
+    if output:
+        from load_test import measure
+        measure(game, pid, started, output)
 
 
 def window(pid):
@@ -88,9 +95,10 @@ if __name__ == "__main__":
     p.add_argument("--mods", nargs="*", default=["fu_play", "fu_portraits"])
     p.add_argument("--months", type=int, default=600)
     p.add_argument('--interactive', action='store_true', help='Start at the menu, without observer mode or a timer')
+    p.add_argument('--measure', type=Path, help='Record time to map and five memory/FPS samples to a new CSV')
     a = p.parse_args()
     if a.what == "start":
-        start(a.mods, a.months, a.interactive)
+        start(a.mods, a.months, a.interactive, a.measure)
     elif a.what == "shot":
         shot(a.file)
     else:

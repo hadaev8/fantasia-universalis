@@ -38,6 +38,27 @@ Capture the character view, a court list, a two-person event (twice during movem
 Check both lower edges, faces, collars and any 3D fragments. The gallery alone cannot pass this test: in 1.4.10 the event
 also uses `camera_torso_left_further_out` and `EventWindow.GetPortraitAnimation`, not just the gallery's idle pose.
 
+## Load comparison (1.3, measurements pending)
+
+From `experiments/portraits`, with `ART` replaced by the pilot folder, use an empty results directory outside git.
+Keep resolution, observer speed, zoom and map position unchanged. Press Enter at the first visible map, then report the
+debug FPS counter at each of five prompts. Stop each test before starting the next. Repeat in reverse order for cache effects.
+
+```
+python run_probe.py start --mods fu_play --measure RESULTS/base.csv
+python run_probe.py stop
+python build_probe.py --art ART --stress
+python run_probe.py start --measure RESULTS/stress.csv
+python run_probe.py stop
+python build_probe.py --art ART
+```
+
+Compare time to map and median working set, private memory and FPS, not just the first frame. Time includes launch and
+human reaction. The stress build has no gallery. It produced 438 distinct picture paths, 272 masks and two ramps (355.12 MiB
+of DDS on disk), all referenced. The 42 planned hair textures count as extra coat variants, not extra draw calls.
+This tests registered assets, **not** guaranteed GPU residency: the engine may load only what it draws. Do not mistake the
+on-disk size for a memory result. The art budget is still undecided.
+
 ## Table and tests (1.4, 28.12.2026)
 
 - `builds` partitions all races, including those with no pictures. To add art, edit `kits` or `whole`, not the grouping alone.

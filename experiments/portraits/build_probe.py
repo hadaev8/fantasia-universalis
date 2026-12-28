@@ -546,7 +546,9 @@ def gallery(people):
     write(rel, text.replace(fast_ticks.ANCHOR, fast_ticks.ANCHOR + widget))
 
 
-def main(folder, *, show_gallery=True):
+def main(folder, *, show_gallery=True, stress=False):
+    if stress and not folder:
+        raise ValueError('Load test requires --art')
     validate(TABLE, folder)
     if OUT.exists():
         if not (OUT / ".metadata/metadata.json").exists():
@@ -599,6 +601,9 @@ def main(folder, *, show_gallery=True):
                     add(f"{race}-{layer}", sex, n, im)
         save_dds(art.skin_ramp().convert("RGB").point(lambda v: v // 2), OUT / FOLDER / f"{race}-skin_ramp.dds")
     save_dds(Image.new("RGBA", (16, 16), (70, 62, 52, 255)), OUT / "main_menu/gfx/interface/fu_portraits/backdrop.dds")
+    if stress:
+        from load_test import expand
+        expand(OUT / FOLDER, pictures)
     cards(pictures, whole, layered)
     if show_gallery:
         gallery((TABLE if folder else TABLE['placeholders'])['gallery'])
@@ -609,5 +614,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--art", type=Path)
     p.add_argument('--no-gallery', action='store_true', help='Leave the game HUD alone for real-window tests')
+    p.add_argument('--stress', action='store_true', help='Build 438 pictures and 272 masks from pilot art without the gallery')
     args = p.parse_args()
-    main(args.art, show_gallery=not args.no_gallery)
+    main(args.art, show_gallery=not (args.no_gallery or args.stress), stress=args.stress)
