@@ -267,6 +267,14 @@ def unions(data):
         words("laws", list(u["laws"].values()))) for u in data["unions"])) + "\n"
 
 
+def art(data):
+    """Without a key the game makes up a name, as it does for a work of play."""
+    return block("work_of_art_manager", *(
+        f"{w['type']} = {{ {'artist = ' + w['artist'] + ' ' if 'artist' in w else ''}location = {w['at']} origin = {w['from']} "
+        f"quality = {w['quality']} creation_date = {w['made']}{' key = ' + w['key'] if 'key' in w else ''} }}"
+        for w in data.get("art", []))) + "\n"
+
+
 def ministers(data):
     """The setup knows no cabinet. The first day seats those of the history with an effect of the game."""
     return [f"c:{tag} = {{ {' '.join(f'add_character_to_first_open_cabinet = {{ target = character:{m['who']} }}' for m in seats)} }}"
@@ -330,7 +338,7 @@ def generate(seed=1):
             "07_cities_and_buildings": cities(data), "08_institutions": institutions(data),
             "24_town_rights": town_rights(data),
             "09_roads": block("road_network", *(f"{a} = {b}" for a, b, _ in data["roads"])) + "\n",
-            "10_countries": countries(data), "12_diplomacy": diplomacy(data), "14_development": development(data),
+            "10_countries": countries(data), "11_art": art(data), "12_diplomacy": diplomacy(data), "14_development": development(data),
             "15_international_organizations": unions(data), "16_wars": truces(data),
             "27_armies": kinds.armies(data)}.items():
         f[f"{folder}/{name}.txt"] = text

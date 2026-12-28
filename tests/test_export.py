@@ -274,6 +274,18 @@ def test_the_first_day_sets_the_works_and_the_gold():
     assert "location:here = { change_max_raw_material_workers = { value = 12 subtract = rgo_level } }" in text and "wild" not in text
 
 
+def test_works_of_art_that_still_stand():
+    work = {"type": "statue", "location": 7, "origin": 8, "quality": 41.9, "creation_date": "900.1.1"}
+    save = {"work_of_art_manager": {"database": {
+        0: work, 1: work | {"destroyed_date": "950.1.1"}, 2: {"quality": 9.5},                      # the last entry is no work
+        3: work | {"creation_date": "20.5.1", "artist": 5, "key": "a_key"}, 4: work | {"artist": 6}}}}
+    one = SimpleNamespace(save=save, home={5: 3}, date=lambda d: d, place=lambda i: f"loc{i}")
+    made = export.Extract.art(one)
+    assert [w["made"] for w in made] == ["20.5.1", "900.1.1", "900.1.1"] and [w.get("artist") for w in made] == ["fu_c_5", None, None]
+    assert ("statue = { artist = fu_c_5 location = loc7 origin = loc8 quality = 42 creation_date = 20.5.1 key = a_key }"
+            in playworld.art({"art": made}))
+
+
 def test_ministers_keep_their_seats_and_what_they_do():
     def seat(index, who, actor=3, targets=(), **done):
         return {"index": index, "character": who, "params": {"actor": actor, "named_targets": [

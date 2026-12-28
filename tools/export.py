@@ -218,6 +218,15 @@ class Extract:
             out[self.tag[c]].append(one)
         return dict(sorted(out.items()))
 
+    def art(self):
+        """The works of art that still stand, the oldest first. After characters(): an artist who is not exported is left out."""
+        works = [w for w in entries(self.save["work_of_art_manager"]).values() if "type" in w and "destroyed_date" not in w]
+        return [{"type": w["type"], "at": self.place(w["location"]), "from": self.place(w["origin"]),
+                 "quality": round(w.get("quality", 0)), "made": self.date(str(w["creation_date"])),
+                 **({"key": w["key"]} if "key" in w else {}),
+                 **({"artist": person(w["artist"])} if w.get("artist") in self.home else {})}
+                for w in sorted(works, key=lambda w: order(str(w["creation_date"])))]
+
     def by_age(self):
         """Parents come before their children, otherwise the game crashes. A date alone is not enough: the save can hold
         a child with the birth date of a parent."""
@@ -488,7 +497,7 @@ class Extract:
             "countries": {self.tag[c]: self.country(c) for c in self.tag},
             "locations": self.locations(),
             "dynasties": {k: v for k, v in dynasties.items() if k in used},
-            "characters": characters, "cabinet": self.cabinet(),
+            "characters": characters, "cabinet": self.cabinet(), "art": self.art(),
             "buildings": self.buildings(),
             "roads": sorted([self.place(r["from"]), self.place(r["to"]), r["type"]] for r in roads),
             "markets": sorted(self.place(m["center"]) for m in entries(self.save["market_manager"]).values()),
