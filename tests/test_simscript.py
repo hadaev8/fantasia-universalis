@@ -380,11 +380,17 @@ def test_empty_land_is_taken_with_its_people(script):
 def test_large_places_have_more_room(made):
     """The history has the same part of it as of the rest of the capacity; its file replaces the one of the player's world."""
     rel, shared = "main_menu/common/static_modifiers/fu_room.txt", common.generate()
-    assert "local_population_capacity = 1.25\n" in shared[rel] and "local_population_capacity = 0.5\n" in made[rel]
-    assert content.load("simulation")["capacity"] == 0.4
+    assert "local_population_capacity = 1\n" in shared[rel] and "local_population_capacity = 0.4\n" in made[rel]
     start = shared["in_game/common/on_action/fu_room.txt"]
     assert start == made["in_game/common/on_action/fu_room.txt"] and "on_game_start = { on_actions = { fu_room_start } }" in start
-    assert "size = { value = location_size multiply = location_size divide = 100 }" in start
-    assert "years = 2000" in start           # a permanent one would colour the whole map of location modifiers
+    rooms = content.load("simulation")["capacity_of_area"]
+    given = dict(re.findall(r"vegetation = (\w+) \}\s+add_location_modifier = \{[^{]*"
+                            r"size = \{ value = location_size multiply = location_size multiply = ([\d.]+) divide = 100 \}", start))
+    assert {k: float(v) for k, v in given.items()} == rooms
+    vanilla = (GAME_DIR / "in_game/common/vegetation/00_default.txt").read_text(encoding="utf-8-sig")
+    capacity = {k: int(re.search(r"local_population_capacity = (\d+)", body)[1])
+                for k, body in re.findall(r"^(\w+) = \{(.*?)^\}", vanilla, re.M | re.S)}
+    assert rooms == {k: pytest.approx(1.6 * v / 50) for k, v in capacity.items()}
+    assert start.count("years = 2000") == len(rooms)            # a permanent one would colour the whole map of location modifiers
     for folder in ("english", "russian"):
         assert "STATIC_MODIFIER_NAME_fu_room:" in shared[f"main_menu/localization/{folder}/fu_room_l_{folder}.yml"]

@@ -286,21 +286,23 @@ def capacity(part):
 
 
 def room_by_area(part=1):
-    """A large location holds more people; the game itself gives no room for area. `location_size` is the root of the area, and
+    """A large location holds more people, the more so the better its vegetation; the game itself gives no room for area. A flat
+    number and not a percentage, because percentages are added up and a good climate would leave little of it. `location_size` is the root of the area, and
     the game multiplies its own `location_size_impact` by it, so a modifier of ours takes the square. It is given once, at the
     start of a game: a location never changes its area. It lasts 2000 years, not for ever: the map of location modifiers
     colours every place with a permanent one."""
-    room = content.load("simulation")["capacity_of_area"] * part
     script, texts = static_modifiers({"fu_room": (
         "location", {"en": "Area", "ru": "Площадь"},
-        {"en": "A large location holds more people than a small one.", "ru": "В большой локации помещается больше людей, чем в маленькой."},
-        {"local_population_capacity": f"{room:g}"})})
-    give = block("add_location_modifier", "modifier = fu_room", "years = 2000", "mode = replace",
-                 "size = { value = location_size multiply = location_size divide = 100 }")
+        {"en": "A large location holds more people than a small one, above all on good land.", "ru": "В большой локации помещается больше людей, чем в маленькой, особенно на хорошей земле."},
+        {"local_population_capacity": f"{part:g}"})})
+    give = chain(block("if", f"limit = {{ vegetation = {kind} }}", block(
+        "add_location_modifier", "modifier = fu_room", "years = 2000", "mode = replace",
+        f"size = {{ value = location_size multiply = location_size multiply = {room:g} divide = 100 }}"))
+        for kind, room in content.load("simulation")["capacity_of_area"].items())
     return {"main_menu/common/static_modifiers/fu_room.txt": script, **loc_file("fu_room", texts),
             "in_game/common/on_action/fu_room.txt": join([
                 "on_game_start = { on_actions = { fu_room_start } }",
-                block("fu_room_start", block("effect", block("every_location_in_the_world", "limit = { is_ownable = yes }", give)))])}
+                block("fu_room_start", block("effect", block("every_location_in_the_world", "limit = { is_ownable = yes }", *give)))])}
 
 
 def loose_cores():

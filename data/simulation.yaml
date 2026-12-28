@@ -45,7 +45,8 @@ capacity: 0.4
 
 # Thousands of people that a location holds for each 100 pixels of its area on the map; 730 pixels are usual, 20,000 the most.
 # The game itself gives nothing for area. The history has `capacity` of it as well, the world of the player the whole.
-capacity_of_area: 1.25
+# It follows the capacity that the game itself gives to the vegetation, jungle like grassland.
+capacity_of_area: {desert: 0.32, sparse: 0.8, grasslands: 1.6, farmland: 3.2, woods: 1.6, forest: 0.8, jungle: 1.6}
 
 # Sickness and hunger in a crowded world: these rates grow evenly from their own value at `from` million people in the
 # countries of the world to `times` as much at `to` million and above. Vanilla has 355 million in 1337.
