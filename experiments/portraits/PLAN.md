@@ -26,6 +26,7 @@ This is a side project. The plan of the mod itself is [PLAN.md](../../PLAN.md) i
 ## P1. The technique, finished with the pictures we have
 
 No new art and no internet needed. Do this first: it can still change what the art has to look like.
+The [game checklist](CHECKS.md) groups outstanding checks by launch. Offline previews do not pass game checks.
 
 - [x] **1.1 🎮 New colours of light orcs.** Checked 28.12.2026 in EU5 1.4.10 with the pilot gallery.
   - Normal genes gave three darker orcs. A second run with the ramp sampled at 0.62 showed both faces olive-green, not pink.
@@ -42,13 +43,13 @@ No new art and no internet needed. Do this first: it can still change what the a
   - Check: a race taken out of the table shows as 3D without errors in the log.
 - [ ] **1.6 A layer in front of the coat.** Beards, muzzles, beaks and long hair hang over the collar; heads now lie under the coats.
   - Check: a drawn test beard lies over both coats in the game.
-- [ ] **1.7 Masks as files.** `cut_art.py` writes the face, neck opening, coat and hair masks as PNG, for the generator.
-  - Check: laid over the pilot pictures, each covers its part and nothing else.
+- [x] **1.7 Masks as files.** `cut_art.py --masks` exports [face, neck, coat and hair masks](MASKS.md).
+  - Checked all five overlays on the standard male pilot. The bald heads have a reserved short-hair area.
 - [ ] **1.8 Extra.**
-  - Special cards for children, old age, roles.
-- [ ] **1.9 Pose guides.** One for each build and sex, made by script like `pose_guide.png`.
+  - Special cards for children, old age and rulers implemented; `--special-demo` tested offline, game check pending.
+- [x] **1.9 Pose guides.** [Six guides](POSES.md) generated and inspected. Standard male matches `pose_guide.png`.
 - [ ] **1.10 Descriptions of all 50 races for the painter.** Two sentences each: skin, head, what makes the race unmistakable
-  in a picture 70 pixels wide. Source: `data/races.yaml`. 👤 The author reads them.
+  in a picture 70 pixels wide. Source: `data/races.yaml`. 👤 [All 50 briefs](PAINTER.md) await the author's review.
 
 ## P2. The generator
 

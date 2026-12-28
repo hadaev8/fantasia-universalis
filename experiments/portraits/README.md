@@ -28,7 +28,7 @@ each character gets one of the variants. The same characters had the same faces 
 
 ## Not tested
 
-- The real windows: character, event with moving figures, end of the game. They use the same cameras.
+- The real windows: character, court, event with moving figures, end of the game. See the [game checklist](CHECKS.md).
 - Children keep the 3D models. Old age has no art.
 - Speed and memory with hundreds of pictures. One picture of 512 x 768 takes about 0.5 MB.
 
@@ -55,6 +55,8 @@ Pictures in the interface files. A fixed file name showed, but a name put togeth
 window with a portrait would have to be changed.
 
 ## Running it
+
+[Generator masks](MASKS.md) · [Pose guides](POSES.md) · [Painter briefs](PAINTER.md) · [Remaining game checks](CHECKS.md)
 
     python experiments/portraits/build_probe.py      builds mod/fu_portraits with placeholders
     python experiments/portraits/build_probe.py --art FOLDER      with the pilot pictures

@@ -7,12 +7,12 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 
 | Issue | What was seen | Stage |
 |---|---|---|
-| **Heads lie under the coats** | Beards, muzzles, beaks and long hair cannot hang over a collar. The pilot had only bald, beardless heads, so nobody noticed | 1.6 |
-| **Children are human 3D models** | Every race. Adolescents already get the card of a grown-up | 1.8 |
+| **Foreground depth not verified live** | `--test-beard` covers both collars in offline composites. Confirm the `face` shader does the same in the game | 1.6 |
+| **Children default to 3D models** | Optional child, elder and ruler cards build. Verify alignment and selection in `--special-demo` before commissioning real art | 1.8 |
 | **Women have no art** | The pilot has men only. Orc and human women stay 3D; the slime's one picture serves both sexes | P3 |
 | **Everybody is bald, and there are two faces** | With two faces many orcs of one court look the same | P3 |
 | The slime has no face | The words "featureless" and "no human anatomy details" in the prompt did it. Leave them out | 3.3 |
-| The neck opening is found only on green skin | `coat()` needs coats painted on the orc. With masks from the start the rule falls away | 1.7, 2.6 |
+| The neck opening is found only on green skin | The pilot exports clean edit masks but extracting a collar from scratch still needs olive skin | 2.4 |
 | Skin masks are as large as the pictures | 0.5 MB each for something that needs no detail. Half the width and height would take a quarter | 1.3 |
 | Nothing moves | Cards do not breathe or blink, and do not turn their heads. This comes with flat pictures | none |
 | Tooltips of the map cover the right side of the gallery | They follow the real mouse. Keep the mouse away from the game's window | 1.1 |
@@ -22,7 +22,8 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 | Question | Why it matters | Stage |
 |---|---|---|
 | **Speed and memory with hundreds of pictures** | Only 7 real pictures were ever loaded at once, with 3 masks and 2 ramps. The game with graphics already needs 12 to 13.4 GB of 16 | 1.3 |
-| **The real windows** | Only our gallery was photographed. It uses the same cameras as the game, but events show several moving figures | 1.2 |
+| **The real windows** | Only the gallery was photographed. Events also use a left-side camera and different animations | 1.2 |
+| Missing race art | Generated modifiers omit the race completely. Check in the game with `--without-art human slime` | 1.5 |
 | How dark or light the skin genes of each race really are | Seen on a handful of characters. Both sample humans were brown. The ramps may need other middle points | 1.1 |
 | A picture is kept for life | After a new start the characters had the same faces. Not checked: loading a save, adding pictures to a race later, a character who becomes ruler | 1.2 |
 | Races that change | In SPEC an elf's family can become orc, and the living can become undead. The card should follow the culture; nobody has seen it | 1.2 |
@@ -34,4 +35,4 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 - About 440 pictures, the three builds and the 16 whole-card races are a proposal made from the descriptions in `data/races.yaml`. No artist or author
   has gone through them.
 - That coats fit all races of one build was seen for orc and human only, and that human had been painted to the orc's measure.
-- No generator of our own has been tried. If stage 2.6 fails, the way of the pilot remains: a chat model, one base picture, edits, and `cut_art.py`.
+- No generator of our own has been tried. If stage 2.4 fails, the way of the pilot remains: a chat model, one base picture, edits, and `cut_art.py`.
