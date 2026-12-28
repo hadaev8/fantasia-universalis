@@ -72,7 +72,7 @@ python $p/build_probe.py --art $art --window-check
 python $p/run_probe.py start --interactive
 ```
 
-Pick a country with a painted adult male ruler, another adult man and at least two locations (try Raleravia).
+Pick a country with a painted adult male ruler, another painted adult man and at least two locations (try Raleravia).
 On day one, enter `event fu_window.1` in the console, then close the console. This starts the survey;
 do not fire `.2` directly, as it needs the expedition. Look for **The Survey Party** with figures on the sides,
 not two framed heads. Watch for movement and take two shots several seconds apart while the event is visible.
@@ -83,11 +83,12 @@ python $p/run_probe.py shot $out/survey-second.png
 ```
 
 Choose **Set out.** Unpause through 8 April 1337. If no end screen appears by 10 April, stop rather than waiting.
-Capture the end screen with the ruler visible, or the unexpected view if either check fails.
+Capture the first end popup with the ruler on the left before dismissing it, or the unexpected view if either check fails.
 
 ```powershell
 python $p/run_probe.py shot $out/end.png
 Copy-Item .run/userdir_portraits/logs/error.log $out/windows.log
+Select-String -Path .run/userdir_portraits/logs/*.log -SimpleMatch 'FU_SURVEY|' | Set-Content $out/survey-trace.txt
 ```
 
 Exit normally, then restore the standard build with `python $p/build_probe.py --art $art`.

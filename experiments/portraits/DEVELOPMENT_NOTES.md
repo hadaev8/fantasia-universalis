@@ -53,7 +53,9 @@ Neither test measures animated anchor drift, widget masks or `camera_body`, whic
 `fu_play` bookmark into the probe with a seven-day duration, sets `NGame.END_DATE` to match and adds a console-only
 test event chain. The survey uses the expedition `on_start` scope and two saved characters, not a GUI replacement.
 Check that EU5 actually selects the expedition layout and honours the shortened date. Both remain unverified until
-the live run. A regular build removes all five extra files.
+the live run. A regular build removes all five extra files. The guide is restricted to races with male pilot art.
+`FU_SURVEY|` log markers distinguish a missing guide from a failed trip or event. The first end popup uses a
+200 × 300 right-facing torso with the full gradient mask; capture it before proceeding to the separate summary.
 
 ## Load comparison (1.3, 28.12.2026)
 

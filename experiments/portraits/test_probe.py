@@ -132,7 +132,11 @@ def test_window_check(tmp_path, monkeypatch):
     monkeypatch.setattr(probe, 'OUT', tmp_path / 'probe')
     with pytest.raises(ValueError, match='unmodified'):
         probe.main(None, window_check=True)
-    extra = files(bookmark.parents[3])
+    extra = files(tmp_path / 'fu_play', [probe.race_test('sample')])
+    events = extra['in_game/events/expeditions/fu_window.txt']
+    assert 'OR = { ' + probe.race_test('sample') + ' }' in events and '@covered@' not in events
+    with pytest.raises(ValueError, match='painted adult men'):
+        files(tmp_path / 'fu_play', [])
     assert extra[BOOKMARK] == original.replace('1836.12.31', '1338.1.5')
     assert 'END_DATE = "1338.1.5"' in extra['loading_screen/common/defines/zz_fu_window_check.txt']
     assert bookmark.read_text(encoding='utf-8-sig') == original

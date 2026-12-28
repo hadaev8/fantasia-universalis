@@ -570,7 +570,11 @@ def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=
         if not folder or stress or without_art or test_beard or special_demo:
             raise ValueError('Window check requires an unmodified pilot with --art')
         import window_check as windows
-        extras = windows.files(MOD_DIR / 'fu_play')
+        covered = set(TABLE['whole'])
+        for kit in TABLE['kits'].values():
+            if kit['sex'] == 'm':
+                covered.update(kit['heads'])
+        extras = windows.files(MOD_DIR / 'fu_play', [race_test(r) for r in sorted(covered)])
         show_gallery = False
     if (stress or without_art or test_beard or special_demo) and not folder:
         raise ValueError('Load and fallback tests require --art')

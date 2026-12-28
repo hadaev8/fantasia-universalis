@@ -5,7 +5,7 @@ from datetime import date, timedelta
 BOOKMARK = 'main_menu/common/bookmarks/00_bookmarks.txt'
 
 
-def files(play):
+def files(play, male_conditions):
     # Shadow the existing bookmark in the probe, keeping the world and setup folder intact.
     text = (play / BOOKMARK).read_text(encoding='utf-8-sig')
     dates = re.findall(r'(?m)^\s*(start|end)_date\s*=\s*(\d+\.\d+\.\d+)\s*$', text)
@@ -14,10 +14,12 @@ def files(play):
     start = date(*map(int, dates[0][1].split('.')))
     end = start + timedelta(days=7)
     finish = f'{end.year}.{end.month}.{end.day}'
+    if not male_conditions:
+        raise ValueError('Survey needs painted adult men')
     return {
         BOOKMARK: re.sub(r'(?m)^(\s*end_date\s*=\s*)' + re.escape(dates[1][1]), r'\g<1>' + finish, text),
         'loading_screen/common/defines/zz_fu_window_check.txt': f'NGame = {{ END_DATE = "{finish}" }}\n',
-        'in_game/events/expeditions/fu_window.txt': EVENTS,
+        'in_game/events/expeditions/fu_window.txt': EVENTS.replace('@covered@', ' '.join(male_conditions)),
         'in_game/common/expedition_types/fu_window.txt': TRIP,
         'main_menu/localization/english/fu_window_l_english.yml': LABELS,
     }
@@ -30,13 +32,18 @@ fu_window.1 = {
     hidden = yes
     immediate = {
         random_character = {
-            limit = { is_alive = yes is_adult = yes is_ruler = no is_female = no is_expedition_leader = no }
+            limit = {
+                is_alive = yes is_adult = yes is_ruler = no is_female = no is_expedition_leader = no
+                OR = { @covered@ }
+            }
             save_scope_as = fu_guide
         }
         if = {
             limit = { exists = scope:fu_guide }
+            debug_log = "FU_SURVEY|guide selected"
             start_expedition = { type = expedition_type:fu_window_trip leader = scope:fu_guide }
         }
+        else = { debug_log = "FU_SURVEY|no eligible painted guide" }
     }
 }
 fu_window.2 = {
@@ -49,6 +56,7 @@ fu_window.2 = {
         ruler = { save_scope_as = fu_host }
         scope:expedition.expedition_leader = { save_scope_as = target_leader }
         scope:expedition.expedition_current_location ?= { save_scope_as = current_location }
+        debug_log = "FU_SURVEY|event opened"
     }
     option = { name = fu_window.2.a }
 }
@@ -63,6 +71,7 @@ TRIP = '''fu_window_trip = {
     show_end_message = no
     leader = { is_adult = yes is_expedition_leader = no }
     on_start = {
+        debug_log = "FU_SURVEY|trip started"
         random_owned_location = {
             limit = { NOT = { this = root.capital } }
             scope:expedition = { add_new_waypoint = prev }
