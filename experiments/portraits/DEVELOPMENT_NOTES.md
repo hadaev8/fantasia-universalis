@@ -58,6 +58,9 @@ the live run. A regular build removes all six extra files. The guide is restrict
 `FU_SURVEY|` log markers distinguish a missing guide from a failed trip or event. The first end popup uses a
 200 × 300 right-facing torso with the full gradient mask; capture it before proceeding to the separate summary.
 
+The first launch on 29.12.2026 reported a missing title for `fu_window.1` even though it is hidden. Added a
+localized title in the generator for the next build; this does not change an already running game.
+
 ## Load comparison (1.3, 28.12.2026)
 
 EU5 1.4.10, one successful observer run per configuration, five samples per run. Source: private result set

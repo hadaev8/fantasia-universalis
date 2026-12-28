@@ -137,6 +137,9 @@ def test_window_check(tmp_path, monkeypatch):
     hook = extra['in_game/common/on_action/fu_window.txt']
     assert 'on_game_started_after_lobby' in hook and 'is_ai = no' in hook
     assert 'id = fu_window.1 days = 1' in hook and 'fu_window.1 = {' in events
+    labels = extra['main_menu/localization/english/fu_window_l_english.yml']
+    for event in ('fu_window.1', 'fu_window.2'):
+        assert f'title = {event}.title' in events and f'{event}.title:' in labels
     assert 'OR = { ' + probe.race_test('sample') + ' }' in events and '@covered@' not in events
     with pytest.raises(ValueError, match='painted adult men'):
         files(tmp_path / 'fu_play', [])

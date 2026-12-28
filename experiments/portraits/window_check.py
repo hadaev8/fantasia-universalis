@@ -44,6 +44,7 @@ fu_window_after_lobby = {
 EVENTS = '''namespace = fu_window
 fu_window.1 = {
     type = country_event
+    title = fu_window.1.title
     hidden = yes
     immediate = {
         random_character = {
@@ -98,6 +99,7 @@ TRIP = '''fu_window_trip = {
 '''
 
 LABELS = '''l_english:
+ fu_window.1.title: "Preparing the Survey"
  fu_window_trip: "Portrait survey"
  fu_window_trip_desc: "A short trip for testing portraits."
  fu_window.2.title: "The Survey Party"
