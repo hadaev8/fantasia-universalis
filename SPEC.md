@@ -705,10 +705,14 @@ Raw goods of each world, traits of the races, weather, catastrophes and random e
 **Done when** a history up to 1337 passes the acceptance check in 9.5 and is exported with the tools of M4.
 
 ### M6. Gods in play
-Pools, favour, miracles, demands, events of the spheres, AI, the schism and events between gods, necromancers, vampires.
+Everything about religion: pools, favour, miracles, rituals, demands, events of the spheres, AI, the schism and events between gods, necromancers, vampires, customs.
 **Done when** the schism goes through all four phases and, over 100 years of observation, the AI asks for miracles, some requests are refused, and no pool stays at zero or at its maximum the whole time.
 
-### M7. Release
+### M7. Features
+What is not religion (author, 28.12.2026): works of art that remember the history, races with more character, bonuses from the past of a country, more unique places.
+**Done when** the features that the author has chosen work in the game, and a history made with them passes the acceptance check in 9.5.
+
+### M8. Release
 Texts in two languages, selection of worlds.
 **Done when** a game can be played to the end without a crash, and one world has been published (one for the first version **[D]**).
 
@@ -722,7 +726,7 @@ Texts in two languages, selection of worlds.
 | The AI cannot cope with an empty world | Extinction or stagnation | Scripted settlement and initial help |
 | Assimilation is on; its speed was measured only over short runs (3.2), not over a whole history | A race or many peoples disappear | Check the race counts in each run; change the numbers in `data/peoples.yaml` |
 | A shared people brings countries together | More alliances, slower conquest inside a people | Lower the opinion bonus for a shared culture |
-| 114 aspects: a lot of text in two languages | M1 and M7 drag on | Sphere templates; texts can be added in parts, as the mechanics do not depend on them |
+| 114 aspects: a lot of text in two languages | M1 and M8 drag on | Sphere templates; texts can be added in parts, as the mechanics do not depend on them |
 | A game update breaks the mod | Rework | Pin the game version for the duration of a milestone |
 | The development computer has about 16 GB of memory | The vanilla world with graphics takes about 13.5 GB and can crowd out other programs | Simulate without graphics (`-nographics`): 600 countries take about 4 GB. Check the play build with other programs closed |
 | About 50 GB of free disk space | Not enough room for saves and logs | Save once every 25 years; delete intermediate saves after export |
