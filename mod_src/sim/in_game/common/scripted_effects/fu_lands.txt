@@ -94,6 +94,10 @@ fu_settle_land = {
 			change_location_owner = root
 			fu_join_country = yes
 			change_integration_level = conquered		# no core yet: fu_take_root. The game makes a core of a colony within a year
+			if = {											# the computer hardly ever builds the first level of raw goods
+				limit = { rgo_level < 1 }
+				change_max_raw_material_workers = 1
+			}
 		}
 		scope:fu_home = {
 			every_pop = {

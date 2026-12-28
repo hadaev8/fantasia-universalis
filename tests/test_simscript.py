@@ -254,6 +254,10 @@ def test_control_comes_only_from_the_reach_of_the_capital(made):
     assert not list((MOD_SRC / "play").rglob("integration.txt")) + list((MOD_SRC / "common").rglob("integration.txt"))
 
 
+def test_settlers_find_one_level_of_raw_goods():
+    assert re.search(r"limit = \{ rgo_level < 1 \}\s+change_max_raw_material_workers = 1\s", effect("fu_settle_land"))
+
+
 def test_settled_land_is_a_core_after_five_to_ten_years():
     assert "add_core" not in effect("fu_settle_land") and "change_integration_level = conquered" in effect("fu_settle_land")
     rates = simscript.rates()
