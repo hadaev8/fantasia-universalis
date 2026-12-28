@@ -40,10 +40,26 @@ def test_fallback(tmp_path, monkeypatch, bearded):
     assets = (probe.OUT / probe.FOLDER / 'fu_cards.asset').read_text(encoding='utf-8-sig')
     assert ('fu_card_orc-face_m_0' in assets) == bearded
     assert ('shader = "fu_layer_2"' in assets) == bearded
+    shader = (probe.OUT / 'loading_screen/gfx/FX/fu_card.shader').read_text(encoding='utf-8')
+    assert shader == (probe.FOREGROUND_SHADER if bearded else probe.SHADER)
     if bearded:
         from beard import beard
         assert beard().getpixel((256, 360))[3] == 255
         assert beard().getpixel((256, 155))[3] == 0
+
+
+def test_foreground_depth():
+    shader = probe.FOREGROUND_SHADER
+    face = re.search(r'Effect fu_layer_2\s*\{([^}]+)', shader)[1]
+    assert 'BlendState = "fu_card_blend"' in face and 'DepthStencilState' not in face
+    assert 'Defines = { "FU_LAYER_2"' in face
+    assert re.search(r'#if defined\( FU_LAYER_2 \)\s+clip\( Art.a - 0.5f \);\s+Art.a = 1.0f;\s+#endif', shader)
+    assert shader.index('Art.a *= Inside') < shader.index('clip(')
+    assert 'clip(' not in probe.SHADER
+    assert shader.count('{') == shader.count('}')
+    for effect in ('fu_card_skin', 'fu_layer_1', 'fu_layer_3_hair'):
+        block = rf'Effect {effect}\s*\{{.*?^\}}'
+        assert re.search(block, shader, re.M | re.S)[0] == re.search(block, probe.SHADER, re.M | re.S)[0]
 
 
 @pytest.mark.parametrize('change', ['duplicate', 'missing', 'wrong_build'])

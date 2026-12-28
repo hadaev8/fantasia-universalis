@@ -15,6 +15,7 @@ import shutil
 import struct
 import sys
 from pathlib import Path
+from string import Template
 
 import numpy as np
 from PIL import Image
@@ -147,7 +148,7 @@ def save_dds(im, path):
 
 
 # ---------------------------------------------------------------- texts of the mod
-SHADER = """Includes = {
+SHADER_TEMPLATE = Template("""Includes = {
 	"cw/pdxmesh.fxh"
 	"cw/utility.fxh"
 	"cw/camera.fxh"
@@ -260,7 +261,7 @@ PixelShader =
 				PS_COLOR_SSAO Out;
 				float4 Art = PdxTex2D( DiffuseMap, Input.UV0 );
 				float2 Inside = step( vec2( 0.0f ), Input.UV0 ) * step( Input.UV0, vec2( 1.0f ) );
-				Art.a *= Inside.x * Inside.y;
+				Art.a *= Inside.x * Inside.y;$face_clip
 
 				#if defined( FU_TINT_SKIN )
 					// The skin gene says how light the skin is; the ramp of the race says what that does to the painted
@@ -346,8 +347,7 @@ Effect fu_layer_2
 {
 	VertexShader = "VS_fu_card"
 	PixelShader = "PS_fu_card"
-	BlendState = "fu_layer_blend"
-	DepthStencilState = "fu_layer_depth"
+	$face_state
 	RasterizerState = "fu_card_no_culling"
 	Defines = { "FU_LAYER_2" }
 }
@@ -361,7 +361,19 @@ Effect fu_layer_3_hair
 	RasterizerState = "fu_card_no_culling"
 	Defines = { "FU_LAYER_3" "FU_TINT_HAIR" }
 }
-"""
+""")
+
+# Placeholder facial details use soft blending. A solid foreground must instead
+# write depth like the base card, but only inside its silhouette. Otherwise a
+# later coat draw covers the beard, or a transparent square hides the coat.
+SHADER = SHADER_TEMPLATE.substitute(
+    face_clip='', face_state='BlendState = "fu_layer_blend"\n\tDepthStencilState = "fu_layer_depth"')
+FOREGROUND_SHADER = SHADER_TEMPLATE.substitute(
+    face_clip="""
+				#if defined( FU_LAYER_2 )
+					clip( Art.a - 0.5f );
+					Art.a = 1.0f;
+				#endif""", face_state='BlendState = "fu_card_blend"')
 
 
 def race_test(race):
@@ -374,7 +386,7 @@ def write(rel, text, bom=True):
     path.write_text(text, encoding="utf-8-sig" if bom else "utf-8", newline="\n")
 
 
-def cards(pictures, whole, layered, special):
+def cards(pictures, whole, layered, special, *, cutout=False):
     """Assets, accessories, genes and portrait modifiers of the card technique.
     pictures: (group, sex, number), whole: races that are one card, layered: {race: {layer: group}}"""
     folder = FOLDER
@@ -405,7 +417,7 @@ entity = {{
         accessories.append(f'{key} = {{ entity = {{ required_tags = "" shared_pose_entity = torso entity = {key}_entity }} }}\n')
     write(f"{folder}/fu_cards.asset", "".join(assets))
     write("main_menu/gfx/portraits/accessories/fu_cards.txt", "".join(accessories))
-    write("loading_screen/gfx/FX/fu_card.shader", SHADER, bom=False)
+    write("loading_screen/gfx/FX/fu_card.shader", FOREGROUND_SHADER if cutout else SHADER, bom=False)
     genes, modifiers = [], []
     choices, exclusions = special_cards.overrides(special)
     stacks(pictures, layered, exclusions)
@@ -626,7 +638,8 @@ def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=
     if stress:
         from load_test import expand
         expand(OUT / FOLDER, pictures)
-    cards(pictures, whole, layered, special)
+    cutout = folder is not None and any('face' in layers for layers in layered.values())
+    cards(pictures, whole, layered, special, cutout=cutout)
     if show_gallery and demo:
         gallery([(demo, 'no', 'no', 'child'), (demo, 'no', 'no', 'elder'), (demo, 'no', 'yes', 'crowned'),
                  (demo, 'no', 'no', 'base')], ['age_in_years < 16', 'age_in_years >= 60',

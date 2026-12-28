@@ -117,6 +117,13 @@ not across the collar. Only part of the gold clasp shows on the ruler; neither c
 positions the beard closer, but `fu_layer_depth` disables depth writes. The current depth offsets alone do not enforce
 the intended blend order. Check the full clasp and taper below it, not just the orange strands above the coat.
 
+Retest build: when a pilot has a `face` foreground, it now uses the base card's opaque depth state, discards alpha
+below 0.5 and treats surviving pixels as solid. Empty pixels must not write depth or the entire coat disappears.
+This deliberately trades soft edges for order-independent coverage. In an offline depth simulation with the compressed
+textures, both draw orders gave identical images: 6,826 beard pixels overlapped the common coat and 5,945 the noble
+coat at half alpha or above. The ordinary pilot and placeholders still match all 71 baseline files. This is not a live
+shader test. Inspect the small icons for jagged edges as well as checking the clasp.
+
 `build_probe.py --art ART --test-beard --without-art human slime` combines the two gallery checks. Look for a copper
 beard and gold clasp **over** both coats, and unmodified 3D humans and slime. The offline equivalent for all heads is
 `cut_art.py ART SHEET.png --test-beard`. Compositing the exported DDS files offline showed both collars behind the beard.

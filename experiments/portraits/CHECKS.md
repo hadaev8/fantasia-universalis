@@ -28,7 +28,7 @@ python $p/load_test.py $out/base.csv $out/stress.csv
 The report shows stress minus baseline. Memory and FPS are medians except the labelled maximum and minimum, which
 are extrema of five observations, not continuous measurements. A negative FPS change means the stress run was slower.
 
-## 1.5 and 1.6 — one gallery
+## 1.5 and 1.6 — one gallery (retest the cutout shader)
 
 ```powershell
 python $p/build_probe.py --art $art --without-art human slime --test-beard
@@ -36,11 +36,12 @@ python $p/run_probe.py start
 ```
 
 Wait until all subjects appear. Look for copper beards and gold clasps over **both** collars and complete 3D figures
-in the human and slime columns. Check the result, not just the captions. Keep the pointer outside the window.
+in the human and slime columns. The pointed tip **below** the clasp must show over the coat, not stop at the neck.
+Check that both coats are intact outside the beard, including the small icons. Keep the pointer outside the window.
 
 ```powershell
-python $p/run_probe.py shot $out/fallback-beard.png
-Copy-Item .run/userdir_portraits/logs/error.log $out/fallback-beard.log
+python $p/run_probe.py shot $out/beard-cutout.png
+Copy-Item .run/userdir_portraits/logs/error.log $out/beard-cutout.log
 python $p/run_probe.py stop
 ```
 
