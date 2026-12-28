@@ -62,6 +62,18 @@ def test_placeholders(tmp_path, monkeypatch):
     check_build(tmp_path / 'probe', None, monkeypatch)
 
 
+def test_real_windows(tmp_path, monkeypatch):
+    if not probe.GAME_DIR.is_dir():
+        pytest.skip('Requires local game meshes')
+    out = tmp_path / 'probe'
+    monkeypatch.setattr(probe, 'OUT', out)
+    monkeypatch.setattr(probe, 'save_dds', lambda *args: None)
+    probe.main(None, show_gallery=False)
+    assert not list(out.rglob('*.gui'))
+    assert not (out / 'in_game/common/on_action/fu_portraits.txt').exists()
+    assert (out / probe.FOLDER / 'fu_cards.asset').is_file()
+
+
 def test_pilot(tmp_path, monkeypatch):
     if not os.getenv('PORTRAIT_ART'):
         pytest.skip('Set PORTRAIT_ART to the private pilot folder')

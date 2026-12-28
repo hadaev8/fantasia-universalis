@@ -23,7 +23,7 @@ USER = RUN_DIR / "userdir_portraits"
 PID = USER / "pid.txt"
 
 
-def start(mods, months):
+def start(mods, months, interactive=False):
     if game.pids():
         raise SystemExit("eu5.exe is already running")
     game.USERDIR = USER
@@ -31,7 +31,10 @@ def start(mods, months):
     s = json.loads((USER / "pdx_settings.json").read_text(encoding="utf-8"))
     s["Graphics"] = {"display_mode": "windowed", "windowed_width": 1600, "windowed_height": 900, "portrait_multi_sampling": "x4"}
     (USER / "pdx_settings.json").write_text(json.dumps(s, indent="\t"), encoding="utf-8")
-    pid = game.launch(["-debug_mode", "-nosounds", "-skip", "-userdir", USER, "-handsoff", "-timed_handsoff", str(months)])
+    args = ["-debug_mode", "-nosounds", "-userdir", USER]
+    if not interactive:
+        args.extend(["-skip", "-handsoff", "-timed_handsoff", str(months)])
+    pid = game.launch(args)
     PID.write_text(str(pid))
     game.set_priority(pid)
     print("pid", pid)
@@ -84,9 +87,10 @@ if __name__ == "__main__":
     p.add_argument("file", nargs="?")
     p.add_argument("--mods", nargs="*", default=["fu_play", "fu_portraits"])
     p.add_argument("--months", type=int, default=600)
+    p.add_argument('--interactive', action='store_true', help='Start at the menu, without observer mode or a timer')
     a = p.parse_args()
     if a.what == "start":
-        start(a.mods, a.months)
+        start(a.mods, a.months, a.interactive)
     elif a.what == "shot":
         shot(a.file)
     else:
