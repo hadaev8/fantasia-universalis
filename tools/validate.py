@@ -339,7 +339,7 @@ def living_of(save):
 
 def kinds_in(data, name):
     """What became of the countries of check_kinds in a run of fu_play: most have to exist, and not to stand idle."""
-    saves = sorted((RESULTS / name).glob("scheduled_save*.eu5"), key=lambda f: order(export.read(f).date))
+    saves = sorted((RESULTS / name).glob("scheduled_save*.eu5"), key=export.date_of)
     groups = {}
     for tag, o in data["others"].items():
         groups.setdefault(o["kind"], []).append(tag)

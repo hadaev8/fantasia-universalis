@@ -110,6 +110,18 @@ def test_houses_stand_on_the_land_of_others(after):
             assert all(any(p[0] == worker for p in after["locations"][k]["pops"]) for k in houses)
 
 
+def test_every_kind_with_houses_opens_new_ones():
+    """The banks were once left out of the yearly rule, and a league with a full subcontinent stood still."""
+    folder = ROOT / "mod_src/common/in_game/common"
+    yearly = (folder / "on_action/fu_houses.txt").read_text(encoding="utf-8-sig")
+    opening = (folder / "scripted_effects/fu_houses.txt").read_text(encoding="utf-8-sig")
+    assert all(f"fu_is_{kind} = yes" in yearly for kind in kinds.HOUSES)
+    steps = [opening.index(f"random_location_in_{x} ") for x in ("region", "sub_continent", "continent")]
+    assert steps == sorted(steps)
+    numbers = kinds.common_files()["in_game/common/script_values/fu_houses.txt"]
+    assert "fu_bank_gold = " in numbers and "fu_bank_offices = " in numbers
+
+
 def test_banks_need_towns(old):
     data = copy.deepcopy(old)
     places = [k for k, v in data["locations"].items() if "owner" in v and v["pops"]]

@@ -1,5 +1,5 @@
-# Leagues and orders of the AI open new houses (PLAN 5.9). The game trades for them, but in ten years of play it built
-# nothing: it weighs foreign houses only against land that such a country does not have.
+# Leagues, banks and orders of the AI open new houses (PLAN 5.9). The game trades for them, but in ten years of play it built
+# next to nothing: it weighs foreign houses only against land that such a country does not have. A bank keeps gold to lend.
 
 yearly_country_pulse = { on_actions = { fu_new_house } }
 
@@ -12,6 +12,11 @@ fu_new_house = {
 		OR = {
 			fu_is_league = yes
 			fu_is_order = yes
+			AND = {
+				fu_is_bank = yes
+				gold >= fu_bank_gold
+				NOT = { any_owned_foreign_building_location = { count >= fu_bank_offices } }
+			}
 		}
 	}
 	effect = {

@@ -655,15 +655,16 @@ def repeats(seed, name, made):
 
 # --- the first day in the game --------------------------------------------------------------------
 
-def first_save(name):
-    """The date stands at the beginning of a save, so the others do not have to be read."""
-    def date(f):
-        with open(f, encoding="utf-8", errors="replace") as file:
-            return order(re.search(r"\bdate=([\d.]+)", file.read(2000))[1])
+def date_of(save_file):
+    """The date stands at the beginning of a save, so the rest does not have to be read."""
+    with open(save_file, encoding="utf-8", errors="replace") as file:
+        return order(re.search(r"\bdate=([\d.]+)", file.read(2000))[1])
 
+
+def first_save(name):
     if not (files := history.saves(name)):
         raise SystemExit(f"no saves in the run {name}")
-    return min(files, key=date)
+    return min(files, key=date_of)
 
 
 def unread(run_folder):

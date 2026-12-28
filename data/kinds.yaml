@@ -37,7 +37,11 @@ history:
     raid_chance: 30             # a year, for each 10 places of a country that takes captives
     raid_share: 0.15            # part of the peasants of one place, as when the game takes slaves in an occupied place
   quick: {houses_year: 2, house_chance: 80, horde_places: 2, host_from: 2, host_chance: 100}     # of the test build fu_quick
-  shared: {league_people: 30, order_people: 10}     # the same for play too: thousands in a place that gets a house
+  shared:                       # the same for play too
+    league_people: 30           # thousands in a place that gets a house
+    order_people: 10
+    bank_gold: 300              # a bank of the AI opens an office only with more than this; the rest is for loans [P]
+    bank_offices: 30            # and has at most so many: a town takes one office, and the world of 1337 has 1300 towns [P]
 
 societies:                      # country_type pop: people on land without an owner (453)
   least_places: 2

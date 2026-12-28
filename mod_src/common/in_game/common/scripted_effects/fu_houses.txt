@@ -1,6 +1,7 @@
 # Countries that live by houses in the towns of others (PLAN 5.9), in the history and in play.
 
-# this = a league, a bank or an order. A new house in a region where it has one already; if none is left there, in the subcontinent.
+# this = a league, a bank or an order. A new house in a region where it has one already; if none is left there, in the
+# subcontinent, and then on the continent.
 fu_open_house = {
 	save_scope_as = fu_builder
 	clear_saved_scope = fu_place
@@ -15,6 +16,15 @@ fu_open_house = {
 			limit = { NOT = { exists = scope:fu_place } }
 			sub_continent = {
 				random_location_in_sub_continent = {
+					limit = { fu_is_place_for_house = yes }
+					save_scope_as = fu_place
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:fu_place } }
+			continent = {
+				random_location_in_continent = {
 					limit = { fu_is_place_for_house = yes }
 					save_scope_as = fu_place
 				}
