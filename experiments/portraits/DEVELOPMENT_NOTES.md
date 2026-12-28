@@ -43,7 +43,27 @@ also uses `camera_torso_left_further_out` and `EventWindow.GetPortraitAnimation`
 3.13 units. `test_pilot` also checks substantial opacity in the middle of the last row of the compressed figures and coats.
 Neither test measures animated anchor drift, widget masks or `camera_body`, which uses a different node.
 
-## Load comparison (1.3, measurements pending)
+## Load comparison (1.3, 28.12.2026)
+
+EU5 1.4.10, one successful observer run per configuration, five samples per run. Source: private result set
+`p1-20261228-175802` (`base.csv`, `stress.csv`). The installed stress build had 438 mesh entries, 272 masks and no HUD override.
+
+| Metric | fu_play | With stress build | Difference |
+|---|---:|---:|---:|
+| Seconds to visible map | 251.21 | 245.75 | −5.46 |
+| Median working set, MiB | 4208 | 4298 | +90 |
+| Median private memory, MiB | 13460 | 13622 | +162 |
+| Maximum sampled private memory, MiB | 13472 | 13643 | +171 |
+| Minimum sampled free RAM, MiB | 1064 | 1092 | +28 |
+| Median FPS (range) | 52 (46–59) | 53 (41–71) | +1 |
+
+No clear slowdown in this pair. Do not interpret the faster second load or +1 FPS as a speedup. Keep the current
+512 × 768 pilot size and 438-picture estimate provisionally. Only about 1 GiB of physical memory remained free at the
+lowest samples. Before commissioning the full set, repeat with distinct artwork visible in a busy court and check GPU use.
+
+The first baseline attempt crashed at 18:00:32 before reaching the map, with only `fu_play` loaded. It is excluded from
+the measurements. The successful stress run also logged the `bookmark_1337` fallback twice, so that message alone does
+not diagnose the crash.
 
 From `experiments/portraits`, with `ART` replaced by the pilot folder, use an empty results directory outside git.
 Keep resolution, observer speed, zoom and map position unchanged. Press Enter at the first visible map, then report the
@@ -62,7 +82,7 @@ Compare time to map and median working set, private memory and FPS, not just the
 human reaction. The stress build has no gallery. It produced 438 distinct picture paths, 272 masks and two ramps (355.12 MiB
 of DDS on disk), all referenced. The 42 planned hair textures count as extra coat variants, not extra draw calls.
 This tests registered assets, **not** guaranteed GPU residency: the engine may load only what it draws. Do not mistake the
-on-disk size for a memory result. The art budget is still undecided.
+on-disk size for a memory result.
 
 ## Table and tests (1.4, 28.12.2026)
 

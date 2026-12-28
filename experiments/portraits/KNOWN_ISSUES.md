@@ -21,7 +21,8 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 
 | Question | Why it matters | Stage |
 |---|---|---|
-| **Speed and memory with hundreds of pictures** | Only 7 real pictures were ever loaded at once, with 3 masks and 2 ramps. The game with graphics already needs 12 to 13.4 GB of 16 | 1.3 |
+| **Memory with distinct art on screen** | 438 registered picture paths added 162 MiB median private memory in observer mode. A busy court with unique art may cost more | Before P3 |
+| Baseline startup crash | One `fu_play`-only launch failed with a pure virtual function call on 28.12.2026. Retry and stress run succeeded. Cause unknown | P1 |
 | **The real windows** | Only the gallery was photographed. Events also use a left-side camera and different animations | 1.2 |
 | Missing race art | Generated modifiers omit the race completely. Check in the game with `--without-art human slime` | 1.5 |
 | How dark or light the skin genes of each race really are | Seen on a handful of characters. Both sample humans were brown. The ramps may need other middle points | 1.1 |

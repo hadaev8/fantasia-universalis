@@ -30,7 +30,8 @@ each character gets one of the variants. The same characters had the same faces 
 
 - The real windows: character, court, event with moving figures, end of the game. See the [game checklist](CHECKS.md).
 - Children keep the 3D models. Old age has no art.
-- Speed and memory with hundreds of pictures. One picture of 512 x 768 takes about 0.5 MB.
+- Hundreds of distinct pictures visible in a busy court. The [observer benchmark](DEVELOPMENT_NOTES.md) with 438 registered
+  picture paths added 162 MiB of median private memory, with no clear FPS change in one pair of runs.
 
 ## The pilot batch (27.12.2026)
 

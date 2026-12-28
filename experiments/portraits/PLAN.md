@@ -32,9 +32,10 @@ The [game checklist](CHECKS.md) groups outstanding checks by launch. Offline pre
   - Normal genes gave three darker orcs. A second run with the ramp sampled at 0.62 showed both faces olive-green, not pink.
 - [ ] **1.2 🎮 The real windows.** Character window, events with several figures, court lists, end of the game.
   - Check: a photo of each. No card ends above the lower edge of its frame, no 3D parts show, nothing moves oddly.
-- [ ] **1.3 🎮 Load test.** The pilot pictures copied under other names until there are as many as planned (about 450).
-  - Check: loading time, memory and frames per second against `fu_play` alone. **This decides the size of the textures and how many
-    pictures we may make, so it comes before any large order of art.**
+- [x] **1.3 🎮 Load test.** 28.12.2026: 438 picture paths and 272 masks against `fu_play` alone, no gallery.
+  - Median private memory +162 MiB, working set +90 MiB, 52 → 53 FPS, 251.21 → 245.75 seconds to map.
+    Keep 512 × 768 for the pilot and 438 as a provisional budget. [One observer pair](DEVELOPMENT_NOTES.md) does not
+    establish the cost of displaying hundreds of different portraits. Recheck before a large order.
 - [x] **1.4 A table in place of code.** `data/portraits.yaml` lists builds, races, layers, faces and roles. The builder reads it;
   races are no longer named in `build_probe.py` and `cut_art.py`.
   - Checked 28.12.2026: `python -m pytest experiments/portraits` with `PORTRAIT_ART` set. Every race is in exactly one group,
