@@ -59,11 +59,12 @@ def test_modifiers_exist(script, made):
     static = made["main_menu/common/static_modifiers/fu_miracles.txt"] + made[
         "main_menu/common/static_modifiers/fu_young_world.txt"] + shared["main_menu/common/static_modifiers/fu_races.txt"] + shared[
         "main_menu/common/static_modifiers/fu_years.txt"] + made["main_menu/common/static_modifiers/fu_upheavals.txt"] + kinds.of_history()[
-        "main_menu/common/static_modifiers/fu_kinds.txt"] + (
+        "main_menu/common/static_modifiers/fu_kinds.txt"] + made["main_menu/common/static_modifiers/fu_room.txt"] + (
         SIM / "main_menu/common/static_modifiers/fu_sim.txt").read_text(encoding="utf-8")
     texts = made["main_menu/localization/english/fu_sim_l_english.yml"] + shared[
         "main_menu/localization/english/fu_race_traits_l_english.yml"] + shared[
-        "main_menu/localization/english/fu_years_l_english.yml"] + made["main_menu/localization/english/fu_upheavals_l_english.yml"] + kinds.common_files()["main_menu/localization/english/fu_kinds_l_english.yml"]
+        "main_menu/localization/english/fu_years_l_english.yml"] + made["main_menu/localization/english/fu_upheavals_l_english.yml"] + kinds.common_files()["main_menu/localization/english/fu_kinds_l_english.yml"] + made[
+        "main_menu/localization/english/fu_room_l_english.yml"]
     for name in set(re.findall(r"\bmodifier = (fu_\w+)(?![\w$])", script)) | set(re.findall(r"^(fu_\w+) = \{", static, re.M)):
         assert f"{name} = {{" in static and f"STATIC_MODIFIER_NAME_{name}:" in texts
 
@@ -378,9 +379,11 @@ def test_empty_land_is_taken_with_its_people(script):
 
 def test_large_places_have_more_room(made):
     """The history has the same part of it as of the rest of the capacity; its file replaces the one of the player's world."""
-    rel, data = "main_menu/common/static_modifiers/fu_room.txt", content.load("simulation")
-    shared = common.generate()[rel]
-    assert "INJECT:location_size_impact = {" in shared and "local_population_capacity = 0.5\n" in shared
-    assert made[rel] == shared.replace("0.5", f"{0.5 * data['capacity']:g}") and "= 0.2\n" in made[rel]
-    vanilla = (GAME_DIR / "main_menu/common/static_modifiers/location.txt").read_text(encoding="utf-8-sig")
-    assert re.search(r"^location_size_impact = \{", vanilla, re.M)
+    rel, shared = "main_menu/common/static_modifiers/fu_room.txt", common.generate()
+    assert "local_population_capacity = 1.25\n" in shared[rel] and "local_population_capacity = 0.5\n" in made[rel]
+    assert content.load("simulation")["capacity"] == 0.4
+    start = shared["in_game/common/on_action/fu_room.txt"]
+    assert start == made["in_game/common/on_action/fu_room.txt"] and "on_game_start = { on_actions = { fu_room_start } }" in start
+    assert "size = { value = location_size multiply = location_size divide = 100 }" in start and "years = -1" in start
+    for folder in ("english", "russian"):
+        assert "STATIC_MODIFIER_NAME_fu_room:" in shared[f"main_menu/localization/{folder}/fu_room_l_{folder}.yml"]

@@ -285,12 +285,21 @@ def capacity(part):
     return out
 
 
-def room_by_size(part=1):
-    """A large location holds more people; in the game size changes only institutions and occupation. The game multiplies
-    this modifier by the size of the location."""
-    room = content.load("simulation")["capacity_of_size"] * part
-    return {"main_menu/common/static_modifiers/fu_room.txt": join([
-        block("INJECT:location_size_impact", f"local_population_capacity = {room:g}")])}
+def room_by_area(part=1):
+    """A large location holds more people; the game itself gives no room for area. `location_size` is the root of the area, and
+    the game multiplies its own `location_size_impact` by it, so a modifier of ours takes the square. It is given once, at the
+    start of a game: a location never changes its area."""
+    room = content.load("simulation")["capacity_of_area"] * part
+    script, texts = static_modifiers({"fu_room": (
+        "location", {"en": "Area", "ru": "Площадь"},
+        {"en": "A large location holds more people than a small one.", "ru": "В большой локации помещается больше людей, чем в маленькой."},
+        {"local_population_capacity": f"{room:g}"})})
+    give = block("add_location_modifier", "modifier = fu_room", "years = -1", "mode = replace",
+                 "size = { value = location_size multiply = location_size divide = 100 }")
+    return {"main_menu/common/static_modifiers/fu_room.txt": script, **loc_file("fu_room", texts),
+            "in_game/common/on_action/fu_room.txt": join([
+                "on_game_start = { on_actions = { fu_room_start } }",
+                block("fu_room_start", block("effect", block("every_location_in_the_world", "limit = { is_ownable = yes }", give)))])}
 
 
 def loose_cores():
@@ -370,5 +379,5 @@ def generate(world):
         "in_game/common/scripted_effects/fu_world.txt": world_effects(world),
         "main_menu/common/static_modifiers/fu_miracles.txt": join(
             static_modifier(f"fu_miracle_{k}", "country", effects) for k, effects in SPHERES.items() if k in used),
-        **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(part), **room_by_size(part), **loose_cores(), **colors(), **subject_kinds(),
+        **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(part), **room_by_area(part), **loose_cores(), **colors(), **subject_kinds(),
         **loc_file("fu_sim", texts)}

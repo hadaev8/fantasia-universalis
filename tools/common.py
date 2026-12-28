@@ -6,4 +6,4 @@ import simscript
 
 
 def generate(seed=1):
-    return goods.generate(seed) | places.generate(seed) | races.generate() | simscript.room_by_size()
+    return goods.generate(seed) | places.generate(seed) | races.generate() | simscript.room_by_area()
