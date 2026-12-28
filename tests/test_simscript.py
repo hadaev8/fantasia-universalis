@@ -4,6 +4,7 @@ import re
 import pytest
 
 import accept
+import common
 import content
 import eventlog
 import goods
@@ -373,3 +374,13 @@ def test_empty_land_is_taken_with_its_people(script):
     assert given == ["scope:fu_society"]
     for who in ("root", "scope:fu_horde"):
         assert plain.count(f"change_location_owner = {who}\n") == len(re.findall(rf"change_location_owner = {who}\s+fu_join_country = yes\n", plain)) > 0
+
+
+def test_large_places_have_more_room(made):
+    """The history has the same part of it as of the rest of the capacity; its file replaces the one of the player's world."""
+    rel, data = "main_menu/common/static_modifiers/fu_room.txt", content.load("simulation")
+    shared = common.generate()[rel]
+    assert "INJECT:location_size_impact = {" in shared and "local_population_capacity = 0.5\n" in shared
+    assert made[rel] == shared.replace("0.5", f"{0.5 * data['capacity']:g}") and "= 0.2\n" in made[rel]
+    vanilla = (GAME_DIR / "main_menu/common/static_modifiers/location.txt").read_text(encoding="utf-8-sig")
+    assert re.search(r"^location_size_impact = \{", vanilla, re.M)

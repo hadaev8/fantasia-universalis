@@ -285,6 +285,14 @@ def capacity(part):
     return out
 
 
+def room_by_size(part=1):
+    """A large location holds more people; in the game size changes only institutions and occupation. The game multiplies
+    this modifier by the size of the location."""
+    room = content.load("simulation")["capacity_of_size"] * part
+    return {"main_menu/common/static_modifiers/fu_room.txt": join([
+        block("INJECT:location_size_impact", f"local_population_capacity = {room:g}")])}
+
+
 def loose_cores():
     """The integration levels of the game without the control that integrated land and cores have at any distance.
     In the history only the reach of the capital counts."""
@@ -348,6 +356,7 @@ def subject_kinds():
 
 
 def generate(world):
+    part = content.load("simulation")["capacity"]
     used = {main_sphere(g) for g in world["gods"]}
     names = {k: {lang: v[lang] for lang in content.LANGUAGES} for k, v in content.load("spheres")["spheres"].items() if k in used}
     texts = {"STATIC_MODIFIER_NAME_fu_young_world": {"en": "The young world", "ru": "Молодой мир"},
@@ -361,5 +370,5 @@ def generate(world):
         "in_game/common/scripted_effects/fu_world.txt": world_effects(world),
         "main_menu/common/static_modifiers/fu_miracles.txt": join(
             static_modifier(f"fu_miracle_{k}", "country", effects) for k, effects in SPHERES.items() if k in used),
-        **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(content.load("simulation")["capacity"]), **loose_cores(), **colors(), **subject_kinds(),
+        **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(part), **room_by_size(part), **loose_cores(), **colors(), **subject_kinds(),
         **loc_file("fu_sim", texts)}

@@ -43,6 +43,10 @@ every_age:
 # quarter of it, and our people multiply much faster. The world of the player keeps the whole of it.
 capacity: 0.4
 
+# Thousands of people that a location holds for each point of its size (the root of its pixels on the map; 27 is usual).
+# The game itself gives nothing for size. The history has `capacity` of it as well, the world of the player the whole.
+capacity_of_size: 0.5
+
 # Sickness and hunger in a crowded world: these rates grow evenly from their own value at `from` million people in the
 # countries of the world to `times` as much at `to` million and above. Vanilla has 355 million in 1337.
 crowding:
