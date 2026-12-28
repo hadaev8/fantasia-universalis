@@ -4,7 +4,7 @@ run: world_1                    # in .run/results; its last save and log are exp
 start: 1337.4.1                 # the last save becomes this year, whatever year it has itself
 end: 1836.12.31
 truce_months: 60                # between the sides of a war that was going on in the last save
-unlucky_persons: [167799481, 33583896, 167780814]    # numbers of persons whose key the game takes for a word of its own; `export.py compare` finds them
+unlucky_persons: [167799481, 33583896, 167780814, 167868046]    # numbers of persons whose key the game takes for a word of its own; `export.py compare` finds them
 home_only: {meritocracy: 1}     # institutions that only the land around their birthplace keeps: 1 its subcontinent, 2 its region.
                                 # In 1337 years they reach everybody; in vanilla only East Asia has this one, with 15 advances
 ancestors: 2                    # generations of dead parents kept for the family trees of the living

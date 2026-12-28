@@ -33,6 +33,8 @@ from paths import RESULTS, ROOT
 from savefile import many
 from worldread import World, bare, entries, fixed, order
 
+MOVED = 0.015                                   # on the first day the game sends surplus laborers back to the fields, into the largest
+                                                # group there: 0.9 to 1.1% of all people change race, most in large mixed cities
 UNSET = -999                                    # a societal value that the country does not have
 STATUS = {"core": "core", "integrated": "integrated", "conquered": "conquered", "colonized": "colony"}
 PASSING = {"secessionists"}                     # subjects only while a civil war lasts
@@ -654,11 +656,14 @@ def repeats(seed, name, made):
 # --- the first day in the game --------------------------------------------------------------------
 
 def first_save(name):
-    """The save of the first days, of a run of fu_play made with --saves."""
-    saves = sorted((RESULTS / name).glob("scheduled_save*.eu5"), key=lambda f: order(read(f).date))
-    if not saves:
-        raise SystemExit(f"{RESULTS / name} has no save of the first days")
-    return saves[0]
+    """The date stands at the beginning of a save, so the others do not have to be read."""
+    def date(f):
+        with open(f, encoding="utf-8", errors="replace") as file:
+            return order(re.search(r"\bdate=([\d.]+)", file.read(2000))[1])
+
+    if not (files := history.saves(name)):
+        raise SystemExit(f"no saves in the run {name}")
+    return min(files, key=date)
 
 
 def unread(run_folder):
@@ -751,12 +756,12 @@ def compare(data, now):
         for k, v in land.items():
             for p in v["pops"]:
                 then[k, p[at]] += p[1]
-        close(what, then, 0.01)
+        close(what, then, MOVED)
     then = Counter()
     for k, v in land.items():
         for _, n, race, _, _, people in v["pops"]:
             then[k, (race, people)] += n
-    close("people", then, 0.01)
+    close("people", then, MOVED)
     same("good", {k: v["good"] for k, v in land.items() if v["good"]})
     same("rank", {k: v["rank"] for k, v in owned.items()})
     same("works", {k: v["works"] for k, v in owned.items() if "works" in v}, 0.99)
@@ -768,7 +773,7 @@ def compare(data, now):
             literate[k, kind] += n * part / 100
     close("literacy", literate, 0.5)                 # the game starts with the most that a place allows
     same("capital", {t: c["capital"] for t, c in countries.items()})
-    same("country faith", {t: c["faith"] for t, c in countries.items()})
+    same("country faith", {t: c["faith"] for t, c in countries.items()}, 0.998)     # an overlord can convert a vassal on the first day
     same("ruler", {t: data["characters"][c["government"]["ruler"]]["name"] for t, c in countries.items()
                    if "ruler" in c["government"]}, 0.98)
     # The game gives the advances of an institution at once, and the history kept those of a home_only one closed.
