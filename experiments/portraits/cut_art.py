@@ -44,9 +44,8 @@ def picture(rgb, alpha):
     return im.convert("RGBa").resize((SIZE[0] // 2, SIZE[1] // 2), Image.LANCZOS).convert("RGBA")
 
 
-def coat(rgb, alpha, bare_rgb, bare_alpha):
-    """All of the dressed picture except the head and the neck opening. The opening is where olive skin shows.
-    The rim of the coat there is moved in a little, or it would carry green along."""
+def coat_regions(rgb, alpha, bare_rgb, bare_alpha, *, match_bare=True):
+    """Return the search box, opening (including head) and cloth before rim repair and shadow."""
     top, bottom, left, right = NECK
     box = np.zeros(alpha.shape, bool)
     box[top:bottom, left:right] = True
@@ -54,7 +53,7 @@ def coat(rgb, alpha, bare_rgb, bare_alpha):
     def smooth(v):                                                  # without the junk colours of the empty pixels
         solid = (bare_alpha > 0.9).astype(np.float32)
         return nd.gaussian_filter(v * solid, 1.5) / np.maximum(nd.gaussian_filter(solid, 1.5), 1e-3)
-    same = smooth(np.abs(rgb - bare_rgb).mean(axis=2)) < 0.04
+    same = match_bare and (smooth(np.abs(rgb - bare_rgb).mean(axis=2)) < 0.04)
     olive = (2 * rgb[..., 1] - rgb[..., 0] - rgb[..., 2]) / np.maximum(rgb.max(axis=2), 0.08)
     skin = box & (bare_alpha > 0.5) & ((smooth(olive) > 0.16) | same)
     skin = nd.binary_closing(np.pad(nd.binary_opening(skin, iterations=2), 9), iterations=5)[9:-9, 9:-9]
@@ -63,13 +62,19 @@ def coat(rgb, alpha, bare_rgb, bare_alpha):
     opening = nd.gaussian_filter(opening.astype(np.float32), 2.5) > 0.5     # a smooth rim
     solid = ~opening & ~head & (alpha > 0.5)
     solid = largest(np.where(box, nd.binary_opening(solid, iterations=4), solid))     # no thin slips along the neck
+    return box, opening, solid
+
+
+def coat(rgb, alpha, bare_rgb, bare_alpha):
+    """Move the rim of the coat in a little, or it would carry green along."""
+    box, opening, solid = coat_regions(rgb, alpha, bare_rgb, bare_alpha)
     # Rim: colours from 3 pixels inside the coat, carried 2 pixels over the neck, so that no gap and no green is left
     near = nd.binary_dilation(opening & box, iterations=4)
     _, (iy, ix) = nd.distance_transform_edt(~(solid & ~near), return_indices=True)
     rgb = np.where((near & box)[..., None], rgb[iy, ix], rgb)
     cover = nd.gaussian_filter((nd.binary_dilation(solid, iterations=2) & box).astype(np.float32), 0.8)
     own = np.where(box & (opening | near), np.where(bare_alpha > 0.02, cover, alpha), alpha * nd.binary_dilation(solid, iterations=6))
-    own[:top] = 0
+    own[:NECK[0]] = 0
     # A soft shadow of the collar on whatever neck is below
     shadow = 0.55 * nd.gaussian_filter(solid.astype(np.float32), 9) * step(bare_alpha, 0.5, 1.0) * (opening & box)
     both = own + shadow * (1 - own)
@@ -128,8 +133,22 @@ def tinted(im, mask, stops, light):
 
 
 if __name__ == "__main__":
-    folder = Path(sys.argv[1])
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Preview layered cards or export generator masks.")
+    parser.add_argument('folder', type=Path, help='pilot PNG folder')
+    parser.add_argument('sheet', nargs='?', type=Path, help='combination sheet PNG')
+    parser.add_argument('--masks', type=Path, help='output directory for full-size masks and overlays')
+    args = parser.parse_args()
+    if not (args.sheet or args.masks):
+        parser.error('provide a sheet filename or --masks DIRECTORY')
+    folder = args.folder
     validate(TABLE, folder)
+    if args.masks:
+        from generator_masks import export_masks
+        export_masks(folder, args.masks, TABLE['kits'])
+    if not args.sheet:
+        sys.exit(0)
     rows = []
     for kit in TABLE['kits'].values():
         heads, coats = cut(folder, kit)
@@ -142,4 +161,4 @@ if __name__ == "__main__":
     for i, (stops, (im, mask), c, light) in enumerate(rows):
         card = Image.alpha_composite(tinted(im, mask, stops, light), c).resize((w, h), Image.LANCZOS)
         sheet.paste(card, (i % 6 * w, i // 6 * h), card)
-    sheet.save(sys.argv[2])
+    sheet.save(args.sheet)
