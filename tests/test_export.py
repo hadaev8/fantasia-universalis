@@ -274,6 +274,28 @@ def test_the_first_day_sets_the_works_and_the_gold():
     assert "location:here = { change_max_raw_material_workers = { value = 12 subtract = rgo_level } }" in text and "wild" not in text
 
 
+def test_ministers_keep_their_seats_and_what_they_do():
+    def seat(index, who, actor=3, targets=(), **done):
+        return {"index": index, "character": who, "params": {"actor": actor, "named_targets": [
+            {"flag": f, "target": {"type": k, "identity": i}} for f, k, i in targets]}, "implemented_government_action": done}
+
+    save = {"provinces": {"database": {5: {"owner": 3, "capital": 7}, 6: {"owner": 4, "capital": 8}}}, "cabinet_manager": {"database": {
+        1: seat(1, 21, date="1336.5.1", object="develop_province", targets=[("target", "prov", 5)]),
+        2: seat(0, 20, date="1330.1.1", object="change_societal_values") | {"societal_values": "x_vs_y", "dir": 1},
+        3: seat(2, 22, date="1336.5.1", object="develop_province", targets=[("target", "prov", 6)]),        # a province of another country
+        4: seat(3, 23, date="1336.5.1"), 5: seat(0, 30, actor=9), 6: seat(4, 24), 7: "none"}}}
+    people = {k: {"alive_data": {}} for k in (20, 21, 22, 23, 30)} | {24: {}}
+    one = SimpleNamespace(save=save, tag={3: "A0A"}, home=dict.fromkeys((20, 21, 22, 23, 24), 3), people=people, date=lambda d: d,
+                          place=lambda i: f"loc{i}", world=SimpleNamespace(religions={}, cultures={}))
+    made = export.Extract.cabinet(one)
+    assert made == {"A0A": [
+        {"who": "fu_c_20", "does": "change_societal_values", "since": "1330.1.1", "targets": {}, "value": ["x_vs_y", 1]},
+        {"who": "fu_c_21", "does": "develop_province", "since": "1336.5.1", "targets": {"target": ["province", "loc7"]}},
+        {"who": "fu_c_22"}, {"who": "fu_c_23"}]}
+    line = playworld.ministers({"cabinet": made})[0]
+    assert line.startswith("c:A0A = { add_character_to_first_open_cabinet = { target = character:fu_c_20 }") and line.count("target") == 4
+
+
 def test_a_law_of_inheritance_fits_the_government():
     assert export.inheritance("tribe", "cognatic_primogeniture") == "tribal_oldest_male"
     assert export.inheritance("monarchy", "tribal_oldest_male") == "cognatic_primogeniture"

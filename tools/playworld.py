@@ -267,14 +267,20 @@ def unions(data):
         words("laws", list(u["laws"].values()))) for u in data["unions"])) + "\n"
 
 
+def ministers(data):
+    """The setup knows no cabinet. The first day seats those of the history with an effect of the game."""
+    return [f"c:{tag} = {{ {' '.join(f'add_character_to_first_open_cabinet = {{ target = character:{m['who']} }}' for m in seats)} }}"
+            for tag, seats in data.get("cabinet", {}).items()]
+
+
 def first_day(data):
     """What the game sets by itself at the start and the history knows better: the gold of a country, the levels of the
-    works for raw goods and the progress of institutions. Workers beyond those levels become peasants of the first people of
+    works for raw goods, the progress of institutions and the cabinet. Workers beyond those levels become peasants of the first people of
     the country on the same day."""
     works = (f"location:{loc} = {{ change_max_raw_material_workers = {{ value = {v['works']} subtract = rgo_level }} }}"
              for loc, v in data["locations"].items() if "works" in v)
     return block("on_game_start", "on_actions = { fu_play_start }") + "\n" + block("fu_play_start", block("effect", *(
-        f"c:{tag} = {{ set_gold = {num(c['currencies'].get('gold', 0))} }}" for tag, c in [*data["countries"].items(), *((t, {"currencies": {"gold": o["gold"]}}) for t, o in data["others"].items())]), *works, *half_spread(data))) + "\n"
+        f"c:{tag} = {{ set_gold = {num(c['currencies'].get('gold', 0))} }}" for tag, c in [*data["countries"].items(), *((t, {"currencies": {"gold": o["gold"]}}) for t, o in data["others"].items())]), *works, *half_spread(data), *ministers(data))) + "\n"
 
 
 # --- all of it --------------------------------------------------------------------------------------

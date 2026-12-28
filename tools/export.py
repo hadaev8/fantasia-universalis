@@ -190,6 +190,34 @@ class Extract:
             out[person(k)] = one
         return out
 
+    def cabinet(self):
+        """{tag: [minister and what they do, in the order of the seats]}. After characters(). An action aimed at rebels or at
+        a province that its country no longer has is left out, its minister stays."""
+        out, provinces = defaultdict(list), entries(self.save["provinces"])
+        for seat in sorted(entries(self.save["cabinet_manager"]).values(), key=lambda s: s.get("index", 0)):
+            c, who = seat["params"].get("actor", 0), seat.get("character")
+            if c not in self.tag or self.home.get(who) != c or "alive_data" not in self.people[who]:
+                continue
+            one, done = {"who": person(who)}, seat.get("implemented_government_action") or {}
+            targets = {}
+            for t in seat["params"].get("named_targets") or []:
+                kind, i = t["target"]["type"], t["target"].get("identity", 0)
+                if kind == "prov" and provinces.get(i, {}).get("owner") == c:
+                    targets[t["flag"]] = ["province", self.place(provinces[i]["capital"])]
+                elif kind == "reli" and i in self.world.religions:
+                    targets[t["flag"]] = ["religion", self.world.religions[i]]
+                elif kind == "cult" and i in self.world.cultures:
+                    targets[t["flag"]] = ["culture", self.world.cultures[i]]
+                else:
+                    targets = None
+                    break
+            if done.get("object") and targets is not None:
+                one |= {"does": done["object"], "since": self.date(str(done["date"])), "targets": targets}
+                if "societal_values" in seat:
+                    one["value"] = [seat["societal_values"], seat.get("dir", 0)]
+            out[self.tag[c]].append(one)
+        return dict(sorted(out.items()))
+
     def by_age(self):
         """Parents come before their children, otherwise the game crashes. A date alone is not enough: the save can hold
         a child with the birth date of a parent."""
@@ -460,7 +488,7 @@ class Extract:
             "countries": {self.tag[c]: self.country(c) for c in self.tag},
             "locations": self.locations(),
             "dynasties": {k: v for k, v in dynasties.items() if k in used},
-            "characters": characters,
+            "characters": characters, "cabinet": self.cabinet(),
             "buildings": self.buildings(),
             "roads": sorted([self.place(r["from"]), self.place(r["to"]), r["type"]] for r in roads),
             "markets": sorted(self.place(m["center"]) for m in entries(self.save["market_manager"]).values()),
