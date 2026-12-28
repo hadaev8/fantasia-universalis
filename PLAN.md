@@ -456,10 +456,12 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
     - The cursor itself cannot be changed by script: its kinds are fixed in the program, and only elements of windows can choose one. Instead the icon of the spell goes into the tooltip that follows the cursor (`select_interaction_target_map_tooltip`) **[P]**.
   - Tried in the game on 28.12.2026 with one spell, `experiments/casting/`: it works on own and on foreign places.
     - The order is: first the spell, then the place (author, 28.12.2026).
-    - A list of all places of the world hangs the game. A spell either has a reach, such as own land and neighbours, and takes one step, or it asks for the region first. Which spells do what is not decided.
+    - A list of all places of the world hangs the game.
+    - Spells have a reach (author, 28.12.2026): own land and neighbours, and farther with a strong god. The place is chosen in one step. Only rituals (6.5c) reach the whole world, and they ask for the region first.
+    - Measure first how many places one step can bear without lag; the reach of the strong gods must stay below that. What counts as a strong god is open.
     - The list at the side needs at least one column.
     - Still to look at: whether a confirmation follows, and our text at the cursor.
-  - Result: a spell cast by a click works once on the chosen place, with its price; the AI can cast it too.
+  - Result: a spell cast by a click works once on the chosen place, with its price, and only within its reach; the AI can cast it too.
   - Verify: `python tools/validate.py casting`
 - [ ] **6.5c 🎮 Rituals**
   - Strong effects for favour (author, 26.12.2026): gold in a province, a mine or fertile land for ever, a gifted character, harm to another country, an epidemic, new people, a healed heir. The place in M6 and the set are **[P]**; the author has not chosen the rituals yet.
