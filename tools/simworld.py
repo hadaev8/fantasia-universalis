@@ -181,7 +181,7 @@ def templates(countries, styles):
 
 def location_templates(countries, goods, people):
     """The vanilla file with our raw goods, and with our peoples and faiths on the empty land. people: {location: culture}
-    of the countries."""
+    of the countries. The bonuses of Earth, such as the armourers of Milan or the silver of Potosi, are left out."""
     text = (GAME_DIR / "in_game/map_data/location_templates.txt").read_text(encoding="utf-8-sig")
     near = nearest(countries, mapdata.locations())
     some = countries[0]
@@ -189,7 +189,7 @@ def location_templates(countries, goods, people):
     def line(m):
         c = near.get(m[1], some)                    # wasteland has a race and a faith too, though nobody lives there
         text = re.sub(r"\breligion = \w+", f"religion = fu_{c['faith']}",
-                      re.sub(r"\bculture = \w+", f"culture = {people[c['location']]}", m[0]))
+                      re.sub(r"\bculture = \w+", f"culture = {people[c['location']]}", re.sub(r"\bmodifier = \w+ ?", "", m[0])))
         return re.sub(r"\braw_material = \w+", f"raw_material = {goods[m[1]]}", text) if m[1] in goods else text
 
     return re.sub(r"^(\w+)\s*=\s*\{[^}\n]*\}", line, text, flags=re.M)

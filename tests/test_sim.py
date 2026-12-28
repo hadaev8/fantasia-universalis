@@ -54,6 +54,11 @@ def test_wild_people_are_ours(files):
         assert all(k.startswith("fu_") for k in re.findall(rf"\b{kind} = (\w+)", text))
 
 
+def test_no_place_has_a_bonus_of_earth(files):
+    text = files["in_game/map_data/location_templates.txt"]
+    assert "modifier" not in text and re.search(r"^milano = \{ topography = flatland", text, re.M)
+
+
 def test_raw_goods_are_those_of_the_world(files):
     text = files["in_game/map_data/location_templates.txt"]
     built = dict(re.findall(r"^(\w+)\s*=\s*\{[^}\n]*\braw_material = (\w+)", text, re.M))
