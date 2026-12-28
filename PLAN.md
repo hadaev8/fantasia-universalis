@@ -451,11 +451,14 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
   - Verify: `python tools/validate.py miracles --aspects`
 - [ ] **6.5b 🎮 Casting on the map**
   - Asked for by the author on 27.12.2026: choose an effect, the cursor changes, click a province, it happens. The rituals (6.5c) and the more complex race features (7.3) need it.
-  - Checked in the files of 1.4.10, not in the game:
+  - Checked in the files of 1.4.10:
     - It can be done with a generic action: `select_trigger` with `looking_for_a = location` or `province`, conditions for the target, a price, a cooldown, any effect, and use by the AI (`ai_will_do`). While the player chooses, the map changes its mode or colours (`map_mode`, `map_color`), and a tooltip at the cursor shows the effect or says that the target is invalid. "Create market" in vanilla works this way, with one step. A button for it can stand in a window of ours.
     - The cursor itself cannot be changed by script: its kinds are fixed in the program, and only elements of windows can choose one. Instead the icon of the spell goes into the tooltip that follows the cursor (`select_interaction_target_map_tooltip`) **[P]**.
-    - To try in the game first: whether one click on the map is enough or a confirmation follows, whether the side panel with the list of targets can be hidden, and an action that may aim at any place in the world (`source = world`) without lag.
-  - A trial with one spell is built, not run yet: `experiments/casting/`.
+  - Tried in the game on 28.12.2026 with one spell, `experiments/casting/`: it works on own and on foreign places.
+    - The order is: first the spell, then the place (author, 28.12.2026).
+    - A list of all places of the world hangs the game. A spell either has a reach, such as own land and neighbours, and takes one step, or it asks for the region first. Which spells do what is not decided.
+    - The list at the side needs at least one column.
+    - Still to look at: whether a confirmation follows, and our text at the cursor.
   - Result: a spell cast by a click works once on the chosen place, with its price; the AI can cast it too.
   - Verify: `python tools/validate.py casting`
 - [ ] **6.5c 🎮 Rituals**

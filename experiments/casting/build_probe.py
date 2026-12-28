@@ -2,20 +2,40 @@
 
     python experiments/casting/build_probe.py
 
-One spell, Tea Rain: the chosen place gets a modifier for a year. Two buttons over the map cast it:
-  world   any place that can be owned, anywhere
+One spell, Tea Rain: the chosen place gets a modifier for a year. Three buttons over the map cast it:
+  world   any place that can be owned, anywhere: first the region is chosen, then the place
   own     only places of the own country; if "world" fails, this one tells whether aiming works at all
+  bare    the same, but without columns for the list at the side: can the list be left out?
 """
 import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-import fast_ticks  # noqa: E402
 from paths import GAME_DIR, MOD_DIR  # noqa: E402
 
 OUT = MOD_DIR / "fu_cast"
-SPELLS = {"world": "source = world", "own": "source = actor"}
+# The whole world cannot be offered at once. "source = world" is in the game's readme, but for places it gives an
+# empty list. A list of every_ownable_location works, but the game looks through it for every frame while the
+# button is shown (7 frames a second), and choosing hangs it. So the world is reached in two steps, as in the game's
+# own columbian_exchange.txt: a region first, then a place in it.
+REGION = """	select_trigger = {
+		looking_for_a = region
+		target_flag = target_region
+		name = "fu_cast_choose_region"
+		none_available_msg_key = "fu_cast_nowhere"
+		column = { data = name }
+		visible = { any_location_in_region = { is_ownable = yes } }
+	}
+"""
+SPELLS = {
+    "world": (REGION, """source = target_region
+		source_flags = only_actual_locations
+		column = { data = name }"""),
+    "own": ("", """source = actor
+		column = { data = name }"""),
+    "bare": ("", "source = actor"),
+}
 
 METADATA = """{
 	"name": "fu_cast",
@@ -35,14 +55,13 @@ ACTION = """fu_cast_%(key)s = {
 	ai_tick = never
 	potential = { scope:actor = { is_ai = no } }
 	allow = { }
-	select_trigger = {
+%(before)s	select_trigger = {
 		looking_for_a = location
 		%(source)s
 		target_flag = target
 		name = "fu_cast_choose"
 		none_available_msg_key = "fu_cast_nowhere"
 		tooltip_msg_key = "fu_cast_at_cursor"
-		column = { data = name }
 		visible = { is_ownable = yes }
 		enabled = {
 			custom_tooltip = {
@@ -53,9 +72,12 @@ ACTION = """fu_cast_%(key)s = {
 		map_color = define:NMapColors|MAP_COLOR_HIGH
 	}
 	effect = {
-		scope:target = {
-			add_location_modifier = { modifier = fu_tea_rain years = 1 mode = replace }
-			debug_log = "FU_CAST|%(key)s|[THIS.GetLocation.GetNameWithNoTooltip]"
+		if = {
+			limit = { exists = scope:target }
+			scope:target = {
+				add_location_modifier = { modifier = fu_tea_rain years = 1 mode = replace }
+				debug_log = "FU_CAST|%(key)s|[THIS.GetLocation.GetNameWithNoTooltip]"
+			}
 		}
 	}
 }
@@ -71,8 +93,10 @@ TEXTS = {
     "english": {
         "fu_cast_world": "Tea Rain: anywhere",
         "fu_cast_own": "Tea Rain: own land",
+        "fu_cast_bare": "Tea Rain: no list",
         "fu_cast_choose": "Where shall it rain tea?",
-        "fu_cast_nowhere": "There is no place to rain on",
+        "fu_cast_choose_region": "Over which region?",
+        "fu_cast_nowhere": "@trigger_no! There is no place to rain on",
         "fu_cast_at_cursor": "@population! Tea Rain falls here",
         "fu_cast_already": "It is not raining tea here yet",
         "desc": "It rains tea on one place for a year. Without sugar.",
@@ -81,8 +105,10 @@ TEXTS = {
     "russian": {
         "fu_cast_world": "Чайный дождь: где угодно",
         "fu_cast_own": "Чайный дождь: у себя",
+        "fu_cast_bare": "Чайный дождь: без списка",
         "fu_cast_choose": "Где пойдёт чайный дождь?",
-        "fu_cast_nowhere": "Поливать негде",
+        "fu_cast_choose_region": "Над каким регионом?",
+        "fu_cast_nowhere": "@trigger_no! Поливать негде",
         "fu_cast_at_cursor": "@population! Здесь пойдёт чайный дождь",
         "fu_cast_already": "Чайный дождь здесь ещё не идёт",
         "desc": "Год над выбранным местом идёт дождь из чая. Без сахара.",
@@ -99,44 +125,50 @@ def texts(language):
     return f"l_{language}:\n" + "".join(f' {k}: "{v}"\n' for k, v in t.items())
 
 
+# The buttons hang in the window that fills the screen. A widget is drawn outside its parent too, but takes no
+# clicks there: in the top bar, 40 high, the buttons were seen and the click went to the map under them.
+ANCHOR = "\t# Toggle MP chat button\n"
+
+
 def buttons():
     rows = "".join(f"""
-			targetted_button_regular = {{
-				position = {{ {10 + i * 290} 10 }}
-				size = {{ 280 40 }}
-				datacontext = "[Player]"
-				tooltip_enabled = yes
-				visible = "[PdxGuiWidget.IsUberButtonVisible]"
-				enabled = "[PdxGuiWidget.IsUberButtonEnabled]"
-				scripted_action_tooltip = {{
-					click_type = left
-					click_mode = single
-					action_name = "fu_cast_{key}"
-					actor = "[Player]"
-				}}
-				tooltipwidget = {{ using = generic_action_tooltip }}
-				text = "fu_cast_{key}"
-			}}""" for i, key in enumerate(SPELLS))
+		targetted_button_regular = {{
+			position = {{ 10 {10 + i * 45} }}
+			size = {{ 280 40 }}
+			datacontext = "[GetGenericAction('fu_cast_{key}')]"
+			tooltip_enabled = yes
+			visible = "[PdxGuiWidget.IsUberButtonVisible]"
+			enabled = "[PdxGuiWidget.IsUberButtonEnabled]"
+			scripted_action_tooltip = {{
+				click_type = left
+				click_mode = single
+				action_name = "fu_cast_{key}"
+				actor = "[Player]"
+			}}
+			tooltipwidget = {{ using = generic_action_tooltip }}
+			text = "fu_cast_{key}"
+		}}""" for i, key in enumerate(SPELLS))
     return f"""
-		widget = {{
-			name = "fu_cast_buttons"
-			position = {{ 700 110 }}
-			size = {{ 590 60 }}
-			allow_outside = yes{rows}
-		}}
+	widget = {{
+		name = "fu_cast_buttons"
+		visible = "[Not(IsLobbyOpen)]"
+		position = {{ 580 180 }}
+		size = {{ 300 {10 + len(SPELLS) * 45} }}
+{rows}
+	}}
 """
 
 
 def files():
-    rel = "in_game/gui/hud_topbar.gui"
-    topbar = (GAME_DIR / rel).read_text(encoding="utf-8-sig")
-    assert topbar.count(fast_ticks.ANCHOR) == 1, "hud_topbar.gui has changed"
+    rel = "in_game/gui/ingame_topbar.gui"
+    window = (GAME_DIR / rel).read_text(encoding="utf-8-sig")
+    assert window.count(ANCHOR) == 1, f"{rel} has changed"
     out = {
         ".metadata/metadata.json": METADATA,
         "in_game/common/generic_actions/fu_cast.txt":
-            "\n".join(ACTION % {"key": k, "source": s} for k, s in SPELLS.items()),
+            "\n".join(ACTION % {"key": k, "before": b, "source": s} for k, (b, s) in SPELLS.items()),
         "main_menu/common/static_modifiers/fu_cast.txt": MODIFIER,
-        rel: topbar.replace(fast_ticks.ANCHOR, fast_ticks.ANCHOR + buttons()),
+        rel: window.replace(ANCHOR, buttons() + ANCHOR),
     }
     for language in TEXTS:
         out[f"main_menu/localization/{language}/fu_cast_l_{language}.yml"] = texts(language)

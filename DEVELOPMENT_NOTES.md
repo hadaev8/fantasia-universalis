@@ -78,6 +78,9 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - An interface file can run a console command: `on_start = "[ExecuteConsoleCommand('...')]"` in a `state` with `trigger_on_create = yes`. One state can run only one command. For several, use `ExecuteConsoleCommands('a;b')`. Example: `tools/fast_ticks.py`.
 - `debug.log` records each command and its result, for example `console_success: Disabled`. Check it there, not by the effect.
 - In debug mode the game reloads a changed `.gui` file while running. It takes several seconds, and a state set to run on creation did not always run again.
+- A widget is drawn outside its parent but takes no clicks there. The top bar is 40 high: a button below it is seen, and the click goes to the map (28.12.2026).
+- A button for a generic action needs `datacontext = "[GetGenericAction('key')]"`. Without it the tooltip is empty and the error log gets a line for every frame.
+- A `select_trigger` cannot offer all places of the world: with `source = world` the button stays off, and with a list of all 20,900 places the game hangs. Ask for a region first (`experiments/casting/README.md`).
 - `dump_tweakables` writes the names of all debug options to `tools/tweaker/tweakables.txt` in the user folder, without values. `tweak <filter>` shows the values in a window.
 - Desktop control: screenshots of the game window work in the background, clicks on the map and interface do not. Prefer launch options and script.
 
