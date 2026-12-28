@@ -46,8 +46,7 @@ The [game checklist](CHECKS.md) groups outstanding checks by launch. Offline pre
   - Check: a drawn test beard lies over both coats in the game.
 - [x] **1.7 Masks as files.** `cut_art.py --masks` exports [face, neck, coat and hair masks](MASKS.md).
   - Checked all five overlays on the standard male pilot. The bald heads have a reserved short-hair area.
-- [ ] **1.8 Extra.**
-  - Special cards for children, old age and rulers implemented; `--special-demo` tested offline, game check pending.
+- [x] **1.8 Extra.** Verified 28.12.2026: the slime child, elder, ruler and ordinary adult each displayed the expected card.
 - [x] **1.9 Pose guides.** [Six guides](POSES.md) generated and inspected. Standard male matches `pose_guide.png`.
 - [ ] **1.10 Descriptions of all 50 races for the painter.** Two sentences each: skin, head, what makes the race unmistakable
   in a picture 70 pixels wide. Source: `data/races.yaml`. 👤 [All 50 briefs](PAINTER.md) await the author's review.

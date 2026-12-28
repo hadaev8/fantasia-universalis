@@ -121,7 +121,9 @@ choices, not a rule about adulthood. Remove a race with `--without-art` to suppr
 
 `build_probe.py --art ART --special-demo` generates a narrow child, silvery elder and crowned ruler from the pilot slime,
 plus the regular image. The gallery asks for one of each; a slot may be empty if the world lacks a matching subject.
-These are diagnostic stand-ins. Verified the compressed cards and generated rules offline, not ageing or child alignment in EU5.
+`p1-20261228-175802/special.png` showed all four in the intended order, including the child in the side cameras.
+No card errors found in the supplied log. These are diagnostic stand-ins. A single character ageing through the thresholds
+or becoming ruler was not tested.
 
 ## How a card gets on the screen
 
