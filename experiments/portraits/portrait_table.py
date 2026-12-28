@@ -1,10 +1,34 @@
 """Shared input for the gallery, the offline sheet and the probe builder."""
+from copy import deepcopy
 from pathlib import Path
 
 import yaml
 
 DATA = Path(__file__).resolve().parents[2] / 'data'
 TABLE = yaml.safe_load((DATA / 'portraits.yaml').read_text(encoding='utf-8'))
+
+
+def pilot(table, excluded=()):
+    """Keep race membership and gallery subjects even when the art is withdrawn."""
+    result = deepcopy(table)
+    skip = set(excluded)
+    unknown = skip.difference(*table['builds'].values())
+    if unknown:
+        raise ValueError(f'Unknown races: {sorted(unknown)}')
+    for race in skip:
+        result['whole'].pop(race, None)
+    layered = set()
+    for build, kit in list(result['kits'].items()):
+        for race in skip:
+            kit['heads'].pop(race, None)
+        if not kit['heads']:
+            del result['kits'][build]
+        layered.update((race, kit['sex']) for race in kit['heads'])
+    for row in result['gallery']:
+        race, female, _, _ = row
+        available = race in result['whole'] or (race, 'f' if female == 'yes' else 'm') in layered
+        row[3] = 'card' if available else '3D'
+    return result
 
 
 def sources(table):

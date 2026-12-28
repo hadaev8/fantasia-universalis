@@ -14,6 +14,29 @@ def test_catalogue():
     validate(TABLE)
 
 
+def test_fallback(tmp_path, monkeypatch):
+    assert probe.pilot(TABLE) == TABLE
+    table = probe.pilot(TABLE, ['human', 'slime'])
+    validate(table)
+    assert all(row[3] == '3D' for row in table['gallery'] if row[0] in ('human', 'slime'))
+    assert not probe.pilot(TABLE, ['human', 'orc'])['kits']
+    with pytest.raises(ValueError, match='Unknown races'):
+        probe.pilot(TABLE, ['typo'])
+    # Build real modifiers, without private images or a local game.
+    monkeypatch.setattr(probe, 'OUT', tmp_path / 'probe')
+    monkeypatch.setattr(probe, 'BODIES', {})
+    monkeypatch.setattr(probe, 'save_dds', lambda *args: None)
+    monkeypatch.setattr(probe.cut_art, 'cut', lambda folder, kit: (
+        {r: [(None, None)] for r in kit['heads']}, {k: [None] for k in kit['coats']}))
+    from portrait_table import sources
+    for name in sources(table):
+        (tmp_path / f'{name}.png').touch()
+    probe.main(tmp_path, show_gallery=False, without_art=['human', 'slime'])
+    modifiers = ''.join(p.read_text(encoding='utf-8-sig') for p in probe.OUT.rglob('zz_fu_*.txt'))
+    assert 'fu_orc_group' in modifiers and 'fallback = fu_none' in modifiers
+    assert 'fu_human_group' not in modifiers and 'fu_slime_group' not in modifiers
+
+
 @pytest.mark.parametrize('change', ['duplicate', 'missing', 'wrong_build'])
 def test_bad_groups(change):
     table = deepcopy(TABLE)

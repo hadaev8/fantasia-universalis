@@ -25,7 +25,7 @@ from paths import GAME_DIR, MOD_DIR  # noqa: E402
 
 import cut_art  # noqa: E402
 import placeholder_art as art  # noqa: E402
-from portrait_table import TABLE, validate  # noqa: E402
+from portrait_table import TABLE, pilot, validate  # noqa: E402
 
 OUT = MOD_DIR / "fu_portraits"
 VARIANTS = 3
@@ -546,10 +546,13 @@ def gallery(people):
     write(rel, text.replace(fast_ticks.ANCHOR, fast_ticks.ANCHOR + widget))
 
 
-def main(folder, *, show_gallery=True, stress=False):
-    if stress and not folder:
-        raise ValueError('Load test requires --art')
-    validate(TABLE, folder)
+def main(folder, *, show_gallery=True, stress=False, without_art=()):
+    if (stress or without_art) and not folder:
+        raise ValueError('Load and fallback tests require --art')
+    if stress and without_art:
+        raise ValueError('Load test needs the full pilot')
+    table = pilot(TABLE, without_art) if folder else TABLE
+    validate(table, folder)
     if OUT.exists():
         if not (OUT / ".metadata/metadata.json").exists():
             raise SystemExit(f"{OUT} is not a build of this script")
@@ -572,12 +575,12 @@ def main(folder, *, show_gallery=True, stress=False):
         if group.endswith("-skin"):
             save_dds(mask or Image.new("RGB", (16, 16), "white"), OUT / FOLDER / f"{group}_{sex}_{n}_mask.dds")
     if folder:
-        whole = list(TABLE['whole'])
-        for race, name in TABLE['whole'].items():
+        whole = list(table['whole'])
+        for race, name in table['whole'].items():
             im = cut_art.picture(*cut_art.load(folder / f"{name}.png"))
             for sex in "mf":
                 add(race, sex, 0, im)
-        for kit in TABLE['kits'].values():
+        for kit in table['kits'].values():
             heads, coats = cut_art.cut(folder, kit)
             groups = {kind: f"{kit['coat_group']}-{kind}" for kind in coats}
             for kind, images in coats.items():
@@ -606,7 +609,7 @@ def main(folder, *, show_gallery=True, stress=False):
         expand(OUT / FOLDER, pictures)
     cards(pictures, whole, layered)
     if show_gallery:
-        gallery((TABLE if folder else TABLE['placeholders'])['gallery'])
+        gallery((table if folder else table['placeholders'])['gallery'])
     print(OUT, sum(1 for f in OUT.rglob("*") if f.is_file()), "files")
 
 
@@ -615,5 +618,6 @@ if __name__ == "__main__":
     p.add_argument("--art", type=Path)
     p.add_argument('--no-gallery', action='store_true', help='Leave the game HUD alone for real-window tests')
     p.add_argument('--stress', action='store_true', help='Build 438 pictures and 272 masks from pilot art without the gallery')
+    p.add_argument('--without-art', nargs='+', default=[], metavar='RACE', help='Keep these gallery subjects on vanilla 3D')
     args = p.parse_args()
-    main(args.art, show_gallery=not (args.no_gallery or args.stress), stress=args.stress)
+    main(args.art, show_gallery=not (args.no_gallery or args.stress), stress=args.stress, without_art=args.without_art)

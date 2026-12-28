@@ -69,6 +69,13 @@ on-disk size for a memory result. The art budget is still undecided.
 - Compared isolated builds before and after 1.4 by relative path and SHA-256: all 25 pilot files, 46 placeholder files
   and the combination sheet matched. No in-game check of the new ramp was made during this comparison.
 
+## Missing art (1.5)
+
+Keep the race in `builds` and omit its `heads` entry or whole picture. For a temporary test use
+`build_probe.py --art ART --without-art human slime`. The picker still selects the subjects but labels them 3D.
+Neither the base nor shared coat modifiers target them. A kit's `bare` reference can still be needed to cut coats for
+other races. A listed but missing PNG is a build error, not an instruction to silently remove a race.
+
 ## How a card gets on the screen
 
 1. A **portrait modifier** (`main_menu/gfx/portraits/portrait_modifiers/zz_fu_*.txt`) looks at race and role and picks a template of a gene.
