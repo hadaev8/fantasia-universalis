@@ -22,7 +22,11 @@ python $p/run_probe.py stop
 python $p/build_probe.py --art $art --stress
 python $p/run_probe.py start --measure $out/stress.csv
 python $p/run_probe.py stop
+python $p/load_test.py $out/base.csv $out/stress.csv
 ```
+
+The report shows stress minus baseline. Memory and FPS are medians except the labelled maximum and minimum, which
+are extrema of five observations, not continuous measurements. A negative FPS change means the stress run was slower.
 
 ## 1.5 and 1.6 — one gallery
 
