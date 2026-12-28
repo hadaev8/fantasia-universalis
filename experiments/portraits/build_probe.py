@@ -25,6 +25,7 @@ from paths import GAME_DIR, MOD_DIR  # noqa: E402
 
 import cut_art  # noqa: E402
 import placeholder_art as art  # noqa: E402
+import special_cards  # noqa: E402
 from portrait_table import TABLE, pilot, validate  # noqa: E402
 
 OUT = MOD_DIR / "fu_portraits"
@@ -373,7 +374,7 @@ def write(rel, text, bom=True):
     path.write_text(text, encoding="utf-8-sig" if bom else "utf-8", newline="\n")
 
 
-def cards(pictures, whole, layered):
+def cards(pictures, whole, layered, special):
     """Assets, accessories, genes and portrait modifiers of the card technique.
     pictures: (group, sex, number), whole: races that are one card, layered: {race: {layer: group}}"""
     folder = FOLDER
@@ -406,23 +407,26 @@ entity = {{
     write("main_menu/gfx/portraits/accessories/fu_cards.txt", "".join(accessories))
     write("loading_screen/gfx/FX/fu_card.shader", SHADER, bom=False)
     genes, modifiers = [], []
-    stacks(pictures, layered)
-    for i, race in enumerate(whole):
+    choices, exclusions = special_cards.overrides(special)
+    stacks(pictures, layered, exclusions)
+    for i, race in enumerate([*whole, *choices]):
+        subject, condition, child = choices.get(race, (race, exclusions.get(race, ''), False))
+        empty = '{ 1 = empty }'
         lists = {s: " ".join(f"1 = fu_card_{r}_{x}_{n}" for r, x, n in pictures if r == race and x == s) for s in "mf"}
         genes.append(f"""		fu_{race} = {{
 			index = {i + 1}
 			male = {{ {lists['m']} }}
 			female = {{ {lists['f']} }}
-			boy = {{ 1 = empty }}
-			girl = {{ 1 = empty }}
+			boy = {'male' if child else empty}
+			girl = {'female' if child else empty}
 			adolescent_boy = male
 			adolescent_girl = female
-			infant = {{ 1 = empty }}
+			infant = {'male' if child else empty}
 		}}
 """)
         modifiers.append(f"""	fu_{race} = {{
 		dna_modifiers = {{ accessory = {{ mode = add gene = fu_card template = fu_{race} range = {{ 0 1 }} }} }}
-		weight = {{ base = 0 modifier = {{ add = 1000 {race_test(race)} }} }}
+		weight = {{ base = 0 modifier = {{ add = 1000 {race_test(subject)}{condition} }} }}
 	}}
 """)
     write("in_game/common/genes/fu_genes_card.txt", """special_genes = {
@@ -452,7 +456,7 @@ accessory_genes = {
 """ + "".join(modifiers) + "}\n")
 
 
-def stacks(pictures, layered):
+def stacks(pictures, layered, exclusions):
     """One gene and one group of modifiers for each layer, so that every layer is drawn by lot on its own."""
     genes, groups = [], []
     for layer in LAYERS:
@@ -467,7 +471,7 @@ def stacks(pictures, layered):
                           f"adolescent_boy = male adolescent_girl = female {empty} }}\n")
             chosen += f"""	fu_{race} = {{
 		dna_modifiers = {{ accessory = {{ mode = add gene = fu_layer_{layer} template = fu_{race} range = {{ 0 1 }} }} }}
-		weight = {{ base = 0 modifier = {{ add = 1000 {race_test(race)} {role} }} }}
+		weight = {{ base = 0 modifier = {{ add = 1000 {race_test(race)}{exclusions.get(race, '')} {role} }} }}
 	}}
 """
         genes.append(f"	fu_layer_{layer} = {{\n		inheritable = no\n{templates}	}}\n")
@@ -489,9 +493,10 @@ def stacks(pictures, layered):
 CAMERAS = ["camera_torso", "camera_body", "camera_torso_right_further_out"]
 
 
-def gallery(people):
+def gallery(people, filters=None):
     """Sample characters in global variables, and a window over the map that shows them."""
-    who = [f'is_alive = yes is_adult = yes is_female = {female} is_ruler = {ruler} {race_test(race)}'
+    filters = filters or ['is_adult = yes'] * len(people)
+    who = [f'is_alive = yes {filters[i]} is_female = {female} is_ruler = {ruler} {race_test(race)}'
            + "".join(f" NOT = {{ this = global_var:fu_p_{j} }}" for j in range(i) if people[j] == people[i])
            for i, (race, female, ruler, _) in enumerate(people)]
     picks = "".join(f"""		random_country = {{
@@ -546,13 +551,16 @@ def gallery(people):
     write(rel, text.replace(fast_ticks.ANCHOR, fast_ticks.ANCHOR + widget))
 
 
-def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=False):
-    if (stress or without_art or test_beard) and not folder:
+def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=False, special_demo=False):
+    if (stress or without_art or test_beard or special_demo) and not folder:
         raise ValueError('Load and fallback tests require --art')
-    if stress and (without_art or test_beard):
+    if stress and (without_art or test_beard or special_demo or TABLE['special']):
         raise ValueError('Load test needs the full pilot')
     table = pilot(TABLE, without_art) if folder else TABLE
     validate(table, folder)
+    demo = table['special_demo'] if special_demo else None
+    if demo and (demo not in table['whole'] or demo in table['special']):
+        raise ValueError('Special demo requires a whole pilot without overrides')
     if OUT.exists():
         if not (OUT / ".metadata/metadata.json").exists():
             raise SystemExit(f"{OUT} is not a build of this script")
@@ -568,6 +576,7 @@ def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=
 	"game_custom_data": {}
 }""", bom=False)
     pictures, whole, layered = [], [], {}
+    special = dict(table['special']) if folder else {}
 
     def add(group, sex, n, im, mask=None):
         pictures.append((group, sex, n))
@@ -580,6 +589,13 @@ def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=
             im = cut_art.picture(*cut_art.load(folder / f"{name}.png"))
             for sex in "mf":
                 add(race, sex, 0, im)
+            if race == demo:
+                special[race] = special_cards.examples(im)
+        for race, variants in special.items():
+            for kind, source in variants.items():
+                im = source if race == demo else cut_art.picture(*cut_art.load(folder / f'{source}.png'))
+                for sex in 'mf':
+                    add(f'{race}_special_{kind}', sex, 0, im)
         for kit in table['kits'].values():
             heads, coats = cut_art.cut(folder, kit)
             groups = {kind: f"{kit['coat_group']}-{kind}" for kind in coats}
@@ -610,8 +626,12 @@ def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=
     if stress:
         from load_test import expand
         expand(OUT / FOLDER, pictures)
-    cards(pictures, whole, layered)
-    if show_gallery:
+    cards(pictures, whole, layered, special)
+    if show_gallery and demo:
+        gallery([(demo, 'no', 'no', 'child'), (demo, 'no', 'no', 'elder'), (demo, 'no', 'yes', 'crowned'),
+                 (demo, 'no', 'no', 'base')], ['age_in_years < 16', 'age_in_years >= 60',
+                                               'age_in_years >= 16 age_in_years < 60', 'age_in_years >= 16 age_in_years < 60'])
+    elif show_gallery:
         gallery((table if folder else table['placeholders'])['gallery'])
     print(OUT, sum(1 for f in OUT.rglob("*") if f.is_file()), "files")
 
@@ -623,6 +643,7 @@ if __name__ == "__main__":
     p.add_argument('--stress', action='store_true', help='Build 438 pictures and 272 masks from pilot art without the gallery')
     p.add_argument('--without-art', nargs='+', default=[], metavar='RACE', help='Keep these gallery subjects on vanilla 3D')
     p.add_argument('--test-beard', action='store_true', help='Hang a copper beard over each pilot coat')
+    p.add_argument('--special-demo', action='store_true', help='Show child, elder, ruler and regular whole-card examples')
     args = p.parse_args()
     main(args.art, show_gallery=not (args.no_gallery or args.stress), stress=args.stress,
-         without_art=args.without_art, test_beard=args.test_beard)
+         without_art=args.without_art, test_beard=args.test_beard, special_demo=args.special_demo)

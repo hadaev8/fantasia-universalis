@@ -3,6 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import yaml
+from special_cards import RULES
 
 DATA = Path(__file__).resolve().parents[2] / 'data'
 TABLE = yaml.safe_load((DATA / 'portraits.yaml').read_text(encoding='utf-8'))
@@ -17,6 +18,7 @@ def pilot(table, excluded=()):
         raise ValueError(f'Unknown races: {sorted(unknown)}')
     for race in skip:
         result['whole'].pop(race, None)
+        result['special'].pop(race, None)
     layered = set()
     for build, kit in list(result['kits'].items()):
         for race in skip:
@@ -33,6 +35,8 @@ def pilot(table, excluded=()):
 
 def sources(table):
     yield from table['whole'].values()
+    for variants in table['special'].values():
+        yield from variants.values()
     for kit in table['kits'].values():
         yield kit['bare']
         for coats in kit['coats'].values():
@@ -51,6 +55,9 @@ def validate(table, folder=None):
         raise ValueError(f'Expected exactly one build per race: {bad}')
     if not table['whole'].keys() <= set(builds['whole']):
         raise ValueError('Whole cards must belong to the whole build')
+    for race, variants in table['special'].items():
+        if race not in races or not variants or not variants.keys() <= RULES.keys():
+            raise ValueError(f'Invalid special cards for {race}')
     groups = set()
     for build, kit in table['kits'].items():
         if build == 'whole' or not kit['heads'].keys() <= set(builds[build]):

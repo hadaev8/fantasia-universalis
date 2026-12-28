@@ -45,6 +45,11 @@ kits:
           - [1.0, [1.14, 1.18, 1.22]]
 whole: {slime: slime_m_whole}  # both sexes
 
+# Optional finished cards for both sexes. Earlier matches supersede later ones.
+# Example with new art: special: {slime: {child: slime_young, elder: slime_old, ruler: slime_crowned}}
+special: {}
+special_demo: slime  # --special-demo reuses this whole picture; no new art required
+
 # Gallery rows: race, is_female, is_ruler, caption.
 gallery:
   - [orc, 'no', 'yes', card]

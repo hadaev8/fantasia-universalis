@@ -84,6 +84,17 @@ beard and gold clasp **over** both coats, and unmodified 3D humans and slime. Th
 For real layers add `foreground: [png_stem, ...]` to the head entry. These transparent 1024 × 1536 images use `face`
 at depth 37, in front of coats (36) but behind hair (38). They must fit every face in that entry: the draws are independent.
 
+## Special cards (1.8)
+
+`special` in the table takes a race and any subset of `child`, `elder`, `ruler`, each a PNG stem. These are whole cards
+for both sexes. Priority: under 16 (including infant slots), then 60 or older, then rulers aged 16 or older, then normal art.
+Only supplied categories count. A match excludes **all** regular layers and the default whole card. Age cutoffs are test
+choices, not a rule about adulthood. Remove a race with `--without-art` to suppress its specials too.
+
+`build_probe.py --art ART --special-demo` generates a narrow child, silvery elder and crowned ruler from the pilot slime,
+plus the regular image. The gallery asks for one of each; a slot may be empty if the world lacks a matching subject.
+These are diagnostic stand-ins. Verified the compressed cards and generated rules offline, not ageing or child alignment in EU5.
+
 ## How a card gets on the screen
 
 1. A **portrait modifier** (`main_menu/gfx/portraits/portrait_modifiers/zz_fu_*.txt`) looks at race and role and picks a template of a gene.
