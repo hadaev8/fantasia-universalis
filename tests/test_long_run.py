@@ -32,3 +32,10 @@ def test_a_compressed_save_reads_the_same(tmp_path):
     save.write_bytes(b"pops={ size=1.5 }\n" * 50000)
     long_run.compress(tmp_path)
     assert save.read_bytes() == b"pops={ size=1.5 }\n" * 50000
+
+
+def test_the_day_of_the_save_stays_in_the_log():
+    """The game saves at the end of the first of January, and the next part begins on the second."""
+    log = "\n".join(f"[x] FU|{day}, 201|SPAWN|A" for day in ("31 December", "1 January", "2 January")).replace("December, 201", "December, 200")
+    assert [line.split("|")[1] for line in long_run.lines_until(log, (201, 1, 1))] == ["31 December, 200", "1 January, 201"]
+    assert len(list(long_run.lines_until(log, None))) == 3

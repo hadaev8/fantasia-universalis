@@ -469,6 +469,7 @@ fu_raid = {
 }
 
 # root = country. The children of tribes and hordes are tribesmen; without this only peasants would multiply there.
+# In any other country they settle down on core land: without it land that was settled after a cataclysm stayed with tribesmen.
 fu_tribal_life = {
 	if = {
 		limit = { government_type = government_type:tribe }
@@ -482,6 +483,18 @@ fu_tribal_life = {
 		random = {
 			chance = 10
 			every_owned_location = { fu_go_wild = { share = fu_horde_births } }
+		}
+	}
+	else = {
+		random = {
+			chance = 10
+			every_owned_location = {
+				limit = { integration_level = core }
+				every_pop = {
+					limit = { pop_type = pop_type:tribesmen pop_size > 0.05 }
+					split_pop = { fraction = fu_settling type = pop_type:peasants }
+				}
+			}
 		}
 	}
 }

@@ -6,6 +6,7 @@ import pytest
 
 import content
 import export
+import blocks
 import kinds
 import mapdata
 import naming
@@ -210,7 +211,7 @@ def test_one_people_in_eight_has_the_habit_in_year_1(year_1):
     assert set(chosen) <= living and len(chosen) == round(len(living) * kinds.settings()["slaves"]["slavers"])
 
 
-def test_countries_of_a_save_are_taken_and_the_rest_of_the_empty_land_gets_societies(before):
+def test_houses_of_a_save_are_taken_and_the_societies_made_anew(before):
     data = copy.deepcopy(before)
     empty = sorted(k for k, v in data["locations"].items() if "owner" not in v and kinds.size(v) > 0.5)
     race, slot = kinds.main(kinds.people(data["locations"][empty[0]]))
@@ -222,7 +223,33 @@ def test_countries_of_a_save_are_taken_and_the_rest_of_the_empty_land_gets_socie
     governments = {t: c["government"]["type"] for t, c in data["countries"].items()}
     after = kinds.place(data)
     others = list(after["others"].values())
-    assert others[0]["places"] == empty[:1] and others[1]["houses"] == towns and others[1]["reform"] == "fu_trade_league"
-    assert all(o["kind"] == "pop" and empty[0] not in o["places"] for o in others[2:]) and len(others) > 2
+    s = kinds.settings()["societies"]
+    assert others[0]["houses"] == towns and others[0]["reform"] == "fu_trade_league"
+    assert all(o["kind"] == "pop" and len(o["places"]) >= s["least_places"] for o in others[1:]) and 1 < len(others) <= s["most"] + 1
     assert governments == {t: c["government"]["type"] for t, c in after["countries"].items()}     # nothing is drawn any more
     assert not any(p[0] == "peasants" for v in after["locations"].values() if "owner" not in v for p in v["pops"])
+
+
+def test_tribesmen_settle_down_only_on_core_land_of_settled_countries(before, after):
+    then, now, share = amounts(before, 0), amounts(after, 0), kinds.settings()["tribes"]["settled"]
+    seen = set()
+    for loc, v in before["locations"].items():
+        if not (n := then[loc, "tribesmen"]) or "owner" not in v:
+            continue
+        settled = v["status"] == "core" and before["countries"][v["owner"]]["government"]["type"] not in ("tribe", "steppe_horde")
+        seen.add(settled)
+        assert now[loc, "tribesmen"] == pytest.approx(n * (1 - share) if settled else n, abs=0.001 + 0.21 * settled), loc
+    assert seen == {True, False}
+
+
+def test_a_people_that_is_gone_gives_its_houses_to_the_largest_one(before):
+    data = copy.deepcopy(before)
+    one = next(o for o in data["others"] if o["kind"] != "pop")
+    one["people"] = 9999
+    made = kinds.from_history(data)
+    group = kinds.largest(data["locations"][k] for k in one["houses"])
+    assert (made[0]["race"], made[0]["people"], made[0]["faith"]) == group
+
+
+def test_a_yes_in_the_data_is_a_yes_in_script():
+    assert "auto_slave_raid = yes" in blocks.static_modifier("x", "country", {"auto_slave_raid": True})

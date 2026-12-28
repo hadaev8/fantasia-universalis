@@ -563,7 +563,7 @@ fu_gather_survivors = {
 				save_scope_as = fu_seat
 			}
 			if = {
-				limit = { exists = scope:fu_seat }
+				limit = { exists = scope:fu_seat global_var:fu_societies < fu_survivor_societies }
 				scope:fu_seat = { fu_found_society = yes }
 			}
 		}

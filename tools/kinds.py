@@ -48,18 +48,18 @@ def main(counter):
     return min(counter, key=lambda k: (-counter[k], str(k)))
 
 
-def turn(place, kind, share, wanted=lambda p: True):
-    """Part of the peasants of a place becomes another class. Returns how many thousands."""
+def turn(place, kind, share, wanted=lambda p: True, old="peasants"):
+    """Part of the peasants (or of another class) of a place becomes another class. Returns how many thousands."""
     made = defaultdict(float)
     for p in place["pops"]:
-        if p[0] == "peasants" and wanted(p):
+        if p[0] == old and wanted(p):
             n = p[1] * share
             made[tuple(p[2:])] += n
             p[1] -= n
     for key, n in made.items():
-        old = next((p for p in place["pops"] if p[0] == kind and tuple(p[2:]) == key), None)
-        if old:
-            old[1] += n
+        same = next((p for p in place["pops"] if p[0] == kind and tuple(p[2:]) == key), None)
+        if same:
+            same[1] += n
         elif n:
             place["pops"].append([kind, n, *key])
     place["pops"] = [p for p in place["pops"] if p[1] > 0]
@@ -179,12 +179,12 @@ def country(kind, capital, race, slot, faith, s, areas, **more):
             "areas": sorted(areas), **more}
 
 
-def societies(data, seen=(), known=0):
+def societies(data):
     """One for each people that lives side by side on land without an owner."""
     s, tree, land = settings()["societies"], mapdata.hierarchy(), data["locations"]
     groups = defaultdict(list)
     for loc, v in land.items():
-        if "owner" not in v and "camp" not in v and v["pops"] and loc not in seen:
+        if "owner" not in v and "camp" not in v and v["pops"]:
             groups[main(people(v)), tree[loc][REGION]].append(loc)
     parts = []
     for (who, _), locs in groups.items():
@@ -199,7 +199,7 @@ def societies(data, seen=(), known=0):
     parts = [(who, x) for who, x in parts if len(x) >= s["least_places"] and weight(x) >= s["least_people"]]
     parts.sort(key=lambda p: (-weight(p[1]), p[1]))
     out = []
-    for (race, slot), locs in parts[:max(0, s["most"] - known)]:
+    for (race, slot), locs in parts[:s["most"]]:
         faith = main(believers(land[x] for x in locs))
         near = {tree[x][REGION] for x in locs}
         out.append(country("pop", max(locs, key=lambda x: (size(land[x]), x)), race, slot, faith, s,
@@ -323,19 +323,28 @@ def faith_of(data, slot):
     return main(out) if out else None
 
 
+def largest(places):
+    """(race, number of the people, faith) of the largest group in some places"""
+    count = Counter()
+    for v in places:
+        for p in v["pops"]:
+            count[p[2], p[5], p[3]] += p[1]
+    return max(sorted(count), key=count.get, default=None)
+
+
 def from_history(data):
-    """The countries of a save without land of their own (export.Extract.others), and societies for the empty places that have none."""
-    s, tree, land, out, seen = settings(), mapdata.hierarchy(), data["locations"], [], set()
+    """The houses and armies of a save (export.Extract.others). The societies are made anew from the people on empty land: a history
+    can have a thousand and more, half of them with a few hundred people, because each cataclysm leaves some in every area."""
+    s, tree, land, out = settings(), mapdata.hierarchy(), data["locations"], []
+    alive = {(p[2], p[5]) for v in land.values() for p in v["pops"]}
     for o in data["others"]:
-        who = o["race"], o["people"], o["faith"]
         if o["kind"] == "pop":
-            seen |= set(o["places"])
-            near = {tree[x][REGION] for x in o["places"]}
-            capital = max(o["places"], key=lambda x: (size(land[x]), x))
-            out.append(country("pop", capital, *who, s["societies"], {k[AREA] for k in tree.values() if k[REGION] in near}, places=o["places"]))
-        else:
-            out.append(country(o["kind"], o["capital"], *who, s["buildings"][o["kind"]], {tree[x][AREA] for x in o["houses"]}, houses=o["houses"]))
-    return out + societies(data, seen, sum(o["kind"] == "pop" for o in out))
+            continue
+        who = o["race"], o["people"], o["faith"]
+        if who[:2] not in alive:                        # its people was taken into another one, which it now belongs to
+            who = largest(land[k] for k in o["houses"]) or who
+        out.append(country(o["kind"], o["capital"], *who, s["buildings"][o["kind"]], {tree[x][AREA] for x in o["houses"]}, houses=o["houses"]))
+    return out + societies(data)
 
 
 def place(data):
@@ -349,6 +358,8 @@ def place(data):
         for v in data["locations"].values():
             if "owner" not in v:
                 turn(v, "tribesmen", 1)
+            elif v["status"] == "core" and data["countries"][v["owner"]]["government"]["type"] not in ("tribe", "steppe_horde"):
+                turn(v, "peasants", s["tribes"]["settled"], old="tribesmen")
     else:
         tribes(data, land)
         data["slavers"] = slavers(data, seen)

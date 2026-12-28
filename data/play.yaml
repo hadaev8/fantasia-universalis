@@ -1,6 +1,6 @@
 # Settings of the world that the player starts in (SPEC 9.4): tools/export.py, playworld.py, placenames.py, chronicle.py.
 
-run: trial                      # run in .run/results whose last save and log are exported; the final world is world_<seed>
+run: world_1                    # in .run/results; its last save and log are exported, the final world is world_<seed>
 start: 1337.4.1                 # the last save becomes this year, whatever year it has itself
 end: 1836.12.31
 truce_months: 60                # between the sides of a war that was going on in the last save

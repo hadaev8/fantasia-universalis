@@ -42,7 +42,7 @@ def loc_file(name, texts):
 
 
 def static_modifier(key, category, effects):
-    return block(key, f"game_data = {{ category = {category} }}", *(f"{k} = {v}" for k, v in effects.items()))
+    return block(key, f"game_data = {{ category = {category} }}", *(f"{k} = {({True: 'yes', False: 'no'}[v]) if isinstance(v, bool) else v}" for k, v in effects.items()))
 
 
 def static_modifiers(entries):

@@ -5,6 +5,7 @@
 A part that the memory guard or a crash stops is not lost: the next one starts from its last save. The parts are
 .run/results/NAME_part1, NAME_part2 and so on. At the end their saves and logs are joined in .run/results/NAME; what a
 part logged after the save where the next one began is left out, because it did not happen in the history that goes on.
+The game saves at the end of the day, so the events of that day belong to the part that made the save.
 With --join only the last step is made. With --resume the run goes on after the parts that are there.
 
 Before a part starts, the saves of the part before are compressed in place (they are text, five times smaller), because the
@@ -34,29 +35,33 @@ def parts(name):
     return sorted(found, key=lambda f: int(f.name.rsplit("part", 1)[1]))
 
 
-def lines_before(text, date):
-    """The lines of our log up to a date (year, month, day), None for all of them."""
+def lines_until(text, date):
+    """The lines of our log up to a date (year, month, day) and with that day, None for all of them."""
     for line in text.splitlines():
         m = DATE.search(line)
-        if m and (date is None or (int(m[3]), eventlog.MONTHS.index(m[2]) + 1, int(m[1])) < date):
+        if m and (date is None or (int(m[3]), eventlog.MONTHS.index(m[2]) + 1, int(m[1])) <= date):
             yield line
+
+
+def join_log(out, found, ends):
+    """ends: the year in which the next part began, None for the last one"""
+    text = []
+    for part, end in zip(found, ends):
+        text += lines_until(read_copied(part / "log"), end and (end, 1, 1))
+    (out / "log/debug.00001.log").write_text("\n".join(text) + "\n", encoding="utf-8", newline="\n")
 
 
 def join(name):
     """The parts as one run, as if the game had never been closed."""
     out, found = RESULTS / name, parts(name)
     (out / "log").mkdir(parents=True)
-    starts = [None] * len(found)
-    for i, part in enumerate(found[1:], 1):
-        starts[i] = json.loads((part / "from.json").read_text(encoding="utf-8"))["year"]
-    text, summaries = [], [json.loads((p / "summary.json").read_text(encoding="utf-8")) for p in found]
-    for i, part in enumerate(found):
-        end = (starts[i + 1], 1, 1) if i + 1 < len(found) else None
-        text += lines_before(read_copied(part / "log"), end)
+    ends = [json.loads((p / "from.json").read_text(encoding="utf-8"))["year"] for p in found[1:]] + [None]
+    summaries = [json.loads((p / "summary.json").read_text(encoding="utf-8")) for p in found]
+    join_log(out, found, ends)
+    for part, end in zip(found, ends):
         for f in history.saves(part.name):
-            if end is None or history.year_of(f) <= starts[i + 1]:
+            if end is None or history.year_of(f) <= end:
                 shutil.move(f, out / f.name)
-    (out / "log/debug.00001.log").write_text("\n".join(text) + "\n", encoding="utf-8", newline="\n")
     shutil.copy2(found[0] / "log/debug.state.json", out / "log")
     for f in found[-1].glob("*.log"):
         shutil.copy2(f, out)

@@ -153,8 +153,10 @@ class Extract:
                     who = every.get(r.get("character"))
                     if who:
                         self.terms[c].append((terms[t], r))
-                        if "alive_data" not in who:
-                            home.setdefault(r["character"], c)
+                        home.setdefault(r["character"], c)      # also one who lives on in a country that is left out
+            g = self.world.countries[c]["government"]
+            if g.get("regency") and "alive_data" in every.get(g.get("active_regent"), {}):
+                home.setdefault(g["active_regent"], c)
         layer = dict(home)
         for _ in range(self.generations):
             parents = {}
