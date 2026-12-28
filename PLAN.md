@@ -428,7 +428,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
 
 ## M6. Gods in play
 
-The whole pass over the features of religion (author, 28.12.2026): gods, rituals, demands, schisms, the two outcast faiths and customs. Everything else is M7.
+The whole pass over the features of religion (author, 28.12.2026): gods, rituals, holy sites, demands, schisms, the two outcast faiths and customs. Everything else is M7.
 
 - [ ] **6.1 🎮 Full power pool**
   - Result: yearly income matches the formula in SPEC 5.1.
@@ -463,6 +463,13 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
   - A ritual opens with any aspect of a list or a whole sphere, not with one aspect: a god has only 2 to 8 of the 114 **[P]**. First one plain ritual, gold in a province, to try what all share: the price, the refusal, the mark "once only".
   - Result: each ritual works, can be refused, and cannot be repeated where it is allowed once.
   - Verify: `python tools/validate.py rituals`
+- [ ] **6.5d 🎮 Holy sites**
+  - Added by the author on 28.12.2026; the place in M6 and the rules below are **[P]**. The 257 holy sites of vanilla went out with its religions, and our faiths have none, neither in the history nor in 1337.
+  - By the files a site is a location with a type, an importance from 1 to 5, a list of religions and, if wanted, a god. It gives a bonus to the place where its faith prevails, to the country that owns it and to the whole religion. Our types and bonuses follow the 14 spheres.
+  - Sites come from the history, so the export writes them and world 1 needs no new run: the oldest city of a faith, and the place where a god worked a miracle of medium size or the most miracles. The log has a place for every miracle; there were no great ones and only 14 medium ones. A schism has no place in the log.
+  - In play a great miracle can make a new site; the game has the effects `create_holy_site` and `destroy_holy_site`.
+  - Result: every faith with land has a site that it can explain; who owns it gets the bonus and loses it with the place; the player sees it on the map mode of holy sites.
+  - Verify: `python tools/validate.py sites --seed 1`
 - [ ] **6.6 🎮 Demands**
   - Result: one every 4–8 years, with 4 possible answers.
   - Verify: `python tools/validate.py demands`
@@ -534,6 +541,8 @@ Added by the author on 28.12.2026: a pass over what is not religion, such as art
   - Not only battles (author, 26.12.2026): the founding of a country or a town, a cataclysm, a peace treaty and so on.
   - Before 1337: the game places works of art at the start from `main_menu/setup/1337/11_art.txt` (type, place, origin, quality, date, key), so the export can give each one a name and a description of its own **[P]**. In play a work made by script (`create_art`) takes a key too; whether its text can name a country or a place is to be checked **[?]**.
   - The history of world 1 has what it needs: 62,000 battles, 913 sieges, the ends of wars and of countries.
+  - It has real works too (counted in the save of 1337 on 28.12.2026): the game made 25,763, and 17,264 still stand, 5,085 of them in another place than where they were made. The export does not read them, so play starts with none; about 220 new ones come in ten years. 5,472 stand on land without a country: 5,243 among societies of pops and 229 where there is not even a society.
+  - They pile up because our disasters do not touch them: of the works that stood in a subcontinent at a great dying, fewer than 1 in 1,000 were lost in the year after it, as in any other year.
   - The log has the names of commanders in English only. The Russian name comes from the lists of names; one that is not there is transliterated by the script (author, 26.12.2026).
   - How many **[P]**: about 300 in the world, 100 of them about real events; vanilla has 160 in 1337. A general text never shows a battle, a siege, a treaty or a coronation, so whatever battle hangs on a wall did happen. The facts are true; only the artist may lie.
   - Result: works in 1337 name real events of the history, in both languages, and no template repeats too often.
