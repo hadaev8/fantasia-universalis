@@ -288,6 +288,16 @@ def test_a_cataclysm_leaves_tribesmen_behind():
     assert "change_pop_type = pop_type:tribesmen" in effect("fu_found_society")
 
 
+def test_a_cataclysm_destroys_most_works_of_art():
+    """Without this 17,264 works stood in 1337, and 12,592 of them had come through a great dying (author, 28.12.2026)."""
+    text = " ".join(re.sub(r"#[^\n]*", "", effect("fu_start_doom")).split())
+    rule = "every_work_of_art_in_location = { limit = { is_art_destroyed = no } random = { chance = fu_doom_art destroy_art = this } }"
+    assert text.count(rule) == 1
+    assert text.index("is_ownable = yes fu_is_spared = no") < text.index(rule) < text.index("fu_gather_survivors = yes")
+    assert simscript.rates()["doom_art"] == 70
+    assert "destroy_art" not in effect("fu_silence")        # there the people vanish and their things stay
+
+
 def test_dice_break_only_the_mightiest():
     """Countries break where they lose their reach; chance alone may only strike one of a few that hold too much."""
     dice = effect("fu_break_up")

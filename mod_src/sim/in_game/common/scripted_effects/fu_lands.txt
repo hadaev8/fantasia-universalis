@@ -531,6 +531,10 @@ fu_start_doom = {
 				limit = { pop_size > 0.05 }
 				add_pop_size = { value = pop_size multiply = { 0.7 0.9 } multiply = -1 }
 			}
+			every_work_of_art_in_location = {			# or they pile up for ever, since the game itself hardly loses any
+				limit = { is_art_destroyed = no }
+				random = { chance = fu_doom_art destroy_art = this }
+			}
 			area = { add_to_list = fu_struck_areas }
 			random = {
 				chance = 85

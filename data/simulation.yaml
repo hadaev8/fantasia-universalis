@@ -105,6 +105,7 @@ rates:
   doom_years_4: 300
   survivor_societies: 900       # but not when the world has so many societies: without a limit there were 1500, half with a few hundred people [P]
   survivor_peoples: 3           # societies of tribesmen that those who are left found at once in each area, one for each people [P]
+  doom_art: 70                  # % of the works of art there that a great cataclysm destroys (author, 28.12.2026)
   doom_chance: 0.5              # a year, of a great cataclysm that empties a subcontinent
   doom_chance_full: 3           # the same while less than doom_goal % of the land is empty
   doom_goal: 30
