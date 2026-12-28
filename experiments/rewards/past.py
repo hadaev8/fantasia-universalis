@@ -55,6 +55,19 @@ def lives_of(data):
     return own, dated, land
 
 
+def fits(c):
+    """Sixteen conditions of the ideas on the Counter of one country."""
+    def total(*starts):
+        return sum(n for name, n in c.items() if name.startswith(starts))
+    return dict(famines=total("STRUCK famine") >= 3, epidemics=total("STRUCK plague", "STRUCK pandemic") >= 6,
+                bad_harvests=c["WEATHER harvest_bad"] >= 5, floods=c["WEATHER flood"] >= 3,
+                long_winters=c["WEATHER long_winter"] >= 3, magic_storms=c["WEATHER magic_storm"] >= 5,
+                battles_won=c["BATTLE won"] >= 5, civil_wars=c["CIVIL_WAR"] >= 3, capital_moved=c["CAPITAL"] >= 3,
+                craft_luck=total("FORTUNE craft") >= 3, trade_luck=total("FORTUNE trade") >= 3,
+                insight=c["UPHEAVAL insight"] >= 1, miracles=total("MIRACLE") >= 5, converted=c["CONVERT"] >= 1,
+                overlord=c["SUBJECT overlord"] >= 3, conquests=c["TAKEN gained"] >= 10)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--seed", default="1")
@@ -84,6 +97,12 @@ def main():
         for table in ({n: own[n][name] for n in now}, {n: line[n][name] for n in now}, {n: land[c["capital"]][name] for n, c in now.items()}):
             cells.append("/".join(f"{sum(v >= k for v in table.values()) / count:.0%}" for k in (1, 3, 10)))
         print(f"{name:34}" + "".join(f"{c:>22}" for c in cells))
+    for title, table in (("own", own), ("line", line)):
+        found = [fits(table[n]) for n in now]
+        many = [sum(f.values()) for f in found]
+        print(f"\n16 conditions, {title}: none {sum(m == 0 for m in many) / count:.0%}, six or more {sum(m >= 6 for m in many) / count:.0%},"
+              f" ten or more {sum(m >= 10 for m in many) / count:.0%}")
+        print("  " + ", ".join(f"{k} {sum(f[k] for f in found) / count:.0%}" for k in found[0]))
     # Conditions of the ideas themselves
     capitals = {n: [c[1] for c in lives[n]["capitals"]] for n in now}
     was = Counter(p for v in lives.values() for p in {c[1] for c in v["capitals"]})
