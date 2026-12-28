@@ -81,6 +81,6 @@ def test_parts_of_a_long_run_join_without_doubles(tmp_path, monkeypatch):
 
 
 def test_script_in_a_message_of_the_game_is_no_event():
-    text = "Tried to localize! Key: \"FU|[GetDateString]|PRIMARY|[x]||[y]\nFU|1 May, 5|PERSECUTION|AAA|orc_1|x|2\nFU|1 May, 5|MARKET|AAA||x|"
+    text = "Tried to localize! Key: \"FU|[GetDateString]|PRIMARY|[x]||[y]\nFU|1 May, 5|MARKET|AAA||x|"
     events, bad = eventlog.parse(text)
     assert [e.type for e in events] == ["MARKET"] and not bad

@@ -312,7 +312,6 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
     - Being discriminated adds 0.5 and views up to 0.6 more, so the real difference is smaller. A test has to measure it.
     - Exceptions **[P]**: nobody becomes a vampire or an undead this way, so their faiths keep -10; otherwise the subjects who pay the blood tax would turn into vampires. Undead in other countries do not come back to life: try `culture_locked` on their faith.
     - The main people of a country may change too, by the action of the game `change_primary_culture`; for now to a people of the same race only **[P]**.
-  - **Persecution** needs no rule of ours **[D]** (author, 27.12.2026): the game has it already, as the assimilation of a people on bad terms. A rule of the same day, by which some died and some fled, is gone; the run `m5_seed1_part1` still had it.
   - **Names** are given after the history, by the generator, from what happened to the people:
     - a random word or a nickname: Battle Orcs;
     - the town or land where they began: orcs of such a town;

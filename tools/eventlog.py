@@ -61,8 +61,7 @@ def parse(text):
     """
     events, bad = {}, []
     for m in LINE.finditer(text):
-        # A rule that the author dropped, runs of 27.12.2026 still have its lines; and script quoted in a message of the game.
-        if "|PERSECUTION|" in m[1] or m[1].startswith("[GetDateString]"):
+        if m[1].startswith("[GetDateString]"):              # script quoted in a message of the game
             continue
         try:
             events[parse_line(m[1])] = None
