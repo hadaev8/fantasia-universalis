@@ -28,7 +28,7 @@ each character gets one of the variants. The same characters had the same faces 
 
 ## Not tested
 
-- The real windows: character, court, event with moving figures, end of the game. See the [game checklist](CHECKS.md).
+- Moving torso events and end of the game. Character view, People list and a two-head event passed on 28.12.2026. See the [game checklist](CHECKS.md).
 - Children keep the 3D models. Old age has no art.
 - Hundreds of distinct pictures visible in a busy court. The [observer benchmark](DEVELOPMENT_NOTES.md) with 438 registered
   picture paths added 162 MiB of median private memory, with no clear FPS change in one pair of runs.

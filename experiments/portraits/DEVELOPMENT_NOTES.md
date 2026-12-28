@@ -30,12 +30,18 @@ python experiments/portraits/run_probe.py stop
   2,000 of the pixels sampled every 10 pixels in `(10,130)–(1590,750)` were RGB (66,60,49), the rendered backdrop,
   not the texture's (70,62,52). This is for 1920 × 1080. Check the photo for tooltips before taking measurements.
 
-## Real windows (1.2, static checks only)
+## Real windows (1.2, partial)
+
+In `p1-20261228-175802`, Count Ralerus's fur coat reached the lower frame in the character panel. Society → People →
+Characters mixed human male cards with 3D children without visible bleed. `event dynastic.11` opened **Family Secret?**
+with the same painted ruler and a 3D child heir. Both inner head crops were pixel-identical seven seconds apart while
+paused. This verifies framed portraits, not moving torsos. The interactive log contained four invalid religion-group
+comparisons in vanilla `01_headwear.txt:262` (`religion_group:christian`), not the probe's card modifiers.
 
 Build with `build_probe.py --art ART --no-gallery`, then `run_probe.py start --interactive`. This omits the HUD override
 and sample picker and starts at the menu instead of forcing timed observer mode. Use a disposable game with a pilot ruler.
 Capture the character view, a court list, a two-person event (twice during movement) and end screen. Keep pictures private.
-Check both lower edges, faces, collars and any 3D fragments. The gallery alone cannot pass this test: in 1.4.10 the event
+Check both lower edges, faces, collars and any 3D fragments. The gallery alone cannot pass this test: in 1.4.10 an expedition event
 also uses `camera_torso_left_further_out` and `EventWindow.GetPortraitAnimation`, not just the gallery's idle pose.
 
 `test_torso_crop` reads the installed views and cameras. With the neck at the shader anchor, `camera_torso` reaches

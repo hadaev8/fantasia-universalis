@@ -32,6 +32,7 @@ The [game checklist](CHECKS.md) groups outstanding checks by launch. Offline pre
   - Normal genes gave three darker orcs. A second run with the ramp sampled at 0.62 showed both faces olive-green, not pink.
 - [ ] **1.2 🎮 The real windows.** Character window, events with several figures, court lists, end of the game.
   - Check: a photo of each. No card ends above the lower edge of its frame, no 3D parts show, nothing moves oddly.
+  - 28.12.2026: character, People list and two framed event heads passed. Moving torsos and the end screen still need photos.
 - [x] **1.3 🎮 Load test.** 28.12.2026: 438 picture paths and 272 masks against `fu_play` alone, no gallery.
   - Median private memory +162 MiB, working set +90 MiB, 52 → 53 FPS, 251.21 → 245.75 seconds to map.
     Keep 512 × 768 for the pilot and 438 as a provisional budget. [One observer pair](DEVELOPMENT_NOTES.md) does not
