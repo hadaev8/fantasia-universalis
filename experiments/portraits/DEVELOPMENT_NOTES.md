@@ -112,6 +112,11 @@ other races. A listed but missing PNG is a build error, not an instruction to si
 
 ## Foreground (1.6)
 
+**Failed in EU5 on 28.12.2026.** `p1-20261228-175802/fallback-beard.png` shows the beard inside the neck opening,
+not across the collar. Only part of the gold clasp shows on the ruler; neither commoner shows it. The face shader
+positions the beard closer, but `fu_layer_depth` disables depth writes. The current depth offsets alone do not enforce
+the intended blend order. Check the full clasp and taper below it, not just the orange strands above the coat.
+
 `build_probe.py --art ART --test-beard --without-art human slime` combines the two gallery checks. Look for a copper
 beard and gold clasp **over** both coats, and unmodified 3D humans and slime. The offline equivalent for all heads is
 `cut_art.py ART SHEET.png --test-beard`. Compositing the exported DDS files offline showed both collars behind the beard.
