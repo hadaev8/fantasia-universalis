@@ -274,6 +274,15 @@ def test_the_first_day_sets_the_works_and_the_gold():
     assert "location:here = { change_max_raw_material_workers = { value = 12 subtract = rgo_level } }" in text and "wild" not in text
 
 
+def test_countries_keep_their_mentality(monkeypatch):
+    monkeypatch.setattr(playworld.kinds, "setup", lambda data: [])
+    one = {"government": {}, "capital": "here", "rank": None, "advances": [], "currencies": {}, "accepted": [], "tolerated": [],
+           "court_language": "a", "liturgical_language": "b", "areas": [], "provinces": []}
+    monkeypatch.setattr(playworld, "government", lambda g: "")
+    text = playworld.countries({"locations": {}, "characters": {}, "countries": {"A0A": one | {"mentality": "ai_friendly"}, "A0B": one}})
+    assert text.count("ai_personality") == 1 and "ai_personality = ai_friendly" in text
+
+
 def test_works_of_art_that_still_stand():
     work = {"type": "statue", "location": 7, "origin": 8, "quality": 41.9, "creation_date": "900.1.1"}
     save = {"work_of_art_manager": {"database": {

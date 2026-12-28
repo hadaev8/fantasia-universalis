@@ -329,6 +329,7 @@ class Extract:
             "currencies": {k: x for k, x in v["currency_data"].items()},
             "advances": sorted(v.get("researched_advances") or {}),
             "areas": areas, "provinces": provinces, "government": self.government(c),
+            **({"mentality": v["ai_personality"]} if "ai_personality" in v else {}),
             **({"kind": "army"} if v.get("type") == "army" else {})}
 
     def people_in(self, loc):

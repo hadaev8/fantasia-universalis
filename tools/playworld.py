@@ -133,7 +133,8 @@ def countries(data):
         out.append(block(
             tag, f"type = {c['kind']}" if "kind" in c else "", *(words(f"own_control_{status}", locs) for status, locs in sorted(land[tag].items())),
             words("our_cores_conquered_by_others", lost[tag]), f"capital = {c['capital']}",
-            f"country_rank = {c['rank']}" if c["rank"] else "", "starting_technology_level = 0",
+            f"country_rank = {c['rank']}" if c["rank"] else "",
+            f"ai_personality = {c['mentality']}" if "mentality" in c else "", "starting_technology_level = 0",
             row("researched_advances", **dict.fromkeys(c["advances"], "yes")) if c["advances"] else "", government(g),
             row("currency_data", **{k: num(v) for k, v in c["currencies"].items()}),
             *(f"dynasty = {d}" for d in sorted(families[tag], key=lambda d: (d != house, d))),
