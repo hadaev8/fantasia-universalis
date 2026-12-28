@@ -49,6 +49,12 @@ also uses `camera_torso_left_further_out` and `EventWindow.GetPortraitAnimation`
 3.13 units. `test_pilot` also checks substantial opacity in the middle of the last row of the compressed figures and coats.
 Neither test measures animated anchor drift, widget masks or `camera_body`, which uses a different node.
 
+`--window-check` is an opt-in disposable campaign for the [two remaining checks](CHECKS.md). It copies the single
+`fu_play` bookmark into the probe with a seven-day duration, sets `NGame.END_DATE` to match and adds a console-only
+test event chain. The survey uses the expedition `on_start` scope and two saved characters, not a GUI replacement.
+Check that EU5 actually selects the expedition layout and honours the shortened date. Both remain unverified until
+the live run. A regular build removes all five extra files.
+
 ## Load comparison (1.3, 28.12.2026)
 
 EU5 1.4.10, one successful observer run per configuration, five samples per run. Source: private result set

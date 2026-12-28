@@ -563,7 +563,15 @@ def gallery(people, filters=None):
     write(rel, text.replace(fast_ticks.ANCHOR, fast_ticks.ANCHOR + widget))
 
 
-def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=False, special_demo=False):
+def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=False, special_demo=False,
+         window_check=False):
+    extras = {}
+    if window_check:
+        if not folder or stress or without_art or test_beard or special_demo:
+            raise ValueError('Window check requires an unmodified pilot with --art')
+        import window_check as windows
+        extras = windows.files(MOD_DIR / 'fu_play')
+        show_gallery = False
     if (stress or without_art or test_beard or special_demo) and not folder:
         raise ValueError('Load and fallback tests require --art')
     if stress and (without_art or test_beard or special_demo or TABLE['special']):
@@ -640,6 +648,8 @@ def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=
         expand(OUT / FOLDER, pictures)
     cutout = folder is not None and any('face' in layers for layers in layered.values())
     cards(pictures, whole, layered, special, cutout=cutout)
+    for path, text in extras.items():
+        write(path, text)
     if show_gallery and demo:
         gallery([(demo, 'no', 'no', 'child'), (demo, 'no', 'no', 'elder'), (demo, 'no', 'yes', 'crowned'),
                  (demo, 'no', 'no', 'base')], ['age_in_years < 16', 'age_in_years >= 60',
@@ -653,10 +663,12 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--art", type=Path)
     p.add_argument('--no-gallery', action='store_true', help='Leave the game HUD alone for real-window tests')
+    p.add_argument('--window-check', action='store_true', help='Disposable seven-day game with expedition event and no gallery')
     p.add_argument('--stress', action='store_true', help='Build 438 pictures and 272 masks from pilot art without the gallery')
     p.add_argument('--without-art', nargs='+', default=[], metavar='RACE', help='Keep these gallery subjects on vanilla 3D')
     p.add_argument('--test-beard', action='store_true', help='Hang a copper beard over each pilot coat')
     p.add_argument('--special-demo', action='store_true', help='Show child, elder, ruler and regular whole-card examples')
     args = p.parse_args()
     main(args.art, show_gallery=not (args.no_gallery or args.stress), stress=args.stress,
-         without_art=args.without_art, test_beard=args.test_beard, special_demo=args.special_demo)
+         without_art=args.without_art, test_beard=args.test_beard, special_demo=args.special_demo,
+         window_check=args.window_check)

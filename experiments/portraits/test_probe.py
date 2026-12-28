@@ -122,6 +122,28 @@ def test_unmodified_hud(tmp_path, monkeypatch):
     assert (out / probe.FOLDER / 'fu_cards.asset').is_file()
 
 
+def test_window_check(tmp_path, monkeypatch):
+    from window_check import BOOKMARK, files
+    bookmark = tmp_path / 'fu_play' / BOOKMARK
+    bookmark.parent.mkdir(parents=True)
+    original = 'example = {\n start_date = 1337.12.29\n end_date = 1836.12.31\n setup_folder = "setup/a"\n}\n'
+    bookmark.write_text(original, encoding='utf-8-sig')
+    monkeypatch.setattr(probe, 'MOD_DIR', tmp_path)
+    monkeypatch.setattr(probe, 'OUT', tmp_path / 'probe')
+    with pytest.raises(ValueError, match='unmodified'):
+        probe.main(None, window_check=True)
+    extra = files(bookmark.parents[3])
+    assert extra[BOOKMARK] == original.replace('1836.12.31', '1338.1.5')
+    assert 'END_DATE = "1338.1.5"' in extra['loading_screen/common/defines/zz_fu_window_check.txt']
+    assert bookmark.read_text(encoding='utf-8-sig') == original
+    assert all(text.count('{') == text.count('}') for text in extra.values())
+    assert not any(name.endswith('.gui') for name in extra)
+    bookmark.write_text(original * 2, encoding='utf-8-sig')
+    with pytest.raises(ValueError, match='one fu_play bookmark'):
+        probe.main(tmp_path, window_check=True)
+    assert not probe.OUT.exists()
+
+
 def test_torso_crop():
     """Static neck-centred projection only; body cameras and moving anchors need live checks."""
     if not probe.GAME_DIR.is_dir():

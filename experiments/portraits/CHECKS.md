@@ -62,6 +62,38 @@ python $p/run_probe.py stop
 
 ## 1.2 — play with no overlay
 
+### Remaining checks: expedition and end screen (one disposable game)
+
+With EU5 closed, use the variables from the top of this page. This build shadows the `fu_play` bookmark in
+`fu_portraits` and sets a seven-day campaign limit. **Start a new game**, not a save. Do not use this build for play.
+
+```powershell
+python $p/build_probe.py --art $art --window-check
+python $p/run_probe.py start --interactive
+```
+
+Pick a country with a painted adult male ruler, another adult man and at least two locations (try Raleravia).
+On day one, enter `event fu_window.1` in the console, then close the console. This starts the survey;
+do not fire `.2` directly, as it needs the expedition. Look for **The Survey Party** with figures on the sides,
+not two framed heads. Watch for movement and take two shots several seconds apart while the event is visible.
+
+```powershell
+python $p/run_probe.py shot $out/survey-first.png
+python $p/run_probe.py shot $out/survey-second.png
+```
+
+Choose **Set out.** Unpause through 8 April 1337. If no end screen appears by 10 April, stop rather than waiting.
+Capture the end screen with the ruler visible, or the unexpected view if either check fails.
+
+```powershell
+python $p/run_probe.py shot $out/end.png
+Copy-Item .run/userdir_portraits/logs/error.log $out/windows.log
+```
+
+Exit normally, then restore the standard build with `python $p/build_probe.py --art $art`.
+
+### Ordinary campaign (no shortened dates)
+
 ```powershell
 python $p/build_probe.py --art $art --no-gallery
 python $p/run_probe.py start --interactive
