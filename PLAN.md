@@ -429,6 +429,8 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
 
 ## M6. Gods in play
 
+The whole pass over the features of religion (author, 28.12.2026): gods, rituals, demands, schisms, the two outcast faiths and customs. Everything else is M7.
+
 - [ ] **6.1 🎮 Full power pool**
   - Result: yearly income matches the formula in SPEC 5.1.
   - Verify: `python tools/validate.py pools`
@@ -448,6 +450,20 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - For the first version (author, 26.12.2026; the place in the plan is **[P]**, also for 6.6a, 6.6b and 6.9a). Each aspect that uses the template of its sphere gets a name, a description and a small twist of its own.
   - Result: no two aspects have the same name, description or miracle, in both languages.
   - Verify: `python tools/validate.py miracles --aspects`
+- [ ] **6.5b 🎮 Casting on the map**
+  - Asked for by the author on 27.12.2026: choose an effect, the cursor changes, click a province, it happens. The rituals (6.5c) and the more complex race features (7.3) need it.
+  - Checked in the files of 1.4.10, not in the game:
+    - It can be done with a generic action: `select_trigger` with `looking_for_a = location` or `province`, conditions for the target, a price, a cooldown, any effect, and use by the AI (`ai_will_do`). While the player chooses, the map changes its mode or colours (`map_mode`, `map_color`), and a tooltip at the cursor shows the effect or says that the target is invalid. "Create market" in vanilla works this way, with one step. A button for it can stand in a window of ours.
+    - The cursor itself cannot be changed by script: its kinds are fixed in the program, and only elements of windows can choose one. Instead the icon of the spell goes into the tooltip that follows the cursor (`select_interaction_target_map_tooltip`) **[P]**.
+    - To try in the game first: whether one click on the map is enough or a confirmation follows, whether the side panel with the list of targets can be hidden, and an action that may aim at any place in the world (`source = world`) without lag.
+  - A trial with one spell is built, not run yet: `experiments/casting/`.
+  - Result: a spell cast by a click works once on the chosen place, with its price; the AI can cast it too.
+  - Verify: `python tools/validate.py casting`
+- [ ] **6.5c 🎮 Rituals**
+  - Strong effects for favour (author, 26.12.2026): gold in a province, a mine or fertile land for ever, a gifted character, harm to another country, an epidemic, new people, a healed heir. The place in M6 and the set are **[P]**; the author has not chosen the rituals yet.
+  - A ritual opens with any aspect of a list or a whole sphere, not with one aspect: a god has only 2 to 8 of the 114 **[P]**. First one plain ritual, gold in a province, to try what all share: the price, the refusal, the mark "once only".
+  - Result: each ritual works, can be refused, and cannot be repeated where it is allowed once.
+  - Verify: `python tools/validate.py rituals`
 - [ ] **6.6 🎮 Demands**
   - Result: one every 4–8 years, with 4 possible answers.
   - Verify: `python tools/validate.py demands`
@@ -470,7 +486,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - Result: follows SPEC 5.5; at most one request a year.
   - Verify: `python tools/validate.py ai`
 - [ ] **6.7a 🎮 Schism: omens and rupture**
-  - Moved from M7 by the author on 27.12.2026, also 6.7b and 6.7c: a schism is made of demands, power and favour, which are ready by now.
+  - Moved from the release by the author on 27.12.2026, also 6.7b and 6.7c: a schism is made of demands, power and favour, which are ready by now.
   - Result: the crisis starts by the rules of SPEC 8; reconciliation cancels it.
   - Verify: `python tools/validate.py crisis --phases 1-2`
 - [ ] **6.7b 🎮 Schism: war of faiths and outcome**
@@ -481,41 +497,102 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - Result: in a test run the relations of the gods change through events that the player can read, in both languages.
   - Verify: `python tools/validate.py pantheons`
 - [ ] **6.8 🎮 Full necromancers**
+  - Undead characters have no children, and the necromancer republics elect a ruler for five years instead of for life, or the oldest would rule for centuries (author, 28.12.2026: at once, not in stage 6.8). Age counts for nothing, and whoever ruled in the last ten years goes to the end of the list **[P]**. Built, not yet checked in the game: whether an election really comes every five years, and whether the small courts have enough candidates (7, 10 and 20 characters at the end of the first history).
   - Result: conversion works; nine movements with their bonuses, the limit of 300 points, the shield, elections and movements of characters work as in SPEC 7.3 and are shown in a window of their own.
   - Verify: `python tools/validate.py necromancers`
 - [ ] **6.9 🎮 Full vampires**
+  - Now an estate and not a race, so the blood tax is not built twice; the place of this change in M6 is **[P]**.
+  - **An estate instead of a race** (author, 27.12.2026). The nobles of a monarchy, the burghers of a republic and the clergy of a theocracy get another name and privileges of their own; the Blood Covenant may stay as their faith. Also to think about: a people's republic of vampires, where the commoners are the estate.
+    - By the files: the name of an estate follows conditions of the country (`customizable_localization/estates.txt`, for example patricians), and a privilege can ask for a government and a faith.
+    - To change with it **[P]**: the race leaves `data/races.yaml`, and a country of the Blood Covenant may be of any race; the blood tax is no longer paid by other races but by everyone outside the estate; the exceptions for vampires in assimilation and in the start of the world (SPEC 6.3, 9.1) go; so does the +40 years, which becomes a trait like that of the elves (`TODO.md`).
+    - In the first history the last country of vampires fell in 908, so there is none in 1337 (`KNOWN_ISSUES.md`).
   - Result: blood tax and outcast penalties work.
   - Verify: `python tools/validate.py vampires`
 - [ ] **6.9a 🎮 Customs**
-  - For the first version (author, 26.12.2026). They stand between culture and religion; for now they use the religious aspects of the game, to be reconsidered later. Details and open checks: `TODO.md`.
+  - For the first version (author, 26.12.2026). They stand between culture and religion; for now they use the religious aspects of the game, to be reconsidered later.
+  - So that countries of one race and one faith differ. Chosen by the author: archetypes built from the societal values of the game and the aspects of the gods.
+  - A list per faith, from which a country picks up to 3 **[P]**; one custom may belong to several faiths, carries country modifiers, and likes or dislikes other customs. The game has a window and AI for the choice.
+  - About 86 customs **[P]**: 5 for each of the 14 spheres, 2 for each of the 6 lifestyles, 4 for the vampires. The poorest faith of world 1 (two spheres) then has 12 to choose from.
+  - Values open from the start: 11 pairs. Outward against inward opens in the third age, mercantilism against free trade in the fourth, absolutism against liberalism in the fifth.
+  - To check in the game: that it works with our faiths, that the AI picks different customs, the effect on opinions, and the price: part of it is paid in `religious_influence`, our favour. A custom belongs to the country, not to its people, so it does not survive a conquest. Customs of single towns would be location modifiers.
+  - One custom from a sphere at most, and one from the lifestyle; the second and the third open in later ages **[P]**. In 1337 the export hands them out by the past of the country, as it does with technology **[P]**.
+  - First four customs on two faiths, to try the modifiers, the ban of one custom by another, the opinions and the choice of the AI; then all of them, since they are a table of data **[P]**.
+  - Our faiths have no such aspects now, and the actions of the game for them are switched off (`KNOWN_ISSUES.md`): they have to come back.
   - Result: countries of one faith pick different customs, and the AI picks them too.
   - Verify: `python tools/validate.py customs`
 - [ ] **6.10 🎮 100-year observation**
   - Result: the AI asks for miracles, some requests are refused, and no pool stays empty or full, also after a schism.
   - Verify: `python tools/validate.py balance --years 100`
 
-## M7. Release
+## M7. Features
 
-The schism (7.1 and 7.2) moved to M6 as 6.7a and 6.7b (author, 27.12.2026). The other numbers stay.
+Added by the author on 28.12.2026: a pass over what is not religion, such as art and races with more character. The order and the set of stages are **[P]**.
 
-- [ ] **7.3 Texts**
+**Before the last long run.** What works in the history too (7.3, 7.4, 7.6, 7.7 and the vampires of 6.9) shows in 1337 only after a new run of about 10 hours. So it is finished before the world is chosen (8.5).
+
+- [ ] **7.1 🎮 Art that remembers: the history**
+  - From the author, 26.12.2026. Paintings, statues and chronicles show what happened in the history: "our army at A beats the army of B in the year C". Such facts are mixed with the general texts of the game.
+  - Not only battles (author, 26.12.2026): the founding of a country or a town, a cataclysm, a peace treaty and so on.
+  - Before 1337: the game places works of art at the start from `main_menu/setup/1337/11_art.txt` (type, place, origin, quality, date, key), so the export can give each one a name and a description of its own **[P]**. In play a work made by script (`create_art`) takes a key too; whether its text can name a country or a place is to be checked **[?]**.
+  - The history of world 1 has what it needs: 62,000 battles, 913 sieges, the ends of wars and of countries.
+  - The log has the names of commanders in English only. The Russian name comes from the lists of names; one that is not there is transliterated by the script (author, 26.12.2026).
+  - How many **[P]**: about 300 in the world, 100 of them about real events; vanilla has 160 in 1337. A general text never shows a battle, a siege, a treaty or a coronation, so whatever battle hangs on a wall did happen. The facts are true; only the artist may lie.
+  - Result: works in 1337 name real events of the history, in both languages, and no template repeats too often.
+  - Verify: `python tools/validate.py art --seed 1`
+- [ ] **7.2 🎮 Art that remembers: the game**
+  - Works about what happens after 1337, and decisions about them, such as to keep or to give back a map of lost land **[P]**. By the files a script can make, move and destroy a work.
+  - Result: a great event of play leaves a work, and a conqueror can carry it away.
+  - Verify: `python tools/validate.py art --play`
+- [ ] **7.3 🎮 One thing that no other race does**
+  - For each race (author, 27.12.2026). Example: dwarves believe that all treasures under the ground are theirs, so they have a free casus belli, but only for locations with gold, gems and the like. According to the files a casus belli can ask for such a province and a war goal can limit what may be taken (`allowed_locations`) **[?]**. It needs a brake: the game keeps its own casus belli for slave raids from the computer, because it led to many useless wars.
+  - **Dwarves** stay as simple as in the example (author, 27.12.2026): no share to pay, no list of claims.
+  - Common races first, because every game shows them **[P]**. Proposed, not chosen by the author: orcs feed the orphans of the enemy, so his people move to them after a war; halflings write their neighbours into a will; kobolds keep the hoard of a dragon that nobody has seen; lizardfolk leave a province behind like a tail and the war ends.
+  - **Elves and undead:** elves live 40 years longer and undead 1,000 (author, 28.12.2026). It is the `character_modifier` of their culture group (`character` in `data/races.yaml`) and goes by the character's own culture. It replaces the +40 of the country, which went to every character of an elven or undead country and to nobody of the race elsewhere. First built as a trait given by events, replaced on the same day (author): the culture gives the years to everybody, and a trait is left for the exceptions (author): one with minus 40 or minus 1,000 takes them away, for example when a god is angry, and one with plus 20 would do for the child of an elf and a human **[P]**. Such a trait is given once, by the event itself, and needs no yearly look. Built, not yet checked in the game: vanilla has no culture that uses this block.
+    - The game kills everybody at 100 (`MAX_CHARACTER_AGE`), whatever their life expectancy, so that limit is now 1,200.
+  - Result: each race of the chosen list has its feature, the AI uses it, and it does not fill the world with wars.
+  - Verify: `python tools/validate.py races --features`
+- [ ] **7.4 🎮 Shapeshifters**
+  - They take on a second race and get its bonuses (author, 27.12.2026). No effect of the game adds a culture group to a culture or takes it away: the groups are written before the start. So an event gives the country a modifier with the bonuses of the other race and can take it back **[P]**. A culture may belong to several groups from the start, but a slot for every pair of races would be far too many. They are not in the world yet: changelings and mimics are on the bench.
+  - Result: a country of shapeshifters gets the bonuses of the race it has chosen and loses those of the last one.
+  - Verify: `python tools/validate.py races --shapes`
+- [ ] **7.5 🎮 Bonuses from the history of a country**
+  - Content for a country from its own history (author, 26.12.2026). Example: famines struck a country in the history, so it learned to farm better and has an advance of its own with +10% food. The same for wars, crafts, trade and so on. The game has advances for single countries (`country_*.txt`), so the export can write them **[P]**.
+  - The bonuses by people, language and customs, collected with the rituals (author, 26.12.2026), belong here too; nothing is chosen yet.
+  - Result: countries with a different past start with different bonuses, and the player can read why.
+  - Verify: `python tools/validate.py past --seed 1`
+- [ ] **7.6 🎮 More unique places**
+  - With counters, buildings, goods and decisions of their own, from the list of ideas. The first eleven plain ones are stage 5.3b.
+  - Result: each new place stands once in a world and does what its text says.
+  - Verify: `python tools/validate.py places`
+- [ ] **7.7 🎮 Finds after a great dying**
+  - Set aside by the author on 27.12.2026, details in `TODO.md`; its place here is **[P]**.
+  - Result: emptied land has a few finds with a cause, and settlers come back to it.
+  - Verify: `python tools/validate.py finds`
+
+**Could join this pass** (all in `TODO.md`, none chosen): magical weather for play, catastrophes with a story, more goods, tastes of races and faiths.
+
+## M8. Release
+
+Was M7 until 28.12.2026.
+
+- [ ] **8.1 Texts**
   - Result: no missing Russian or English keys.
   - Verify: `python tools/validate.py loc`
-- [ ] **7.4 🎮 Performance**
+- [ ] **8.2 🎮 Performance**
   - Result: at most 25% slower than vanilla.
   - Verify: `python tools/validate.py perf`
-- [ ] **7.5 🎮 Full game**
+- [ ] **8.3 🎮 Full game**
   - Result: runs from 1337 to the end date without a crash.
   - Verify: `python tools/validate.py run --until 1836`
-- [ ] **7.5a 🎮 Tuning, 100 years** (at the end of the development: author, 26.12.2026)
+- [ ] **8.4 🎮 Tuning, 100 years** (at the end of the development: author, 26.12.2026)
   - Result: people and land are on the way to the limits of SPEC 9.5; disasters are frequent and do not wipe out the world; land changes hands about 10 times as often as in the trial, and races and faiths are more mixed. Technology is on the way to 62 advances in 1337; if not, only `RESEARCH_COST` changes. Change one number at a time.
   - So far: measured on the long run instead of a century. Land changes hands 2 to 3 times as often as in the trial, not 10. Still to tune: the number of countries, the swings of people and empty land, the cost of research. Numbers in KNOWN_ISSUES.
   - Verify: `python tools/validate.py accept --trend --name mixing`
-- [ ] **7.6 🎮 Choose the world**
+- [ ] **8.5 🎮 Choose the world**
   - The first version has one world (author, 26.12.2026); others may follow later, each as a mod of its own.
   - Result: the world passes acceptance, and the author approves it.
   - Verify: `python tools/validate.py accept --all`
-- [ ] **7.7 Release**
+- [ ] **8.6 Release**
   - Result: the package is complete; it is published only after the author approves.
   - Verify: `python tools/validate.py release`
 
@@ -528,31 +605,7 @@ Collected on 25.12.2026 from the author's draft of the setting. Nothing here is 
 **Being worked out**
 
 - [ ] A god who leaves its pantheon: see `TODO.md`. The other events between gods are stage 6.7c.
-- [ ] Content for a country from its own history (author, 26.12.2026). Example: famines struck a country in the history, so it learned to farm better and has an advance of its own with +10% food. The same for wars, crafts, trade and so on. The game has advances for single countries (`country_*.txt`), so the export can write them **[P]**.
-- [ ] More unique places, with counters, buildings, goods and decisions of their own, from the list of ideas. The first eleven plain ones are stage 5.3b.
-
-- [ ] **Art that remembers** (author, 26.12.2026). Paintings, statues and chronicles show what happened in the history: "our army at A beats the army of B in the year C". Such facts are mixed with the general texts of the game.
-  - Not only battles (author, 26.12.2026): the founding of a country or a town, a cataclysm, a peace treaty and so on.
-  - Before 1337: the game places works of art at the start from `main_menu/setup/1337/11_art.txt` (type, place, origin, quality, date, key), so the export can give each one a name and a description of its own **[P]**. In play a work made by script (`create_art`) takes a key too; whether its text can name a country or a place is to be checked **[?]**.
-  - Needs the battles and sieges in the log: stage 5.7c.
-  - The log has the names of commanders in English only. The Russian name comes from the lists of names; one that is not there is transliterated by the script (author, 26.12.2026).
 - [ ] **Raw goods with a home** (author, 27.12.2026). Some goods are special to a certain geography, so that trade has a point. Measured the same day with `raw_goods.assign`, seed 1: twenty goods such as tea, pepper and ivory are missing in the regions that hold 80% of the land in vanilla, in our world 53%, because terrain repeats on every continent. Idea **[P]**: for every seed a special good gets one to three homes on land that suits it, with most of its locations; common goods stay everywhere. Built the same day (`special` in `data/raw_goods.yaml`): 76 to 78% in seeds 1 and 2. To check in a run: how the computer trades on such a map.
-- [ ] **One thing that no other race does** (author, 27.12.2026), for each race. Example: dwarves believe that all treasures under the ground are theirs, so they have a free casus belli, but only for locations with gold, gems and the like. According to the files a casus belli can ask for such a province and a war goal can limit what may be taken (`allowed_locations`) **[?]**. It needs a brake: the game keeps its own casus belli for slave raids from the computer, because it led to many useless wars.
-  - **Dwarves** stay as simple as in the example (author, 27.12.2026): no share to pay, no list of claims.
-  - **Shapeshifters** take on a second race and get its bonuses (author, 27.12.2026). No effect of the game adds a culture group to a culture or takes it away: the groups are written before the start. So an event gives the country a modifier with the bonuses of the other race and can take it back **[P]**. A culture may belong to several groups from the start, but a slot for every pair of races would be far too many. They are not in the world yet: changelings and mimics are on the bench.
-  - **Elves and undead:** elves live 40 years longer and undead 1,000 (author, 28.12.2026). It is the `character_modifier` of their culture group (`character` in `data/races.yaml`) and goes by the character's own culture. It replaces the +40 of the country, which went to every character of an elven or undead country and to nobody of the race elsewhere. First built as a trait given by events, replaced on the same day (author): the culture gives the years to everybody, and a trait is left for the exceptions (author): one with minus 40 or minus 1,000 takes them away, for example when a god is angry, and one with plus 20 would do for the child of an elf and a human **[P]**. Such a trait is given once, by the event itself, and needs no yearly look. Built, not yet checked in the game: vanilla has no culture that uses this block.
-    - The game kills everybody at 100 (`MAX_CHARACTER_AGE`), whatever their life expectancy, so that limit is now 1,200.
-    - Undead characters have no children, and the necromancer republics elect a ruler for five years instead of for life, or the oldest would rule for centuries (author, 28.12.2026: at once, not in stage 6.8). Age counts for nothing, and whoever ruled in the last ten years goes to the end of the list **[P]**. Built, not yet checked in the game: whether an election really comes every five years, and whether the small courts have enough candidates (7, 10 and 20 characters at the end of the first history).
-  - **Vampires become an estate instead of a race** (author, 27.12.2026). The nobles of a monarchy, the burghers of a republic and the clergy of a theocracy get another name and privileges of their own; the Blood Covenant may stay as their faith. Also to think about: a people's republic of vampires, where the commoners are the estate.
-    - By the files: the name of an estate follows conditions of the country (`customizable_localization/estates.txt`, for example patricians), and a privilege can ask for a government and a faith.
-    - To change with it **[P]**: the race leaves `data/races.yaml`, and a country of the Blood Covenant may be of any race; the blood tax is no longer paid by other races but by everyone outside the estate; the exceptions for vampires in assimilation and in the start of the world (SPEC 6.3, 9.1) go; so does the +40 years, which becomes a trait like that of the elves (`TODO.md`).
-- [ ] **Casting on the map** (author, 27.12.2026): choose an effect, the cursor changes, click a province, it happens. For rituals and race features; the more complex race features wait for it. Checked in the files of 1.4.10, not in the game:
-  - It can be done with a generic action: `select_trigger` with `looking_for_a = location` or `province`, conditions for the target, a price, a cooldown, any effect, and use by the AI (`ai_will_do`). While the player chooses, the map changes its mode or colours (`map_mode`, `map_color`), and a tooltip at the cursor shows the effect or says that the target is invalid. "Create market" in vanilla works this way, with one step. A button for it can stand in a window of ours.
-  - The cursor itself cannot be changed by script: its kinds are fixed in the program, and only elements of windows can choose one. Instead the icon of the spell goes into the tooltip that follows the cursor (`select_interaction_target_map_tooltip`) **[P]**.
-  - To try in the game first: whether one click on the map is enough or a confirmation follows, whether the side panel with the list of targets can be hidden, and an action that may aim at any place in the world (`source = world`) without lag.
-- [ ] **Special bonuses** by race, people, language, faith, customs and history, strong rituals for favour, and larger mechanics (author, 26.12.2026). Being collected; nothing is chosen yet. The rituals would go into M6 right after 6.5a, because favour pays for them too **[P]**.
-
-**For the first version:** now stages 6.5a, 6.6a, 6.6b and 6.9a.
 
 **Later**
 
