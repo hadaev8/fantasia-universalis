@@ -33,16 +33,6 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 | The placeholder build after the last changes | It builds, and its brackets balance. It has not been started in the game since | 1.1 |
 | Does Steam start the game without the internet | Not tried | P1 |
 
-## Rights, before anything is published
-
-| Question | State |
-|---|---|
-| **May Paradox's art be used to train a style?** | Their user agreement does not mention it (read 27.12.2026). That is no permission. Ask their support, or do without |
-| Terms of the tool that made the pilot pictures | Made with an image tool of OpenAI; its terms were not read. Keep the pictures out of the repository and the mod until then |
-| Licences of the larger models | klein 9B and FLUX 3 Image Klein: texts not read. klein 4B is free of this problem |
-| Licences of the style set | Every picture needs a source and a licence in a list. A photo of an old painting can have rights of its own |
-| Some players and modders object to generated art | The author's decision, not a technical one |
-
 ## The plan depends on guesses
 
 - About 440 pictures, the three builds and the 16 whole-card races are a proposal made from the descriptions in `data/races.yaml`. No artist or author

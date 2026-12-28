@@ -45,28 +45,20 @@ No new art and no internet needed. Do this first: it can still change what the a
   - Check: a drawn test beard lies over both coats in the game.
 - [ ] **1.7 Masks as files.** `cut_art.py` writes the face, neck opening, coat and hair masks as PNG, for the generator.
   - Check: laid over the pilot pictures, each covers its part and nothing else.
-- [ ] **1.8 👤 Decisions about people:**
-  - children: 3D as now (human children for every race), or one card per race;
-  - old age: none, or grey hair and an older face from a certain age;
-  - roles: ruler and everybody else as now, or also clergy, burghers, soldiers.
+- [ ] **1.8 Extra.**
+  - Special cards for children, old age, roles.
 - [ ] **1.9 Pose guides.** One for each build and sex, made by script like `pose_guide.png`.
 - [ ] **1.10 Descriptions of all 50 races for the painter.** Two sentences each: skin, head, what makes the race unmistakable
   in a picture 70 pixels wide. Source: `data/races.yaml`. 👤 The author reads them.
 
 ## P2. The generator
 
-- [ ] **2.1 👤 Where the style comes from.** Public-domain oil portraits (proposal), pictures made for us, or Paradox's own art.
-  The last one only after asking Paradox: their agreement neither allows nor forbids training. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
-- [ ] **2.2 🌐 Style set.** 15 to 40 pictures with one look, 1024 pixels or more, with a list of sources and licences, each described in words.
-  Kept outside the repository.
-- [ ] **2.3 🌐 👤 A rented graphics card with 24 GB.** The author rents and pays; the author's computer is too small.
-- [ ] **2.4 🌐 Model without training.** FLUX.2 klein 4B repaints a face inside the mask on the pilot orc.
-  - Check: after pasting the old pixels back, nothing outside the mask has changed. If 4B paints badly, compare Qwen-Image-Edit-2511
-    and Z-Image (reported as Apache 2.0 too; not checked at the source).
-- [ ] **2.5 🌐 Train the style.** About an hour on such a card. Settings: [DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md).
+- [ ] **2.0 Pick of Image generator** For Google colab gpu with 15gb vram
+- [ ] **2.1 Style set.** Hi res images sourced from Paradox's own art from artbook or game's files.
+- [ ] **2.3 🌐 Tune with style.**
   - Check: orc, human and slime look like one hand's work, and a picture without the trigger word does not.
-- [ ] **2.6 🌐 🎮 Small trial.** 3 faces, 2 coats and 2 hairstyles on the pilot orc.
-  - Check: the layers fit without the repairs that `cut_art.py` makes now. 👤 The author likes them. **Otherwise stop here and choose again.**
+- [ ] **2.4 🌐 🎮 Small trial.** 3 faces, 2 coats and 2 hairstyles on the pilot orc.
+  - Check: the layers fit without the repairs that `cut_art.py` makes now. Mask inpaint would be nessesary. 👤 The author likes them. **Otherwise stop here and choose again.**
 
 ## P3. The art
 
@@ -107,7 +99,3 @@ At 0.5 MB each that is about 220 MB, and up to 140 MB more for the skin masks if
 - [ ] **4.5 Rights once more before publishing:** model licence, sources of the style, pilot pictures replaced or cleared.
 - [ ] **4.6 After every update of the game:** the check of 1.2 again. Our shader copies parts of the game's own.
 
-## Order while the internet is off
-
-The author can run by hand, if Steam starts the game offline (not tried): 1.1, 1.2 and the photos for them. Decisions 1.8, 2.1 and
-the groups above need no computer. The scripts of 1.3 to 1.7 wait for the next session with Claude.
