@@ -460,7 +460,8 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
     - Spells have a reach (author, 28.12.2026): own land and neighbours, and farther with a strong god. The place is chosen in one step. Only rituals (6.5c) reach the whole world, and they ask for the region first.
     - Measure first how many places one step can bear without lag; the reach of the strong gods must stay below that. What counts as a strong god is open.
     - The list at the side needs at least one column.
-    - Still to look at: whether a confirmation follows, and our text at the cursor.
+    - No confirmation: the spell happens as soon as the place is chosen (author, 28.12.2026).
+    - Still to look at: our text at the cursor.
   - Result: a spell cast by a click works once on the chosen place, with its price, and only within its reach; the AI can cast it too.
   - Verify: `python tools/validate.py casting`
 - [ ] **6.5c 🎮 Rituals**

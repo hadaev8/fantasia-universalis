@@ -17,7 +17,7 @@ Three buttons:
 
 The author clicked, the log has the casts: own land over Sarai and Srednyaya Akhtuba, two seconds apart, and anywhere over Moscow, a foreign city.
 
-- **Aiming a spell works**, at own and at foreign places. The author wants this order: first the spell, then the place.
+- **Aiming a spell works**, at own and at foreign places. The author wants this order: first the spell, then the place, without a confirmation.
 - **The whole world cannot be offered in one step.**
   - `source = world` stands in the game's readme, but the button stayed off with it. No action of the plain game uses it.
   - With an explicit list (`every_ownable_location`, about 20,900 places) the game ran at 7 frames a second before the click, probably because it looks through the list while the button is shown. After the click it hung; it was closed after more than two minutes.
@@ -26,4 +26,4 @@ The author clicked, the log has the casts: own land over Sarai and Srednyaya Akh
 - **A button needs a parent that is large enough.** A widget is drawn outside its parent, but takes no clicks there. In the top bar, 40 high, the buttons were seen and the click went to the map. Now they hang in `ingame_topbar.gui`, in the window that fills the screen.
 - **A button needs its action as data**: `datacontext = "[GetGenericAction('...')]"`. Without it the tooltip is empty and the error log gets a line for every frame.
 
-Not noted down: whether the place was chosen by a click on the map or in the list, whether a confirmation follows, and whether our text shows at the cursor. How many places one step can bear is not measured either.
+Not noted down: whether the place was chosen by a click on the map or in the list, and whether our text shows at the cursor. How many places one step can bear is not measured either.
