@@ -546,10 +546,10 @@ def gallery(people):
     write(rel, text.replace(fast_ticks.ANCHOR, fast_ticks.ANCHOR + widget))
 
 
-def main(folder, *, show_gallery=True, stress=False, without_art=()):
-    if (stress or without_art) and not folder:
+def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=False):
+    if (stress or without_art or test_beard) and not folder:
         raise ValueError('Load and fallback tests require --art')
-    if stress and without_art:
+    if stress and (without_art or test_beard):
         raise ValueError('Load test needs the full pilot')
     table = pilot(TABLE, without_art) if folder else TABLE
     validate(table, folder)
@@ -591,6 +591,9 @@ def main(folder, *, show_gallery=True, stress=False, without_art=()):
                 for n, (im, mask) in enumerate(faces):
                     add(f"{race}-skin", kit['sex'], n, im, mask)
                 save_dds(cut_art.ramp(kit['heads'][race]['ramp']), OUT / FOLDER / f"{race}-skin_ramp.dds")
+                for n, im in enumerate(cut_art.foregrounds(folder, kit['heads'][race], test_beard)):
+                    group = layered[race]['face'] = f'{race}-face'
+                    add(group, kit['sex'], n, im)
     else:
         samples = TABLE['placeholders']
         portrait, chart, race = samples['portrait'], samples['chart'], samples['layered']
@@ -619,5 +622,7 @@ if __name__ == "__main__":
     p.add_argument('--no-gallery', action='store_true', help='Leave the game HUD alone for real-window tests')
     p.add_argument('--stress', action='store_true', help='Build 438 pictures and 272 masks from pilot art without the gallery')
     p.add_argument('--without-art', nargs='+', default=[], metavar='RACE', help='Keep these gallery subjects on vanilla 3D')
+    p.add_argument('--test-beard', action='store_true', help='Hang a copper beard over each pilot coat')
     args = p.parse_args()
-    main(args.art, show_gallery=not (args.no_gallery or args.stress), stress=args.stress, without_art=args.without_art)
+    main(args.art, show_gallery=not (args.no_gallery or args.stress), stress=args.stress,
+         without_art=args.without_art, test_beard=args.test_beard)

@@ -39,6 +39,7 @@ def sources(table):
             yield from coats
         for head in kit['heads'].values():
             yield from head['faces']
+            yield from head.get('foreground', [])
 
 
 def validate(table, folder=None):

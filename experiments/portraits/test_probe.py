@@ -14,7 +14,8 @@ def test_catalogue():
     validate(TABLE)
 
 
-def test_fallback(tmp_path, monkeypatch):
+@pytest.mark.parametrize('bearded', [False, True])
+def test_fallback(tmp_path, monkeypatch, bearded):
     assert probe.pilot(TABLE) == TABLE
     table = probe.pilot(TABLE, ['human', 'slime'])
     validate(table)
@@ -31,10 +32,17 @@ def test_fallback(tmp_path, monkeypatch):
     from portrait_table import sources
     for name in sources(table):
         (tmp_path / f'{name}.png').touch()
-    probe.main(tmp_path, show_gallery=False, without_art=['human', 'slime'])
+    probe.main(tmp_path, show_gallery=False, without_art=['human', 'slime'], test_beard=bearded)
     modifiers = ''.join(p.read_text(encoding='utf-8-sig') for p in probe.OUT.rglob('zz_fu_*.txt'))
     assert 'fu_orc_group' in modifiers and 'fallback = fu_none' in modifiers
     assert 'fu_human_group' not in modifiers and 'fu_slime_group' not in modifiers
+    assets = (probe.OUT / probe.FOLDER / 'fu_cards.asset').read_text(encoding='utf-8-sig')
+    assert ('fu_card_orc-face_m_0' in assets) == bearded
+    assert ('shader = "fu_layer_2"' in assets) == bearded
+    if bearded:
+        from beard import beard
+        assert beard().getpixel((256, 360))[3] == 255
+        assert beard().getpixel((256, 155))[3] == 0
 
 
 @pytest.mark.parametrize('change', ['duplicate', 'missing', 'wrong_build'])

@@ -76,6 +76,14 @@ Keep the race in `builds` and omit its `heads` entry or whole picture. For a tem
 Neither the base nor shared coat modifiers target them. A kit's `bare` reference can still be needed to cut coats for
 other races. A listed but missing PNG is a build error, not an instruction to silently remove a race.
 
+## Foreground (1.6)
+
+`build_probe.py --art ART --test-beard --without-art human slime` combines the two gallery checks. Look for a copper
+beard and gold clasp **over** both coats, and unmodified 3D humans and slime. The offline equivalent for all heads is
+`cut_art.py ART SHEET.png --test-beard`. Compositing the exported DDS files offline showed both collars behind the beard.
+For real layers add `foreground: [png_stem, ...]` to the head entry. These transparent 1024 × 1536 images use `face`
+at depth 37, in front of coats (36) but behind hair (38). They must fit every face in that entry: the draws are independent.
+
 ## How a card gets on the screen
 
 1. A **portrait modifier** (`main_menu/gfx/portraits/portrait_modifiers/zz_fu_*.txt`) looks at race and role and picks a template of a gene.

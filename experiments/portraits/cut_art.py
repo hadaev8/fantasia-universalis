@@ -132,6 +132,19 @@ def tinted(im, mask, stops, light):
     return Image.fromarray(np.dstack([np.clip(a[..., :3] * (1 - m + factor * m), 0, 255), a[..., 3]]).astype(np.uint8))
 
 
+def foregrounds(folder, head, test_beard=False):
+    if test_beard:
+        from beard import beard
+        return [beard()]
+    images = []
+    for name in head.get('foreground', []):
+        with Image.open(folder / f'{name}.png') as source:
+            if source.size != SIZE or 'A' not in source.getbands():
+                raise ValueError(f'{name}: expected transparent RGBA at {SIZE}')
+            images.append(source.convert('RGBA').resize((512, 768), Image.Resampling.LANCZOS))
+    return images
+
+
 if __name__ == "__main__":
     import argparse
 
@@ -139,6 +152,7 @@ if __name__ == "__main__":
     parser.add_argument('folder', type=Path, help='pilot PNG folder')
     parser.add_argument('sheet', nargs='?', type=Path, help='combination sheet PNG')
     parser.add_argument('--masks', type=Path, help='output directory for full-size masks and overlays')
+    parser.add_argument('--test-beard', action='store_true', help='Preview the test beard over each coat')
     args = parser.parse_args()
     if not (args.sheet or args.masks):
         parser.error('provide a sheet filename or --masks DIRECTORY')
@@ -154,11 +168,15 @@ if __name__ == "__main__":
         heads, coats = cut(folder, kit)
         for race, faces in heads.items():
             head = kit['heads'][race]
-            rows.extend((head['ramp'], face, c, light) for face in faces for group in coats.values()
-                        for c in group for light in head['preview'])
+            fronts = foregrounds(folder, head, args.test_beard) or [None]
+            rows.extend((head['ramp'], face, c, front, light) for face in faces for group in coats.values()
+                        for c in group for front in fronts for light in head['preview'])
     w, h = 300, 450
     sheet = Image.new("RGB", (6 * w, ((len(rows) + 5) // 6) * h), (90, 110, 140))
-    for i, (stops, (im, mask), c, light) in enumerate(rows):
-        card = Image.alpha_composite(tinted(im, mask, stops, light), c).resize((w, h), Image.LANCZOS)
+    for i, (stops, (im, mask), c, front, light) in enumerate(rows):
+        card = Image.alpha_composite(tinted(im, mask, stops, light), c)
+        if front is not None:
+            card = Image.alpha_composite(card, front)
+        card = card.resize((w, h), Image.LANCZOS)
         sheet.paste(card, (i % 6 * w, i // 6 * h), card)
     sheet.save(args.sheet)
