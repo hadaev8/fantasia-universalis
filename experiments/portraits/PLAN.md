@@ -43,8 +43,8 @@ The [game checklist](CHECKS.md) groups outstanding checks by launch. Offline pre
     every picture exists and brackets balance. Both builds and the pilot sheet were byte-identical to the previous scripts.
 - [x] **1.5 What a race without art shows.** Verified 28.12.2026: withdrawing human and slime art restored 3D figures for both,
   while orcs retained their cards. No card errors found in the captured gallery log.
-- [ ] **1.6 A layer in front of the coat.** Beards, muzzles, beaks and long hair hang over the collar; heads now lie under the coats.
-  - Failed 28.12.2026: both coats covered the tip. Retest until the clasp and taper lie over both collars in the game.
+- [x] **1.6 A layer in front of the coat.** The depth-writing cutout passed the 28.12.2026 EU5 retest.
+  - The full clasp and pointed beard tip show over both the common and noble collars, unlike the blended version.
 - [x] **1.7 Masks as files.** `cut_art.py --masks` exports [face, neck, coat and hair masks](MASKS.md).
   - Checked all five overlays on the standard male pilot. The bald heads have a reserved short-hair area.
 - [x] **1.8 Extra.** Verified 28.12.2026: the slime child, elder, ruler and ordinary adult each displayed the expected card.

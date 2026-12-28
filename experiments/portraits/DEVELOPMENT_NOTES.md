@@ -112,7 +112,7 @@ other races. A listed but missing PNG is a build error, not an instruction to si
 
 ## Foreground (1.6)
 
-**Failed in EU5 on 28.12.2026.** `p1-20261228-175802/fallback-beard.png` shows the beard inside the neck opening,
+**First attempt failed in EU5 on 28.12.2026.** `p1-20261228-175802/fallback-beard.png` shows the beard inside the neck opening,
 not across the collar. Only part of the gold clasp shows on the ruler; neither commoner shows it. The face shader
 positions the beard closer, but `fu_layer_depth` disables depth writes. The current depth offsets alone do not enforce
 the intended blend order. Check the full clasp and taper below it, not just the orange strands above the coat.
@@ -121,8 +121,11 @@ Retest build: when a pilot has a `face` foreground, it now uses the base card's 
 below 0.5 and treats surviving pixels as solid. Empty pixels must not write depth or the entire coat disappears.
 This deliberately trades soft edges for order-independent coverage. In an offline depth simulation with the compressed
 textures, both draw orders gave identical images: 6,826 beard pixels overlapped the common coat and 5,945 the noble
-coat at half alpha or above. The ordinary pilot and placeholders still match all 71 baseline files. This is not a live
-shader test. Inspect the small icons for jagged edges as well as checking the clasp.
+coat at half alpha or above. The ordinary pilot and placeholders still match all 71 baseline files.
+
+**Retest passed in EU5 1.4.10.** In `p1-20261228-175802/beard-cutout.png` the entire clasp and pointed end are
+visible on the ruler and both commoners. The coat remains visible on both sides. No probe errors found in the retest
+logs. This verifies a solid foreground, not translucent hair. The installed shader matched `FOREGROUND_SHADER`.
 
 `build_probe.py --art ART --test-beard --without-art human slime` combines the two gallery checks. Look for a copper
 beard and gold clasp **over** both coats, and unmodified 3D humans and slime. The offline equivalent for all heads is

@@ -7,7 +7,6 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 
 | Issue | What was seen | Stage |
 |---|---|---|
-| **Coats cover the beard tip** | Confirmed in EU5: both collars cut off the test beard. The common coat hides the clasp completely. Offline compositing has the correct order | 1.6 |
 | **Children default to 3D models** | Special cards work on the slime demo. The regular pilot has no separate child or elder paintings | P3 |
 | **Women have no art** | The pilot has men only. Orc and human women stay 3D; the slime's one picture serves both sexes | P3 |
 | **Everybody is bald, and there are two faces** | With two faces many orcs of one court look the same | P3 |
