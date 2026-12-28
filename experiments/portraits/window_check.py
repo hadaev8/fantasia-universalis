@@ -20,9 +20,24 @@ def files(play, male_conditions):
         BOOKMARK: re.sub(r'(?m)^(\s*end_date\s*=\s*)' + re.escape(dates[1][1]), r'\g<1>' + finish, text),
         'loading_screen/common/defines/zz_fu_window_check.txt': f'NGame = {{ END_DATE = "{finish}" }}\n',
         'in_game/events/expeditions/fu_window.txt': EVENTS.replace('@covered@', ' '.join(male_conditions)),
+        'in_game/common/on_action/fu_window.txt': AFTER_LOBBY,
         'in_game/common/expedition_types/fu_window.txt': TRIP,
         'main_menu/localization/english/fu_window_l_english.yml': LABELS,
     }
+
+
+# Wait until the player has chosen a country. Never launch a survey for AI countries.
+AFTER_LOBBY = '''on_game_started_after_lobby = { on_actions = { fu_window_after_lobby } }
+fu_window_after_lobby = {
+    effect = {
+        every_country = {
+            limit = { is_ai = no exists = ruler }
+            debug_log = "FU_SURVEY|player selected"
+            trigger_event_non_silently = { id = fu_window.1 days = 1 }
+        }
+    }
+}
+'''
 
 
 # The real expedition hook supplies scope:expedition, unlike firing .2 from the console.

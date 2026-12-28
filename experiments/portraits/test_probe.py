@@ -134,6 +134,9 @@ def test_window_check(tmp_path, monkeypatch):
         probe.main(None, window_check=True)
     extra = files(tmp_path / 'fu_play', [probe.race_test('sample')])
     events = extra['in_game/events/expeditions/fu_window.txt']
+    hook = extra['in_game/common/on_action/fu_window.txt']
+    assert 'on_game_started_after_lobby' in hook and 'is_ai = no' in hook
+    assert 'id = fu_window.1 days = 1' in hook and 'fu_window.1 = {' in events
     assert 'OR = { ' + probe.race_test('sample') + ' }' in events and '@covered@' not in events
     with pytest.raises(ValueError, match='painted adult men'):
         files(tmp_path / 'fu_play', [])

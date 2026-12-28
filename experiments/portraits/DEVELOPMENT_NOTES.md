@@ -50,10 +50,11 @@ also uses `camera_torso_left_further_out` and `EventWindow.GetPortraitAnimation`
 Neither test measures animated anchor drift, widget masks or `camera_body`, which uses a different node.
 
 `--window-check` is an opt-in disposable campaign for the [two remaining checks](CHECKS.md). It copies the single
-`fu_play` bookmark into the probe with a seven-day duration, sets `NGame.END_DATE` to match and adds a console-only
-test event chain. The survey uses the expedition `on_start` scope and two saved characters, not a GUI replacement.
+`fu_play` bookmark into the probe with a seven-day duration, sets `NGame.END_DATE` to match and schedules a survey
+one day after the lobby for non-AI countries with a ruler. The survey uses the expedition `on_start` scope and
+two saved characters, not a GUI replacement.
 Check that EU5 actually selects the expedition layout and honours the shortened date. Both remain unverified until
-the live run. A regular build removes all five extra files. The guide is restricted to races with male pilot art.
+the live run. A regular build removes all six extra files. The guide is restricted to races with male pilot art.
 `FU_SURVEY|` log markers distinguish a missing guide from a failed trip or event. The first end popup uses a
 200 × 300 right-facing torso with the full gradient mask; capture it before proceeding to the separate summary.
 

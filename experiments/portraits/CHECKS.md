@@ -73,8 +73,9 @@ python $p/run_probe.py start --interactive
 ```
 
 Pick a country with a painted adult male ruler, another painted adult man and at least two locations (try Raleravia).
-On day one, enter `event fu_window.1` in the console, then close the console. This starts the survey;
-do not fire `.2` directly, as it needs the expedition. Look for **The Survey Party** with figures on the sides,
+Unpause at low speed for one day. The survey should start automatically. Only if nothing appears by day three,
+pause and try `event fu_window.1` in the console. Do not fire `.2` directly, as it needs the expedition.
+Look for **The Survey Party** with figures on the sides,
 not two framed heads. Watch for movement and take two shots several seconds apart while the event is visible.
 
 ```powershell
