@@ -1,4 +1,5 @@
 """Run explicitly with pytest experiments/portraits; never write to the installed mod."""
+import math
 import os
 import re
 from copy import deepcopy
@@ -93,7 +94,7 @@ def test_placeholders(tmp_path, monkeypatch):
     check_build(tmp_path / 'probe', None, monkeypatch)
 
 
-def test_real_windows(tmp_path, monkeypatch):
+def test_unmodified_hud(tmp_path, monkeypatch):
     if not probe.GAME_DIR.is_dir():
         pytest.skip('Requires local game meshes')
     out = tmp_path / 'probe'
@@ -105,9 +106,47 @@ def test_real_windows(tmp_path, monkeypatch):
     assert (out / probe.FOLDER / 'fu_cards.asset').is_file()
 
 
+def test_torso_crop():
+    """Static neck-centred projection only; body cameras and moving anchors need live checks."""
+    if not probe.GAME_DIR.is_dir():
+        pytest.skip('Requires local game cameras')
+    cameras = probe.GAME_DIR / 'main_menu/gfx/portraits/cameras/portrait_cameras.txt'
+    text = re.sub(r'#.*', '', cameras.read_text(encoding='utf-8-sig'))
+    names = {'camera_torso', 'camera_torso_right', 'camera_torso_left'}
+    for gui in ['eventwindow.gui', 'end_game_view.gui', 'character_lateralview.gui']:
+        source = (probe.GAME_DIR / 'in_game/gui' / gui).read_text(encoding='utf-8-sig')
+        names.update(re.findall(r"'(camera_torso\w*)'", source))
+    assert {'camera_torso_left_further_out', 'camera_torso_right_further_out'} <= names
+    top = float(re.search(r'ART_TOP = ([\d.]+)f', probe.SHADER)[1])
+    height = float(re.search(r'ART_SIZE = float2\( [\d.]+f, ([\d.]+)f', probe.SHADER)[1])
+    for name in sorted(names):
+        camera = re.search(rf'^{name}\s*=\s*\{{(.*?)^\}}', text, re.M | re.S)[1]
+        assert re.search(r'look_at_node\s*=\s*Neck_B\b', camera), name
+        position = re.search(r'position\s*=\s*cylindrical\s*\{([^}]+)', camera)[1]
+        radius, y, _ = map(float, position.split())
+        x, target, z = map(float, re.search(r'look_at\s*=\s*\{([^}]+)', camera)[1].split())
+        assert x == z == 0, name
+        fov = float(re.search(r'fov\s*=\s*([\d.]+)', camera)[1])
+        # Project the camera-to-neck vector onto the view and up axes. The shader's
+        # towards-camera shift scales the card by exactly the same depth ratio.
+        distance = math.hypot(radius, y - target)
+        depth = (radius**2 + y * (y - target)) / distance
+        below = depth * math.tan(math.radians(fov / 2)) - target * radius / distance
+        assert height - top - below >= 3, (name, below)
+
+
 def test_pilot(tmp_path, monkeypatch):
     if not os.getenv('PORTRAIT_ART'):
         pytest.skip('Set PORTRAIT_ART to the private pilot folder')
     folder = Path(os.environ['PORTRAIT_ART'])
     validate(TABLE, folder)
     check_build(tmp_path / 'probe', folder, monkeypatch)
+    assets = tmp_path / 'probe' / probe.FOLDER
+    for path in assets.glob('*.dds'):
+        if path.stem.endswith(('_mask', '_ramp')) or '-face_' in path.stem:
+            continue
+        with probe.Image.open(path) as im:
+            # Require the figure itself, not a stray speck, at the bottom edge.
+            w, h = im.size
+            strip = im.convert('RGBA').getchannel('A').crop((w // 4, h - 1, 3 * w // 4, h))
+            assert sum(strip.histogram()[128:]) >= w // 4, path.name

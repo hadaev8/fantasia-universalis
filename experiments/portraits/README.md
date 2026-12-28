@@ -22,7 +22,7 @@ each character gets one of the variants. The same characters had the same faces 
   (85, 113, 58) to (99, 122, 65). Larger differences need a wider ramp.
 - Colours: the renderer brightens everything about 2.5 times. The shader undoes it; a chart of 9 greys and 6 colours
   comes back within 11 of 255 of what was drawn.
-- The art, 56 units down from the neck, reaches below the lower edge in every torso camera (52.8 at most). That is only
+- The art, 56 units down from the neck, reaches below the lower edge in every torso camera (52.86 at most). That is only
   about 3 units to spare: the figure has to be cut by the lower edge of the picture, not end above it.
 - No errors about the cards in the logs.
 

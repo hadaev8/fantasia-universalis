@@ -30,13 +30,18 @@ python experiments/portraits/run_probe.py stop
   2,000 of the pixels sampled every 10 pixels in `(10,130)–(1590,750)` were RGB (66,60,49), the rendered backdrop,
   not the texture's (70,62,52). This is for 1920 × 1080. Check the photo for tooltips before taking measurements.
 
-## Real windows (1.2, setup only)
+## Real windows (1.2, static checks only)
 
 Build with `build_probe.py --art ART --no-gallery`, then `run_probe.py start --interactive`. This omits the HUD override
 and sample picker and starts at the menu instead of forcing timed observer mode. Use a disposable game with a pilot ruler.
 Capture the character view, a court list, a two-person event (twice during movement) and end screen. Keep pictures private.
 Check both lower edges, faces, collars and any 3D fragments. The gallery alone cannot pass this test: in 1.4.10 the event
 also uses `camera_torso_left_further_out` and `EventWindow.GetPortraitAnimation`, not just the gallery's idle pose.
+
+`test_torso_crop` reads the installed views and cameras. With the neck at the shader anchor, `camera_torso` reaches
+52.32 units down and the side cameras (including both further-out event views) 52.86. The 56-unit crop leaves at least
+3.13 units. `test_pilot` also checks substantial opacity in the middle of the last row of the compressed figures and coats.
+Neither test measures animated anchor drift, widget masks or `camera_body`, which uses a different node.
 
 ## Load comparison (1.3, measurements pending)
 
@@ -116,7 +121,7 @@ These are diagnostic stand-ins. Verified the compressed cards and generated rule
 
 - Pictures 1024 x 1536, textures 512 x 768, DXT5 with all smaller copies: 0.5 MB each.
 - Centre of the face 21% from the top, head 27% of the height, figure cut by the lower edge.
-- In the game's units the art starts 34 above the neck and is 60 x 90, so it ends 56 below. The torso cameras see down to 52.8.
+- In the game's units the art starts 34 above the neck and is 60 x 90, so it ends 56 below. The torso cameras see down to 52.86.
 
 ## Colours
 
