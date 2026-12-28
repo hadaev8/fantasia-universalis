@@ -44,7 +44,7 @@ on humans, the slime as one whole card.
   only the coat from the dressed one, cuts out the neck opening by the hue of the skin, and hides bare shoulders that
   stick out beside a coat.
 - Painted skin needs no grey version. The skin gene multiplies the painted colours by a ramp of the race; a mask leaves out
-  eyes and tusks. The first ramp made light orcs pinkish; the new one has not been seen in the game.
+  eyes and tusks. The first ramp made light orcs pinkish; the corrected one gave olive-green skin in the game at 0.62 (28.12.2026).
 - Colours: the slime comes back within 3 of 255 on average, the coats within 6.
 - Weak points: everybody is bald, the slime has no face, two faces are far too few. See the plan in [ART.md](ART.md).
 - The rule for the neck opening needs green skin under the coat. With masks from the start it would not be needed.

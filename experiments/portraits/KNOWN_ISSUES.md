@@ -15,7 +15,6 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 | The neck opening is found only on green skin | `coat()` needs coats painted on the orc. With masks from the start the rule falls away | 1.7, 2.6 |
 | Skin masks are as large as the pictures | 0.5 MB each for something that needs no detail. Half the width and height would take a quarter | 1.3 |
 | Nothing moves | Cards do not breathe or blink, and do not turn their heads. This comes with flat pictures | none |
-| No sure sign that the gallery is visible | Characters are logged while the loading screen is still up, and waiting for the backdrop's colour did not end in the last run. Take a photo and look | 1.1 |
 | Tooltips of the map cover the right side of the gallery | They follow the real mouse. Keep the mouse away from the game's window | 1.1 |
 
 ## Not checked yet
@@ -24,7 +23,6 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 |---|---|---|
 | **Speed and memory with hundreds of pictures** | Only 7 real pictures were ever loaded at once, with 3 masks and 2 ramps. The game with graphics already needs 12 to 13.4 GB of 16 | 1.3 |
 | **The real windows** | Only our gallery was photographed. It uses the same cameras as the game, but events show several moving figures | 1.2 |
-| New colours for light orcs | Corrected after the last run; seen on a sheet only | 1.1 |
 | How dark or light the skin genes of each race really are | Seen on a handful of characters. Both sample humans were brown. The ramps may need other middle points | 1.1 |
 | A picture is kept for life | After a new start the characters had the same faces. Not checked: loading a save, adding pictures to a race later, a character who becomes ruler | 1.2 |
 | Races that change | In SPEC an elf's family can become orc, and the living can become undead. The card should follow the culture; nobody has seen it | 1.2 |

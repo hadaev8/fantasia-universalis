@@ -26,6 +26,9 @@ python experiments/portraits/run_probe.py stop
 - Do not build while the game is loading the mod.
 - Names of sample characters are in `debug.log` as `FU_PORTRAIT|`. The log counts as binary for `grep`: use `grep -a`.
 - The photo works with other windows on top. It came out at 1920 x 1080 although the settings ask for 1600 x 900.
+- `FU_PORTRAIT|` appears **before** the loading screen goes away. On 28.12.2026 the gallery was visible when more than
+  2,000 of the pixels sampled every 10 pixels in `(10,130)–(1590,750)` were RGB (66,60,49), the rendered backdrop,
+  not the texture's (70,62,52). This is for 1920 × 1080. Check the photo for tooltips before taking measurements.
 
 ## Table and tests (1.4, 28.12.2026)
 
@@ -68,6 +71,10 @@ python experiments/portraits/run_probe.py stop
   colours are multiplied by them. The ramp is stored halved, so factors up to 2 are possible.
 - The point of a ramp where all factors are 1 shows the skin as painted: 0.50 for orcs, 0.72 for humans.
 - Raising blue at the light end made orcs pinkish. For green skin raise green most.
+- 1.1 (28.12.2026): the normal pilot drew three darker orcs. For a second run only, changed `float2( Light, 0.5f )` to
+  `float2( 0.62f, 0.5f )` in the generated shader to check the light preview stop without relying on a random draw.
+  Both faces looked olive-green in the game, with both coat types represented. No card errors in either run.
+  This tests the colour, not the distribution of genes. Restored and compared all 25 files to the normal build.
 - Colours under empty pixels show as specks along the edge after compression. `bleed()` carries the colours of the figure outwards.
 
 ## Cutting pictures

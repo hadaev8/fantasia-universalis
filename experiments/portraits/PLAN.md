@@ -27,9 +27,8 @@ This is a side project. The plan of the mod itself is [PLAN.md](../../PLAN.md) i
 
 No new art and no internet needed. Do this first: it can still change what the art has to look like.
 
-- [ ] **1.1 🎮 New colours of light orcs.** They were pinkish in the game; the corrected ramp was only seen on a sheet.
-  - Check: `python experiments/portraits/build_probe.py --art ART`, then `run_probe.py start` and `run_probe.py shot FILE.png`.
-    Light orcs are green.
+- [x] **1.1 🎮 New colours of light orcs.** Checked 28.12.2026 in EU5 1.4.10 with the pilot gallery.
+  - Normal genes gave three darker orcs. A second run with the ramp sampled at 0.62 showed both faces olive-green, not pink.
 - [ ] **1.2 🎮 The real windows.** Character window, events with several figures, court lists, end of the game.
   - Check: a photo of each. No card ends above the lower edge of its frame, no 3D parts show, nothing moves oddly.
 - [ ] **1.3 🎮 Load test.** The pilot pictures copied under other names until there are as many as planned (about 450).
