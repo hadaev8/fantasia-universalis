@@ -170,13 +170,26 @@ fu_crown_women = {
 			set_new_ruler = heir
 		}
 		else = {
-			create_character = {
-				dynasty = root.ruler.dynasty
-				culture = root.culture
-				religion = root.religion
-				age = { 20 35 }
-				female = yes
-				save_scope_as = fu_queen
+			clear_saved_scope = fu_queen
+			if = {
+				limit = { ruler = { has_dynasty = yes } }
+				create_character = {
+					dynasty = root.ruler.dynasty
+					culture = root.culture
+					religion = root.religion
+					age = { 20 35 }
+					female = yes
+					save_scope_as = fu_queen
+				}
+			}
+			else = {							# an elected ruler can be of no house
+				create_character = {
+					culture = root.culture
+					religion = root.religion
+					age = { 20 35 }
+					female = yes
+					save_scope_as = fu_queen
+				}
 			}
 			set_new_ruler = scope:fu_queen
 		}

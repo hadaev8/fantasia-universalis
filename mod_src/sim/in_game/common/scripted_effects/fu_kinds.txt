@@ -57,7 +57,7 @@ fu_found_society = {
 	dominant_culture = { save_scope_as = fu_wild_culture }
 	dominant_religion = { save_scope_as = fu_wild_faith }
 	random_country = {						# the game makes such a country only in a place that has an owner
-		limit = { is_real_country = yes num_locations > 0 exists = capital }
+		limit = { is_real_country = yes num_locations > 0 capital ?= { has_owner = yes } }
 		capital = {
 			create_building_country_in_location = { save_scope_as = fu_society }
 		}
