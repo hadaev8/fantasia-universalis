@@ -9,7 +9,8 @@ Results of the trial: [README.md](README.md).
 | File | What it does |
 |---|---|
 | `build_probe.py` | Builds `mod/fu_portraits`: meshes, textures, shader, genes, portrait modifiers, and a gallery over the map. Loaded after `fu_play` |
-| `cut_art.py` | Cuts whole pictures into heads, coats and skin masks; holds the colour ramps `SKINS`; makes a sheet of all combinations |
+| `cut_art.py` | Cuts heads, coats and skin masks per build; makes a sheet of layered combinations |
+| `portrait_table.py` | Reads [data/portraits.yaml](../../data/portraits.yaml) and checks groups, kits and input files before replacing the probe |
 | `run_probe.py` | Starts the game with both mods in a window, takes photos, stops only its own process |
 | `placeholder_art.py` | Drawn stand-ins and a colour chart, for tests without art |
 
@@ -25,6 +26,16 @@ python experiments/portraits/run_probe.py stop
 - Do not build while the game is loading the mod.
 - Names of sample characters are in `debug.log` as `FU_PORTRAIT|`. The log counts as binary for `grep`: use `grep -a`.
 - The photo works with other windows on top. It came out at 1920 x 1080 although the settings ask for 1600 x 900.
+
+## Table and tests (1.4, 28.12.2026)
+
+- `builds` partitions all races, including those with no pictures. To add art, edit `kits` or `whole`, not the grouping alone.
+  Each kit currently serves one sex of one build. Give it a distinct `coat_group`; all its heads share those coats.
+  Keep the order of variants stable. Quote `yes` and `no` in gallery rows or YAML reads them as booleans.
+- In PowerShell set `$env:PORTRAIT_ART = 'ART'` to the pilot folder, then `python -m pytest -q experiments/portraits`.
+  Without it the pilot test skips. Builds use temporary directories and require local game files, not a running game.
+- Compared isolated builds before and after 1.4 by relative path and SHA-256: all 25 pilot files, 46 placeholder files
+  and the combination sheet matched. No in-game check of the new ramp was made during this comparison.
 
 ## How a card gets on the screen
 
@@ -68,5 +79,5 @@ python experiments/portraits/run_probe.py stop
   `(2 green - red - blue) / largest` is 0.2 and more on the orc's skin, 0.11 and less on cloth. Measure before choosing a limit.
 - The rim of the coat takes its colours from 3 pixels further inside. Otherwise the coat carries green to a human's neck.
 - A body is cut to the area that **all** coats cover. Otherwise bare shoulders stick out beside the narrower coat.
-- Tusks and eyes keep their colours through the mask. Their places are fixed numbers, because the pose is the same everywhere.
+- Tusks and eyes keep their colours through the mask. Set eye centres and optional tusk boxes per race in the kit, in source pixels.
 - Shift search over whole pictures: turn them to grey once, outside the loop. The slow version ran over two minutes, the fast one two seconds.

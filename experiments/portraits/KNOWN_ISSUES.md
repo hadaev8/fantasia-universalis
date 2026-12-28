@@ -1,7 +1,7 @@
 # 2D portraits overhaul: known issues
 
 Problems found but not solved, and things not yet checked. When one is solved, move the lesson to [DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md)
-and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should be settled. State of 27.12.2026.
+and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should be settled. State of 28.12.2026.
 
 ## To solve
 
@@ -12,9 +12,7 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 | **Women have no art** | The pilot has men only. Orc and human women stay 3D; the slime's one picture serves both sexes | P3 |
 | **Everybody is bald, and there are two faces** | With two faces many orcs of one court look the same | P3 |
 | The slime has no face | The words "featureless" and "no human anatomy details" in the prompt did it. Leave them out | 3.3 |
-| Races are named in the code | `HEADS`, `COATS`, `WHOLE`, `SKINS` in `cut_art.py` and `PILOT` in `build_probe.py`. Good for three races, not for 50 | 1.4 |
 | The neck opening is found only on green skin | `coat()` needs coats painted on the orc. With masks from the start the rule falls away | 1.7, 2.6 |
-| Eyes and tusks are at fixed places | Right for this pose only. A muzzle or large eyes need places of their own | 1.4 |
 | Skin masks are as large as the pictures | 0.5 MB each for something that needs no detail. Half the width and height would take a quarter | 1.3 |
 | Nothing moves | Cards do not breathe or blink, and do not turn their heads. This comes with flat pictures | none |
 | No sure sign that the gallery is visible | Characters are logged while the loading screen is still up, and waiting for the backdrop's colour did not end in the last run. Take a photo and look | 1.1 |

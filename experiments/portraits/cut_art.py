@@ -12,22 +12,10 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
+from portrait_table import TABLE, validate
+
 SIZE = 1024, 1536               # of the pictures; the textures are half as large
-EYES = [(448, 309), (579, 309)]  # the pose is the same in all pictures
-MOUTH = [(395, 462, 435, 482), (395, 462, 550, 602)]     # top, bottom, left, right: where tusks may be
-TUSKS = {"orc"}
 NECK = 490, 790, 350, 675       # where a coat may leave the neck open
-
-HEADS = {"orc": ["orc_m_base", "orc_m_face2"], "human": ["human_m_base"]}
-COATS = {"common": ["orc_m_common"], "noble": ["orc_m_noble"]}
-BARE = "orc_m_base"
-WHOLE = {"slime": "slime_m_whole"}
-
-# How the skin gene (0 dark, 1 light) changes the painted skin: factors for red, green, blue
-SKINS = {
-    "orc": [(0.0, (0.45, 0.50, 0.60)), (0.38, (0.66, 0.74, 0.85)), (0.50, (1.0, 1.0, 1.0)), (0.62, (1.16, 1.24, 1.12)), (1.0, (1.30, 1.40, 1.25))],
-    "human": [(0.0, (0.30, 0.22, 0.18)), (0.45, (0.66, 0.57, 0.50)), (0.72, (1.0, 1.0, 1.0)), (1.0, (1.14, 1.18, 1.22))],
-}
 
 
 def step(x, low, high):
@@ -57,7 +45,7 @@ def picture(rgb, alpha):
 
 
 def coat(rgb, alpha, bare_rgb, bare_alpha):
-    """All of the dressed picture except the head and the neck opening. The opening is where the orc's skin shows.
+    """All of the dressed picture except the head and the neck opening. The opening is where olive skin shows.
     The rim of the coat there is moved in a little, or it would carry green along."""
     top, bottom, left, right = NECK
     box = np.zeros(alpha.shape, bool)
@@ -88,13 +76,13 @@ def coat(rgb, alpha, bare_rgb, bare_alpha):
     return rgb * (own / np.maximum(both, 1e-6))[..., None], both
 
 
-def skin_mask(rgb, alpha, tusks):
+def skin_mask(rgb, alpha, head):
     """1 where the skin gene colours the picture. Eyes and tusks keep their colours."""
     y, x = np.mgrid[:SIZE[1], :SIZE[0]]
     mask = np.ones(alpha.shape, np.float32)
-    for cx, cy in EYES:
+    for cx, cy in head['eyes']:
         mask *= step(np.hypot((x - cx) / 34, (y - cy) / 15), 0.75, 1.1)
-    for top, bottom, left, right in MOUTH if tusks else []:
+    for top, bottom, left, right in head.get('tusks', []):
         part = rgb[top:bottom, left:right]
         light = part.max(axis=2)
         pieces, n = nd.label(nd.binary_opening((light > 0.50) & (part.min(axis=2) > 0.50 * light), iterations=2))
@@ -105,11 +93,11 @@ def skin_mask(rgb, alpha, tusks):
     return Image.fromarray((mask * 255).astype(np.uint8)).resize((SIZE[0] // 2, SIZE[1] // 2), Image.BOX)
 
 
-def cut(folder):
-    """{"heads": {race: [(picture, skin mask)]}, "coats": {kind: [picture]}, "whole": {race: picture}}"""
-    bare = load(folder / f"{BARE}.png")
-    dressed = {n: load(folder / f"{n}.png") for names in COATS.values() for n in names}
-    coats = {kind: [picture(*coat(*dressed[n], *bare)) for n in names] for kind, names in COATS.items()}
+def cut(folder, kit):
+    """Cut a single build so only its own coats constrain the shoulders."""
+    bare = load(folder / f"{kit['bare']}.png")
+    dressed = {n: load(folder / f"{n}.png") for names in kit['coats'].values() for n in names}
+    coats = {kind: [picture(*coat(*dressed[n], *bare)) for n in names] for kind, names in kit['coats'].items()}
     # Below the collars a body may show only where every coat covers it
     covered = np.min([alpha for _, alpha in dressed.values()], axis=0) > 0.5
     wide = [(covered[y].sum() > (bare[1][y] > 0.5).sum() + 20) for y in range(480, 700)]
@@ -117,36 +105,41 @@ def cut(folder):
     covered = nd.binary_erosion(covered, iterations=3, border_value=1)
     covered[:collar] = True
     heads = {}
-    for race, names in HEADS.items():
+    for race, head in kit['heads'].items():
         heads[race] = []
-        for n in names:
+        for n in head['faces']:
             rgb, alpha = load(folder / f"{n}.png")
-            heads[race].append((picture(rgb, alpha * covered), skin_mask(rgb, alpha, race in TUSKS)))
-    return {"heads": heads, "coats": coats, "whole": {r: picture(*load(folder / f"{n}.png")) for r, n in WHOLE.items()}}
+            heads[race].append((picture(rgb, alpha * covered), skin_mask(rgb, alpha, head)))
+    return heads, coats
 
 
-def ramp(race):
+def ramp(stops):
     """The factors as a texture, halved so that a factor may reach 2."""
-    x, stops = np.linspace(0, 1, 256), SKINS[race]
+    x = np.linspace(0, 1, 256)
     row = np.stack([np.interp(x, [s[0] for s in stops], [s[1][c] for s in stops]) for c in range(3)] + [np.full(256, 2.0)], axis=1)
     return Image.fromarray(np.repeat((row[None] / 2 * 255 + 0.5).astype(np.uint8), 16, axis=0))
 
 
-def tinted(im, mask, race, light):
+def tinted(im, mask, stops, light):
     """What the shader does, for the sheet."""
     a, m = np.asarray(im, dtype=np.float32), np.asarray(mask, dtype=np.float32)[..., None] / 255
-    factor = np.asarray(ramp(race), dtype=np.float32)[0, round(light * 255), :3] / 255 * 2
+    factor = np.asarray(ramp(stops), dtype=np.float32)[0, round(light * 255), :3] / 255 * 2
     return Image.fromarray(np.dstack([np.clip(a[..., :3] * (1 - m + factor * m), 0, 255), a[..., 3]]).astype(np.uint8))
 
 
 if __name__ == "__main__":
-    parts = cut(Path(sys.argv[1]))
-    rows = [(race, head, kind, c, light) for race, heads in parts["heads"].items() for head in heads
-            for kind, coats in parts["coats"].items() for c in coats
-            for light in ((0.38, 0.5, 0.62) if race == "orc" else (0.3, 0.5, 0.72))]
+    folder = Path(sys.argv[1])
+    validate(TABLE, folder)
+    rows = []
+    for kit in TABLE['kits'].values():
+        heads, coats = cut(folder, kit)
+        for race, faces in heads.items():
+            head = kit['heads'][race]
+            rows.extend((head['ramp'], face, c, light) for face in faces for group in coats.values()
+                        for c in group for light in head['preview'])
     w, h = 300, 450
-    sheet = Image.new("RGB", (6 * w, 3 * h), (90, 110, 140))
-    for i, (race, (im, mask), _, c, light) in enumerate(rows):
-        card = Image.alpha_composite(tinted(im, mask, race, light), c).resize((w, h), Image.LANCZOS)
+    sheet = Image.new("RGB", (6 * w, ((len(rows) + 5) // 6) * h), (90, 110, 140))
+    for i, (stops, (im, mask), c, light) in enumerate(rows):
+        card = Image.alpha_composite(tinted(im, mask, stops, light), c).resize((w, h), Image.LANCZOS)
         sheet.paste(card, (i % 6 * w, i // 6 * h), card)
     sheet.save(sys.argv[2])

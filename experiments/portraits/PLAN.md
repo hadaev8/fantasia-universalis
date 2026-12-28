@@ -35,10 +35,10 @@ No new art and no internet needed. Do this first: it can still change what the a
 - [ ] **1.3 🎮 Load test.** The pilot pictures copied under other names until there are as many as planned (about 450).
   - Check: loading time, memory and frames per second against `fu_play` alone. **This decides the size of the textures and how many
     pictures we may make, so it comes before any large order of art.**
-- [ ] **1.4 A table in place of code.** `data/portraits.yaml` (to build) lists builds, races, layers, faces and roles. The builder reads it;
+- [x] **1.4 A table in place of code.** `data/portraits.yaml` lists builds, races, layers, faces and roles. The builder reads it;
   races are no longer named in `build_probe.py` and `cut_art.py`.
-  - Check: tests (to build) that every race of `data/races.yaml` is in exactly one group, every picture named exists, and brackets balance.
-    The pilot build comes out the same as before.
+  - Checked 28.12.2026: `python -m pytest experiments/portraits` with `PORTRAIT_ART` set. Every race is in exactly one group,
+    every picture exists and brackets balance. Both builds and the pilot sheet were byte-identical to the previous scripts.
 - [ ] **1.5 What a race without art shows.** Proposal: it keeps the 3D model until its pictures are ready, so the set can grow race by race.
   - Check: a race taken out of the table shows as 3D without errors in the log.
 - [ ] **1.6 A layer in front of the coat.** Beards, muzzles, beaks and long hair hang over the collar; heads now lie under the coats.
@@ -98,4 +98,3 @@ At 0.5 MB each that is about 220 MB, and up to 140 MB more for the skin masks if
 - [ ] **4.4 👤 Where the pictures are kept.** The repository is public; hundreds of large files do not belong into git in any case.
 - [ ] **4.5 Rights once more before publishing:** model licence, sources of the style, pilot pictures replaced or cleared.
 - [ ] **4.6 After every update of the game:** the check of 1.2 again. Our shader copies parts of the game's own.
-

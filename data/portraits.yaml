@@ -1,0 +1,68 @@
+# Proposed groups, not an order for art. Only builds with a kit have layered pictures.
+builds:
+  standard: [human, orc, elf, vampire, witch, undead, selkie, satyr, catfolk, foxfolk, harpy, fairy, salamander, naga, centaur]
+  broad: [dwarf, troll, ogre, werebeast, minotaur, gnoll, bearfolk, lizardfolk]
+  slight: [goblin, halfling, kobold, ratkin, otter, molefolk, frogfolk, fishfolk, ravenfolk, birdfolk, mothfolk]
+  whole: [pony, spider, hivefolk, crabfolk, bogfolk, dryad, mushroom, gardener, snagfolk, glassfolk, cloudfolk, antfolk, slime, shellfolk, crawler, knotfolk]
+
+# Back to front. Coats share one depth and have mutually exclusive triggers.
+layers:
+  skin: {shader: fu_card_skin}
+  common: {shader: fu_layer_1, role: 'is_ruler = no'}
+  noble: {shader: fu_layer_1, role: 'is_ruler = yes'}
+  face: {shader: fu_layer_2}
+  hair: {shader: fu_layer_3_hair}
+
+# PNG stems. Keep face and coat order stable: it determines variant numbers.
+kits:
+  standard:
+    sex: m
+    coat_group: coat
+    bare: orc_m_base
+    coats:
+      common: [orc_m_common]
+      noble: [orc_m_noble]
+    heads:
+      orc:
+        faces: [orc_m_base, orc_m_face2]
+        eyes: [[448, 309], [579, 309]]  # centres x, y
+        tusks: [[395, 462, 435, 482], [395, 462, 550, 602]]  # top, bottom, left, right
+        preview: [0.38, 0.5, 0.62]
+        ramp:  # skin gene lightness, RGB multipliers
+          - [0.0, [0.45, 0.50, 0.60]]
+          - [0.38, [0.66, 0.74, 0.85]]
+          - [0.50, [1.0, 1.0, 1.0]]
+          - [0.62, [1.16, 1.24, 1.12]]
+          - [1.0, [1.30, 1.40, 1.25]]
+      human:
+        faces: [human_m_base]
+        eyes: [[448, 309], [579, 309]]
+        preview: [0.3, 0.5, 0.72]
+        ramp:
+          - [0.0, [0.30, 0.22, 0.18]]
+          - [0.45, [0.66, 0.57, 0.50]]
+          - [0.72, [1.0, 1.0, 1.0]]
+          - [1.0, [1.14, 1.18, 1.22]]
+whole: {slime: slime_m_whole}  # both sexes
+
+# Gallery rows: race, is_female, is_ruler, caption.
+gallery:
+  - [orc, 'no', 'yes', card]
+  - [orc, 'no', 'no', card]
+  - [orc, 'no', 'no', card]
+  - [human, 'no', 'no', card]
+  - [human, 'no', 'yes', card]
+  - [slime, 'no', 'no', card]
+  - [human, 'yes', 'no', 3D]
+  - [orc, 'yes', 'no', 3D]
+placeholders:
+  portrait: kobold
+  chart: goblin
+  layered: orc
+  gallery:
+    - [orc, 'no', 'yes', card]
+    - [orc, 'no', 'no', card]
+    - [orc, 'yes', 'no', card]
+    - [kobold, 'no', 'no', card]
+    - [goblin, 'no', 'no', card]
+    - [human, 'no', 'no', 3D]
