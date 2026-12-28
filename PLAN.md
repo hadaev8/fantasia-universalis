@@ -467,7 +467,12 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
 - [ ] **6.5c 🎮 Rituals**
   - Strong effects for favour (author, 26.12.2026): gold in a province, a mine or fertile land for ever, a gifted character, harm to another country, an epidemic, new people, a healed heir. The place in M6 and the set are **[P]**; the author has not chosen the rituals yet.
   - A ritual opens with any aspect of a list or a whole sphere, not with one aspect: a god has only 2 to 8 of the 114 **[P]**. First one plain ritual, gold in a province, to try what all share: the price, the refusal, the mark "once only".
-  - Result: each ritual works, can be refused, and cannot be repeated where it is allowed once.
+  - **Holy buildings carry the reach of a ritual** (author's idea, 29.12.2026): a ritual reaches only the surroundings of the monasteries and similar buildings of a country. This gives the countries of cults that consist of buildings alone a feature of their own: their houses stand on the land of others, so they reach where no neighbour does.
+    - The list of places then stays short, so the step "region first" of 6.5b may not be needed for rituals either **[P]**.
+    - What there is in world 1 in 1337: 337 `temple`, 859 `nobled_sponsored_temple`, 131 `local_shrine`; 4 holy orders with houses (`fu_order_house`). No monastery: those of the game belong to its own religions, so ours would be a new building.
+    - By the files `every_owned_foreign_building_location` gives the places of the houses of a country, and `distance_to_squared` is the cheap way to compare distances. Not tried in the game.
+    - Open **[P]**: which buildings count, the radius, whether a ruined or conquered house still counts, and whether spells (6.5b) use the same rule instead of "own land and neighbours".
+  - Result: each ritual works, can be refused, and cannot be repeated where it is allowed once; it reaches the surroundings of a holy building of the country and nothing beyond.
   - Verify: `python tools/validate.py rituals`
 - [ ] **6.5d 🎮 Holy sites**
   - Added by the author on 28.12.2026; the place in M6 and the rules below are **[P]**. The 257 holy sites of vanilla went out with its religions, and our faiths have none, neither in the history nor in 1337.
