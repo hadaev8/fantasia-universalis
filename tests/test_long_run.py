@@ -18,3 +18,17 @@ def test_a_start_that_steam_missed_is_tried_again(monkeypatch):
     calls.clear()
     with pytest.raises(SystemExit):
         long_run.segment_run("part", tries=2, pause=0)
+
+
+def test_it_waits_for_memory(monkeypatch):
+    free = [100, 100, 100, 500]
+    monkeypatch.setattr(long_run.game, "headroom_mb", lambda: free.pop(0) if len(free) > 1 else free[0])
+    assert long_run.wait_for_memory(needed=400, hours=5, pause=0)
+    assert not long_run.wait_for_memory(needed=900, hours=2, pause=0)
+
+
+def test_a_compressed_save_reads_the_same(tmp_path):
+    save = tmp_path / "scheduled_save_1.eu5"
+    save.write_bytes(b"pops={ size=1.5 }\n" * 50000)
+    long_run.compress(tmp_path)
+    assert save.read_bytes() == b"pops={ size=1.5 }\n" * 50000
