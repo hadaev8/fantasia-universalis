@@ -587,7 +587,7 @@ A world that fails the check is discarded or reworked.
 | Non-monarchies | 15–25% |
 | Living active faiths | At least 10, none with more than 35% of the population |
 | Necromancer republics | At least 2, no more than 15% of the population |
-| World population | 50–120% of vanilla |
+| World population | 50–130% of vanilla (197–512 million) **[D]**; it swings with the cataclysms |
 | Technology | Median within 10% of the vanilla start |
 | Empty land | 20–45% of ownable locations have no owner, so that there is something to colonise (35% in vanilla) |
 | Markets | 50–150; vanilla has 80 at its start in 1337 and 128 a year later. Without a market land gives no taxes |

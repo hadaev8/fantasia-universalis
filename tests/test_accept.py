@@ -37,7 +37,7 @@ CASES = [  # (part of the message, a change that is still allowed, a change that
     ("necromancer republics", {"necromancers": 2}, {"necromancers": 1}),
     ("people of necromancers", {"necromancer_people": 0.15}, {"necromancer_people": 0.16}),
     ("people, millions", {"people": 197}, {"people": 196}),
-    ("people, millions", {"people": 472}, {"people": 473}),
+    ("people, millions", {"people": 511}, {"people": 512}),
     ("technology", {"tech": 0.9 * VANILLA}, {"tech": 0.89 * VANILLA}),
     ("technology", {"tech": 1.1 * VANILLA}, {"tech": 1.12 * VANILLA}),
     ("later ages", {"late_tech": []}, {"late_tech": ["printing_press"]}),

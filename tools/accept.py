@@ -94,7 +94,7 @@ def limits(f):
             ("largest faith, % of people", 100 * max(faiths.values(), default=0) / total, None, 35),
             ("necromancer republics", f.necromancers, 2, None),
             ("people of necromancers, %", 100 * f.necromancer_people, None, 15),
-            ("people, millions", f.people, 0.5 * VANILLA_PEOPLE, 1.2 * VANILLA_PEOPLE),
+            ("people, millions", f.people, 0.5 * VANILLA_PEOPLE, 1.3 * VANILLA_PEOPLE),
             ("technology, median advances", f.tech, 0.9 * vanilla, 1.1 * vanilla),
             ("advances of later ages", len(f.late_tech), None, 0),
             ("empty land, %", 100 * f.empty, 20, 45),
