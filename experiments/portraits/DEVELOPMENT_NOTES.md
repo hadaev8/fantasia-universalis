@@ -96,6 +96,9 @@ on-disk size for a memory result.
 
 ## Missing art (1.5)
 
+Verified in `p1-20261228-175802/fallback-beard.png`: both human men, including the ruler, and the slime reverted to
+vanilla figures with clothing. All three male orcs retained cards. No card errors found in the supplied log.
+
 Keep the race in `builds` and omit its `heads` entry or whole picture. For a temporary test use
 `build_probe.py --art ART --without-art human slime`. The picker still selects the subjects but labels them 3D.
 Neither the base nor shared coat modifiers target them. A kit's `bare` reference can still be needed to cut coats for

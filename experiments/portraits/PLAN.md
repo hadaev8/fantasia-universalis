@@ -40,8 +40,8 @@ The [game checklist](CHECKS.md) groups outstanding checks by launch. Offline pre
   races are no longer named in `build_probe.py` and `cut_art.py`.
   - Checked 28.12.2026: `python -m pytest experiments/portraits` with `PORTRAIT_ART` set. Every race is in exactly one group,
     every picture exists and brackets balance. Both builds and the pilot sheet were byte-identical to the previous scripts.
-- [ ] **1.5 What a race without art shows.** Proposal: it keeps the 3D model until its pictures are ready, so the set can grow race by race.
-  - Check: a race taken out of the table shows as 3D without errors in the log.
+- [x] **1.5 What a race without art shows.** Verified 28.12.2026: withdrawing human and slime art restored 3D figures for both,
+  while orcs retained their cards. No card errors found in the captured gallery log.
 - [ ] **1.6 A layer in front of the coat.** Beards, muzzles, beaks and long hair hang over the collar; heads now lie under the coats.
   - Check: a drawn test beard lies over both coats in the game.
 - [x] **1.7 Masks as files.** `cut_art.py --masks` exports [face, neck, coat and hair masks](MASKS.md).

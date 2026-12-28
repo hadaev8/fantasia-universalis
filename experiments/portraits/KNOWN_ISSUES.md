@@ -24,7 +24,6 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 | **Memory with distinct art on screen** | 438 registered picture paths added 162 MiB median private memory in observer mode. A busy court with unique art may cost more | Before P3 |
 | Baseline startup crash | One `fu_play`-only launch failed with a pure virtual function call on 28.12.2026. Retry and stress run succeeded. Cause unknown | P1 |
 | **The real windows** | Only the gallery was photographed. Events also use a left-side camera and different animations | 1.2 |
-| Missing race art | Generated modifiers omit the race completely. Check in the game with `--without-art human slime` | 1.5 |
 | How dark or light the skin genes of each race really are | Seen on a handful of characters. Both sample humans were brown. The ramps may need other middle points | 1.1 |
 | A picture is kept for life | After a new start the characters had the same faces. Not checked: loading a save, adding pictures to a race later, a character who becomes ruler | 1.2 |
 | Races that change | In SPEC an elf's family can become orc, and the living can become undead. The card should follow the culture; nobody has seen it | 1.2 |
