@@ -83,7 +83,7 @@ rates:
   market_reach: 0.05            # market access below which a place has none
   decay_chance: 10              # a year, that a location with an idle level of its raw goods loses it; ownerless land always does
   people_least: 10              # thousand people in the world below which a people ends
-  city_least: 15                # thousand people; an owned city with fewer may become a town, one without an owner does below twice this
+  city_least: 15                # thousand people; an owned city with fewer may become a town, one without an owner does below twice this, without its tribesmen
   town_least: 2.5               # the same for a town, which becomes a village. The game founds them at 30 and 5
   shrink_chance: 20             # a year, for such a place that has an owner: time to fill again after a disaster
   max_countries: 1800           # no new countries above this; the vanilla world starts with 1566

@@ -188,6 +188,7 @@ def test_only_places_with_a_rank_shrink(script):
     """Seas and wasteland have none: with a plain negation 7,700 of them became towns."""
     rule = re.search(r"^fu_shrink_towns = \{(.*?)\n\t\tif = \{", script, re.M | re.S)[1]
     assert "is_ownable = yes" in rule and rule.count("location_rank ?= ") == 3 and "NOT" not in rule
+    assert rule.count("multiply = 2 add = num_pop_type:tribesmen }") == 2 and script.count("num_pop_type:tribesmen") == 2   # only without an owner
     lower = re.search(r"^fu_lower_rank = \{(.*?)^\}", script, re.M | re.S)[1]
     assert lower.count("limit = {") == lower.count("change_location_rank") == 3
 

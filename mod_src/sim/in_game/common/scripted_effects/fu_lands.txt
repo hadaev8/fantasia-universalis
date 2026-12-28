@@ -730,7 +730,9 @@ fu_lose_works = {
 
 # The game never takes a rank away. A city or town with too few people sinks by one step; without an owner it does so every
 # year until it is a village, so that settlers do not find an empty city with all its room. Seas and wasteland have no rank
-# at all: a rule for "everything that is not a village" made towns of them.
+# at all: a rule for "everything that is not a village" made towns of them. Tribesmen do not keep up a city without an owner:
+# a great cataclysm leaves nobody else, and Kotri stayed a city with 56,000 of them and no building. With an owner they
+# count, because the game founds a city at 30,000 people of any kind and would buy the rank back again and again.
 fu_shrink_towns = {
 	set_global_variable = { name = fu_cities_lost value = 0 }
 	set_global_variable = { name = fu_towns_lost value = 0 }
@@ -738,10 +740,10 @@ fu_shrink_towns = {
 		limit = {
 			is_ownable = yes
 			OR = {
-				AND = { location_rank ?= location_rank:town population < { value = fu_town_least multiply = 2 } }
+				AND = { location_rank ?= location_rank:town population < { value = fu_town_least multiply = 2 add = num_pop_type:tribesmen } }
 				AND = {
 					OR = { location_rank ?= location_rank:city location_rank ?= location_rank:megalopolis }
-					population < { value = fu_city_least multiply = 2 }
+					population < { value = fu_city_least multiply = 2 add = num_pop_type:tribesmen }
 				}
 			}
 		}
