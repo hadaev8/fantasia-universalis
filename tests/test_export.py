@@ -305,7 +305,8 @@ def test_ministers_keep_their_seats_and_what_they_do():
         {"who": "fu_c_21", "does": "develop_province", "since": "1336.5.1", "targets": {"target": ["province", "loc7"]}},
         {"who": "fu_c_22"}, {"who": "fu_c_23"}]}
     line = playworld.ministers({"cabinet": made})[0]
-    assert line.startswith("c:A0A = { add_character_to_first_open_cabinet = { target = character:fu_c_20 }") and line.count("target") == 4
+    assert line.startswith("c:A0A = { add_character_to_first_open_cabinet = { target = character:fu_c_20 }") and line.count("add_character") == 4
+    assert line.count("set_cabinet_action") == 1 and "{ type = cabinet_action:develop_province target = location:loc7.province }" in line
 
 
 def test_a_law_of_inheritance_fits_the_government():

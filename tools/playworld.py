@@ -276,9 +276,18 @@ def art(data):
 
 
 def ministers(data):
-    """The setup knows no cabinet. The first day seats those of the history with an effect of the game."""
-    return [f"c:{tag} = {{ {' '.join(f'add_character_to_first_open_cabinet = {{ target = character:{m['who']} }}' for m in seats)} }}"
-            for tag, seats in data.get("cabinet", {}).items()]
+    """The setup knows no cabinet. The first day seats those of the history and gives them back what they did; how far
+    they had come with it is lost."""
+    scope = {"province": "location:{}.province", "religion": "religion:{}", "culture": "culture:{}"}
+
+    def lines(m):
+        yield f"add_character_to_first_open_cabinet = {{ target = character:{m['who']} }}"
+        if "does" in m and "value" not in m:
+            to = "".join(f" {flag} = {scope[kind].format(key)}" for flag, (kind, key) in m["targets"].items())
+            yield (f"random_cabinet = {{ limit = {{ cabinet_member ?= character:{m['who']} }} "
+                   f"set_cabinet_action = {{ type = cabinet_action:{m['does']}{to} }} }}")
+
+    return [f"c:{tag} = {{ {' '.join(x for m in seats for x in lines(m))} }}" for tag, seats in data.get("cabinet", {}).items()]
 
 
 def first_day(data):
