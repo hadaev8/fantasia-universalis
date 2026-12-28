@@ -207,9 +207,15 @@ def at_home(data, institution, loc):
 
 
 def institutions(data):
+    """The complete ones. The game takes any number here for a complete one too, so first_day adds the rest."""
     return block("locations", *(row(loc, **dict.fromkeys(known, "yes")) for loc, v in data["locations"].items()
                                 if (known := [k for k, x in v.get("institutions", {}).items()
                                               if x >= 100 and at_home(data, k, loc)]))) + "\n"
+
+
+def half_spread(data):
+    return [f"location:{loc} = {{ change_institution_progress = {{ type = institution:{k} value = {num(x)} }} }}"
+            for loc, v in data["locations"].items() for k, x in v.get("institutions", {}).items() if 0 < x < 100 and at_home(data, k, loc)]
 
 
 def core(data):
@@ -262,12 +268,13 @@ def unions(data):
 
 
 def first_day(data):
-    """What the game sets by itself at the start and the history knows better: the gold of a country and the levels of the
-    works for raw goods. Workers beyond those levels become peasants of the first people of the country on the same day."""
+    """What the game sets by itself at the start and the history knows better: the gold of a country, the levels of the
+    works for raw goods and the progress of institutions. Workers beyond those levels become peasants of the first people of
+    the country on the same day."""
     works = (f"location:{loc} = {{ change_max_raw_material_workers = {{ value = {v['works']} subtract = rgo_level }} }}"
              for loc, v in data["locations"].items() if "works" in v)
     return block("on_game_start", "on_actions = { fu_play_start }") + "\n" + block("fu_play_start", block("effect", *(
-        f"c:{tag} = {{ set_gold = {num(c['currencies'].get('gold', 0))} }}" for tag, c in [*data["countries"].items(), *((t, {"currencies": {"gold": o["gold"]}}) for t, o in data["others"].items())]), *works)) + "\n"
+        f"c:{tag} = {{ set_gold = {num(c['currencies'].get('gold', 0))} }}" for tag, c in [*data["countries"].items(), *((t, {"currencies": {"gold": o["gold"]}}) for t, o in data["others"].items())]), *works, *half_spread(data))) + "\n"
 
 
 # --- all of it --------------------------------------------------------------------------------------

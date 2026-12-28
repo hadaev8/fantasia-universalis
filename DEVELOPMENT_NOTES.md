@@ -32,6 +32,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - 600 countries without graphics: 4–5.4 GB. With graphics: 12–13.4 GB. The computer has 16 GB.
 - `segment.py` stops its own game when less than 5 GB can still be promised to programs, counting the growth of the page file.
 - The page file grows on the disk, and the game itself makes it grow by 13–14 GB. So the free disk counts: with 20 GB kept free the guard ended two runs for nothing (26.12.2026); now it is 12 GB. In the night of 28.12.2026 other programs held 21 GB and 25 GB of disk were free, and the guard stopped the full history at year 1201; `long_run.py` waits for memory now and compresses its finished saves. `compact.exe /c "/s:<folder>" /exe:xpress16k /q /i` makes saves about 3 times smaller, and all tools still read them.
+- A long history needs parts: the game had 10.3 GB in year 1125, 7.7 GB again 20 years after going on from a save, and 12.9 GB at the peak of the full run.
 
 ## Files and setup
 
@@ -86,6 +87,8 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - A save keeps yearly population and tax for each country and the causes of population changes, which is useful for the chronicle.
 - `game.log` holds every script error in full; `error.log` keeps only the last 6 MB or so. `python tools/errorlog.py NAME` groups them by file, and `--file PART` shows all errors of one file.
 - `game.log` can reach gigabytes. Delete it once the errors have been counted.
+- **What stays in the log of `fu_play`:** about 18,600 lines in ten years, nearly all at the start and none from a script of ours. Most are notices about vanilla content that is gone or unused; the others speak of our setup and do no harm: towns without a `town_setup`, buildings above their level (the game lowers them), countries of the same colour, and 349 countries with more accepted and tolerated cultures than they have room for.
+- **Civil wars do not crowd the chronicle.** The history of 1337 has 16,739, 11 to 16 a year after the first century, only 3 or 4 of them from our rule against giants. None is among the 200 events of the world, and they are 192 of the 10,756 lines about countries.
 
 ## Measuring
 
@@ -286,6 +289,8 @@ python tools/export.py compare --seed 1                 the first day in the gam
 - In `character_db` parents come before children, otherwise the game crashes, and `tag` comes last.
 - `literacy` in `define_pop` is ignored: everyone starts with the most that the place allows (the sum is 23% off).
 - The game gives every country some gold at the start. `set_gold` in `on_game_start` runs after that and restores the treasury.
+- **The game puts up buildings of its own at each start. This is a harmless feature of the game, and we leave it as it is (author, 28.12.2026).** The export gives 25,175 buildings, day two has 57,425: 25 kinds of the estates (noble courts, mansions, toll castles, shrines and others) and the four kinds of village (market, fishing, farming, forest). The engine does it: `on_game_start` builds nothing, no script names noble courts or noble mansions, no setting stops it, and the setup of vanilla has not a single noble court either. The new estate buildings stand nearly empty for at least ten years, the villages have workers. Clearing them on the first day with `destroy_all_buildings_of_type` works (tried in `play_3`), but it takes away 11 million places of work in villages and all rotten boroughs, which give seats in a parliament.
+- **Half-spread institutions:** `08_institutions.txt` takes any number for a complete institution. So the setup names only the complete ones, and `fu_play_start` gives the others their progress with `change_institution_progress = { type = institution:X value = N }`; 17 values in 1337, all exact on day two.
 - `-bookmark_debug_save` wrote no file in a hands-off run. A save of the second day (`1337.04.02`) shows the starting world instead.
 - A `truce` in `16_wars.txt` does not appear under that word in a save. Both countries get `last_war = <start date>` in their relations, and the define `TRUCE_YEARS` (5) should do the rest. All 6 pairs had it, and the two sides had not fought again after 21 months.
 - `compare` does not look at buildings, institutions, markets, rivals and currencies other than gold. Checked once by hand: markets and rivals are complete; of the other currencies only `political_influence` differs by more than 1, in 7 countries. For buildings and institutions see KNOWN_ISSUES.

@@ -232,6 +232,13 @@ def test_some_institutions_stay_at_home():
     assert known[home] == known[near] == {"feudalism", "meritocracy"} and known[far] == {"feudalism"}
 
 
+def test_a_half_spread_institution_keeps_its_progress():
+    place = next(iter(mapdata.hierarchy()))
+    data = {"institutions": {}, "locations": {place: {"institutions": {"feudalism": 100, "legalism": 37.25, "banking": 0}}}}
+    assert re.findall(r"(\w+) = yes", playworld.institutions(data)) == ["feudalism"]         # a number there means a complete one
+    assert playworld.half_spread(data) == [f"location:{place} = {{ change_institution_progress = {{ type = institution:legalism value = 37.25 }} }}"]
+
+
 def test_a_year_without_wars_can_be_exported():
     assert export.entries({"database": []}) == {}
     assert export.entries({"database": {"1": {"type": "war"}, "2": "none"}}) == {"1": {"type": "war"}}
