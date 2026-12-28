@@ -384,6 +384,7 @@ def test_large_places_have_more_room(made):
     assert content.load("simulation")["capacity"] == 0.4
     start = shared["in_game/common/on_action/fu_room.txt"]
     assert start == made["in_game/common/on_action/fu_room.txt"] and "on_game_start = { on_actions = { fu_room_start } }" in start
-    assert "size = { value = location_size multiply = location_size divide = 100 }" in start and "years = -1" in start
+    assert "size = { value = location_size multiply = location_size divide = 100 }" in start
+    assert "years = 2000" in start           # a permanent one would colour the whole map of location modifiers
     for folder in ("english", "russian"):
         assert "STATIC_MODIFIER_NAME_fu_room:" in shared[f"main_menu/localization/{folder}/fu_room_l_{folder}.yml"]

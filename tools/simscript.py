@@ -288,13 +288,14 @@ def capacity(part):
 def room_by_area(part=1):
     """A large location holds more people; the game itself gives no room for area. `location_size` is the root of the area, and
     the game multiplies its own `location_size_impact` by it, so a modifier of ours takes the square. It is given once, at the
-    start of a game: a location never changes its area."""
+    start of a game: a location never changes its area. It lasts 2000 years, not for ever: the map of location modifiers
+    colours every place with a permanent one."""
     room = content.load("simulation")["capacity_of_area"] * part
     script, texts = static_modifiers({"fu_room": (
         "location", {"en": "Area", "ru": "Площадь"},
         {"en": "A large location holds more people than a small one.", "ru": "В большой локации помещается больше людей, чем в маленькой."},
         {"local_population_capacity": f"{room:g}"})})
-    give = block("add_location_modifier", "modifier = fu_room", "years = -1", "mode = replace",
+    give = block("add_location_modifier", "modifier = fu_room", "years = 2000", "mode = replace",
                  "size = { value = location_size multiply = location_size divide = 100 }")
     return {"main_menu/common/static_modifiers/fu_room.txt": script, **loc_file("fu_room", texts),
             "in_game/common/on_action/fu_room.txt": join([
