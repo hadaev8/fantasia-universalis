@@ -22,7 +22,7 @@ Ideas the author wants to come back to. Ideas that wait for a stage are at the e
   - To check: what happens when a queen dies and no woman of the family is left. If the laws fail (author's idea): an event removes the male characters. **[P]** Send them from the court instead of killing them, otherwise the ruling families die out for want of husbands.
 - [ ] **What two aspects of a god give together** (author's ideas, 26.12.2026). Death and dreams: the followers want to die of old age in their own bed and not on a battlefield; a curse that takes sleep from an enemy ruler, who dies after a week.
 - [ ] **Other events between gods** (stage 6.7c), besides quarrels over the wars of their followers.
-- [ ] **Magical weather for play:** kinds with a name and a choice for the ruler. Plain good and bad years of the history are stage 5.6.
+- [x] **Magical weather for play:** now stage 6.5e of `PLAN.md` (author, 29.12.2026). Plain good and bad years of the history are stage 5.6.
 - [ ] **More goods** from the list of ideas, besides those already in the game.
 - [ ] Catastrophes with a story, for the game after 1337 only: a sign, a decision of the ruler, and a lasting trace. To decide: how each is shown. **[P]** An event window with the choice, a timed modifier on the locations with a name and a description, and no change to the map itself.
 - [ ] **Finds in the land after a great dying** (author, 27.12.2026; stage 7.7). When a great cataclysm has emptied a subcontinent, some of its locations get something good, so that new settlers have a reason to come.

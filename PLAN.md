@@ -431,9 +431,12 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
 The whole pass over the features of religion (author, 28.12.2026): gods, rituals, holy sites, demands, schisms, the two outcast faiths and customs. Everything else is M7.
 
 - [ ] **6.1 🎮 Full power pool**
+  - **Power and favour get a new balance** (author, 29.12.2026). A model on the countries of 1337 (`experiments/rewards/balance.py`) says why: with the prices of SPEC 5.3 the gods could grant 2% of what is asked, and one country would see a miracle about every 200 years.
+  - Proposed **[P]**: a god pays by the size of the country that asks, about 20 power for each million people with a small minimum. In the model 81% of the requests are then granted, 57% to 100% by god, and small and large countries wait equally long, about 20 years. The numbers of SPEC 5 change together with this stage.
   - Result: yearly income matches the formula in SPEC 5.1.
   - Verify: `python tools/validate.py pools`
 - [ ] **6.2 🎮 Favour and patron**
+  - Proposed with the new balance **[P]**: favour grows by 0.5 to 3.5 a year, by what the country does, instead of a flat 3; and nobody enters an age with more than 50, or the race for the mighty ritual (6.5c) is won on the first day of each age.
   - Result: favour rises and falls; changing patron halves it.
   - Verify: `python tools/validate.py favour`
 - [ ] **6.3 🎮 Miracle requests**
@@ -468,8 +471,11 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
   - Strong effects for favour (author, 26.12.2026): gold in a province, a mine or fertile land for ever, a gifted character, harm to another country, an epidemic, new people, a healed heir. The place in M6 and the set are **[P]**; the author has not chosen the rituals yet.
   - A ritual opens with any aspect of a list or a whole sphere, not with one aspect: a god has only 2 to 8 of the 114 **[P]**. First one plain ritual, to try what all share: the price, the refusal, the mark "once only". Which one is open **[P]**: gold in a province was meant, but is now one of the mighty ones.
   - Not every ritual needs a place (author, 29.12.2026): one may touch a character or a region, or be simply a good modifier for the own country or a bad one for an enemy.
-  - **Mighty rituals, one an age** (author, 29.12.2026): whoever reaches 100 favour first gets it, the others wait for the next age. Gold in any location belongs here.
-    - Open **[P]**: one mighty ritual in the whole world an age, or each of them once; whether it takes all the favour; what the others see when somebody was faster; whether "any location" goes past the reach of the holy buildings below.
+  - **Mighty rituals, one an age** (author, 29.12.2026): whoever reaches 100 favour first gets it, the others wait for the next age. One winner takes one ritual. Gold in any location belongs here.
+    - The aim is one mighty ritual for each aspect and each age (author, 29.12.2026), if they can be made varied, interesting and balanced.
+    - The way there **[P]**: first one for each of the 14 spheres, with one table for all that says how far it reaches in each age; then a name and a twist for each aspect. The balance is measured with pairs of runs, with and without the ritual.
+    - The race is only fair with few runners **[P]**: each god sends one champion, the country it favours most. In the model the best possible player wins 41% of the ages against 14 rivals and 6% against 170. The first age ends in 1342, so there are five races and not six.
+    - Open **[P]**: whether it takes all the favour; what the others see when somebody was faster; whether "any location" goes past the reach of the holy buildings below.
   - **Holy buildings carry the reach of a ritual** (author's idea, 29.12.2026): a ritual reaches only the surroundings of the monasteries and similar buildings of a country. This gives the countries of cults that consist of buildings alone a feature of their own: their houses stand on the land of others, so they reach where no neighbour does.
     - The list of places then stays short, so the step "region first" of 6.5b may not be needed for rituals either **[P]**.
     - What there is in world 1 in 1337: 337 `temple`, 859 `nobled_sponsored_temple`, 131 `local_shrine`; 4 holy orders with houses (`fu_order_house`). No monastery: those of the game belong to its own religions, so ours would be a new building.
@@ -484,6 +490,15 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
   - In play a great miracle can make a new site; the game has the effects `create_holy_site` and `destroy_holy_site`.
   - Result: every faith with land has a site that it can explain; who owns it gets the bonus and loses it with the place; the player sees it on the map mode of holy sites.
   - Verify: `python tools/validate.py sites --seed 1`
+- [ ] **6.5e 🎮 Magical weather**
+  - Asked for by the author on 29.12.2026: weather as the effect of a ritual, or in another way. The number and the rules below are **[P]**.
+  - One rule: weather is never made, only moved. A ritual has two ends, a place that loses and a place that gets; a front goes from one to the other, and all on the way see it. So nothing comes from nothing, and there is always a neighbour who knows where his harvest went.
+  - Three ways in: sent by a ritual, wild (nobody sent it, seldom), and left behind by a deed, such as a battle whose dead were not buried.
+  - Common weather opens no window: a law of the country answers it once for all. A window only for a siege, a fleet, the capital, or weather that somebody sent.
+  - First one, "Somebody Else's Rain": the harvest of one place goes to another. Then one for each sphere.
+  - Tried in the game on 29.12.2026 (`experiments/rewards/README.md`): fronts, cyclones and tornadoes go where the script sends them, people can move with them, and a small storm can follow an army. A winter can only be prolonged where there is one: no snow for warm lands.
+  - Result: weather goes from the one place to the other, each place on the way feels it once, both ends get what the text says, and the AI sends it too.
+  - Verify: `python tools/validate.py weather`
 - [ ] **6.6 🎮 Demands**
   - Result: one every 4–8 years, with 4 possible answers.
   - Verify: `python tools/validate.py demands`
@@ -566,13 +581,14 @@ Added by the author on 28.12.2026: a pass over what is not religion, such as art
   - Result: a great event of play leaves a work, and a conqueror can carry it away.
   - Verify: `python tools/validate.py art --play`
 - [ ] **7.3 🎮 One thing that no other race does**
-  - For each race (author, 27.12.2026). Example: dwarves believe that all treasures under the ground are theirs, so they have a free casus belli, but only for locations with gold, gems and the like. According to the files a casus belli can ask for such a province and a war goal can limit what may be taken (`allowed_locations`) **[?]**. It needs a brake: the game keeps its own casus belli for slave raids from the computer, because it led to many useless wars.
+  - For each race (author, 27.12.2026), also those that rule no country in 1337, because later runs may have other shares (author, 29.12.2026). Every race gets something interesting. Example: dwarves believe that all treasures under the ground are theirs, so they have a free casus belli, but only for locations with gold, gems and the like. According to the files a casus belli can ask for such a province and a war goal can limit what may be taken (`allowed_locations`) **[?]**. It needs a brake: the game keeps its own casus belli for slave raids from the computer, because it led to many useless wars.
   - **Dwarves** stay as simple as in the example (author, 27.12.2026): no list of claims. The way in is a click on a foreign location with gold, which opens an event: tribute or a casus belli (author, 29.12.2026; the tribute replaces "no share to pay").
     - By the files it can be done: the menu of a location (`context_menu.gui`) already holds a scripted action that only Orthodox countries see (`periphora`) and gets the clicked location as its target. The window of a location can hold such a button too. Not tried in the game. The AI does not click, so it needs a pace and conditions of its own **[P]**.
+  - A proposal for each of the 50 races is written down **[P]**. It is built in groups that share their script: people who move, offers to a neighbour, places that remember, sieges, weather.
   - Common races first, because every game shows them **[P]**. Proposed, not chosen by the author: orcs feed the orphans of the enemy, so his people move to them after a war; halflings write their neighbours into a will; kobolds keep the hoard of a dragon that nobody has seen; lizardfolk leave a province behind like a tail and the war ends.
   - **Elves and undead:** elves live 40 years longer and undead 1,000 (author, 28.12.2026). It is the `character_modifier` of their culture group (`character` in `data/races.yaml`) and goes by the character's own culture. It replaces the +40 of the country, which went to every character of an elven or undead country and to nobody of the race elsewhere. First built as a trait given by events, replaced on the same day (author): the culture gives the years to everybody, and a trait is left for the exceptions (author): one with minus 40 or minus 1,000 takes them away, for example when a god is angry, and one with plus 20 would do for the child of an elf and a human **[P]**. Such a trait is given once, by the event itself, and needs no yearly look. Built, not yet checked in the game: vanilla has no culture that uses this block.
     - The game kills everybody at 100 (`MAX_CHARACTER_AGE`), whatever their life expectancy, so that limit is now 1,200.
-  - Result: each race of the chosen list has its feature, the AI uses it, and it does not fill the world with wars.
+  - Result: each race has its feature, the AI uses it, and it does not fill the world with wars.
   - Verify: `python tools/validate.py races --features`
 - [ ] **7.4 🎮 Shapeshifters**
   - They take on a second race and get its bonuses (author, 27.12.2026). No effect of the game adds a culture group to a culture or takes it away: the groups are written before the start. So an event gives the country a modifier with the bonuses of the other race and can take it back **[P]**. A culture may belong to several groups from the start, but a slot for every pair of races would be far too many. They are not in the world yet: changelings and mimics are on the bench.
@@ -580,7 +596,9 @@ Added by the author on 28.12.2026: a pass over what is not religion, such as art
   - Verify: `python tools/validate.py races --shapes`
 - [ ] **7.5 🎮 Bonuses from the history of a country**
   - Content for a country from its own history (author, 26.12.2026). Example: famines struck a country in the history, so it learned to farm better and has an advance of its own with +10% food. The same for wars, crafts, trade and so on. The game has advances for single countries (`country_*.txt`), so the export can write them **[P]**.
-  - The bonuses by people, language and customs, collected with the rituals (author, 26.12.2026), belong here too; nothing is chosen yet.
+  - The bonuses by people, language and customs, collected with the rituals (author, 26.12.2026), belong here too.
+  - **The good of a people is drawn** (author, 29.12.2026) and is no longer always the one it makes most of; how sharply the draw follows the amounts is set by a temperature. It may keep its +10% and get a gift besides, if the balance allows it.
+    - Counted for the 669 peoples of world 1 with `experiments/rewards/goods_draw.py`: 59% now have one of six everyday goods. With temperature 1 it is 44%, with temperature 0.5 and more weight for rare goods 32% **[P]**.
   - Result: countries with a different past start with different bonuses, and the player can read why.
   - Verify: `python tools/validate.py past --seed 1`
 - [ ] **7.6 🎮 More unique places**
@@ -592,7 +610,7 @@ Added by the author on 28.12.2026: a pass over what is not religion, such as art
   - Result: emptied land has a few finds with a cause, and settlers come back to it.
   - Verify: `python tools/validate.py finds`
 
-**Could join this pass** (all in `TODO.md`, none chosen): magical weather for play, catastrophes with a story, more goods, tastes of races and faiths.
+**Could join this pass** (all in `TODO.md`, none chosen; magical weather went to 6.5e): catastrophes with a story, more goods, tastes of races and faiths.
 
 ## M8. Release
 
