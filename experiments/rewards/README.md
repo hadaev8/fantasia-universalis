@@ -9,6 +9,9 @@ Counts and small trials for the bonuses of religions, histories, races, customs 
     python experiments/rewards/build_probe.py      builds mod/fu_rewards, a layer above fu_play (world 1)
     python tools/segment.py rewards --mods fu_play fu_rewards --months 65
     python experiments/rewards/read_probe.py       what the trials wrote
+    python experiments/rewards/build_weather.py    builds mod/fu_weather: weather sent from one place to another
+    python tools/segment.py weather --mods fu_play fu_weather --months 13
+    python experiments/rewards/read_weather.py weather
 
 `pick.py` chooses the countries and places of the trials. Run in the game 1.4.10 on 29.12.2026, three times, about five
 minutes each, without graphics.
@@ -26,8 +29,22 @@ minutes each, without graphics.
 - **A reason for war for one mine** works, but the computer never went to war with it by itself: 27 times it had it, looked at twice a year for five years.
 - **Advances:** see "Script" in [DEVELOPMENT_NOTES.md](../../DEVELOPMENT_NOTES.md).
 
-Not tried: anything one must see or click, a modifier on all places of a region, the size of the numbers. A bad modifier on
+Not tried: anything one must see or click, the size of the numbers. A bad modifier on
 another country gave no error, but its effect was not measured.
+
+## What the weather trials showed
+
+Three runs of 13 to 21 months on 29.12.2026.
+
+- **Weather can be sent from one place to another.** A front of 350 pixels passed about 120 places in 18 days and reached its end;
+  a cyclone about as many, a tornado 24. `on_storm_reached_location` runs for each place several times, so a mark is needed.
+- **People can go with it:** 3% of the peasants of each place on the way moved to its end, which grew by about a third.
+- **A storm can follow an army:** a cyclone of two neighbouring places, started anew each month where the army stands
+  (`unit_location`), was over it in every one of ten months, also while it marched. The modifier on the army works.
+- **A long winter by script does nothing in warm lands.** In the continental and oceanic climate it only makes the winter that is
+  there longer: in December 84% of the places against 67%, in April 62% against 38%; none became severe. In the
+  mediterranean, subtropical and tropical climate there was no winter at all, with it or without it.
+- One modifier on all 422 owned places of a region works with `every_location_in_region`.
 
 ## What the models say
 
