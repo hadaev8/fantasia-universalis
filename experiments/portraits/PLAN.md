@@ -49,8 +49,9 @@ The [game checklist](CHECKS.md) groups repeatable checks by launch. Offline prev
   - Checked all five overlays on the standard male pilot. The bald heads have a reserved short-hair area.
 - [x] **1.8 Extra.** Verified 28.12.2026: the slime child, elder, ruler and ordinary adult each displayed the expected card.
 - [x] **1.9 Pose guides.** [Six guides](POSES.md) generated and inspected. Standard male matches `pose_guide.png`.
-- [ ] **1.10 Descriptions of all 50 races for the painter.** Two sentences each: skin, head, what makes the race unmistakable
-  in a picture 70 pixels wide. Source: `data/races.yaml`. 👤 [All 50 briefs](PAINTER.md) await the author's review.
+- [x] **1.10 Descriptions of all 50 races for the painter.** Two sentences each: skin, head, what makes the race unmistakable
+  in a picture 70 pixels wide. Source: `data/races.yaml`. The author accepted [all 50 briefs](PAINTER.md) on 29.12.2026
+  as a starting point. Revise them as needed during development.
 
 ## P2. The generator
 

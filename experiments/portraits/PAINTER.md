@@ -1,6 +1,6 @@
 # Faces at 70 pixels
 
-**Proposals for the author's review, not established lore.** Names and story cues come from
+**Accepted as a starting point on 29.12.2026, not fixed lore.** Revise as we test the art. Names and story cues come from
 [the race descriptions](../../data/races.yaml). The colours, anatomy and identifying marks below are painting
 choices, not deductions from the game's `look` tags. The [builds](../../data/portraits.yaml) are provisional too.
 
