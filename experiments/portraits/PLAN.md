@@ -62,6 +62,7 @@ The [game checklist](CHECKS.md) groups repeatable checks by launch. Offline prev
   - Check: orc, human and slime look like one hand's work, and a picture without the trigger word does not.
   - 29.12.2026: [Z-Image run 05](DEVELOPMENT_NOTES.md) completed on a T4. **Failed the style check**: painterly orc, photographic human, glass-like slime. Hold 2.4.
 - [ ] **2.4 🌐 🎮 Small trial.** 3 faces, 2 coats and 2 hairstyles on the pilot orc.
+  - Include a [long swept-back style](ART.md#hair-in-finished-portraits). The current [crown mask](MASKS.md) is too short; mask the longer locks separately and check them against both collars.
   - [Masked trial and importer](GENERATOR.md) tested with simulated edits, not trained art. Awaiting the style check, real edits, game and author review.
   - Check: the layers fit without the repairs that `cut_art.py` makes now. Mask inpaint would be nessesary. 👤 The author likes them. **Otherwise stop here and choose again.**
 

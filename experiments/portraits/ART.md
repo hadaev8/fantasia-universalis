@@ -12,6 +12,16 @@ still while its face or clothes change. The way to the full set is at the end of
 - Soft light from the upper left, the same in every picture.
 - Hats, horns and high hair may use the free space above the head; nothing may touch the upper edge.
 
+## Hair in finished portraits
+
+Choose hair length by character, not sex. Give men across cultures and races a mix of cropped, shoulder-length
+and long styles. Describe the cut and how it is worn in the prompt. The bald pilot heads are bases for layers,
+not examples of how finished men should look.
+
+For the male orc, try **long dark hair swept back behind the pointed ears, falling to the shoulders**.
+The author's reference pairs it with a long beard divided into braids held by blue metal bands. Keep the beard
+optional: the long hair should read even on a clean-shaven face. Borrow the hairstyle, not the armour or pose.
+
 ## Pilot: six pictures
 
 Make number 1 first. When it is good, make 2 to 4 **as edits of number 1**, so that the body stays in place.
