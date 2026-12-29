@@ -45,6 +45,23 @@ the file of the thing has a condition for the country or the place. Outside of t
 
 A town right answers `is_available_for` with yes for everybody, also if its `potential` asks for the country.
 
+## The third trial: do computers research our advances?
+
+`build_advances.py`, six months. Research takes long, so from the second month on a script pushed the current research of every country forward.
+
+| Who may have it | Weight for the computer | Took it at the first chance | Later |
+|---|---|---|---|
+| Race | none | 58 of 177 | 149 three months later |
+| Another race | `ai_weight = { add = 100 }` | 172 of 174 | 173 |
+| People, by a variable on the culture | 100 | 244 of 246 | 246 |
+| Past, by a variable on the country | 100 | 99 of 100 | 100 |
+| Way of life, by the faith | 100 | 241 of 241 | |
+| Custom, by `has_religious_aspect` | 100 | 108 of 108 | |
+| A deed: the variable came in the third month | 100 | 13 of 100 a month later | 77 three months later |
+
+So the trials before were only too short: no research was finished in four months. The weight makes the advance come first.
+The trial forced the pace, so it says what computers choose, not how long it takes them.
+
 ## Not tried
 
 New flags to the eye, what the windows show, and all sizes of the numbers.
