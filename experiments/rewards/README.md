@@ -51,17 +51,18 @@ Three runs of 13 to 21 months on 29.12.2026.
 They are models on the export of world 1, not the game.
 
 - **Power** (`balance.py`, 500 years): with the numbers of SPEC 5 the gods grant 2% of the requests of 1,697 countries. The model
-  adds shares for the head and the favourite, and a price that grows with the people of the country that asks:
+  adds shares for the head and the favourite, and lets the people of a country count in one of two ways:
 
-  | Price | Power of the gods | Granted | Used by the smaller half of the countries (3% of the people) |
-  |---|---|---|---|
-  | One for all | x20 | 76% | 50% |
-  | Square root of the people | x7 | 81% | 19% |
-  | In step with the people | x3 | 79% | 5% |
+  | People count for | Power of the gods | Granted | Rituals a year in the world | Of them by the smaller half of the countries |
+  |---|---|---|---|---|
+  | Nothing | x20 | 76% | 91 | 50% |
+  | The price in power | x7 | 81% | 93 | 51% |
+  | The speed of favour | x8 | 81% | 32 | 20% |
 
-  In each of the three a country gets a ritual about every 16 years with one god, 21 with two and 26 with three, whatever its size.
-- **The race for 100 favour:** if favour is carried over the end of an age, the next one is won on its first day. If everybody
-  begins with at most 50 and everybody runs, a player with one god who does everything right wins 3% of the ages. If each god
-  chooses one country at the beginning, he wins 64%, with two gods 26%, with three 8%. In 84% of the races the strongest rival has one god.
+  Only the last one makes the rituals of minors rare: up to 30,000 people one in 148 years, up to 100,000 75, up to 300,000 42,
+  up to a million 24, more 17.
+- **The race for 100 favour:** if favour is carried over the end of an age, the next one is won on its first day. Everybody begins
+  with at most 50. If each god chooses one country at the beginning, more often one with fast favour, a player who does everything
+  right wins 90% of the ages with the full speed of favour, 64% with 80% of it, 40% with 67%, 13% with half and none with a fifth.
 - **Goods of the peoples** (`goods_draw.py`): 59% of 669 peoples have one of six everyday goods. Drawn with temperature 1 it is
   44%; with temperature 0.5 and more weight for goods that few peoples have, 32%.

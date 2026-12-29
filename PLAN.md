@@ -433,16 +433,17 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
 - [ ] **6.1 🎮 Full power pool**
   - **Power and favour get a new balance** (author, 29.12.2026). A model on the countries of 1337 (`experiments/rewards/balance.py`) says why: with the prices of SPEC 5.3 the gods could grant 2% of what is asked, and one country would see a miracle about every 200 years.
   - **The rule** (author, 29.12.2026): gods get their power from the countries that worship them. The share of a god depends on whether it is the head of the pantheon and whether the country chose it as its favourite. Favour follows the same share. So a small country with one god gains favour faster and uses the power that large countries bring in.
-  - Numbers **[P]**: each god of the pantheon has one part, the head one more, the favourite two more, so a single god has 100% and a favourite who is the head of two gods 80%. The favour for a ritual is the same for all.
-  - **The people of a country count too** (author, 29.12.2026), because the game has so many minor countries: with one price for all, the smaller half of them, with 3% of the people, would use half of the power of the gods.
-    - How **[P]**: the price in power grows with the square root of the people of the country that asks, so four times the people pay twice as much: 4 power for 10,000 people (the least), 40 for a million, 179 for 20 million. The smaller half then uses 19% of the power: still six times what its people would give it, so the small ones go on living on the large ones.
-    - With seven times the power of today the gods grant 81% of the requests in the model (36% to 100% by god), and a country gets a ritual every 16 years with one god, 21 with two, 26 with three. With one price for all it would take twenty times the power.
+  - Numbers **[P]**: each god of the pantheon has one part, the head one more, the favourite two more, so a single god has 100% and a favourite who is the head of two gods 80%. A ritual costs the same favour and the same power for all.
+  - **Minors must not spam rituals** (author, 29.12.2026), so the people of a country count: with equal favour the smaller half of the countries, with 3% of the people, would work half of all rituals.
+    - How **[P]**: favour grows with the square root of the people, from a tenth of the full speed at 10,000 people to the full speed at a million. The weight lies on favour and not on the price: a lower price for minors would only make their rituals cheap, not rare.
+    - In the model, with eight times the power of today, the world sees 32 rituals a year instead of 91. The 676 countries under 30,000 people get one in about 150 years, those of 100,000 to 300,000 one in about 40, those over a million one in 17. The gods grant 81% of the requests.
+    - The advantage of a single god stays among countries of one size.
     - To check in the game: whether `pow` in a script value takes a half; vanilla only uses it with 2. If not, a table of steps by size.
   - SPEC 5 changes together with this stage; the setting of the history stays as it is.
   - Result: yearly income matches the formula in SPEC 5.1.
   - Verify: `python tools/validate.py pools`
 - [ ] **6.2 🎮 Favour and patron**
-  - Proposed with the new balance **[P]**: favour grows by 1 to 4.5 a year, by what the country does, times the share of its favourite (6.1), instead of a flat 3; and nobody enters an age with more than 50, or the race for the mighty ritual (6.5c) is won on the first day of each age.
+  - Proposed with the new balance **[P]**: favour grows by 1 to 4.5 a year, by what the country does, times the share of its favourite and the weight of its people (6.1), instead of a flat 3; and nobody enters an age with more than 50, or the race for the mighty ritual (6.5c) is won on the first day of each age.
   - Result: favour rises and falls; changing patron halves it.
   - Verify: `python tools/validate.py favour`
 - [ ] **6.3 🎮 Miracle requests**
@@ -480,7 +481,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
   - **Mighty rituals, one an age** (author, 29.12.2026): whoever reaches 100 favour first gets it, the others wait for the next age. One winner takes one ritual. Gold in any location belongs here.
     - The aim is one mighty ritual for each aspect and each age (author, 29.12.2026), if they can be made varied, interesting and balanced.
     - The way there **[P]**: first one for each of the 14 spheres, with one table for all that says how far it reaches in each age; then a name and a twist for each aspect. The balance is measured with pairs of runs, with and without the ritual.
-    - The race is only fair with few runners **[P]**: each god chooses one country when the age begins and stays with it. If everybody runs, the best possible player wins 3% of the ages in the model. By the shares of 6.1 the strongest rival has one god in 84% of the races, so the race may have to count deeds without the share. The first age ends in 1342, so there are five races and not six.
+    - The race is only fair with few runners **[P]**: each god chooses one country when the age begins and stays with it. The favour of 6.1 decides, so minors hardly ever win. Once chosen, a large country that does everything right wins 90% of the ages with one god, 64% as one of two whose favourite is the head, 40% with three. The first age ends in 1342, so there are five races and not six.
     - Open **[P]**: whether it takes all the favour; what the others see when somebody was faster; whether "any location" goes past the reach of the holy buildings below.
   - **Holy buildings carry the reach of a ritual** (author's idea, 29.12.2026): a ritual reaches only the surroundings of the monasteries and similar buildings of a country. This gives the countries of cults that consist of buildings alone a feature of their own: their houses stand on the land of others, so they reach where no neighbour does.
     - The list of places then stays short, so the step "region first" of 6.5b may not be needed for rituals either **[P]**.
