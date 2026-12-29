@@ -7,6 +7,7 @@ import pytest
 from PIL import Image
 
 import zimage
+import zimage_demo as demo
 import zimage_drive as drive
 import zimage_run
 
@@ -86,6 +87,35 @@ def test_drive_notebook(tmp_path, monkeypatch):
     compile(Path('zimage_drive.py').read_text(encoding='utf8'), 'embedded', 'exec')
     order = list(zimage_run.sample_order(1838, 3000))
     assert sorted(order[:1838]) == list(range(1838)) and len(order) == 3000
+
+
+def test_demo_notebook(tmp_path, monkeypatch):
+    nb = pytest.importorskip('nbformat')
+    path = tmp_path / 'demo.ipynb'
+    demo.notebook(path)
+    obj = nb.read(path, 4)
+    nb.validate(obj)
+    assert len(obj.cells) == 4 and obj.metadata.colab.gpuType == 'T4'
+    code = '\n'.join(c.source for c in obj.cells[1:])
+    assert 'drive.mount' not in code and 'optimizer' not in code and 'torch.load' not in code
+    assert 'model.disable_adapters()' in code and zimage_run.REV in code
+    assert 'long black hair' in demo.subjects()[0] and len(demo.subjects()) == 3
+    monkeypatch.chdir(tmp_path)
+    name = 'lora-0300.safetensors'
+    checksum = hashlib.sha256(b'weights').hexdigest()
+    pair = {name: b'weights', name + '.sha256': checksum.encode()}
+    from types import SimpleNamespace
+    scope = {'files': SimpleNamespace(upload=lambda: pair.copy())}
+    exec(obj.cells[2].source, scope)
+    assert demo.verify(Path(name)) == checksum
+    Path(name).write_bytes(b'bad')
+    with pytest.raises(ValueError, match='checksum'):
+        demo.verify(Path(name))
+    pair[name] = b'bad'
+    with pytest.raises(AssertionError):
+        exec(obj.cells[2].source, scope)
+    with pytest.raises(ValueError, match='step'):
+        demo.notebook(path, 301)
 
 
 def test_drive_resume_with_corrupt_newest_slot(tmp_path):

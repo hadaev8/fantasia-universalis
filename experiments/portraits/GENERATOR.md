@@ -4,6 +4,18 @@ The author's current choice is [Z-Image Base](https://huggingface.co/Tongyi-MAI/
 Use the non-distilled model for the first style LoRA. The SD 1.5 experiment below is a fallback, not the
 current generator. Its weights and inpaint script are not compatible with Z-Image.
 
+## Preview a Run 06 checkpoint without training
+
+```powershell
+python experiments/portraits/zimage_demo.py .private/FU-ZImage-06/FU-Demo-0300.ipynb --step 300
+```
+
+Open the code-only notebook privately on a free T4. Select `lora-0300.safetensors` and its `.sha256`
+together in the upload dialog. No mounted Drive, artwork, optimizer state or training session is needed.
+The notebook checks the digest and loaded weights. It renders the trained row first, then disables the adapter
+and repeats the same three prompts (including the trigger) and seeds. The ZIP contains six images, a sheet
+and a manifest. This tests the adapter, not the trigger-only comparison required by 2.3.
+
 ## Full-source Drive run (06)
 
 Use a new folder name when rebuilding. The local notebook is tied to the exact ZIP bytes.

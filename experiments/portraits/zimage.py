@@ -87,16 +87,19 @@ def pack_all(source, dest):
     print(len(rows), 'images and', len(masks), 'paired masks')
 
 
+T4_SETUP = '''import subprocess, sys, torch
+from google.colab import files
+assert torch.cuda.is_available() and 'T4' in torch.cuda.get_device_name(), 'Use a free T4'
+print(torch.cuda.get_device_name(), torch.__version__)
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'diffusers==0.37.1', 'transformers==4.57.6', 'accelerate==1.12.0', 'peft==0.18.1', 'bitsandbytes==0.49.2', 'huggingface_hub>=0.34,<1'], check=True)'''
+
+
 def notebook(archive, path, *, drive=False):
     import nbformat as nb
     with archive.open('rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
     source = Path(__file__).with_name('zimage_run.py').read_text(encoding='utf-8')
-    setup = '''import subprocess, sys, torch
-from google.colab import files
-assert torch.cuda.is_available() and 'T4' in torch.cuda.get_device_name(), 'Use a free T4'
-print(torch.cuda.get_device_name(), torch.__version__)
-subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'diffusers==0.37.1', 'transformers==4.57.6', 'accelerate==1.12.0', 'peft==0.18.1', 'bitsandbytes==0.49.2', 'huggingface_hub>=0.34,<1'], check=True)'''
+    setup = T4_SETUP
     upload = f'''import hashlib
 from pathlib import Path
 uploaded = files.upload()
@@ -123,6 +126,11 @@ with subprocess.Popen([sys.executable, '-u', 'zimage_run.py', str(archive), {pat
     if drive:
         from zimage_drive import drive_cells
         cells = drive_cells(nb, setup, source, launch, digest, path.stem)
+    write_notebook(path, cells)
+
+
+def write_notebook(path, cells):
+    import nbformat as nb
     book = nb.v4.new_notebook(cells=cells, metadata={'accelerator': 'GPU', 'colab': {'name': path.name, 'gpuType': 'T4', 'private_outputs': True},
                                                   'kernelspec': {'name': 'python3', 'display_name': 'Python 3'}})
     nb.validate(book)
