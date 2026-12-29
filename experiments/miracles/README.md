@@ -6,8 +6,10 @@ Do the commands behind [miracles.yaml](../../data/miracles.yaml) do what the mir
     python tools/segment.py miracles --mods fu_play fu_miracles --months 7
     python experiments/rewards/read_probe.py miracles
     python experiments/miracles/reach.py            how many foreign places each rule of reach offers, in world 1
+    python experiments/miracles/build_religion.py   builds mod/fu_religion_trial: bonuses and commands of the later tables (see its head)
 
 Run in the game 1.4.10 on 29.12.2026, four times, about two minutes each, without graphics.
+
 
 ## These work
 
@@ -38,3 +40,15 @@ Run in the game 1.4.10 on 29.12.2026, four times, about two minutes each, withou
 - **Regiments:** three regiments made for a country at peace were gone a month later.
 - **Prisoners:** no army had any in a year with 25 wars.
 - Not measured: `damage_unit_percent` (the army of the trial was too small), `lift_fog_of_war`, `block_treaties`; they gave no error.
+
+## The second trial
+
+`build_religion.py`, run twice on 29.12.2026. These work:
+
+- **Customs and holy sites:** one country took the bonuses of all 86 customs, one place those of all 14 kinds of sites, without an error.
+- **Monastery:** built at once by script in a foreign country and at home. Not tried: whether the computer builds it, and the expulsion.
+- **State:** another faith of the state (`change_religion`), rebels that rise as a country of their own (`start_civil_war`).
+- **Armies:** strength from 0.45 to 0.2 and back to 0.35 with `add_subunit_strength_percentage`. `destroy_unit` gave no error, but the country had
+  more than 50 regiments before and after, so it is not measured.
+- **The pull on a value** does what its number says: over 2,195 countries a pull of 0.1 moved the value by 0.11 a month more than none, a pull of 1 by
+  1.0. By themselves the countries moved by 0.35 a month towards spiritualist, so a pull of 0.05 from a god or a custom is a nudge and not a command.
