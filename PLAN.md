@@ -446,6 +446,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - Verify: `python tools/validate.py pools`
 - [ ] **6.2 🎮 Favour and patron**
   - Proposed with the new balance **[P]**: favour grows by 1 to 4.5 a year, by what the country does, times the share of its patron and the weight of its people (6.1), instead of a flat 3; and nobody enters an age with more than 50, or the race for the mighty miracle (6.5c) is won on the first day of each age.
+  - What the country does is counted by `data/behaviour.yaml` (29.12.2026, **[P]**). The `monthly_religious_influence` of the Temple way of life goes when this is built: it gives every country the same favour, however small, and becomes +0.5 in that count.
   - Result: favour rises and falls; changing patron halves it.
   - Verify: `python tools/validate.py favour`
 - [ ] **6.2a 🎮 Religious modifiers**
@@ -525,11 +526,13 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - Verify: `python tools/validate.py weather`
 - [ ] **6.6 🎮 Demands**
   - Result: one every 4–8 years, with 4 possible answers.
+  - **What each demand asks and what follows** (29.12.2026, **[P]**): 17 kinds of tasks for the 114 texts, with half of each for a bargain, in `data/behaviour.yaml`; the four answers in SPEC 5.4.
   - Verify: `python tools/validate.py demands`
 - [ ] **6.6a 🎮 Gods act by themselves**
   - For the first version (author, 26.12.2026): the gods punish, help and remember unasked, and answer a fulfilled, bargained, refused or pretended demand in a voice of their own. Ideas: "How the gods behave" in `TODO.md`.
   - **With the same miracles** (author, 29.12.2026), SPEC 5.6: bad ones against countries the god does not like, such as the undead, good ones for those it likes. No favour is paid, the god pays its power. **[P]** Minor and medium ones only, about seven a year in the whole world, and the same country not again within ten years.
   - Result: in a test run gods act without a request, for a reason that the player can read; every answer has a text for every kind of god.
+  - Whom, how often and what, and what the gods like and remember: `data/behaviour.yaml` (29.12.2026, **[P]**), SPEC 5.2 and 5.6. The commandments of the spheres are these likes and dislikes.
   - Verify: `python tools/validate.py deeds`
 - [ ] **6.6b Descriptions of the gods**
   - For the first version (author, 26.12.2026): written by a language model for each world, after the author's samples. Rules: `TODO.md`.

@@ -2,7 +2,7 @@
 
     python tools/religion.py [--seed 1] [--worlds 200]
 
-Reads religious_modifiers.yaml, mighty.yaml and holy_places.yaml in data/. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
+Reads religious_modifiers.yaml, mighty.yaml, holy_places.yaml and behaviour.yaml in data/. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
 """
 import argparse
 import json
@@ -21,6 +21,8 @@ PRICES = {1: 1, 2: 0.8, 3: 0.6, 4: 0.45, 5: 0.25}  # of an aspect, by its group 
 PAIRS = [("centralization", "decentralization"), ("traditionalist", "innovative"), ("spiritualist", "humanist"), ("aristocracy", "plutocracy"),
          ("serfdom", "free_subjects"), ("belligerent", "conciliatory"), ("quality", "quantity"), ("offensive", "defensive"), ("land", "naval"),
          ("capital_economy", "traditional_economy"), ("individualism", "communalism")]
+# Conditions that the script of the unmodded game uses, though its list of triggers lacks them
+UNLISTED = {"societal_value", "is_allied_with", "modifier"}
 PLACE_CEILING = 0.4  # for one place (rewards), in shares
 OPPOSITE = {**dict(PAIRS), **{b: a for a, b in PAIRS}}
 
@@ -252,6 +254,84 @@ def place_page(data, religious):
     return out
 
 
+# ---------------------------------------------------------------- behaviour of the gods
+
+def lines_of(god_aspects, known, data):
+    """(likes, dislikes) of a god: all of its heaviest sphere, the first of its second."""
+    first, second = two_spheres(god_aspects, known)
+    likes, dislikes = ([x["does"] for x in data["spheres"][first][k]] for k in ("likes", "dislikes"))
+    if second != first:
+        likes, dislikes = likes + [data["spheres"][second]["likes"][0]["does"]], dislikes + [data["spheres"][second]["dislikes"][0]["does"]]
+    return likes, dislikes
+
+
+def deeds(data, likes=0, dislikes=0, monasteries=0, sites=0, book=(), temple_life=False):
+    """What a year of a country is worth to its patron, before the share and the weight of the people."""
+    f = data["favour"]
+    total = (f["base"] + f["like"] * likes + f["dislike"] * dislikes + f["monastery"] * min(monasteries, 2) + f["holy_site"] * min(sites, 2)
+             + f["temple_life"] * temple_life + sum(data["book"][x]["favour"] for x in book))
+    return round(min(f["most"], max(f["least"], total)), 2)
+
+
+def behaviour_problems(data, known, triggers=None):
+    out, spheres = [], data["spheres"]
+    out += [f"{s}: no behaviour" for s in TITLES if s not in spheres]
+    said = Counter()
+    for s, x in spheres.items():
+        if (len(x["likes"]), len(x["dislikes"])) != (3, 2):
+            out.append(f"{s}: not 3 likes and 2 dislikes")
+        said.update({(k, line["does"]) for k in ("likes", "dislikes") for line in x[k]})
+        for line in [*x["likes"], *x["dislikes"], x["counts"]]:
+            out += vague(s, line, ["does"])
+            if triggers:
+                out += [f"{s}: no condition {c}" for c in line["check"] if c not in triggers | UNLISTED]
+    out += [f"{n} spheres share: {text}" for (k, text), n in said.items() if n > 2]
+    firsts = [x["likes"][0]["does"] for x in spheres.values()] + [x["dislikes"][0]["does"] for x in spheres.values()]
+    out += [f"twice in the first place: {text}" for text, n in Counter(firsts).items() if n > 1]
+    out += [f"{a}: no task" for a in known if a not in data["demands"]] + [f"{a}: no such aspect" for a in data["demands"] if a not in known]
+    for a, (task, n) in data["demands"].items():
+        if task not in data["tasks"]:
+            out.append(f"{a}: unknown task {task}")
+        elif ("N" in re.findall(r"\w+", data["tasks"][task]["does"])) != (n != ""):
+            out.append(f"{a}: {task} {'needs a number' if n == '' else 'takes no number'}")
+        elif task == "rite" and n not in OPPOSITE:
+            out.append(f"{a}: {n} is not open from the start")
+    out += [f"task {t} is not used" for t in data["tasks"] if t not in {t for t, _ in data["demands"].values()}]
+    for t, x in data["tasks"].items():
+        out += vague(f"task {t}", x, ["does", "half"])
+        if triggers:
+            out += [f"task {t}: no condition {c}" for c in x["check"] if c not in triggers | UNLISTED]
+    for part in ("demand", "unasked"):
+        out += vague(part, data[part], list(data[part]))
+    return out
+
+
+def task_of(aspect, data):
+    task, n = data["demands"][aspect]
+    return re.sub(r"\bN\b", str(n).replace("_", " "), data["tasks"][task]["does"])
+
+
+def behaviour_page(known, data):
+    f = data["favour"]
+    out = ["", "## Behaviour of the gods", "", "### Favour of a year", "",
+           f"Base {f['base']}; each like that holds {f['like']:+g}; each dislike that holds {f['dislike']:+g}; each monastery at home and each own holy site "
+           f"{f['monastery']:+g}, at most 2 of each; the way of life of the Temple {f['temple_life']:+g}; and the entries of the book. Never under {f['least']} or over {f['most']}. "
+           "The sum is multiplied by the share of the patron and the weight of the people (SPEC 5.2).", "",
+           "A god has all lines of its heaviest sphere, and the first like and the first dislike of its second.", "",
+           "| Sphere | Likes | Dislikes | Counts |", "|---|---|---|---|"]
+    for s, x in data["spheres"].items():
+        rows = ["<br>".join(f"{i}. {line['does']}" for i, line in enumerate(x[k], 1)) for k in ("likes", "dislikes")]
+        out.append(f"| {TITLES[s]} | {rows[0]} | {rows[1]} | {x['counts']['number']} {x['counts']['does']} |")
+    out += ["", "### The book", "", "At most 3 entries for each country; a fourth takes the place of the oldest.", "", "| Entry | Favour a year | Years |", "|---|---|---|",
+            *(f"| {x['what']} | {x['favour']:+g} | {x['years']} |" for x in data["book"].values()),
+            "", "### Demands", "", *(f"- **{'Computer' if k == 'ai' else k.capitalize()}:** {v}." for k, v in data["demand"].items()), "", "| Answer | What follows |", "|---|---|",
+            *(f"| {k.capitalize()} | {x['does']}.{' Needs: ' + x['needs'] + '.' if 'needs' in x else ''} |" for k, x in data["answers"].items()),
+            "", "| Aspect | What has to be done | Half of it |", "|---|---|---|",
+            *(f"| {known[a]['name']['en']} | {task_of(a, data)} | {data['tasks'][t]['half']} |" for a, (t, _) in data["demands"].items()),
+            "", "### Acts that nobody asked for", "", *(f"- **{k.replace('_', ' ').capitalize()}:** {v}." for k, v in data["unasked"].items())]
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--seed", type=int, default=1)
@@ -261,12 +341,14 @@ def main():
     religious = load("religious_modifiers")
     mighty = load("mighty")
     places = load("holy_places")
-    wrong = modifier_problems(religious, modifiers) + place_problems(places, modifiers) + mighty_problems(mighty, known, load("miracles"), names("effects", "## "))
+    behaviour, triggers = load("behaviour"), names("triggers", "## ")
+    triggers = triggers and triggers | set(re.findall(r"(?m)^(on_\w+):", (RUN_DIR / "docs/on_actions.log").read_text(encoding="utf-8-sig")))
+    wrong = modifier_problems(religious, modifiers) + behaviour_problems(behaviour, known, triggers) + place_problems(places, modifiers) + mighty_problems(mighty, known, load("miracles"), names("effects", "## "))
     print("\n".join(wrong) or "the files are in order")
     modifier_report(args.seed, args.worlds, known, religious)
     out = RUN_DIR / "religion.md"
     page = ["# Religion: the rules in numbers", "", "Made by `tools/religion.py` from the files in `data/`; changes belong there. A proposal, nothing is in the game yet.", "",
-            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious)]
+            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious), *behaviour_page(known, behaviour)]
     out.write_text("\n".join(page) + "\n", encoding="utf-8")
     print(out)
 

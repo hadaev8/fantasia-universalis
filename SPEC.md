@@ -295,8 +295,9 @@ A country scale from 0 to 100: the **patron's** attitude to the country. A count
 - **The weight of the people:** small countries must not spam miracles **[D]** (author, 29.12.2026). It is the square root of the millions of people, from 0.1 at 10,000 people to 1 at a million **[P]**. In the model a country with up to 30,000 people gets a miracle about every 120 years, one with over a million every 16; about 35 a year in the whole world.
 - **A new age:** nobody enters it with more than 50 favour **[P]**, or the mighty miracle (5.3) is won on its first day.
 
-- **Rises with:** keeping the commandments, temples, fulfilled demands, war against the god's enemies and necromancers.
-- **Falls with:** breaking the commandments, refusing demands, tolerating a hostile faith, undead and life extension.
+- **Deeds** **[P]** (`data/behaviour.yaml`): 1 for every year, +0.75 for each thing the god likes and −0.5 for each it dislikes, +0.25 for a monastery or a holy site, and what stands in the god's book. Never under 0 or over 4.5. No other source of favour goes past the share and the weight.
+- **Likes and dislikes** come from the two heaviest spheres of the god, like the religious modifier (5.7): all three likes and two dislikes of the first, one of each of the second. They are conditions that hold or do not hold, checked once a year.
+- **The book:** at most three entries for each country, for 10 or 20 years: a demand fulfilled, bargained, refused or pretended; a count that is full, such as five battles won; a holy site destroyed; a treaty with the undead.
 
 It is based on the built-in religious currency `religious_influence`, renamed to favour, because that already has an interface. The faith needs `has_religious_influence = yes`, and the upper limit is set by the modifier `maximum_religious_influence = 100`. Checked in M0: it grows to 100 and stops.
 
@@ -326,7 +327,14 @@ This makes countries of the same faith rivals: a neighbour's miracle may leave y
 
 ### 5.4. Demands of the gods
 
-Every 4–8 years the patron may order, ask or hint: start a war, build a temple, pass a law, expel another faith **[P]**. Possible answers: comply, bargain, refuse, pretend. A demand always follows from the god's aspects.
+Every 4–8 years the patron may order, ask or hint: start a war, build a temple, pass a law, expel another faith **[P]**. Possible answers: comply, bargain, refuse, pretend. A demand always follows from the god's aspects: each of the 114 has one, built from 17 kinds of tasks **[P]** (`data/behaviour.yaml`).
+
+| Answer **[P]** | What follows |
+|---|---|
+| Comply | The task in its time: +0.5 favour a year for 10 years. Out of time counts as refused |
+| Bargain | From 20 favour on. Half of the task: +0.25 for 10 years |
+| Refuse | −0.5 for 10 years, and the god may act against the country (5.6) |
+| Pretend | As if it had been fulfilled. For 5 years the god finds out with 10% a year, 20% with a strong foreign spy network in the country; then −1 for 20 years |
 
 ### 5.5. AI
 
@@ -343,7 +351,8 @@ A god may use the same miracles by itself **[D]** (author, 29.12.2026): bad ones
 
 - A god spends about a tenth of its income this way: 7 medium miracles a year in the whole world **[P]**.
 - Only minor and medium ones, and the same country not again within ten years **[P]**.
-- The player always reads who did it and why. A god does not send diseases.
+- The player always reads who did it and why. A god does not send diseases, and while an epidemic rages in the capital it does nothing there at all, asked or unasked **[P]**.
+- Half of these acts help and half harm. A country of a player is chosen ten times as often as another **[P]**, so that the player sees them.
 - The shield of the necromancers (7.3) weakens the bad ones. No miracle works in the Deaf Forest.
 
 ### 5.7. Religious modifiers

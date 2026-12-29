@@ -1,0 +1,330 @@
+# How the gods behave (SPEC 5.2, 5.4, 5.6; PLAN 6.2, 6.6, 6.6a). A proposal [P] for the author.
+#
+# Which     A god goes by the same two spheres as its religious modifier: of the heaviest it has all likes and dislikes and the count,
+#           of the second the first like and the first dislike. A god of one sphere has only those of this sphere.
+# Year      Once a year the patron adds up the lines below. The sum is `deeds` in SPEC 5.2: never under 0, never over 4.5. It is then
+#           multiplied by the share of the patron and the weight of the people. So no gift of favour goes past these two, and a
+#           small country cannot collect favour by small services. With every second like and every fourth dislike held, a year is worth
+#           2.4 on average and the world of experiments/rewards/balance.py sees 32 miracles a year, the number the author found rare enough.
+# Book      Entries with a date. At most 3 for each country; a fourth takes the place of the oldest.
+# check     triggers of the game, or on_... moments, that this line needs
+# Data for  the checker: python tools/religion.py
+
+favour:
+  base: 1
+  like: 0.75             # each like that holds, 4 at most
+  dislike: -0.5          # each dislike that holds, 3 at most
+  monastery: 0.25        # each at home, 2 at most
+  holy_site: 0.25        # each of the own faith, 2 at most
+  temple_life: 0.5       # the way of life of the Temple; instead of its monthly_religious_influence, which would pass by the weight of the people
+  least: 0
+  most: 4.5
+
+book:
+  fulfilled:  {favour: 0.5, years: 10, what: "A demand was fulfilled"}
+  bargained:  {favour: 0.25, years: 10, what: "Half of a demand was fulfilled"}
+  refused:    {favour: -0.5, years: 10, what: "A demand was refused, or its time ran out"}
+  caught:     {favour: -1, years: 20, what: "The country pretended to fulfil a demand and was found out"}
+  counted:    {favour: 0.5, years: 10, what: "The count of the god is full"}
+  destroyed:  {favour: -1, years: 20, what: "The country destroyed a holy site of the god"}
+  undead:     {favour: -1, years: 10, what: "The country has or had an alliance or a marriage with a country of the undead"}
+
+answers:
+  # what the player and the computer can do with a demand
+  comply:  {does: "The task is written down with its time. If it is done in time, the entry is fulfilled; if not, refused"}
+  bargain: {does: "Half of the task in the same time: half of the gold, the years or the number, always at least 1. If it is done, the entry is bargained", needs: "Favour 20 or more"}
+  refuse:  {does: "Nothing has to be done. The entry is refused at once"}
+  pretend: {does: "The entry is fulfilled at once. Each year for 5 years the god finds out with a chance of 10%, 20% if a foreign spy network of 50 or more is in the country. Then the entry is caught instead. Over the 5 years this is 41%, or 67%"}
+demand:
+  every: "4 to 8 years, by chance, from the patron only, one at a time. None in the first 2 years after a change of the patron"
+  which: "One of the aspects of the patron. An aspect whose task cannot be done now, for example a building that is not yet known, is left out; the same aspect comes back only after all others"
+  ai: "Complies if the task costs at most 6 months of income and it is not at war; else bargains; refuses war and law if its stability is below 0. Only a ruler with diplomacy above 70 pretends, in one case of four"
+
+unasked:
+  budget: "A tenth of the income of the god, kept apart. When it reaches 40, the god acts at the next turn of the year; about 7 acts a year in the whole world"
+  help_or_harm: "Half and half. A god whose aspects have no miracle of one kind does the other"
+  liked: "Countries of its pantheon with deeds of 3 or more this year, or with the entry counted or fulfilled"
+  disliked: "The undead, vampires, countries with the entry refused, caught or destroyed, and countries whose head god has relation −60 or lower to this god"
+  whom: "By chance among those in question: a country with favour 50 or more counts twice, a country of a player ten times. Not the same country within 10 years, not twice by the same god"
+  what: "One of its minor or medium miracles with the mark help or harm whose needs the country meets, without favour and without the price. The rule for the computer picks the target"
+  read: "The country reads which god it was, the deed or the entry that was the reason, and what happened. Neighbours read it only when the miracle can be seen on the map"
+  plague: "While an epidemic rages in the capital of a country no god acts there, neither asked nor unasked: the god is away until it is over"
+
+spheres:
+  growth:
+    likes:
+      - {does: "The food stores of all own provinces are at least half full", check: [province_food_percentage]}
+      - {does: "The satisfaction of the peasants is 50% or more", check: [estate_satisfaction]}
+      - {does: "No slaves in the country", check: [any_pop]}
+    dislikes:
+      - {does: "The food store of an own province is empty", check: [province_food_percentage]}
+      - {does: "War exhaustion of 5 or more", check: [war_exhaustion]}
+    counts: {number: 10, does: "years in which no store of the country was empty", check: [province_food_percentage]}
+  death:
+    likes:
+      - {does: "The satisfaction of the clergy is 50% or more", check: [estate_satisfaction]}
+      - {does: "A temple or a monastery stands in the capital", check: [has_building]}
+      - {does: "The country thinks traditionally: the value is on the side of traditionalist", check: [societal_value]}
+    dislikes:
+      - {does: "A treaty with undead or vampires", check: [is_allied_with]}
+      - {does: "A regency", check: [has_regent]}
+    counts: {number: 3, does: "rulers who died on the throne and were followed by their heir", check: [on_ruler_death]}
+  elements:
+    likes:
+      - {does: "At least a quarter of the own places are forest, woods or jungle", check: [vegetation_percent]}
+      - {does: "At least 80% of the own places are rural settlements", check: [num_of_non_rural, num_locations]}
+      - {does: "The country thinks decentrally: the value is on the side of decentralization", check: [societal_value]}
+    dislikes:
+      - {does: "More than a third of the own places are towns or cities", check: [num_of_non_rural, num_locations]}
+      - {does: "A rural settlement became a town within 10 years", check: [on_location_changed_rank]}
+    counts: {number: 10, does: "years without a new town", check: [on_location_changed_rank]}
+  paths:
+    likes:
+      - {does: "At least half of the own places have a road to the capital", check: [has_road_to_capital]}
+      - {does: "A fortress in an own place with a foreign neighbour", check: [has_fort, is_border]}
+      - {does: "The country has a building on foreign land or an expedition under way", check: [any_owned_foreign_building, any_expedition]}
+    dislikes:
+      - {does: "No own place but the capital has a road to the capital", check: [has_road_to_capital]}
+      - {does: "The migration over the border is closed", check: [modifier]}
+    counts: {number: 10, does: "roads built", check: [on_road_built]}
+  order:
+    likes:
+      - {does: "Stability of 50 or more", check: [stability]}
+      - {does: "No rebels in the country", check: [any_rebel]}
+      - {does: "Average control of 50% or more", check: [average_control]}
+    dislikes:
+      - {does: "Stability below 0", check: [stability]}
+      - {does: "A law was changed within 3 years", check: [on_policy_changed]}
+    counts: {number: 10, does: "years with stability of 50 or more", check: [stability]}
+  change:
+    likes:
+      - {does: "A law or a reform was changed within 5 years", check: [on_policy_changed, on_reform_change]}
+      - {does: "The ruler has reigned for less than 10 years", check: [ruler_reign]}
+      - {does: "The country thinks innovatively: the value is on the side of innovative", check: [societal_value]}
+    dislikes:
+      - {does: "No law and no reform was changed for 20 years", check: [on_policy_changed, on_reform_change]}
+      - {does: "Stability of 75 or more", check: [stability]}
+    counts: {number: 5, does: "laws and reforms changed", check: [on_policy_changed, on_reform_change]}
+  war:
+    likes:
+      - {does: "At war", check: [at_war]}
+      - {does: "At least 1 rival", check: [num_rivals]}
+      - {does: "A war was won within 10 years", check: [on_winning_war]}
+    dislikes:
+      - {does: "Peace for more than 10 years", check: [months_since_war]}
+      - {does: "No rival, although there is a country that could be one", check: [num_rivals, num_possible_rivals]}
+    counts: {number: 5, does: "battles won", check: [on_battle_won]}
+  concord:
+    likes:
+      - {does: "Peace for 5 years or more", check: [months_since_war]}
+      - {does: "At least 2 allies", check: [is_allied_with]}
+      - {does: "A royal marriage with a foreign house", check: [any_royal_marriage]}
+    dislikes:
+      - {does: "The country declared a war within 5 years", check: [on_war_declared]}
+      - {does: "The country broke a truce or refused the call of an ally within 10 years", check: [on_truce_broken, on_rejected_call_to_arms]}
+    counts: {number: 20, does: "years in which every alliance held", check: [is_allied_with]}
+  prosperity:
+    likes:
+      - {does: "No loan", check: [num_loans]}
+      - {does: "At least a fifth of the income comes from trade", check: [monthly_trade_income, monthly_income_total]}
+      - {does: "The satisfaction of the burghers is 50% or more", check: [estate_satisfaction]}
+    dislikes:
+      - {does: "Inflation of 10% or more", check: [inflation]}
+      - {does: "A bankruptcy within 10 years", check: [on_bankruptcy]}
+    counts: {number: 10, does: "workshops built", check: [on_building_built]}
+  knowledge:
+    likes:
+      - {does: "Average literacy of 20% or more", check: [average_country_literacy]}
+      - {does: "A library or a scriptorium in the capital", check: [has_building]}
+      - {does: "Every institution that the country knows is embraced", check: [num_embraced_institutions, num_known_institutions]}
+    dislikes:
+      - {does: "Average literacy below 5%", check: [average_country_literacy]}
+      - {does: "The country knows 2 or more institutions that it has not embraced", check: [num_embraced_institutions, num_known_institutions]}
+    counts: {number: 10, does: "advances researched", check: [num_of_advances_researched]}
+  secrecy:
+    likes:
+      - {does: "A spy network of 50 or more in a foreign country", check: [spy_network]}
+      - {does: "No foreign spy network above 20 in the own country", check: [spy_network]}
+      - {does: "Everybody lives for himself: the value is on the side of individualism", check: [societal_value]}
+    dislikes:
+      - {does: "A foreign spy network of 50 or more in the own country", check: [spy_network]}
+      - {does: "No own spy network anywhere", check: [spy_network]}
+    counts: {number: 10, does: "years with a spy network of 50 or more in a foreign country", check: [spy_network]}
+  fate:
+    likes:
+      - {does: "At war with a country that has the larger army", check: [at_war, army_size]}
+      - {does: "The treasury holds less than 3 months of income", check: [gold, monthly_income_total]}
+      - {does: "A battle was won against a larger army within 10 years", check: [on_battle_won]}
+    dislikes:
+      - {does: "The treasury holds more than 36 months of income", check: [gold, monthly_income_total]}
+      - {does: "The army is larger than the armies of all rivals together", check: [army_size, any_rival]}
+    counts: {number: 3, does: "battles won against a larger army", check: [on_battle_won]}
+  feelings:
+    likes:
+      - {does: "The average satisfaction of the estates is 50% or more", check: [average_estate_satisfaction]}
+      - {does: "Prestige of 25 or more", check: [prestige]}
+      - {does: "A work of art was made in the country within 20 years", check: [on_work_of_art_created]}
+    dislikes:
+      - {does: "An estate below 25% satisfaction", check: [estate_satisfaction]}
+      - {does: "Prestige below 0", check: [prestige]}
+    counts: {number: 5, does: "works of art made in the country", check: [on_work_of_art_created]}
+  faith:
+    likes:
+      - {does: "At least a tenth of the people have another faith, and the country tolerates it", check: [religion_percentage_in_country, modifier]}
+      - {does: "An alliance with a country of another faith", check: [is_allied_with]}
+      - {does: "A temple or a monastery stands in the capital", check: [has_building]}
+    dislikes:
+      - {does: "A minister converts people of another faith", check: [any_cabinet]}
+      - {does: "At war with a country whose head god is a friend of this god: relation 60 or more", check: [at_war]}
+    counts: {number: 3, does: "demands fulfilled", check: []}
+
+# What a demand asks for. The texts are in demands.yaml; this says what the country has to do. N is the number in `demands` below.
+tasks:
+  war:      {does: "Declare a war within 3 years, on the strongest neighbour that the country may attack", half: "On any country", check: [on_war_declared]}
+  peace:    {does: "Declare no war for N years", half: "Half of the years", check: [on_war_declared]}
+  building: {does: "Build one N within 3 years", half: "Pay half of its price and build nothing", check: [on_building_built]}
+  road:     {does: "Build roads over N places within 5 years", half: "Half of the places", check: [on_road_built]}
+  ship:     {does: "Build N ships within 3 years", half: "Half of the ships", check: [navy_size]}
+  spies:    {does: "Have a spy network of N in a foreign country within 3 years", half: "Half of the network", check: [spy_network]}
+  alliance: {does: "Conclude an alliance within 3 years, or keep all alliances for N years", half: "Half of the years", check: [is_allied_with]}
+  gold:     {does: "Pay N months of income today", half: "Half of the gold", check: [gold]}
+  feast:    {does: "Pay N months of income today; satisfaction of all estates +5 points", half: "Half of the gold, and only the nobles are invited", check: [gold]}
+  law:      {does: "Change one law within 2 years, at the usual price", half: "Pay half of the price of the law, and it stays", check: [on_policy_changed]}
+  wild:     {does: "No new building and no new town in one own province with woods, for N years", half: "Half of the years", check: [on_building_construction_started]}
+  rite:     {does: "A rite for 10 years: the country is pulled to N by 0.1 a month, court costs +5%", half: "5 years", check: [societal_value]}
+  minister: {does: "Dismiss one minister, chosen by the god, and leave the seat empty for N years", half: "Half of the time", check: [any_cabinet]}
+  court:    {does: "Prestige −N today", half: "Half of the prestige", check: [prestige]}
+  estate:   {does: "Satisfaction of the N −10 points for 5 years", half: "−5 points", check: [estate_satisfaction]}
+  debt:     {does: "Repay one loan within 3 years; without a loan pay 3 months of income", half: "Half of the sum", check: [on_loan_repaid, num_loans]}
+  tolerate: {does: "Convert no people and close no foreign temple for N years", half: "Half of the years", check: [any_cabinet]}
+
+demands:
+  # aspect: [task, N]. N is empty where the task needs none
+  # Growth
+  life: [gold, 6]
+  fertility: [estate, burghers]
+  last_warm_day: [feast, 3]
+  # Death and decay
+  death: [gold, 6]
+  time: [rite, traditionalist]
+  diseases: [rite, communalism]
+  rust: [court, 10]
+  endings: [law, ""]
+  # Elements
+  nature: [wild, 10]
+  fire: [wild, 15]
+  water: [ship, 4]
+  earth: [wild, 20]
+  wind: [wild, 5]
+  thunderstorms: [wild, 10]
+  echo_without_source: [court, 10]
+  lightning_interval: [rite, decentralization]
+  # Paths
+  space: [feast, 2]
+  roads: [court, 5]
+  borders: [building, castle]
+  distance_between_people: [alliance, 10]
+  lost_letters: [road, 3]
+  uninvited_guests: [feast, 2]
+  unopened_doors: [gold, 3]
+  places_only_on_maps: [road, 8]
+  maps_of_future_places: [road, 4]
+  # Order
+  order: [rite, centralization]
+  justice: [law, ""]
+  symmetry: [estate, nobles]
+  queues: [estate, nobles]
+  # Change and strife
+  chaos: [law, ""]
+  contradictions: [law, ""]
+  transformations: [law, ""]
+  exceptions: [law, ""]
+  casual_dislike: [minister, 1]
+  petty_revenge: [estate, nobles]
+  forgotten_grudge: [estate, nobles]
+  # War
+  war: [war, ""]
+  revenge: [war, ""]
+  anger: [war, ""]
+  bitter_victory: [war, ""]
+  silence_after_battle: [war, ""]
+  respect_for_enemy: [war, ""]
+  symmetry_of_mistakes: [war, ""]
+  # Concord
+  peace: [peace, 10]
+  love: [gold, 6]
+  hearth: [alliance, 10]
+  oaths: [alliance, 15]
+  first_love: [alliance, 5]
+  fleeting_crush: [alliance, 5]
+  awkward_silence: [peace, 5]
+  wish_to_be_understood: [debt, ""]
+  # Prosperity
+  craft: [building, tools_guild]
+  trade: [building, marketplace]
+  memory_of_objects: [rite, traditional_economy]
+  useful_emptiness: [building, granary]
+  debt: [debt, ""]
+  lost_things: [building, marketplace]
+  unfinished_works: [building, workshop]
+  suspiciously_good_deals: [gold, 4]
+  # Knowledge
+  light: [court, 10]
+  knowledge: [building, library]
+  riddles: [building, library]
+  memory: [rite, traditionalist]
+  names: [building, scriptorium]
+  curiosity: [building, library]
+  late_reply: [court, 5]
+  blank_pages: [rite, innovative]
+  wrong_question: [building, library]
+  names_before_given: [building, scriptorium]
+  last_who_remembers: [building, scriptorium]
+  # Secrecy
+  darkness: [spies, 40]
+  deceit: [spies, 50]
+  oblivion: [court, 10]
+  secrets: [spies, 60]
+  unspoken_words: [spies, 40]
+  words_to_wrong_person: [spies, 50]
+  white_lies: [gold, 3]
+  gossip: [spies, 40]
+  overcomplicated_conspiracies: [spies, 80]
+  secrets_everyone_knows: [minister, 1]
+  false_memories: [spies, 40]
+  sourceless_shadows: [gold, 6]
+  exists_unseen: [spies, 50]
+  # Fate
+  fate: [minister, 1]
+  luck: [gold, 3]
+  opportunities: [gold, 4]
+  inevitability: [war, ""]
+  no_return: [court, 15]
+  hope: [building, workshop]
+  undeserved_confidence: [estate, nobles]
+  second_chance: [law, ""]
+  almost: [court, 10]
+  second_to_last: [minister, 1]
+  bad_ideas_that_worked: [court, 15]
+  coincidences: [court, 10]
+  what_never_came_to_be: [court, 5]
+  late_causes: [gold, 6]
+  number_seven: [minister, 2]
+  # Feelings
+  intoxication: [feast, 4]
+  dreams: [court, 10]
+  false_nostalgia: [feast, 3]
+  shame: [court, 20]
+  secondhand_embarrassment: [feast, 2]
+  causeless_anxiety: [feast, 3]
+  despair: [rite, spiritualist]
+  relief_after_dream: [feast, 4]
+  five_more_minutes: [rite, communalism]
+  inappropriate_laughter: [estate, clergy]
+  moment_of_waking: [rite, individualism]
+  # Faith
+  doubts_of_gods: [tolerate, 10]
+  vacant_aspect: [building, temple]
+  weariness_of_infinity: [estate, clergy]
+  translation_losses: [tolerate, 10]
+  belief_in_other_gods: [tolerate, 15]

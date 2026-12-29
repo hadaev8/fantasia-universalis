@@ -4,7 +4,7 @@ import pytest
 import religion
 
 KNOWN = religion.aspects()
-MIGHTY, MIRACLES, PLACES = (religion.load(x) for x in ("mighty", "miracles", "holy_places"))
+MIGHTY, MIRACLES, PLACES, BEHAVIOUR = (religion.load(x) for x in ("mighty", "miracles", "holy_places", "behaviour"))
 MODIFIERS = religion.load("religious_modifiers")
 
 
@@ -86,3 +86,36 @@ def test_mistakes_in_the_holy_places_are_named(change, said):
     data = copy.deepcopy(PLACES)
     change(data)
     assert said in religion.place_problems(data)
+
+
+def test_the_behaviour_is_in_order():
+    assert religion.behaviour_problems(BEHAVIOUR, religion.aspects()) == []
+
+
+@pytest.mark.parametrize("change, said", [
+    (lambda d: d["spheres"]["war"]["likes"].pop(), "war: not 3 likes and 2 dislikes"),
+    (lambda d: d["demands"].pop("rust"), "rust: no task"),
+    (lambda d: d["demands"].update(rust=["court", ""]), "rust: court needs a number"),
+    (lambda d: d["demands"].update(rust=["war", 3]), "rust: war takes no number"),
+    (lambda d: d["demands"].update(rust=["rite", "outward"]), "rust: outward is not open from the start"),
+    (lambda d: d["demands"].update(water=["gold", 1]), "task ship is not used"),
+])
+def test_mistakes_in_the_behaviour_are_named(change, said):
+    data = copy.deepcopy(BEHAVIOUR)
+    change(data)
+    assert said in religion.behaviour_problems(data, religion.aspects())
+
+
+def test_a_year_of_deeds_stays_within_its_limits():
+    assert religion.deeds(BEHAVIOUR) == 1
+    assert religion.deeds(BEHAVIOUR, likes=4, monasteries=5, sites=5, book=["fulfilled"] * 3) == 4.5
+    assert religion.deeds(BEHAVIOUR, dislikes=3, book=["caught"]) == 0
+
+
+def test_a_god_of_two_spheres_takes_one_line_from_the_second():
+    known, spheres = religion.aspects(), BEHAVIOUR["spheres"]
+    likes, dislikes = religion.lines_of(["war"], known, BEHAVIOUR)
+    assert (len(likes), len(dislikes)) == (3, 2)
+    likes, dislikes = religion.lines_of(["life", "gossip"], known, BEHAVIOUR)
+    assert (len(likes), len(dislikes)) == (4, 3)
+    assert likes[-1] == spheres[religion.two_spheres(["life", "gossip"], known)[1]]["likes"][0]["does"]
