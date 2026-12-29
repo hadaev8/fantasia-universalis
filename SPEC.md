@@ -179,10 +179,10 @@ The two miracles of a sphere in this table are examples of a minor and a great o
 Rules:
 
 - Every aspect has its own name, description and demand texts in two languages, even when the mechanic is shared.
-- **One miracle for each aspect** **[P]**, and one or two common ones that every god has. A god has 4 aspects as a rule, so 5 or 6 miracles. The miracle of an aspect is either a twist (the one of its sphere with another target or another price) or a swap (something else altogether). About 40 swaps and 60 twists to begin with, the 25 aspects in the table below among the swaps. Swaps matter most in Fate, Secrecy, Knowledge and Feelings, because a god often has two aspects of these spheres.
+- **One miracle for each aspect** **[P]**, and one or two common ones that every god has. A god has 4 aspects as a rule, so 5 or 6 miracles. Each does something of its own: two aspects of one sphere never have the same main effect, and in all 114 no effect is the main one more than three times. The table is `data/miracles.yaml`; it replaces the miracles in the two tables of this chapter, which stay as the first ideas.
 - A country may ask every god of its pantheon for the miracles of its aspects, and each pays with its own power **[P]**.
 - **A miracle does something that can be seen** **[P]**; a plain modifier is only its by-product or its price. Plain numbers belong to the religious modifiers (5.7) and to customs.
-- A miracle is built only from effects available in the game. Its tier (5.3), price, target and effect are set in `data/aspects.yaml`.
+- A miracle is built only from effects available in the game. Its tier (5.3), price, target and effect are set in `data/miracles.yaml`.
 - Healing remains rare: only Life has it, and it is a great miracle.
 
 **Aspects with their own mechanics**
@@ -790,7 +790,7 @@ M0 showed that desktop control is not needed for runs: the game's own launch opt
 1. Intuitive magic: rumours spread like movements and come true.
 2. The necromantic revolution, man-made plague, public apotheosis.
 3. The races on the bench: the strange ones and those with magic in place of blood; traits of their own for the 37 races of 26.12.2026.
-4. Something of their own for the aspects whose miracle is only a twist of their sphere's.
+4. A mighty miracle of its own for each aspect, where only its sphere has one.
 5. Demigods, artefacts, anomalous places, small cults within countries.
 6. International orders and cults, small antitheist heresies.
 7. A generator for players, a custom map.

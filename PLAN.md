@@ -460,18 +460,20 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - A negative modifier may be a part of the price, but not every time (author, 29.12.2026): it is a means to make the miracles differ.
   - Result: highest favour goes first; refusals return 75%; each tier takes its favour and its power; where a negative modifier belongs to the price, the player reads it before paying.
   - Verify: `python tools/validate.py requests`
-- [ ] **6.4 🎮 Miracles of the 14 spheres and the common ones**
-  - One for each sphere and one or two that every god has **[P]**. The first one, to try what all share: "The King Talks in His Sleep" **[P]**.
-  - A miracle does something one can see; a plain modifier is only its by-product or its price **[P]**. About 50 different effects of the game are strong enough for it, and with 114 aspects each is used about twice.
-  - Result: each has its tier, target and price, and works.
-  - Verify: `python tools/validate.py miracles --spheres`
-- [ ] **6.5 🎮 Miracles of the special aspects**
-  - One miracle for each aspect **[P]** (the middle way of three that the author named on 29.12.2026). About 40 aspects get something of their own instead of the miracle of their sphere: the 25 of SPEC 4.2 and more in Fate, Secrecy, Knowledge and Feelings, because 44% of the gods have two aspects of one sphere.
-  - Result: each has its own working miracle.
-  - Verify: `python tools/validate.py miracles --special`
-- [ ] **6.5a 🎮 Miracles of the other aspects**
-  - For the first version (author, 26.12.2026; the place in the plan is **[P]**, also for 6.6a, 6.6b and 6.9a). Each of the other 74 or so aspects takes the miracle of its sphere with a name, a description and a twist of its own: another target or another price.
-  - Result: no two aspects have the same name, description or miracle, in both languages.
+- [ ] **6.4 🎮 First miracles**
+  - **The table** `data/miracles.yaml` has one miracle for each of the 114 aspects and two for every god (29.12.2026, **[P]**: the author has not read it yet). `python tools/miracles.py` checks it and makes a page to read, `.run/miracles.md`.
+  - A miracle does something one can see; a plain modifier is only its by-product or its price **[P]**.
+  - The effects are the parts to build, about 100 of them; a miracle is then an effect with a target, a price and a text. Most were tried in the game: `experiments/miracles/`.
+  - First the two common ones and "The King Talks in His Sleep" (Dreams), to try what all share: the price, the refusal, the choice of a target, the message **[P]**.
+  - Result: these three work, for the player and for the computer.
+  - Verify: `python tools/validate.py miracles --first`
+- [ ] **6.5 🎮 Miracles that world 1 uses**
+  - 45 of the 114 aspects belong to a god of world 1, so only these can be seen in it **[P]**.
+  - Result: each has its own working miracle and texts in both languages.
+  - Verify: `python tools/validate.py miracles --seed 1`
+- [ ] **6.5a 🎮 Miracles of the other 69 aspects**
+  - For the first version (author, 26.12.2026; the place in the plan is **[P]**, also for 6.6a, 6.6b and 6.9a).
+  - Result: no two aspects have the same name, description or miracle, in both languages; tried in a small world whose gods have these aspects.
   - Verify: `python tools/validate.py miracles --aspects`
 - [ ] **6.5b 🎮 Casting on the map**
   - Asked for by the author on 27.12.2026: choose an effect, the cursor changes, click a province, it happens. The miracles and the more complex race features (7.3) need it.
@@ -516,7 +518,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - One rule: weather is never made, only moved. Such a miracle has two ends, a place that loses and a place that gets; a front goes from one to the other, and all on the way see it. So nothing comes from nothing, and there is always a neighbour who knows where his harvest went.
   - Three ways in: sent by a miracle, wild (nobody sent it, seldom), and left behind by a deed, such as a battle whose dead were not buried.
   - Common weather opens no window: a law of the country answers it once for all. A window only for a siege, a fleet, the capital, or weather that somebody sent.
-  - First one, "Somebody Else's Rain": the harvest of one place goes to another. Then one for each sphere.
+  - Seven aspects have weather as their miracle (`data/miracles.yaml`): Water, Wind, Thunderstorms, Lightning, Doors, Despair and Translation losses. First one, "Somebody Else's Rain" of Water: the harvest of one place goes to another. The other sent weathers of the old list may come as wild ones **[P]**.
   - Tried in the game on 29.12.2026 (`experiments/rewards/README.md`): fronts, cyclones and tornadoes go where the script sends them, people can move with them, and a small storm can follow an army. A winter can only be prolonged where there is one: no snow for warm lands.
   - Result: weather goes from the one place to the other, each place on the way feels it once, both ends get what the text says, and the AI sends it too.
   - Verify: `python tools/validate.py weather`

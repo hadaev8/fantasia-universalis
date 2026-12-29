@@ -1,0 +1,1105 @@
+# One miracle for each of the 114 aspects, and two that every god has (SPEC 4.2, 5.3; PLAN 6.3 to 6.5c).
+# First version of 29.12.2026, a proposal [P]: the author has not read it yet. Nothing here is in the game.
+# Miracle, magic and ritual are the same thing.
+#
+# effects   What a player can see happen, and the commands of the game for it.
+#           state: tried   we saw it work in the game
+#                  game    the plain game does it by script, we have not tried it
+#                  open    tried without a result yet: experiments/miracles/README.md
+#                  ours    our own gods, no command of the game needed
+# miracles  tier     minor 20 favour, medium 40, great 80 (SPEC 5.3)
+#           target   what the country chooses
+#           effects  the first one is the main one; two aspects of one sphere never share it
+#           when     what must be true to ask for it; the computer asks when it is true and the need is there
+#           unasked  help or harm: the god may do it by itself to whom it likes or dislikes (SPEC 5.6); no: only when asked
+#           price    only where it makes the miracle more interesting; without it favour is all
+# The texts of the game in both languages come when a miracle is built; here stand the names and what happens.
+# tools/miracles.py checks this file and makes a page to read.
+
+effects:
+  # The land
+  raw_good: {see: "Something else is dug or grown in a place", commands: [change_raw_material], state: tried}
+  works_size: {see: "A mine or a field can take more workers", commands: [change_max_raw_material_workers], state: game}
+  town_up: {see: "A village becomes a town", commands: [change_location_rank], state: tried}
+  best_year: {see: "A place is as rich and as built up as it once was", commands: [change_development, change_prosperity], state: game}
+  building_up: {see: "A building stands there in the morning", commands: [change_building_level_in_location], state: game}
+  building_down: {see: "A building or a wall is gone in the morning", commands: [change_building_level_in_location, destroy_building], state: game}
+  own_building: {see: "A building that exists only once", commands: [construct_building], state: tried}
+  road: {see: "A road", commands: [add_road_to], state: open}
+  market: {see: "A new market", commands: [create_market], state: tried}
+  rename: {see: "A place has another name", commands: [rename_location, remove_core], state: game}
+  stores: {see: "The stores of a province fill or empty", commands: [change_province_food_percentage], state: game}
+  holy_site: {see: "A holy site", commands: [create_holy_site], state: tried}
+  strange_place: {see: "A place that nobody wants to go near", commands: [add_location_modifier], state: tried}
+  weather: {see: "Weather that goes from one place to another", commands: [start_weather_system], state: tried}
+  weather_follows: {see: "A storm that stays above an army", commands: [start_weather_system], state: tried}
+  # People
+  people_come: {see: "New people in a place", commands: [add_pop], state: game}
+  people_move: {see: "People leave one place for another", commands: [split_pop], state: tried}
+  people_class: {see: "People wake up as another class", commands: [change_pop_type], state: tried}
+  people_faith: {see: "People change their faith", commands: [change_pop_religion], state: tried}
+  people_culture: {see: "People change their people", commands: [change_pop_culture], state: tried}
+  family: {see: "A foreign people counts as one's own", commands: [add_accepted_culture], state: tried}
+  heal: {see: "A sick person or town is healthy", commands: [remove_trait, change_disease_presence], state: game}
+  # Rule
+  control: {see: "The hand of the crown reaches a province, or lets it go", commands: [change_control], state: game}
+  core: {see: "A conquered province feels like home", commands: [add_core, change_integration_level], state: tried}
+  owner: {see: "A place changes its owner without a war", commands: [change_location_owner], state: tried}
+  occupier: {see: "An occupied place is free", commands: [change_location_controller], state: tried}
+  rebels_gone: {see: "A rebellion is over", commands: [destroy_rebel], state: game}
+  rebels_wait: {see: "All rebellions start again from nothing", commands: [add_rebel_progress], state: game}
+  rebels_come: {see: "People abroad want to belong to somebody else", commands: [create_rebel, support_rebel], state: game}
+  new_country: {see: "A new country on the map", commands: [create_country_from_location], state: tried}
+  law: {see: "A law changes", commands: [remove_law, add_policy], state: tried}
+  values: {see: "A country thinks differently", commands: [set_societal_value], state: tried}
+  privilege: {see: "A privilege of an estate is gone", commands: [revoke_estate_privilege], state: game}
+  stability: {see: "A country is calmer or more restless", commands: [add_stability], state: game}
+  legitimacy: {see: "A ruler is taken less seriously", commands: [add_government_power], state: game}
+  estate: {see: "An estate is content", commands: [add_estate_satisfaction], state: game}
+  longer: {see: "Something that was about to end does not", commands: [extend_regency, add_truce_with, change_loan_amount], state: game}
+  # Money and learning
+  gold: {see: "Money", commands: [add_gold], state: tried}
+  gold_gone: {see: "A foreign treasury is half empty", commands: [set_gold], state: tried}
+  double_tax: {see: "A foreign place pays taxes twice, once to you", commands: [add_gold], state: tried}
+  loans: {see: "The debts are gone", commands: [pay_off_loans], state: tried}
+  advance: {see: "An advance is learnt at once", commands: [research_advance], state: tried}
+  steal_advance: {see: "What a foreign court has learnt you know as well", commands: [research_advance], state: tried}
+  research_lost: {see: "A foreign court forgets what it was working on", commands: [add_research_progress], state: tried}
+  institution: {see: "A new way of life arrives in a town", commands: [change_institution_progress], state: game}
+  discover: {see: "Unknown land on the map", commands: [discover_area], state: game}
+  reveal: {see: "A foreign country without fog for a year", commands: [lift_fog_of_war], state: game}
+  tell: {see: "What a foreign court is hiding, as a text", commands: [trigger_event_non_silently], state: tried}
+  # Persons
+  person_skill: {see: "Somebody is suddenly able", commands: [add_character_modifier], state: tried}
+  skill_swap: {see: "Two persons have each other's skills", commands: [add_adm, add_dip, add_mil], state: game}
+  new_traits: {see: "Somebody is another person", commands: [remove_traits_of_category, add_random_trait_from_category], state: tried}
+  person_new: {see: "Somebody nobody knew before", commands: [create_character], state: tried}
+  person_comes: {see: "A great man or woman leaves a foreign court for yours", commands: [move_country], state: tried}
+  child: {see: "A child is born", commands: [create_character], state: tried}
+  heir_chosen: {see: "The heir is whom you say", commands: [set_as_designated_heir], state: tried}
+  heir_doubted: {see: "A foreign heir is not the heir any more", commands: [set_as_designated_heir, change_father], state: game}
+  ruler_leaves: {see: "A ruler gives up the throne", commands: [remove_ruler, set_new_ruler], state: tried}
+  nickname: {see: "A ruler has a nickname for life", commands: [set_nickname], state: tried}
+  commander_gone: {see: "An army has no commander", commands: [remove_commander], state: tried}
+  wedding: {see: "A royal wedding", commands: [marry_character], state: open}
+  journey: {see: "Somebody sets out and may come back changed", commands: [start_expedition], state: game}
+  art: {see: "A work of art comes home", commands: [move_art], state: tried}
+  # Other countries
+  end_war: {see: "A war is over today", commands: [white_peace], state: tried}
+  war_reason: {see: "A reason for war", commands: [add_casus_belli], state: tried}
+  others_quarrel: {see: "Two foreign countries have a reason for war", commands: [add_casus_belli], state: tried}
+  truce: {see: "A truce that nobody asked for", commands: [add_truce_with], state: tried}
+  truce_gone: {see: "A truce no longer holds", commands: [remove_truce_with], state: tried}
+  treaty_ends: {see: "An alliance, a marriage or a vassalage is over", commands: [annul_all_treaties_with, cancel_subject], state: tried}
+  alliance: {see: "An alliance with somebody far away", commands: [create_relation], state: tried}
+  no_treaties: {see: "A country cannot sign anything", commands: [block_treaties], state: game}
+  opinion: {see: "A country adores you", commands: [add_opinion], state: game}
+  trust: {see: "Two countries trust each other more, or less", commands: [add_trust_equilibrium], state: game}
+  rivals: {see: "Two rivals are no rivals any more", commands: [remove_rival], state: tried}
+  forgiven: {see: "The neighbours have forgotten what you did", commands: [remove_antagonism], state: game}
+  subject: {see: "A subject does not want to leave", commands: [add_liberty_desire], state: game}
+  claim: {see: "A foreign place was always yours, say the archives", commands: [add_core], state: game}
+  prestige: {see: "One country looks foolish and another one witty", commands: [add_prestige], state: game}
+  envoys: {see: "The envoys of a country go home", commands: [add_diplomats], state: game}
+  spies: {see: "Spies are everywhere at a foreign court", commands: [add_spy_network], state: game}
+  spies_out: {see: "All foreign spies in a country are known", commands: [add_spy_network], state: game}
+  # War
+  army_loss: {see: "An army has fewer men", commands: [damage_unit_percent], state: game}
+  army_afraid: {see: "Armies that do not want to fight", commands: [damage_unit_morale_percent], state: tried}
+  army_still: {see: "An army that hardly moves", commands: [lock_unit, add_unit_modifier], state: tried}
+  army_fury: {see: "An army that does not turn back", commands: [add_unit_modifier], state: tried}
+  levies_up: {see: "A whole country in arms overnight", commands: [raise_all_levies], state: tried}
+  regiments: {see: "Regiments that nobody raised", commands: [create_sub_unit], state: open}
+  prisoners: {see: "Prisoners who want to stay", commands: [hire_prisoners_as_mercenaries], state: open}
+  garrison: {see: "A fortress full of men", commands: [add_location_modifier, change_garrison_size], state: open}
+  breach: {see: "A besieged fortress stands open", commands: [add_breach], state: tried}
+  fort_falls: {see: "A fortress falls in one day", commands: [change_location_controller], state: tried}
+  war_score: {see: "A war that was lost is open again", commands: [add_bonus_warscore], state: tried}
+  weariness: {see: "A country is less tired of the war, or more", commands: [add_war_exhaustion], state: game}
+  # The god decides
+  wager: {see: "A coin is thrown", commands: [random_list], state: tried}
+  one_of_three: {see: "A choice without knowing", commands: [trigger_event_non_silently], state: tried}
+  one_of_seven: {see: "Something happens, and only the god knows what", commands: [random_list], state: tried}
+  seven_years: {see: "Every year something small, for seven years", commands: [trigger_event_silently], state: tried}
+  countdown: {see: "Something with a date that everybody knows", commands: [trigger_event_non_silently], state: tried}
+  gods_rest: {see: "A god that hates you looks away", commands: [], state: ours}
+  random_miracle: {see: "A miracle, but which one?", commands: [], state: ours}
+  borrow: {see: "The miracle of another god", commands: [], state: ours}
+
+common:
+  put_in_a_word:
+    name: {en: "Putting In a Word", ru: "Замолвить словечко"}
+    tier: minor
+    target: own estate
+    effects: [estate]
+    when: "an estate is angry"
+    unasked: help
+    does: "The god says something to an angry estate, in private. It is content again, and will not say what it heard."
+  mark_the_spot:
+    name: {en: "The God Was Here", ru: "Здесь был бог"}
+    tier: medium
+    target: own place
+    effects: [holy_site]
+    when: "the province has no holy site"
+    unasked: help
+    does: "The god touches one place, and it becomes a small holy site. From there later miracles reach farther, also across the border."
+
+miracles:
+  # ---------------------------------------------------------------- Growth
+  life:
+    name: {en: "Not a Scar on Him", ru: "Ни одного шрама"}
+    tier: great
+    target: own person or own town
+    effects: [heal]
+    when: "a ruler or heir is sick, or a pestilence is in the town"
+    unasked: no
+    does: "One body is healthy again: a person, or a whole town as if it were one body. Nothing else in the world heals."
+    price: "Who has been given back so much does not take: no war of your own for ten years"
+  fertility:
+    name: {en: "A Year with Two Harvests", ru: "Год с двумя урожаями"}
+    tier: medium
+    target: region
+    effects: [stores]
+    when: "a province of yours is short of food"
+    unasked: help
+    does: "All stores of a whole region are full, those of your enemies too. The god fed the fields and does not ask whose they are."
+  last_warm_day:
+    name: {en: "The Last Warm Day", ru: "Последний тёплый день"}
+    tier: minor
+    target: area
+    effects: [army_still, people_come]
+    when: "an enemy army is in the area"
+    unasked: help
+    does: "For a month the armies in the area hardly move, neither yours nor theirs. The soldiers lie in the grass. When they leave, a few hundred stay behind and take up a plough."
+
+  # ---------------------------------------------------------------- Death and decay
+  death:
+    name: {en: "As Deep as Princes", ru: "Глубоко, как князей"}
+    tier: medium
+    target: own place, or an army of the undead
+    effects: [rebels_gone, army_loss]
+    when: "rebels hold a place, or the undead are near"
+    unasked: harm
+    does: "The dead of a place are buried properly, and the living stop fighting for them: the rebellion there is over. Sent against an army of the undead, it puts a third of them to bed."
+  time:
+    name: {en: "It Was Always Like This", ru: "Так всегда и было"}
+    tier: great
+    target: own province
+    effects: [core]
+    when: "a conquered province is not a core"
+    unasked: no
+    does: "Fifty years pass in one province in one night. The children there have never known another ruler than you: it is a core and fully integrated."
+    price: "The old did not live to see the morning: one in twenty people is gone"
+  diseases:
+    name: {en: "Everybody Thinks It's the Plague", ru: "Все думают, что чума"}
+    tier: medium
+    target: any town
+    effects: [strange_place]
+    when: "a town of yours will be besieged, or a rival lives on one market town"
+    unasked: harm
+    does: "Nobody there is sick, but everybody coughs politely. For two years no merchant comes in, and armies before the walls lose heart. As good for hiding your own town as for ruining somebody else's."
+  rust:
+    name: {en: "Only Crumbs", ru: "Только крошки"}
+    tier: medium
+    target: foreign fortress
+    effects: [building_down]
+    when: "at war, a fortress is in the way"
+    unasked: harm
+    does: "The god takes a crumb of a foreign fortress. The wall is one level lower in the morning, and the gate hangs by one hinge."
+    price: "It takes a crumb everywhere it goes: your own nearest fortress loses half of its garrison"
+  endings:
+    name: {en: "Everything Ends", ru: "Всё кончается"}
+    tier: medium
+    target: any two countries
+    effects: [treaty_ends]
+    when: "two enemies are allied, or a rival has a strong subject"
+    unasked: harm
+    does: "One alliance, one marriage or one vassalage in the world is over, also one that is none of your business. The story was complete, say both sides, and cannot explain it."
+
+  # ---------------------------------------------------------------- Elements
+  nature:
+    name: {en: "The Forest Is Having Supper", ru: "Лес ужинает"}
+    tier: medium
+    target: enemy army in a forest or jungle
+    effects: [army_loss]
+    when: "an enemy army stands in a forest"
+    unasked: harm
+    does: "Everyone in there is somebody's supper. An army in the woods loses a tenth of its men each month until it leaves, three months at most."
+  fire:
+    name: {en: "One Dry Twig", ru: "Одна сухая веточка"}
+    tier: medium
+    target: foreign province
+    effects: [stores]
+    when: "at war, an enemy army lives on this province"
+    unasked: harm
+    does: "The barns of a province burn in one night, and only the barns. An army that is there will be hungry within weeks."
+  water:
+    name: {en: "Somebody Else's Rain", ru: "Чужой дождь"}
+    tier: medium
+    target: a foreign area and an own one
+    effects: [weather]
+    when: "a neighbour is in reach"
+    unasked: help
+    does: "Rain gets up over there and comes down over here. The harvest moves with it for a year, and everybody on the way gets wet and can guess whose it was."
+  earth:
+    name: {en: "The Mountain Answers Once", ru: "Гора отвечает один раз"}
+    tier: great
+    target: own mine
+    effects: [works_size]
+    when: "the country has a mine"
+    unasked: no
+    does: "A mine is twice as large for ever. A mountain does this once: the same place cannot be asked again."
+    price: "The mountain pushes back somewhere: the next mine of the country is shut for four years"
+  wind:
+    name: {en: "The Homeward Wind", ru: "Ветер-домой"}
+    tier: medium
+    target: a foreign area
+    effects: [people_move, weather]
+    when: "people of your own live abroad"
+    unasked: help
+    does: "A wind goes from a foreign land to yours. Whoever of your people lives on its way remembers the smell of home, and one in ten packs."
+  thunderstorms:
+    name: {en: "Somewhere to Shout", ru: "Где покричать"}
+    tier: medium
+    target: enemy army
+    effects: [weather_follows]
+    when: "at war, an enemy army is in reach"
+    unasked: harm
+    does: "A thunderstorm moves in above an army and stays for three months, wherever it marches. Nobody sleeps, nobody shoots straight. Afterwards the air is lovely, and the fields it passed have a good year."
+  echo_without_source:
+    name: {en: "The Answer Came First", ru: "Ответ пришёл раньше"}
+    tier: medium
+    target: a neighbour
+    effects: [truce]
+    when: "a stronger neighbour is hostile and not at war with you"
+    unasked: help
+    does: "A neighbour has made peace with you before there was a war. The treaty has both seals. For five years neither may attack the other."
+  lightning_interval:
+    name: {en: "One, Two, Three", ru: "Раз, два, три"}
+    tier: medium
+    target: own place
+    effects: [countdown, raw_good]
+    when: "an own place has a poor raw good"
+    unasked: no
+    does: "The flash is today, the bolt comes down in a year, and the whole country is counting. Half the time it leaves iron from the sky, half the time a hole."
+
+  # ---------------------------------------------------------------- Paths
+  space:
+    name: {en: "It's Rather Far", ru: "Далековато"}
+    tier: medium
+    target: foreign province
+    effects: [control]
+    when: "a rival has a province far from its capital"
+    unasked: harm
+    does: "Between a foreign capital and one of its provinces there is suddenly much more room. The road is as long as ever, but nobody arrives. Its control falls to nothing and has to grow again."
+  roads:
+    name: {en: "The Road by Morning", ru: "Дорога к утру"}
+    tier: minor
+    target: any place in reach
+    effects: [road]
+    when: "no road leads there"
+    unasked: help
+    does: "A road from your capital to a town of your choice, also through the land of others. Nobody remembers building it. Everybody may walk on it, in both directions."
+  borders:
+    name: {en: "The Low Gate", ru: "Низкие ворота"}
+    tier: medium
+    target: own fortress on the border
+    effects: [garrison]
+    when: "at war or before one, a border fortress"
+    unasked: help
+    does: "A fortress has twice its garrison for ten years. Nobody saw them come in, but everybody in there is bowing."
+  distance_between_people:
+    name: {en: "The Chair Beside You", ru: "Соседний стул"}
+    tier: medium
+    target: any two rivals
+    effects: [rivals]
+    when: "a stronger country is your rival"
+    unasked: help
+    does: "Two rulers sit down close enough to hear each other swallow, and ask what they never asked. They are not rivals any more. You may be one of the two."
+  lost_letters:
+    name: {en: "The Letter Has Arrived", ru: "Письмо дошло"}
+    tier: medium
+    target: a country without a common border
+    effects: [alliance]
+    when: "threatened, with few allies"
+    unasked: help
+    does: "A letter a hundred years old is delivered at a distant court. It proposes an alliance, and nobody has ever answered it. They sign, a little ashamed."
+    price: "The letter promised something as well: they may ask you for two favours"
+  uninvited_guests:
+    name: {en: "A Knock at the Wrong Hour", ru: "Стук не вовремя"}
+    tier: medium
+    target: a neighbour's province and an own place
+    effects: [people_move]
+    when: "an own place has room"
+    unasked: help
+    does: "A whole foreign village stands at the door with its goats. You may choose where they stay, not how long. Their old lord hears where they went."
+  unopened_doors:
+    name: {en: "Draught of Doors", ru: "Сквозняк-отмыкай"}
+    tier: great
+    target: a besieged fortress and the way to it
+    effects: [breach, weather]
+    when: "at war, you besiege a fortress"
+    unasked: no
+    does: "A draught goes across the land, and whatever is shut comes open. Every besieged fortress on its way has a breach, on both sides of the war."
+  places_only_on_maps:
+    name: {en: "The Island Was There", ru: "А остров-то есть"}
+    tier: minor
+    target: unknown land next to known land
+    effects: [discover]
+    when: "unknown land lies next to known land"
+    unasked: help
+    does: "What was copied from chart to chart for three hundred years is there after all, with the harbour and the table of dues. An unknown area is on your map."
+  maps_of_future_places:
+    name: {en: "The Streets Are Already Drawn", ru: "Улицы уже нарисованы"}
+    tier: great
+    target: own village
+    effects: [town_up]
+    when: "a large village could be a town"
+    unasked: no
+    does: "A village is a town. The people move into streets that somebody drew on an empty field, and there is a nursery in the middle."
+
+  # ---------------------------------------------------------------- Order
+  order:
+    name: {en: "Measured by Your Foot", ru: "По вашей ноге"}
+    tier: medium
+    target: own province
+    effects: [control]
+    when: "a rich province has little control"
+    unasked: help
+    does: "In one province everything is measured anew, by your foot. Everybody finds their place, and the control of the crown is full."
+  justice:
+    name: {en: "Who Exactly Is to Hang", ru: "Кого именно повесить"}
+    tier: medium
+    target: own estate
+    effects: [privilege]
+    when: "an estate has a privilege that hurts"
+    unasked: harm
+    does: "The god rereads a privilege of an estate and finds that nobody ever wrote down whose it is. It is gone, and the estate has no one to be angry with."
+  symmetry:
+    name: {en: "Both Hands Equally Tired", ru: "Обе руки устали поровну"}
+    tier: medium
+    target: a country you are at war with
+    effects: [weariness]
+    when: "at war, more tired of it than the enemy"
+    unasked: no
+    does: "Two countries at war are equally tired of it from now on: what one side has too much goes over to the other."
+  queues:
+    name: {en: "Take a Number", ru: "Возьмите номерок"}
+    tier: great
+    target: own country
+    effects: [rebels_wait]
+    when: "several rebellions are close"
+    unasked: no
+    does: "All who want to rebel in your country go to the end of the queue. Every rebellion starts again from nothing, and the rebels let each other pass."
+
+  # ---------------------------------------------------------------- Change and strife
+  chaos:
+    name: {en: "Whatever Reaches the Bottom", ru: "Что долетит донизу"}
+    tier: medium
+    target: any country
+    effects: [law]
+    when: "a rival is in reach"
+    unasked: harm
+    does: "The laws of a country fall down the stairs. One of them is another one when it lands, and nobody chose it. You may do this to yourself: then it costs no time and no money."
+  contradictions:
+    name: {en: "Both Are Right", ru: "Оба правы"}
+    tier: medium
+    target: foreign place at the border
+    effects: [double_tax]
+    when: "a rich foreign place lies at the border"
+    unasked: no
+    does: "A foreign place belongs to its owner and also a little to you. For twenty years it pays its whole tax to both, and nobody has less. The cow manages."
+  transformations:
+    name: {en: "Still Runny Inside", ru: "Внутри пока жидко"}
+    tier: medium
+    target: own town
+    effects: [people_class]
+    when: "a town has more slaves or peasants than work for them"
+    unasked: help
+    does: "A quarter of one class in a town goes to bed and wakes up as another: slaves as peasants, peasants as burghers. You choose both. Their hands need a year to understand."
+  exceptions:
+    name: {en: "Just This Once", ru: "Только в этот раз"}
+    tier: medium
+    target: a country with which you have a truce
+    effects: [truce_gone]
+    when: "a truce holds back a war you would win"
+    unasked: no
+    does: "A truce does not hold, for you and for them, and nobody has broken it. It says so at the bottom, in the same hand."
+  casual_dislike:
+    name: {en: "Meh", ru: "Ну такое"}
+    tier: minor
+    target: two allied countries
+    effects: [trust]
+    when: "two enemies are allied"
+    unasked: harm
+    does: "Two allied countries stop liking each other. Nothing has happened, both are capable and polite. Their trust falls a little every year until they stop answering calls."
+  petty_revenge:
+    name: {en: "One Leg of the Chair", ru: "Одна ножка стула"}
+    tier: minor
+    target: foreign ruler
+    effects: [nickname]
+    when: "a country insulted or defeated you"
+    unasked: harm
+    does: "A foreign ruler falls off the chair in front of the whole council. The country loses prestige, and the ruler keeps a nickname until death."
+  forgotten_grudge:
+    name: {en: "A Grudge Nobody Remembers", ru: "Обида, которую никто не помнит"}
+    tier: medium
+    target: a neighbour, and the god names it
+    effects: [war_reason]
+    when: "strong enough for a war, without a reason for one"
+    unasked: no
+    does: "The god names a neighbour who did something dreadful to you once. You have a reason for war for ten years. Nobody can say what it was, and it has to be this neighbour."
+
+  # ---------------------------------------------------------------- War
+  war:
+    name: {en: "The Quiet One at the End", ru: "Тот, тихий, с краю"}
+    tier: medium
+    target: own army
+    effects: [person_new]
+    when: "at war, no good commander"
+    unasked: help
+    does: "Near dawn somebody at the end of the table says: what if we went through the marsh? You have a commander of the first rank whom nobody knew yesterday. Nor does anybody know who let them in."
+  revenge:
+    name: {en: "Bone Included", ru: "Вместе с косточкой"}
+    tier: great
+    target: a place taken from you in the last fifty years
+    effects: [owner]
+    when: "such a place exists and is not a capital"
+    unasked: no
+    does: "One place that was taken from you is yours again. Without a war: the garrison got up in the night, swept the floor and left."
+    price: "They have a reason for war against you for twenty years"
+  anger:
+    name: {en: "Dripping Soap", ru: "Прямо в мыле"}
+    tier: medium
+    target: own country
+    effects: [levies_up]
+    when: "just attacked"
+    unasked: help
+    does: "Somebody has insulted you, and the whole country runs out as it is, some straight from the bath. All levies stand in arms the same day and have their full strength."
+  bitter_victory:
+    name: {en: "The Crown Pinches", ru: "Корона жмёт"}
+    tier: medium
+    target: the ruler of a country that has won a war in the last five years
+    effects: [ruler_leaves]
+    when: "a strong ruler abroad has won a war"
+    unasked: harm
+    does: "A victorious ruler finds a grey hair in the lining and gives up the throne. The next one is whoever is next."
+  silence_after_battle:
+    name: {en: "Nobody Wants to Be First", ru: "Никто не хочет начинать"}
+    tier: minor
+    target: area
+    effects: [army_afraid]
+    when: "at war, a stronger enemy army is near your own"
+    unasked: no
+    does: "All armies in an area, yours and theirs, hear a horse cropping the grass. Their morale is gone. Whoever has the fresh army nearby should hurry."
+  respect_for_enemy:
+    name: {en: "They Fought Well", ru: "Хорошо дрались"}
+    tier: medium
+    target: own prisoners
+    effects: [prisoners]
+    when: "you hold prisoners"
+    unasked: help
+    does: "Your prisoners ask for their swords back and for a place in your ranks. They serve you as a hired regiment until the end of the war."
+  symmetry_of_mistakes:
+    name: {en: "The Same Mud", ru: "Та же грязь"}
+    tier: medium
+    target: the army that beat you last
+    effects: [army_loss]
+    when: "you have lost a battle this year"
+    unasked: no
+    does: "What you lost in your last defeat, the winner loses as well, man for man, at most a third. Their wagons sink in the same mud, and their drivers use the same words."
+
+  # ---------------------------------------------------------------- Concord
+  peace:
+    name: {en: "The Borders Are Asleep", ru: "Границы спят"}
+    tier: great
+    target: any war
+    effects: [end_war]
+    when: "a war of others is bad for you, or your own cannot be won"
+    unasked: no
+    does: "A war is over today, also one that is not yours. Everybody goes home with what they had. Do not wake the borders."
+  love:
+    name: {en: "Outside the Door", ru: "Постоять за дверью"}
+    tier: medium
+    target: own subject
+    effects: [subject]
+    when: "a subject wants to leave"
+    unasked: help
+    does: "A subject is so happy that it has forgotten about freedom, and stays so for twenty years."
+    price: "A promise that brings you nothing: it pays you no tribute for five years"
+  hearth:
+    name: {en: "Boots by the Stove", ru: "Сапоги у печки"}
+    tier: medium
+    target: a people in your country
+    effects: [family]
+    when: "a large people in the country is not accepted"
+    unasked: help
+    does: "One people in your country is family from now on: it is accepted, and it does not count towards the number of peoples you can accept. And it should eat something."
+  oaths:
+    name: {en: "A Word Turned to Bone", ru: "Слово стало костью"}
+    tier: medium
+    target: an ally
+    effects: [trust]
+    when: "an important ally is wavering"
+    unasked: help
+    does: "What you and an ally once swore has set hard. The trust between you is full and stays so for twenty years."
+    price: "Yours as well: you may not leave the alliance in that time"
+  first_love:
+    name: {en: "An Hour Early", ru: "На час раньше"}
+    tier: medium
+    target: an own and a foreign unmarried person
+    effects: [wedding]
+    when: "a ruler or heir is unmarried"
+    unasked: help
+    does: "Somebody of yours walks round a foreign palace three times, knocks and forgets the speech. They marry, whoever they are. No court can refuse."
+  fleeting_crush:
+    name: {en: "Until the Next Corner", ru: "До угла"}
+    tier: minor
+    target: foreign country
+    effects: [opinion]
+    when: "something is to be asked of this country"
+    unasked: help
+    does: "A foreign country is in love with you for exactly one year and says yes to nearly everything. Then a baker goes by."
+  awkward_silence:
+    name: {en: "Look at the Butter", ru: "Смотрите на масло"}
+    tier: medium
+    target: foreign country
+    effects: [no_treaties]
+    when: "a rival is looking for allies"
+    unasked: harm
+    does: "Whenever this country wants to propose something, everybody at the table hears the clock. For five years it signs nothing with anybody."
+  wish_to_be_understood:
+    name: {en: "The Table Is Laid for Two", ru: "Накрыто на двоих"}
+    tier: medium
+    target: own place
+    effects: [people_culture]
+    when: "a place of yours has a large minority"
+    unasked: help
+    does: "Three in ten strangers of a place understand you without a word, and are your people from then on. They swear it was an accident."
+
+  # ---------------------------------------------------------------- Prosperity
+  craft:
+    name: {en: "The Hammer Has Stopped", ru: "Молоток замолчал"}
+    tier: medium
+    target: own town
+    effects: [building_up]
+    when: "a town has a workshop"
+    unasked: help
+    does: "It hammered under the bedroom window all night. Then it is quiet, and a workshop of your choice is two levels larger, with the tools hung up in order."
+  trade:
+    name: {en: "All Right, One", ru: "Ладно, один"}
+    tier: great
+    target: own town
+    effects: [market]
+    when: "a town is far from its market"
+    unasked: no
+    does: "Ten markets? Seven? One, but on your biggest square. A town becomes the centre of a market of its own."
+    price: "The god is robbing itself, it says, and takes a tenth of your income for ten years"
+  memory_of_objects:
+    name: {en: "The Handle Knows the Hand", ru: "Ручка помнит руку"}
+    tier: minor
+    target: a work of art abroad
+    effects: [art]
+    when: "a foreign court owns a work of your people"
+    unasked: help
+    does: "A work of art that was made by your people stands in your palace in the morning. The others find a clean rectangle on the wall."
+  useful_emptiness:
+    name: {en: "The Cellar Is Larger Inside", ru: "Погреб внутри больше"}
+    tier: medium
+    target: own town
+    effects: [stores]
+    when: "a town can be besieged, or often goes hungry"
+    unasked: help
+    does: "The cellar of a town is larger inside than outside, for ever. It holds twice the food, and it is full."
+  debt:
+    name: {en: "The Debt Is Paid", ru: "Долг уплачен"}
+    tier: medium
+    target: own country
+    effects: [loans]
+    when: "in debt"
+    unasked: no
+    does: "The god pays all debts of the country, beginning with the smallest lender."
+    price: "It comes to collect in ten years, politely, the same sum and a tenth more"
+  lost_things:
+    name: {en: "All the Lost Coins", ru: "Все потерянные монеты"}
+    tier: minor
+    target: own province
+    effects: [gold]
+    when: "little money"
+    unasked: help
+    does: "Everything that ever fell through a floor in this province comes up again. More where armies have passed, half a year's income at most, and one glove. Once for each province."
+  unfinished_works:
+    name: {en: "In Spring", ru: "Весной"}
+    tier: medium
+    target: own town
+    effects: [own_building]
+    when: "no such tower stands in the country"
+    unasked: no
+    does: "A tower without a roof stands in a town and will be finished in spring. As long as it is not, people come to see how far it has got, and the prestige of the country grows. Whoever puts the roof on has a tower."
+  suspiciously_good_deals:
+    name: {en: "Don't Ask About the Horses", ru: "Про лошадей не спрашивайте"}
+    tier: medium
+    target: own country
+    effects: [regiments]
+    when: "at war or before one, few horsemen"
+    unasked: no
+    does: "A few regiments of horse, calm, well fed, nearly free. They cost no upkeep. At night they all face the same way."
+    price: "In five years they go there, all in one night, and take the saddles"
+
+  # ---------------------------------------------------------------- Knowledge
+  light:
+    name: {en: "Readable from the Doorway", ru: "Видно от двери"}
+    tier: minor
+    target: foreign country
+    effects: [reveal]
+    when: "before a war, or a rival"
+    unasked: help
+    does: "For a year a foreign country lies in broad daylight: you see every army and every town in it."
+  knowledge:
+    name: {en: "They Close Doors More Softly Now", ru: "Стали тише закрывать двери"}
+    tier: great
+    target: own country
+    effects: [advance]
+    when: "an advance can be researched"
+    unasked: no
+    does: "One advance of your choice is learnt this night. In the morning the servants know it too, and are a little embarrassed for you."
+  riddles:
+    name: {en: "Three Right Answers", ru: "Три верных ответа"}
+    tier: medium
+    target: own country
+    effects: [one_of_three]
+    when: "always"
+    unasked: help
+    does: "The god asks a riddle, and you choose one of three answers. All three are right, and each brings something else: money, learning or somebody clever. It tells you that two were wrong."
+  memory:
+    name: {en: "Which Floorboard Creaked", ru: "Какая половица скрипела"}
+    tier: medium
+    target: own place
+    effects: [best_year]
+    when: "a place is poorer than it once was"
+    unasked: help
+    does: "A place remembers its best year and is again as rich and as built up as it was then. The more it has been through, the more it gets."
+  names:
+    name: {en: "It Is Called Something Else Now", ru: "Теперь это называется иначе"}
+    tier: medium
+    target: own place
+    effects: [rename]
+    when: "a foreign country has a claim on a place of yours"
+    unasked: help
+    does: "A place gets a new name from you. Whoever had a claim on the old one can go on having it: there is no such place."
+  curiosity:
+    name: {en: "The Key Is in the Lock", ru: "Ключ в замке"}
+    tier: medium
+    target: own person
+    effects: [journey]
+    when: "somebody capable is free"
+    unasked: no
+    does: "Somebody opens the cupboard and is away for a year or two. They come back with a skill far above all others, with something to show, or without a finger."
+  late_reply:
+    name: {en: "Halfway Down the Stairs", ru: "На середине лестницы"}
+    tier: minor
+    target: a country that defeated or insulted you
+    effects: [prestige]
+    when: "a country has humiliated you in the last ten years"
+    unasked: help
+    does: "The crushing answer arrives years late and is still crushing. The prestige that they won from you comes back, with one part more, and the whole world quotes it."
+  blank_pages:
+    name: {en: "A Clean Sheet", ru: "Чистый лист"}
+    tier: great
+    target: own country
+    effects: [values]
+    when: "a societal value stands far from what fits the country"
+    unasked: no
+    does: "What a country thinks about one thing is written anew: one societal value stands where you want it. Nobody dared to for a hundred years."
+    price: "People have to get used to themselves: less stability for five years"
+  wrong_question:
+    name: {en: "The Ferry Was Running", ru: "Паром ходил"}
+    tier: medium
+    target: foreign country
+    effects: [research_lost]
+    when: "a rival is ahead in learning"
+    unasked: harm
+    does: "The scholars of a foreign court get an exact and true answer. To another question. What they were working on is worth nothing, and they begin again."
+  names_before_given:
+    name: {en: "Present!", ru: "Здесь!"}
+    tier: medium
+    target: own ruler
+    effects: [child]
+    when: "a ruling house without an heir"
+    unasked: help
+    does: "A name that has been waiting for a long time finds its owner: a child is born in the ruling house within the year. You choose the name, and the child already answers to it."
+  last_who_remembers:
+    name: {en: "Tirra-Tirra", ru: "Тирра-тирра"}
+    tier: medium
+    target: own place
+    effects: [people_come]
+    when: "a people has died out within your borders"
+    unasked: no
+    does: "Somebody calls the cats the old way, and a vanished people turns its head. A few hundred of them live in a place of yours again, know their songs and ask what year it is."
+
+  # ---------------------------------------------------------------- Secrecy
+  darkness:
+    name: {en: "No Candles", ru: "Без свечей"}
+    tier: medium
+    target: foreign country
+    effects: [spies]
+    when: "a rival, and spies are to be used"
+    unasked: no
+    does: "Your spies have learnt a foreign palace by touch, from the banister to the royal cheek. In one night your spy network there is as large as it can be."
+  deceit:
+    name: {en: "A Red-Haired Aunt", ru: "Рыжая тётя"}
+    tier: medium
+    target: foreign place
+    effects: [claim]
+    when: "a neighbour has a place worth having"
+    unasked: no
+    does: "The archives remember that a foreign place was always yours: the swing, the garden, the aunt. You have a claim to it, and half of the people there remember the aunt too."
+  oblivion:
+    name: {en: "The Stones Got Out of the Habit", ru: "Камни отвыкли"}
+    tier: great
+    target: own country
+    effects: [forgiven]
+    when: "the neighbours are uniting against you"
+    unasked: no
+    does: "The neighbours have forgotten what you took from them, and who from. They still have a feeling that something was there."
+  secrets:
+    name: {en: "Right by My Ear", ru: "На ушко"}
+    tier: great
+    target: foreign country
+    effects: [steal_advance]
+    when: "a foreign country knows an advance that you do not"
+    unasked: no
+    does: "An advance of a foreign court is known at yours as well. They have not lost it and do not know that you have it. Do not say it aloud."
+  unspoken_words:
+    name: {en: "Only the Pauses", ru: "Одни паузы"}
+    tier: minor
+    target: foreign country
+    effects: [tell]
+    when: "a player wants to know"
+    unasked: help
+    does: "You read what a foreign ruler has never said: whom they want to attack, whom they fear, and whom they would call."
+  words_to_wrong_person:
+    name: {en: "The Wrong Ears", ru: "Не те уши"}
+    tier: medium
+    target: two foreign countries
+    effects: [others_quarrel]
+    when: "two rivals of yours are neighbours"
+    unasked: harm
+    does: "A ruler tells everything to somebody who looked like a friend from behind. A neighbour has a reason for war now, and it is not against you."
+  white_lies:
+    name: {en: "They Sell Buttons", ru: "Он торгует пуговицами"}
+    tier: minor
+    target: own country
+    effects: [weariness]
+    when: "at war and tired of it"
+    unasked: help
+    does: "The mothers learn that their children sell buttons in a quiet little town. The country is not tired of the war any more."
+    price: "Half of it comes back when the war is over and they do not"
+  gossip:
+    name: {en: "The Story About the Sheets", ru: "История про простыни"}
+    tier: medium
+    target: foreign heir
+    effects: [heir_doubted]
+    when: "a rival has a capable heir"
+    unasked: harm
+    does: "The laundresses have talked. A foreign heir has the wrong ears for that family and is not the heir any more. Whoever is next was in the story too."
+  overcomplicated_conspiracies:
+    name: {en: "Green Stockings", ru: "Зелёные чулки"}
+    tier: medium
+    target: foreign country
+    effects: [one_of_seven]
+    when: "a rival is in reach"
+    unasked: harm
+    does: "Forty people, a cipher, a sham wedding. One of seven things happens at a foreign court, from a lost treasury to a new ruler. In one case of seven a minister puts on green stockings, and everybody is very satisfied."
+  secrets_everyone_knows:
+    name: {en: "The Groom Knows Too", ru: "И конюх знает"}
+    tier: minor
+    target: own country
+    effects: [spies_out]
+    when: "foreign spies are in the country"
+    unasked: help
+    does: "The whole capital says aloud what it has always kept quiet about. All foreign spy networks in your country are gone, and you learn whose they were."
+  false_memories:
+    name: {en: "A Shared Pear", ru: "Груша на двоих"}
+    tier: medium
+    target: foreign ruler
+    effects: [opinion]
+    when: "a stronger neighbour has a ruler who will live long"
+    unasked: no
+    does: "A foreign ruler remembers sharing a pear with yours as a child, juice down to the elbows. It never happened. As long as both live, they are friends."
+  sourceless_shadows:
+    name: {en: "Wages at Noon", ru: "Жалованье в полдень"}
+    tier: medium
+    target: own court
+    effects: [person_new]
+    when: "no capable minister"
+    unasked: no
+    does: "A shadow serves at your court, with nobody attached. It is as able as the best, does not age and belongs to no family. It can sit in the council, but it cannot rule."
+    price: "It is paid at noon, twice what others get. If you miss it once, it goes to a neighbour"
+  exists_unseen:
+    name: {en: "They Turned Round Too Late", ru: "Обернулись слишком поздно"}
+    tier: medium
+    target: own occupied place
+    effects: [occupier]
+    when: "at war, a place of yours is occupied"
+    unasked: help
+    does: "The enemy looked away for a moment, and one of your occupied places is not occupied any more. The guards agree on one thing only: they turned round too late."
+
+  # ---------------------------------------------------------------- Fate
+  fate:
+    name: {en: "The Loose Thread", ru: "Нитка на манжете"}
+    tier: medium
+    target: own person
+    effects: [heir_chosen]
+    when: "the heir is unfit"
+    unasked: no
+    does: "Whoever the thread falls on is the next ruler: anybody at your court whom you choose. Nobody objects, for it is how the cloth was woven."
+  luck:
+    name: {en: "The Coin Is in the Air", ru: "Монета ещё в воздухе"}
+    tier: minor
+    target: own country
+    effects: [wager]
+    when: "enough money to lose some"
+    unasked: no
+    does: "You stake up to a year's income, and the god throws a coin. Double or nothing. It makes the throw a high one."
+  opportunities:
+    name: {en: "The Man with the Wet Sack", ru: "Человек с мокрым мешком"}
+    tier: medium
+    target: own court
+    effects: [person_comes]
+    when: "always"
+    unasked: help
+    does: "Somebody with a wet sack asks for a post, and you say yes first. It is one of the most capable persons of a foreign court, and it is your minister now. In the sack are the papers of that court."
+  inevitability:
+    name: {en: "While the Candle Burns", ru: "Пока горит свеча"}
+    tier: minor
+    target: foreign country
+    effects: [countdown, stability]
+    when: "a rival, and time"
+    unasked: harm
+    does: "The god tells a foreign country the day on which its order will break, three years ahead, and everybody hears it. On that day it loses two steps of stability, whether it got ready or not."
+  no_return:
+    name: {en: "Nothing but Smoke Behind", ru: "Позади один дым"}
+    tier: medium
+    target: own army
+    effects: [army_fury]
+    when: "at war, before a decisive battle"
+    unasked: no
+    does: "The bridge behind an army is smoke. For a year it fights a quarter better."
+    price: "It does not retreat: if it is beaten, it is gone"
+  hope:
+    name: {en: "Digging with a Spoon", ru: "Ложкой с той стороны"}
+    tier: great
+    target: a war you are losing
+    effects: [war_score]
+    when: "losing a war against a stronger enemy"
+    unasked: no
+    does: "Somebody has been digging from the other side. A war that was as good as lost is open again: what the enemy had won in it counts as nothing."
+  undeserved_confidence:
+    name: {en: "How Hard Can It Be?", ru: "Да что там сложного?"}
+    tier: minor
+    target: own person
+    effects: [person_skill]
+    when: "a weak ruler or commander at the wrong time"
+    unasked: help
+    does: "For one year somebody of yours can do everything: 15 more in every skill. Then all is as before, and the whole court has seen it."
+  second_chance:
+    name: {en: "No Second Rope", ru: "Второй верёвки нет"}
+    tier: great
+    target: a war you have lost
+    effects: [end_war]
+    when: "at war, the capital has fallen"
+    unasked: no
+    does: "The rope breaks. A lost war ends today, and you go home to supper with everything you had, except one place. Once for each ruler."
+  almost:
+    name: {en: "A Finger's Breadth", ru: "На палец от уха"}
+    tier: minor
+    target: a besieged fortress of yours
+    effects: [occupier]
+    when: "a fortress of yours is about to fall"
+    unasked: help
+    does: "They almost had it. If this fortress falls within a year, it turns out that it did not: the gate is shut again, and they stand outside on the first day of the siege. They will tell of it all their lives."
+  second_to_last:
+    name: {en: "By the Coats", ru: "У вешалки"}
+    tier: medium
+    target: own town
+    effects: [institution]
+    when: "a new way of life has reached others but not you"
+    unasked: help
+    does: "The one just ahead of the last is caught by the coats and given a post. The new way of life that most others already have arrives in one of your towns."
+  bad_ideas_that_worked:
+    name: {en: "By Catapult", ru: "Катапультой"}
+    tier: medium
+    target: a fortress you besiege
+    effects: [fort_falls]
+    when: "at war, you besiege a fortress with a large army"
+    unasked: no
+    does: "Your commander has an idea that nobody should repeat. Two times out of three the fortress falls the same day."
+    price: "One time out of three a third of the army is somewhere else"
+  coincidences:
+    name: {en: "The Same Shoes", ru: "Те же ботинки"}
+    tier: medium
+    target: an own and a foreign person of about the same age
+    effects: [skill_swap]
+    when: "a weak ruler, and a capable one of the same age abroad"
+    unasked: no
+    does: "Two people of the same age swap shoes and do not notice. Each has the skills of the other for life. It does not mean anything."
+  what_never_came_to_be:
+    name: {en: "The Country That Wasn't", ru: "Страна, которой не было"}
+    tier: great
+    target: foreign province with another people
+    effects: [new_country]
+    when: "a rival rules over another people"
+    unasked: no
+    does: "In another life this was a country. Now it is one in this life too: a province of a foreign country is independent, with a flag, a king and a history of three hundred years that nobody remembers."
+  late_causes:
+    name: {en: "Found Out on Thursday", ru: "Выяснилось в четверг"}
+    tier: medium
+    target: foreign town, and a country to blame
+    effects: [building_down, opinion]
+    when: "a rival has a town with large buildings"
+    unasked: harm
+    does: "On Monday a large building in a foreign town falls down. On Thursday it is found out why it would. You choose the building and whose fault it was."
+  number_seven:
+    name: {en: "Seven Good Years", ru: "Семь хороших лет"}
+    tier: great
+    target: own country
+    effects: [seven_years]
+    when: "always"
+    unasked: no
+    does: "Every year, for seven years, something good happens, on the seventh day of the seventh month, and never the same thing twice."
+    price: "In the year after the seventh something happens as well. It is not mentioned here"
+
+  # ---------------------------------------------------------------- Feelings
+  intoxication:
+    name: {en: "The March on the Moon", ru: "Поход на луну"}
+    tier: medium
+    target: enemy army
+    effects: [army_still, army_afraid]
+    when: "at war, an enemy army is in reach"
+    unasked: harm
+    does: "An enemy army marches out at night to fight the moon. By morning it sits on the steps and weeps for the fish. For a month it has no morale and hardly moves, and whoever attacks it then should be ashamed."
+  dreams:
+    name: {en: "The King Talks in His Sleep", ru: "Король говорит во сне"}
+    tier: medium
+    target: foreign country
+    effects: [legitimacy]
+    when: "a rival with a strong ruler"
+    unasked: harm
+    does: "A foreign ruler says everything at night, and the whole court hears it. The country loses a quarter of its legitimacy, and the nobles remember it for ten years."
+    price: "You were in the dream: half of it hits you"
+  false_nostalgia:
+    name: {en: "The Feast of Little Boats", ru: "Праздник лодочек"}
+    tier: medium
+    target: foreign province at the border
+    effects: [rebels_come]
+    when: "a neighbour has a restless province"
+    unasked: harm
+    does: "A foreign province longs for the time when it belonged to you. There was no such time. They have wet sleeves, a feast, and a rebellion that wants to come home."
+  shame:
+    name: {en: "Even the Floor Shines", ru: "Даже пол блестит"}
+    tier: great
+    target: a richer foreign country
+    effects: [gold_gone]
+    when: "a rival has a full treasury"
+    unasked: no
+    does: "A rich ruler has nowhere to lower the eyes and gives half of the treasury to the poor. Unrest falls there, and so do the plans for the war."
+  secondhand_embarrassment:
+    name: {en: "With the Nightingale", ru: "Вместе с соловьём"}
+    tier: minor
+    target: foreign country
+    effects: [envoys]
+    when: "a rival is negotiating"
+    unasked: harm
+    does: "At a foreign court the treasurer reads out his love poems, doors locked. All envoys leave as soon as they can, and for two years nobody wants the post."
+  causeless_anxiety:
+    name: {en: "Nothing Is Wrong", ru: "Всё хорошо"}
+    tier: medium
+    target: foreign country
+    effects: [levies_up]
+    when: "a rival at peace, and you want it poorer"
+    unasked: harm
+    does: "Nothing is wrong, and that is suspicious. A foreign country raises all its levies and stands listening at its borders, while nobody works in the fields."
+  despair:
+    name: {en: "Somebody Else's Grief", ru: "Чужая печаль"}
+    tier: medium
+    target: an own area and a foreign one
+    effects: [weather, rebels_gone]
+    when: "an area of yours is restless"
+    unasked: no
+    does: "A grey front lifts the grief from an area of yours and carries it off. Over there they mourn somebody they never knew, and are restless in your place."
+  relief_after_dream:
+    name: {en: "The Sack Is Off Your Back", ru: "Мешок с плеч"}
+    tier: minor
+    target: a claim, a core or a subject of yours
+    effects: [stability]
+    when: "a claim that will never be used, and little stability"
+    unasked: no
+    does: "Give something up for ever: a claim, a core abroad or a subject. There is dancing, backs unlock, and the country is a step more stable for each."
+  five_more_minutes:
+    name: {en: "Five More Minutes", ru: "Ещё пять минуточек"}
+    tier: minor
+    target: something of yours that ends within a year
+    effects: [longer]
+    when: "a truce, a regency or a loan ends soon and should not"
+    unasked: help
+    does: "Whatever was about to end lasts five years longer: a truce, a regency, the time to pay back a loan. Then for the other five."
+  inappropriate_laughter:
+    name: {en: "The Priest's Stomach", ru: "Живот священника"}
+    tier: minor
+    target: enemy army
+    effects: [commander_gone]
+    when: "at war, an enemy army with a good commander"
+    unasked: harm
+    does: "At a very mournful rite an enemy commander begins to laugh and cannot stop. The army stands without a commander until another one is found, a month at most, and that is the month to attack it."
+  moment_of_waking:
+    name: {en: "Ceiling, Light, a Hand", ru: "Потолок, свет, рука"}
+    tier: minor
+    target: own person
+    effects: [new_traits]
+    when: "a ruler or heir with bad traits"
+    unasked: no
+    does: "Somebody wakes up and has not remembered yet who they are. All traits are gone, and others come in their place. Nobody can say beforehand which."
+
+  # ---------------------------------------------------------------- Faith
+  doubts_of_gods:
+    name: {en: "It Is Too Early to Say to Whom", ru: "Кому, знать рано"}
+    tier: medium
+    target: a god that dislikes you
+    effects: [gods_rest]
+    when: "a hostile god has harmed the country"
+    unasked: help
+    does: "Your god prays for you, and does not say to whom. One hostile god looks elsewhere for twenty years and does nothing against you."
+  vacant_aspect:
+    name: {en: "Somebody Answered", ru: "Кто-то ответил"}
+    tier: minor
+    target: whoever answers decides
+    effects: [random_miracle]
+    when: "always"
+    unasked: help
+    does: "There is an altar with no name. You ask, and a minor miracle of any god in the world happens, one that is of use to you. Do not turn round."
+  weariness_of_infinity:
+    name: {en: "Closest to Me", ru: "Кто за, садитесь ближе"}
+    tier: great
+    target: own court
+    effects: [person_new]
+    when: "no capable minister, and no need of another miracle soon"
+    unasked: no
+    does: "Somebody comes to your court who can do everything and knows all hymns by heart, down to the cough in the third row. They serve ten years, grow old in them, and die content. Nobody asks."
+    price: "As long as they live, this god works no miracles for anybody"
+  translation_losses:
+    name: {en: "Rain with an Accent", ru: "Дождь с акцентом"}
+    tier: medium
+    target: an own and a foreign place
+    effects: [people_faith, weather]
+    when: "a neighbour has another faith"
+    unasked: help
+    does: "It rains your prayers from here to there, a little misheard. Three in a hundred along the way are of your faith in the morning and bray so sincerely that nobody corrects them."
+  belief_in_other_gods:
+    name: {en: "The Way to the Temple Next Door", ru: "Дорога к соседнему храму"}
+    tier: medium
+    target: a god that is a friend of yours
+    effects: [borrow]
+    when: "a friendly god has a miracle that is needed"
+    unasked: no
+    does: "Your god takes you by the hand to another temple and waits outside. You get a miracle of a friendly god, up to a medium one, and that god pays for it."
