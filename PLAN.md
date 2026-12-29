@@ -436,7 +436,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
   - Numbers **[P]**: each god of the pantheon has one part, the head one more, the favourite two more, so a single god has 100% and a favourite who is the head of two gods 80%. A ritual costs the same favour and the same power for all.
   - **Minors must not spam rituals** (author, 29.12.2026), so the people of a country count: with equal favour the smaller half of the countries, with 3% of the people, would work half of all rituals.
     - How **[P]**: favour grows with the square root of the people, from a tenth of the full speed at 10,000 people to the full speed at a million. The weight lies on favour and not on the price: a lower price for minors would only make their rituals cheap, not rare.
-    - In the model, with eight times the power of today, the world sees 32 rituals a year instead of 91. The 676 countries under 30,000 people get one in about 150 years, those of 100,000 to 300,000 one in about 40, those over a million one in 17. The gods grant 81% of the requests.
+    - In the model, with eight times the power of today, the world sees 32 rituals a year instead of 91 (rare enough: author, 29.12.2026). The 676 countries under 30,000 people get one in about 150 years, those of 100,000 to 300,000 one in about 40, those over a million one in 17. The gods grant 81% of the requests.
     - The advantage of a single god stays among countries of one size.
     - To check in the game: whether `pow` in a script value takes a half; vanilla only uses it with 2. If not, a table of steps by size.
   - SPEC 5 changes together with this stage; the setting of the history stays as it is.
