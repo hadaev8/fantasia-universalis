@@ -11,7 +11,7 @@ Results of the trial: [README.md](README.md).
 | `build_probe.py` | Builds `mod/fu_portraits`: meshes, textures, shader, genes, portrait modifiers, and a gallery over the map. Loaded after `fu_play` |
 | `cut_art.py` | Cuts heads, coats and skin masks per build; makes a sheet of layered combinations |
 | `portrait_table.py` | Reads [data/portraits.yaml](../../data/portraits.yaml) and checks groups, kits and input files before replacing the probe |
-| `run_probe.py` | Starts the game with both mods in a window, takes photos, stops only its own process |
+| `run_probe.py` | Starts the game with both mods in a window; `shot` and `stop` use the last recorded PID, not the current window |
 | `placeholder_art.py` | Drawn stand-ins and a colour chart, for tests without art |
 
 ```
@@ -29,6 +29,21 @@ python experiments/portraits/run_probe.py stop
 - `FU_PORTRAIT|` appears **before** the loading screen goes away. On 28.12.2026 the gallery was visible when more than
   2,000 of the pixels sampled every 10 pixels in `(10,130)–(1590,750)` were RGB (66,60,49), the rendered backdrop,
   not the texture's (70,62,52). This is for 1920 × 1080. Check the photo for tooltips before taking measurements.
+
+## Interactive tests through the Windows shortcut (29.12.2026)
+
+- **EU5 Portrait Test** is a local Start menu shortcut, not part of the repository. It targets Steam with
+  `-applaunch 3450310 -debug_mode -nosounds -userdir "<absolute path to .run/userdir_portraits>"`.
+  Unlike `run_probe.py start`, it reuses the existing settings and playset. After a baseline run check that
+  `playsets.json` enables `fu_play` followed by `fu_portraits`. Check the new `debug.log` for the actual command line
+  and both mod mounts. The shortcut does not build the probe or check for a second running game.
+- **Do not use `run_probe.py shot` or `stop` after a shortcut launch.** It does not refresh `pid.txt`. A stale PID
+  may refer to another process. Capture the EU5 window directly and exit through the game. Rebuild only after exit.
+- In DSH on Windows the shortcut and the EU5 window required separate approvals. Background menu clicks and text
+  worked, but clicking Raleravia on the map selected Cold Grass under the real pointer. Use the flag tab, search
+  by name and verify **Play as Raleravia**. Keep the pointer off the map; tooltips can return after a simulated move.
+- Window captures included the title bar (1922 × 1119 here); the client captures were 1920 × 1080. Locate the frame
+  before reusing crop coordinates. For the survey compare faces and collars separately, excluding tooltips.
 
 ## Real windows (1.2, EU5 1.4.10, 28–29.12.2026)
 
@@ -167,6 +182,14 @@ plus the regular image. The gallery asks for one of each; a slot may be empty if
 No card errors found in the supplied log. These are diagnostic stand-ins. A single character ageing through the thresholds
 or becoming ruler was not tested.
 
+## Before judging the generator (2.4)
+
+Keep the original edits. Compare **all 12** orc combinations (3 heads × 2 coats × 2 hairstyles) before the cutter
+shifts edges or trims shoulders. A good repaired sheet does not prove the generator held the pose. Then inspect the
+compressed result in EU5 at head-icon and torso sizes. Look at the hairline, ears, tusks and collar; include a lock
+crossing the collar to catch draw-order errors. Two matching heads in the survey were easy to confuse even with
+different coats. Check that the three faces are distinguishable at 70 pixels with the coat and hair hidden.
+
 ## How a card gets on the screen
 
 1. A **portrait modifier** (`main_menu/gfx/portraits/portrait_modifiers/zz_fu_*.txt`) looks at race and role and picks a template of a gene.
@@ -176,7 +199,8 @@ or becoming ruler was not tested.
 
 - One gene and one group of modifiers per layer, so every layer is drawn by lot on its own. **Parts that must match have to be in one
   picture.** This is why a face is a whole head, not a layer over a neutral head.
-- The first card is not blended: its empty pixels erase the 3D figure. All later cards are blended over it.
+- The first card is not blended: its empty pixels erase the 3D figure. Coats and hair blend. The pilot `face`
+  foreground is a depth-writing cutout, not a soft blend (see 1.6). Its empty pixels must leave the coat intact.
 - Layers from back to front: `skin` (whole figure), `common` or `noble`, `face`, `hair`. The pilot uses only the first two steps.
 - Four distances are ready in the shader (`FU_LAYER_1` to `3` and the first card). A new layer needs its own distance and an `Effect`.
 - Texture slots: 0 the picture, 1 the colour ramp of the race, 2 the skin mask. In the `.asset` file: `texture_diffuse`, `texture_specular`, `texture_normal`.
