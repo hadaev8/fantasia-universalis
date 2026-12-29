@@ -395,6 +395,16 @@ For the first version **[D]** (author, 26.12.2026): habits that make countries o
 
 ---
 
+### 5.10. Events of the spheres [P]
+
+Daily life among the believers, no deed of a god (5.6) and no demand (5.4). The 75 events with their options and effects are in `data/events.yaml`: 5 or 6 for each sphere.
+
+- **Whose:** half of a country's events come from the spheres of its patron, half from the other gods of its pantheon.
+- **How often:** 15% a year for a country of a player, 4% for the others: about 70 a year in the whole world. The same event not again within 60 years.
+- **Choices:** two or three, with every effect and every chance shown before. At most one of them has no price, and in each event at least one changes a place, a person, an army or another country, not only numbers.
+- **Heavy events** change land, a throne or a capital: at most one in 50 years for a country, and rarer for the computer, about 7 a year in the world.
+- **Favour** comes from them only through the yearly count of deeds (5.2), so small countries cannot collect it.
+
 ## 6. Races
 
 ### 6.1. The v1 set

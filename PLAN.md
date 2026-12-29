@@ -543,6 +543,8 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - 5 or 6 events for each sphere, 70 to 85 in all, usually with two answers. A pantheon of 4 or 5 spheres then has 20 to 30 of its own.
   - The measure is the game itself (1.4.10, counted in its files): 767 of 8155 events are religious. A large religion has about 35 to 55 of its own, the Catholics 89 with the Western Schism; 250 of the 254 folk religions have none that names them. Demands, miracles, deeds of the gods and the schism bring our faiths to the level of a large one.
   - An event is not a demand (6.6) and not a deed of a god (6.6a): it is daily life among the believers. It follows from the commandment of the sphere and moves favour, estates or societal values **[P]**.
+  - **The table** (29.12.2026, **[P]**): `data/events.yaml`, 75 events with options and exact effects, no texts yet; SPEC 5.10. Asked for by the author: less boring than those of the game, and with more impact. Of the 608 religious events of the game 161 have a single option, and most others weigh 10 points of one thing against 10 of another.
+    - Tried in the game: the commands that no trial had used (`experiments/miracles/README.md`). Open: who reigns while a regent stands beside a living ruler.
   - Result: each sphere has its events in both languages; in a test run each of them can happen, and a country sees none of a sphere that its pantheon lacks.
   - Verify: `python tools/validate.py events --spheres`
 - [ ] **6.7 🎮 AI**

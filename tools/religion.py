@@ -2,7 +2,7 @@
 
     python tools/religion.py [--seed 1] [--worlds 200]
 
-Reads religious_modifiers.yaml, mighty.yaml, holy_places.yaml, behaviour.yaml and customs.yaml in data/. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
+Reads religious_modifiers.yaml, mighty.yaml, holy_places.yaml, behaviour.yaml, customs.yaml and events.yaml in data/. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
 """
 import argparse
 import json
@@ -22,7 +22,13 @@ PAIRS = [("centralization", "decentralization"), ("traditionalist", "innovative"
          ("serfdom", "free_subjects"), ("belligerent", "conciliatory"), ("quality", "quantity"), ("offensive", "defensive"), ("land", "naval"),
          ("capital_economy", "traditional_economy"), ("individualism", "communalism")]
 # Conditions that the script of the unmodded game uses, though its list of triggers lacks them
-UNLISTED = {"societal_value", "is_allied_with", "modifier"}
+UNLISTED = {"societal_value", "is_allied_with", "modifier", "religion", "raw_material", "estate_power", "location_rank", "controller"}
+# Commands that only move a number of the country. An event needs an option with something more: a place, a person, an army, another country
+NUMBERS = {"add_estate_satisfaction", "add_gold", "add_country_modifier", "add_opinion", "change_societal_value", "add_stability", "add_legitimacy", "add_prestige",
+           "add_war_exhaustion", "set_war_exhaustion", "add_inflation", "set_inflation", "add_army_tradition", "add_yearly_gold", "add_religious_influence"}
+# Land, a throne or a country changes: rules.heavy
+HEAVY = {"change_location_owner", "abandon_location", "make_subject_of", "create_country_from_location", "cancel_subject", "relocate_market", "set_capital",
+         "set_new_ruler", "set_new_foreign_ruler"}
 LATER = {"outward": "inward", "mercantilism": "free_trade", "absolutism": "liberalism"}  # open in age 3, 4 and 5
 # The most a country may have from its way of life, two gods and its customs together; literacy is counted in percent
 CEILINGS = {"discipline": 0.05, "research_speed_modifier": 0.05, "land_morale_modifier": 0.1, "global_monthly_food_modifier": 0.15,
@@ -433,6 +439,49 @@ def custom_page(data):
     return out
 
 
+# ---------------------------------------------------------------- events of the spheres
+
+def event_problems(data, effects=None, triggers=None):
+    out, events = [], data["events"]
+    found = Counter(e["sphere"] for e in events.values())
+    out += [f"{s}: {found[s]} events, not 5 or 6" for s in TITLES if found[s] not in (5, 6)] + [f"unknown sphere {s}" for s in found if s not in TITLES]
+    out += vague("rules", data["rules"], list(data["rules"]))
+    for key, e in events.items():
+        options, used = e["options"], {c for o in e["options"] for c in o["commands"]}
+        if len(options) not in (2, 3):
+            out.append(f"{key}: {len(options)} options, not 2 or 3")
+        if sum("price" not in o for o in options) > 1:
+            out.append(f"{key}: more than one option without a price")
+        if used <= NUMBERS:
+            out.append(f"{key}: moves only numbers")
+        if bool(e.get("heavy")) != bool(used & HEAVY):
+            out.append(f"{key}: heavy is {'missing' if used & HEAVY else 'wrong'}")
+        out += vague(key, e, ["when", "ai"])
+        for i, o in enumerate(options, 1):
+            out += vague(f"{key} {i}", o, ["gain", "price"])
+            text = o["gain"] + " " + o.get("price", "")
+            out += [f"{key} {i}: {n} months of gold, more than 30" for n in map(int, re.findall(r"Gold: (\d+) months", text) + re.findall(r"(\d+) months of gold", text)) if n > 30]
+            if effects:
+                out += [f"{key} {i}: no command {c}" for c in o["commands"] if c not in effects]
+        if triggers:
+            out += [f"{key}: no condition {c}" for c in e["check"] if c not in triggers | UNLISTED]
+    names_ = Counter(o["do"] for e in events.values() for o in e["options"])
+    out += [f"two options are called {n}" for n, k in names_.items() if k > 1]
+    return out
+
+
+def event_page(data):
+    out = ["", "## Events of the spheres", "", *(f"- **{k.capitalize()}:** {v}." for k, v in data["rules"].items())]
+    last = None
+    for key, e in data["events"].items():
+        if e["sphere"] != last:
+            last = e["sphere"]
+            out += ["", f"### Events: {TITLES[last]}"]
+        out += ["", f"**{key.replace('_', ' ').capitalize()}**{' (heavy)' if e.get('heavy') else ''}. {e['about']}.", "", f"When: {e['when']}. Computer: {e['ai']}.", "",
+                "| Option | Gain | Price |", "|---|---|---|", *(f"| {o['do']} | {o['gain']} | {o.get('price', '—')} |" for o in e["options"])]
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--seed", type=int, default=1)
@@ -444,14 +493,15 @@ def main():
     places = load("holy_places")
     behaviour, triggers = load("behaviour"), names("triggers", "## ")
     triggers = triggers and triggers | set(re.findall(r"(?m)^(on_\w+):", (RUN_DIR / "docs/on_actions.log").read_text(encoding="utf-8-sig")))
-    customs = load("customs")
-    wrong = (modifier_problems(religious, modifiers) + mighty_problems(mighty, known, load("miracles"), names("effects", "## ")) + place_problems(places, modifiers)
-             + behaviour_problems(behaviour, known, triggers) + custom_problems(customs, religious, modifiers))
+    customs, events, effects = load("customs"), load("events"), names("effects", "## ")
+    wrong = (modifier_problems(religious, modifiers) + mighty_problems(mighty, known, load("miracles"), effects) + place_problems(places, modifiers)
+             + behaviour_problems(behaviour, known, triggers) + custom_problems(customs, religious, modifiers)
+             + event_problems(events, effects, triggers))
     print("\n".join(wrong) or "the files are in order")
     modifier_report(args.seed, args.worlds, known, religious)
     out = RUN_DIR / "religion.md"
     page = ["# Religion: the rules in numbers", "", "Made by `tools/religion.py` from the files in `data/`; changes belong there. A proposal, nothing is in the game yet.", "",
-            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious), *behaviour_page(known, behaviour), *custom_page(customs)]
+            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious), *behaviour_page(known, behaviour), *custom_page(customs), *event_page(events)]
     out.write_text("\n".join(page) + "\n", encoding="utf-8")
     print(out)
 

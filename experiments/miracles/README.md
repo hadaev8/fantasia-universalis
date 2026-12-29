@@ -41,6 +41,19 @@ Run in the game 1.4.10 on 29.12.2026, four times, about two minutes each, withou
 - **Prisoners:** no army had any in a year with 25 wars.
 - Not measured: `damage_unit_percent` (the army of the trial was too small), `lift_fog_of_war`, `block_treaties`; they gave no error.
 
+## The third trial: commands for the events
+
+`build_religion.py --events`, run twice on 29.12.2026, for [events.yaml](../../data/events.yaml).
+
+- **Work:** land given up (`abandon_location`), the centre of a market moved, another capital, a new country made of one place that is a subject at
+  once, a made person with chosen skills on its throne or in the council, a child as chosen heir, a person of another court as ruler, one
+  country made to declare war on another, void loans, a castle above its maximum level, rebels at half of their progress.
+- **`transfer_gold_from_estate`** never gives more than half of the gold of the estate.
+- **`add_to_cabinet`** belongs into `random_cabinet = { limit = { NOT = { exists = cabinet_member } } … }`: it needs an empty seat.
+- **`set_regent`** beside a living ruler: both are there a month later. Who of them reigns, we did not see.
+- **`start_revolt`** did not show: a month later the country was not at war. `start_civil_war` did.
+- **`at_war_with`** is no trigger; it is `is_at_war_with`.
+
 ## The second trial
 
 `build_religion.py`, run twice on 29.12.2026. These work:

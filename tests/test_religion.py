@@ -4,7 +4,8 @@ import pytest
 import religion
 
 KNOWN = religion.aspects()
-MIGHTY, MIRACLES, PLACES, BEHAVIOUR, CUSTOMS = (religion.load(x) for x in ("mighty", "miracles", "holy_places", "behaviour", "customs"))
+MIGHTY, MIRACLES, PLACES, BEHAVIOUR, CUSTOMS, EVENTS = (
+    religion.load(x) for x in ("mighty", "miracles", "holy_places", "behaviour", "customs", "events"))
 MODIFIERS = religion.load("religious_modifiers")
 
 
@@ -144,3 +145,23 @@ def test_mistakes_in_the_customs_are_named(change, said):
 def test_a_cost_is_the_gain_with_the_other_sign():
     effects = religion.effects_of(CUSTOMS["customs"]["debts_die_too"], CUSTOMS)
     assert effects == {"peasants_estate_target_satisfaction": 0.05, "bank_interest": 0.01}
+
+
+def test_the_events_are_in_order():
+    assert religion.event_problems(EVENTS) == []
+
+
+@pytest.mark.parametrize("change, said", [
+    (lambda e: e.pop("foundling"), "growth: 4 events, not 5 or 6"),
+    (lambda e: e["tree_in_the_hall"]["options"].pop(), "tree_in_the_hall: 1 options, not 2 or 3"),
+    (lambda e: [o.pop("price") for o in e["foundling"]["options"][::2]], "foundling: more than one option without a price"),
+    (lambda e: [o.update(commands=["add_gold"]) for o in e["foundling"]["options"]], "foundling: moves only numbers"),
+    (lambda e: e["province_on_a_coin"].pop("heavy"), "province_on_a_coin: heavy is missing"),
+    (lambda e: e["foundling"].update(heavy=True), "foundling: heavy is wrong"),
+    (lambda e: e["foundling"]["options"][0].update(gain="Some gold"), "foundling 1: gain is vague: Some"),
+    (lambda e: e["foundling"]["options"][0].update(gain="Gold: 40 months"), "foundling 1: 40 months of gold, more than 30"),
+])
+def test_mistakes_in_the_events_are_named(change, said):
+    data = copy.deepcopy(EVENTS)
+    change(data["events"])
+    assert said in religion.event_problems(data)
