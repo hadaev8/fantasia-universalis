@@ -380,7 +380,7 @@ The numbers are in `data/holy_places.yaml`. Minor, medium and great miracles hav
 
 - **Holy buildings only widen the reach.** 238 of the 1,732 countries of 1337 have one, so the others could not aim at anything abroad if it hung on the buildings alone.
 - **The monastery** is a new building, one in an area for each country. At home it gives favour, abroad it carries the reach, also for a country without land. The owner of the land has to agree when it is built and can expel it, at the cost of opinion.
-- **A holy site** has the type of the heaviest sphere of its god and an importance from 1 to 5. It strengthens its place by the importance, gives its owner half of the religious modifier of that sphere, and raises the income of the god. Sites come from the oldest towns, from the places with the most miracles, and from miracles in play; a mighty miracle leaves one of the highest importance.
+- **A holy site** has the type of the heaviest sphere of its god and an importance from 1 to 5. It strengthens its place by the importance, gives its owner half of the religious modifier of that sphere, and raises the income of the god. At the sites of Paths, Order, War and Prosperity stands a thing of its own instead of a number: a town right, a court, a guard, a workshop. Sites come from the oldest towns, from the places with the most miracles, and from miracles in play; a mighty miracle leaves one of the highest importance.
 - **Who loses a site to another pantheon** gets a reason for war; who destroys one is disliked by the god (5.6).
 
 ### 5.9. Customs [P]
@@ -391,6 +391,7 @@ For the first version **[D]** (author, 26.12.2026): habits that make countries o
 - **How many:** one from the start, a second from 1437, a third from 1637; vampires two. At most one from each sphere and one from the way of life.
 - **The price is stability, not favour:** 10 for a custom in an empty slot, 40 more to drop one, and at least 50 years between two changes. Favour stays for miracles.
 - **Other customs:** 19 pairs exclude each other; countries also like or dislike each other for their customs, by 5 or 10 points of opinion.
+- **Six customs open a thing of their own** in place of the main bonus: an order of succession, a law, a privilege, a cabinet task, a levy and an ability of the army. All of them were tried in the game as kinds.
 - **Limits:** the way of life, two gods and all customs together give at most +5% discipline, +10% morale and +15% food, taxes or production. No custom makes the people grow faster.
 
 ---

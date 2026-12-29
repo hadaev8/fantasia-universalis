@@ -60,17 +60,20 @@ sites:
     - {from: "The common miracle The God Was Here", importance: 1}
     - {from: "A mighty miracle: the place it changed, or the capital of the winner if it changed none of his places", importance: 5}
   rule: "Two sources at one place make one site with the higher importance. At most one site of a faith in a province"
+  opens:
+    # Second pass, 30.12.2026: at the sites of 4 spheres the place gets a thing of its own in place of a number. Whoever owns the place has it, whatever his faith.
+    # Kinds: data/kinds_of_rewards.yaml. A condition by place was tried with experiments/unlocks/
+    paths: {kind: town_right, name: {en: "Pilgrims' Market", ru: "Рынок паломников"}, does: "A town or city has the town right Pilgrims' Market without a price, beside its others, as long as the site stands: local_marketplace_building_levels +5, local_market_access +15%. A village gets it on the day it becomes a town", ai: "The script gives it with the site and takes it with the site"}
+    order: {kind: building, name: {en: "Court at the Stone", ru: "Суд у камня"}, does: "The building Court at the Stone: 1 level for each point of importance. Each level is a source of control as if the capital were near: local_proximity_source +10, where a palace has 80. Price of a level: 3 months of gold", ai: "The script builds a level each 10 years, if the capital is more than 5 places away"}
+    war: {kind: unit, name: {en: "Guard of the Place", ru: "Стража места"}, does: "Heavy infantry that can be recruited only in this place, 1 regiment for each point of importance: morale_damage_taken −20%, morale_damage_done +10%. If the site is lost, its regiments are dissolved", ai: "Recruits them first, as its best infantry"}
+    prosperity: {kind: building, name: {en: "Votive Workshop", ru: "Мастерская обетов"}, does: "The building Votive Workshop: 1 level for each point of importance. A level turns 0.5 lumber into 0.2 jewelry a month with 1,000 labourers, a recipe that no other building has. Price of a level: 3 months of gold", ai: "The script builds a level each 10 years, if the market sells lumber"}
   types:
     # place: a modifier of the place for each point of importance; at 5 no more than 40% (the ceiling for one place)
     growth:     [local_monthly_food_modifier, 0.05]
     death:      [local_hostile_attrition, 0.2]
     elements:   [local_raw_material_output, 0.05]
-    paths:      [local_merchant_capacity_modifier, 0.05]
-    order:      [local_max_control, 0.02]
     change:     [local_pop_assimilation_speed_modifier, 0.05]
-    war:        [local_levy_size_modifier, 0.05]
     concord:    [local_migration_attraction, 0.05]
-    prosperity: [local_production_efficiency, 0.03]
     knowledge:  [local_max_literacy, 2]
     secrecy:    [local_defensive, 0.05]
     fate:       [local_monthly_prosperity, 0.0005]

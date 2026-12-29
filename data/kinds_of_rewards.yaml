@@ -1,0 +1,35 @@
+# What a reward can be, beside a number (second pass, 30.12.2026). Used by `opens` and `kind` in customs, holy_places, events, marks and mighty,
+# and in race_features.yaml, people_gifts.yaml and past_gifts.yaml.
+#
+# how       what the thing asks for in its own file: race, custom or mark of the past on the country, a mark on the place
+# computer  takes     the computer took it by itself within four months (experiments/unlocks/README.md)
+#           war       only in war
+#           script    works, but no computer took it in the trial: the script hands it out, and `ai` has to say so
+#           event     nothing to take: a script does it, and `ai` tells whom or when
+# state     tried in our world, or game: the unmodded game does it, we have not
+
+unit:       {title: "Own unit", how: "country_potential, location_trigger", computer: takes, state: tried}
+ship:       {title: "Own ship", how: "country_potential", computer: takes, state: game}
+levy:       {title: "Own levy", how: "country_allow of a levy", computer: war, state: tried}
+ability:    {title: "Ability of an army or fleet", how: "hidden", computer: takes, state: tried}
+building:   {title: "Own building", how: "country_potential, location_potential", computer: script, state: tried}
+abroad:     {title: "Own building abroad", how: "country_potential, is_foreign", computer: script, state: game}
+recipe:     {title: "Own recipe", how: "potential of a production method", computer: takes, state: tried}
+road:       {title: "Road ahead of its time", how: "unlock_road_type of an own advance", computer: takes, state: game}
+town_right: {title: "Town right", how: "potential, or allow by the place", computer: takes, state: tried}
+law:        {title: "Own law", how: "potential of a law", computer: takes, state: tried}
+privilege:  {title: "Own privilege", how: "potential of a privilege", computer: script, state: tried}
+reform:     {title: "Own reform", how: "potential of a reform", computer: script, state: tried}
+succession: {title: "Own order of succession", how: "potential of an order of succession", computer: script, state: tried}
+task:       {title: "Own task of the cabinet", how: "potential of a cabinet action", computer: takes, state: tried}
+subject:    {title: "Own kind of subject", how: "visible of a subject type", computer: event, state: tried}
+league:     {title: "League of countries", how: "create_international_organization", computer: event, state: tried}
+company:    {title: "Company for hire", how: "create_mercenary", computer: event, state: tried}
+name:       {title: "New name and flag", how: "change_country_name, change_country_flag", computer: event, state: tried}
+casus_belli: {title: "Reason for war", how: "add_casus_belli", computer: event, state: tried}
+advance:    {title: "Own advance", how: "potential of an advance, with requires", computer: takes, state: tried}
+place:      {title: "A place changes for ever", how: "script", computer: event, state: tried}
+people:     {title: "People move", how: "split_pop", computer: event, state: tried}
+offer:      {title: "Offer to another country", how: "action and event", computer: event, state: tried}
+war:        {title: "A war or an army goes another way", how: "script", computer: event, state: tried}
+weather:    {title: "Weather", how: "start_weather_system", computer: event, state: tried}

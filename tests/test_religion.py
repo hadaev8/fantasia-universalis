@@ -77,8 +77,10 @@ def test_the_holy_places_are_in_order():
 
 
 @pytest.mark.parametrize("change, said", [
-    (lambda d: d["sites"]["types"].pop("fate"), "fate: no type of holy site"),
-    (lambda d: d["sites"]["types"].update(war=["local_levy_size_modifier", 0.1]), "war: a site of importance 5 gives 50%, more than 40%"),
+    (lambda d: d["sites"]["types"].pop("fate"), "fate: 0 types of holy site, not 1"),
+    (lambda d: d["sites"]["types"].update(fate=["local_levy_size_modifier", 0.1]), "fate: a site of importance 5 gives 50%, more than 40%"),
+    (lambda d: d["sites"]["types"].update(war=["local_levy_size_modifier", 0.05]), "war: 2 types of holy site, not 1"),
+    (lambda d: d["sites"]["opens"]["order"].update(ai="Builds it"), "order: no computer takes a building by itself, so the script has to give it"),
     (lambda d: d["sites"]["covers"].pop(5), "a site needs what it covers for each importance"),
     (lambda d: d["buildings"]["temple"].update(covers="region"), "temple: covers region"),
     (lambda d: d["reach"].update(land="Some land"), "reach: land is vague: Some"),
@@ -133,7 +135,10 @@ def test_the_customs_are_in_order():
     (lambda c, d: c["faces_of_ash"].update(pulls=["naval", "land"]), "faces_of_ash: pulls to both sides of a value"),
     (lambda c, d: c["it_sprouted_here"].update(gives={"global_monthly_food_modifier": "small"}),
      "it_sprouted_here: its main gain is the religious modifier of its own sphere"),
-    (lambda c, d: c["weather_answerer"].update(gives={"discipline": "small"}), "discipline: a country can get 0.075, more than 0.05"),
+    (lambda c, d: c["weather_answerer"].update(gives={"discipline": "medium"}), "discipline: a country can get 0.075, more than 0.05"),
+    (lambda c, d: c["cradle_lots"].pop("opens"), "cradle_lots: gives nothing or pulls nowhere"),
+    (lambda c, d: c["cradle_lots"]["opens"].update(kind="disaster"), "cradle_lots: unknown kind of reward disaster"),
+    (lambda c, d: c["law_by_chorus"]["opens"].update(does="Many things"), "law_by_chorus: does is vague: Many"),
     (lambda c, d: d["opinions"]["like"].append([16, 18]), "customs [16, 18] stand twice in the opinions"),
 ])
 def test_mistakes_in_the_customs_are_named(change, said):

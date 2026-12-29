@@ -114,9 +114,10 @@ effects:
   army_still: {see: "An army that hardly moves", commands: [lock_unit, add_unit_modifier], state: tried}
   army_fury: {see: "An army that does not turn back", commands: [add_unit_modifier], state: tried}
   levies_up: {see: "A whole country in arms overnight", commands: [raise_all_levies], state: tried}
-  regiments: {see: "Regiments that nobody raised", commands: [create_sub_unit], state: open}
+  demand: {see: "A whole market wants one good", commands: [add_temporary_demand], state: tried}
+  hired: {see: "A country has hired a company it did not need", commands: [create_mercenary, hire_mercenary], state: tried}
+  fort_ahead: {see: "A fortress of a kind that is not known yet", commands: [change_building_level_in_location, construct_building], state: game}
   prisoners: {see: "Prisoners who want to stay", commands: [hire_prisoners_as_mercenaries], state: open}
-  garrison: {see: "A fortress full of men", commands: [add_location_modifier, change_garrison_size], state: open}
   breach: {see: "A besieged fortress stands open", commands: [add_breach], state: tried}
   fort_falls: {see: "A fortress falls in one day", commands: [change_location_controller], state: tried}
   war_score: {see: "A war that was lost is open again", commands: [add_bonus_warscore], state: tried}
@@ -349,12 +350,12 @@ miracles:
     name: {en: "The Low Gate", ru: "Низкие ворота"}
     tier: medium
     target: own fortress on the border
-    effects: [garrison]
-    does: "Garrison size of one fortress +100% for 10 years"
-    needs: "An own fortress in a place with a foreign neighbour"
+    effects: [fort_ahead]
+    does: "One fortress becomes the next kind for ever, also without the advance for it: castle to bastion, bastion to star fort, star fort to fortress. It keeps its levels. Once for each place"
+    needs: "An own fortress in a place with a foreign neighbour, not yet of the last kind"
     ai: "At war, or a neighbour has a claim on the country"
     unasked: help
-    text: "A fortress has twice its garrison for ten years. Nobody saw them come in, but everybody in there is bowing."
+    text: "The walls were lower this morning. The new gate fits a child, and whoever comes in bows first. The masons have not been born yet."
   distance_between_people:
     name: {en: "The Chair Beside You", ru: "Соседний стул"}
     tier: medium
@@ -559,7 +560,7 @@ miracles:
     target: own country
     effects: [levies_up]
     does: "Raises all army levies of the country at once and at full strength"
-    needs: "A country declared war on this one within the last 3 months"
+    needs: "A country declared war on this one within the last 3 months. The game raises levies only in war (tried)"
     ai: "The condition is met and the enemy has the larger army"
     unasked: help
     text: "Somebody has insulted you, and the whole country runs out as it is, some straight from the bath. All levies stand in arms the same day and have their full strength."
@@ -765,13 +766,13 @@ miracles:
     name: {en: "Don't Ask About the Horses", ru: "Про лошадей не спрашивайте"}
     tier: medium
     target: own country
-    effects: [regiments]
-    does: "5 regiments of light cavalry appear in the capital, without upkeep"
-    needs: "None"
-    ai: "At war, or an own claim on a neighbour"
-    price: "After 5 years these regiments disappear"
+    effects: [demand]
+    does: "One market wants one raw good, chosen by the country, for 5 years: the demand for it is higher by as much as the own places in that market dig or grow of it in a month, at least 5"
+    needs: "An own place whose raw good is sold in that market"
+    ai: "The market and the raw good of which it sells the most; first the one with the lowest price against the usual one"
+    price: "On the last day the market is full of it: the same amount is offered there for 1 year"
     unasked: no
-    text: "A few regiments of horse, calm, well fed, nearly free. They cost no upkeep. At night they all face the same way. In five years they go there, all in one night, and take the saddles."
+    text: "Everybody in town suddenly needs a horse. They pay well and do not ask. At night all the horses face the same way, and nobody mentions that either."
 
   # ---------------------------------------------------------------- Knowledge
   light:
@@ -829,9 +830,9 @@ miracles:
     tier: medium
     target: own person
     effects: [journey]
-    does: "One person leaves for 1 to 2 years. Then 50%: one skill +25 for life. 35%: gold, 6 months of income. 15%: comes back with the trait \"maimed\""
+    does: "One person leaves with an expedition that is seen on the map, to a holy site or a unique place at least 30 places away, and comes back the same way. There 50%: one skill +25 for life. 35%: gold, 6 months of income. 15%: comes back with the trait \"maimed\""
     needs: "An adult at the own court, neither ruler nor commander"
-    ai: "The heir's sibling or a courtier with the highest skill"
+    ai: "The heir's sibling or a courtier with the highest skill, to the nearest such place"
     unasked: no
     text: "Somebody opens the cupboard and is away for a year or two. They come back with a skill far above all others, with something to show, or without a finger."
   late_reply:
@@ -1230,12 +1231,12 @@ miracles:
     name: {en: "Nothing Is Wrong", ru: "Всё хорошо"}
     tier: medium
     target: foreign country
-    effects: [levies_up]
-    does: "A country raises all its levies at once, in peace. They stay until it dismisses them itself"
+    effects: [hired]
+    does: "A country hires a new company of 1 regiment for each 2 of its own, 3 to 20, and pays its price at once and its upkeep for 2 years. It cannot dismiss it before"
     needs: "A known country at peace"
-    ai: "A rival"
+    ai: "The rival with the least gold"
     unasked: harm
-    text: "Nothing is wrong, and that is suspicious. A foreign country raises all its levies and stands listening at its borders, while nobody works in the fields."
+    text: "Nothing is wrong, and that is suspicious. A foreign court has hired twenty companies of strangers to stand at its borders and listen. They have heard nothing so far, and it is expensive."
   despair:
     name: {en: "Somebody Else's Grief", ru: "Чужая печаль"}
     tier: medium

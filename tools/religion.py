@@ -33,6 +33,7 @@ LATER = {"outward": "inward", "mercantilism": "free_trade", "absolutism": "liber
 # The most a country may have from its way of life, two gods and its customs together; literacy is counted in percent
 CEILINGS = {"discipline": 0.05, "research_speed_modifier": 0.05, "land_morale_modifier": 0.1, "global_monthly_food_modifier": 0.15,
             "global_production_efficiency": 0.15, "tax_income_efficiency": 0.15, "global_max_literacy": 15, "global_migration_attraction": 0.15}
+HANDED = "script"  # how `ai` begins where no computer takes a thing by itself (data/kinds_of_rewards.yaml)
 SAME_GAIN = 4  # customs of the 86 that may share their main gain
 PLACE_CEILING = 0.4  # for one place (rewards), in shares
 OPPOSITE = {**dict(PAIRS), **{b: a for a, b in PAIRS}}
@@ -40,6 +41,17 @@ OPPOSITE = {**dict(PAIRS), **{b: a for a, b in PAIRS}}
 
 def load(name):
     return yaml.safe_load((ROOT / f"data/{name}.yaml").read_text(encoding="utf-8"))
+
+
+def opens_problems(key, opens, kinds):
+    """opens: {kind, does, ai} of a thing that is no number."""
+    kind = kinds.get(opens["kind"])
+    if not kind:
+        return [f"{key}: unknown kind of reward {opens['kind']}"]
+    out = vague(key, opens, ["does", "ai"])
+    if kind["computer"] == "script" and HANDED not in opens["ai"]:
+        out.append(f"{key}: no computer takes a {opens['kind']} by itself, so the script has to give it")
+    return out
 
 
 def aspects():
@@ -228,8 +240,9 @@ def mighty_page(known, data):
 # ---------------------------------------------------------------- holy places
 
 def place_problems(data, known_modifiers=None):
-    out, types = [], data["sites"]["types"]
-    out += [f"{s}: no type of holy site" for s in TITLES if s not in types]
+    out, types, opens = [], data["sites"]["types"], data["sites"]["opens"]
+    out += [f"{s}: {(s in types) + (s in opens)} types of holy site, not 1" for s in TITLES if (s in types) == (s in opens)]
+    out += [x for s, o in opens.items() for x in opens_problems(s, o, load("kinds_of_rewards"))]
     out += [f"the site bonus {m} stands {c} times" for m, c in Counter(m for m, _ in types.values()).items() if c > 1]
     for s, (m, v) in types.items():
         if m.startswith("local_") and not m.endswith(("literacy", "attrition")) and v * 5 > PLACE_CEILING + 1e-9:
@@ -262,6 +275,10 @@ def place_page(data, religious):
     for s, (m, v) in sites["types"].items():
         k, w = religious["spheres"][s]["number"]
         out.append(f"| {TITLES[s]} | `{m}` {size(m, v)} | {size(m, 5 * v)} | `{k}` {size(k, w / 2)} |")
+    kinds = load("kinds_of_rewards")
+    out += ["", "At the sites of four spheres stands a thing of its own in place of the number; the owner has his half of the religious modifier there too.", "",
+            "| Sphere | What | Exactly | Computer |", "|---|---|---|---|",
+            *(f"| {TITLES[s]} | **{o['name']['en']}**<br>{o['name']['ru']}<br>{kinds[o['kind']]['title']} | {o['does']}. | {o['ai']}. |" for s, o in sites["opens"].items())]
     return out
 
 
@@ -373,7 +390,7 @@ def ceiling(modifier_name, data, religious):
 
 
 def custom_problems(data, religious, known_modifiers=None):
-    customs, out = data["customs"], []
+    customs, out, kinds = data["customs"], [], load("kinds_of_rewards")
     lives = load("lifestyles")["lifestyles"]
     wanted = {**{s: 5 for s in TITLES}, **{w: 2 for w in lives}, "vampires": 4}
     found = Counter(c["group"] for c in customs.values())
@@ -393,10 +410,11 @@ def custom_problems(data, religious, known_modifiers=None):
         out += [f"{key}: unknown value {v}" for v in c["pulls"] if v not in OPPOSITE and v not in open_later]
         if any(OPPOSITE.get(v) in c["pulls"] for v in c["pulls"]):
             out.append(f"{key}: pulls to both sides of a value")
-        if not c["gives"] or not c["pulls"]:
+        if not (c["gives"] or "opens" in c) or not c["pulls"]:
             out.append(f"{key}: gives nothing or pulls nowhere")
             continue
-        main = next(iter(c["gives"]))
+        out += opens_problems(key, c["opens"], kinds) if "opens" in c else []
+        main = c["opens"]["kind"] if "opens" in c else next(iter(c["gives"]))
         mains[main] += 1
         in_group[c["group"], main] += 1
         if c["group"] in TITLES and religious["spheres"][c["group"]]["number"][0] == main:
@@ -418,12 +436,13 @@ def custom_problems(data, religious, known_modifiers=None):
 
 
 def custom_page(data):
-    rules, by_no = data["rules"], {c["number"]: c for c in data["customs"].values()}
+    rules, kinds, by_no = data["rules"], load("kinds_of_rewards"), {c["number"]: c for c in data["customs"].values()}
     enemies = {n: sorted({b if a == n else a for a, b in data["opinions"]["excludes"] if n in (a, b)}) for n in by_no}
 
     def line(custom, k):
         values = effects_of(custom, data)
-        return "<br>".join(f"favour a year {values[m]:+g}" if m == "deeds" else f"`{m}` {size(m, values[m])}" for m in custom[k]) or "—"
+        lines = [f"**{kinds[custom['opens']['kind']]['title']}.** {custom['opens']['does']}. *Computer: {custom['opens']['ai']}.*"] if k == "gives" and "opens" in custom else []
+        return "<br>".join(lines + [f"favour a year {values[m]:+g}" if m == "deeds" else f"`{m}` {size(m, values[m])}" for m in custom[k]]) or "—"
 
     out = ["", "## Customs", "", f"- **Slots:** from {', '.join(map(str, rules['slots']['normal']))}; vampires from {', '.join(map(str, rules['slots']['vampires']))}.",
            *(f"- **{title}:** {rules[k]}." for k, title in (("groups", "Which together"), ("list", "What a faith offers"), ("start", "At the start"), ("take", "Taking one"), ("drop", "Dropping one"),
@@ -442,7 +461,7 @@ def custom_page(data):
 # ---------------------------------------------------------------- events of the spheres
 
 def event_problems(data, effects=None, triggers=None):
-    out, events = [], data["events"]
+    out, events, kinds = [], data["events"], load("kinds_of_rewards")
     found = Counter(e["sphere"] for e in events.values())
     out += [f"{s}: {found[s]} events, not 5 or 6" for s in TITLES if found[s] not in (5, 6)] + [f"unknown sphere {s}" for s in found if s not in TITLES]
     out += vague("rules", data["rules"], list(data["rules"]))
@@ -463,6 +482,8 @@ def event_problems(data, effects=None, triggers=None):
             out += [f"{key} {i}: {n} months of gold, more than 30" for n in map(int, re.findall(r"Gold: (\d+) months", text) + re.findall(r"(\d+) months of gold", text)) if n > 30]
             if effects:
                 out += [f"{key} {i}: no command {c}" for c in o["commands"] if c not in effects]
+            if o.get("opens", "law") not in kinds:
+                out.append(f"{key} {i}: unknown kind of reward {o['opens']}")
         if triggers:
             out += [f"{key}: no condition {c}" for c in e["check"] if c not in triggers | UNLISTED]
     names_ = Counter(o["do"] for e in events.values() for o in e["options"])

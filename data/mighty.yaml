@@ -73,12 +73,14 @@ spheres:
     commands: [add_subunit_strength_percentage]
     state: game
   concord:
-    name: {en: "The Wedding of Two Countries", ru: "Свадьба двух стран"}
-    does: "A foreign country becomes a subject of the winner without a war. It may have at most {size} of the people of the winner. No country gets antagonism for it. Its loans and its wars go over to the winner"
-    sizes: ["10%", "15%", "20%", "25%", "33%"]
-    needs: "A neighbour or an ally that is not a subject and at peace with the country"
-    ai: "The largest such neighbour"
-    commands: [make_subject_of]
+    name: {en: "The Long Table", ru: "Длинный стол"}
+    does: "The winner names {size} known countries. They and the winner are one league for 100 years, whether they want or not. Wars between members end today, and no member can declare war on another. When one is attacked, all are asked to help. The winner leads it: prestige +0.1 a month for each member"
+    sizes: ["3", "5", "8", "12", "20"]
+    needs: "At least 3 known countries that are no subjects"
+    ai: "Its neighbours, the strongest first, but no rival whose land it claims"
+    opens: league
+    differs: "A league for 100 years; the plain miracle of Peace ends one war"
+    commands: [create_international_organization, add_country_to_international_organization, set_leader_country, white_peace]
     state: tried
   prosperity:
     name: {en: "Gold in Any Place", ru: "Золото где угодно"}

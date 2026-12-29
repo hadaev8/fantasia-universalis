@@ -5,6 +5,8 @@
 #   gives    the first is the main gain. No two customs of a group have the same one, no more than 4 of all 86, and none has the number
 #   costs    of the religious modifier of its own sphere. Many customs have one bad number, 9 have none
 #            small and medium: see `sizes`, about a half and a whole of what one entry of the unmodded game gives
+#   opens    in place of the main gain: a thing of its own instead of a number (second pass, 30.12.2026). The kinds are in data/kinds_of_rewards.yaml;
+#            6 of the 86 have one. All conditions by a custom were tried with experiments/unlocks/
 #   deeds    favour a year, added to the deeds of behaviour.yaml, so that small countries gain little by it. By script, not by a modifier
 #   opinions between countries, by the numbers of the customs: both ways for `excludes`, `dislike` and `like`, one way for `dislikes`
 #
@@ -241,7 +243,8 @@ customs:
     group: elements
     name: {en: "The Boat in the Attic", ru: "Лодка на чердаке"}
     pulls: [naval]
-    gives: {ship_build_speed: medium}
+    gives: {}
+    opens: {kind: levy, does: "In war the peasants of all own places, inland too, come with fishing boats, not only the burghers of the ports: 1 boat for 20,000 peasants, 5 men in each 1,000 as the crew", ai: "Raises them with its other levies, in war only"}
     costs: {global_lumber_output_modifier: small}
     text:
       en: "The sea is a month away, yet every attic holds a boat. Once a year the family climbs in and settles who doesn't fit. Supper afterwards is quiet."
@@ -353,7 +356,8 @@ customs:
     group: order
     name: {en: "Law by Chorus", ru: "Закон хором"}
     pulls: [decentralization]
-    gives: {peasants_estate_target_satisfaction: medium}
+    gives: {}
+    opens: {kind: privilege, does: "The peasants have the privilege Chorus, without a price and outside the usual number, as long as the custom lasts; it cannot be revoked. Each law that is changed or added: peasants +15 on the day it is in force. A law that lowers their satisfaction takes 2 years longer", ai: "The script gives it together with the custom"}
     costs: {legislative_efficiency: medium}
     text:
       en: "A law binds a village only after the village has repeated it aloud. At the clauses on taxes whole valleys are known to lose their voice."
@@ -374,7 +378,8 @@ customs:
     group: change
     name: {en: "Two Laws for Everything", ru: "На всё два закона"}
     pulls: [centralization, traditionalist]
-    gives: {tax_income_efficiency: medium}
+    gives: {}
+    opens: {kind: law, does: "The law Which of the Two, with 3 policies. Before Dawn: tax_income_efficiency +2.5%. After Dawn: global_production_efficiency +2.5%. Both: trade_income +10%, but stability −5 each 1 January. A change between them has no price, once in 5 years", ai: "Takes the first with a loan, else the second; Both with stability above 50"}
     costs: {burghers_estate_target_satisfaction: small, stability_cost_efficiency: small}
     text:
       en: "One law says shops must open before dawn. Another forbids it. Both are in force. Choose which to break and have the fine ready; others are waiting."
@@ -455,7 +460,8 @@ customs:
     group: war
     name: {en: "The Enemy Teaches", ru: "Враг учит"}
     pulls: [quality, defensive]
-    gives: {discipline: small}
+    gives: {}
+    opens: {kind: ability, does: "An army that holds prisoners and stands still can take a Lesson from the Losers for 90 days: monthly_experience_gain +5, twice what drill gives, and its morale stays full. It ends when the army marches or fights. Once for an army in 2 years", ai: "Starts it at peace or with no enemy army within 3 places"}
     costs: {regiment_recruit_speed: medium}
     text:
       en: "Our best fighter wears the enemy's colours and shows the trick that beat us. The little ones cheer when our side goes down. Give them another week."
@@ -659,7 +665,8 @@ customs:
     group: secrecy
     name: {en: "The Listening Wage", ru: "Плата за подслух"}
     pulls: [centralization]
-    gives: {counter_espionage: medium}
+    gives: {}
+    opens: {kind: task, does: "The cabinet task Pay for Whispers, by diplomacy. As long as it runs: counter_espionage +30%, and on the first of each month a chance of 10% that one foreign spy network in the country falls to 0 and its owner is named", ai: "Runs it with a rival whose network here is above 30"}
     costs: {global_estate_target_satisfaction: small}
     text:
       en: "The palace pays for any whisper it has not heard yet. Grandmother earns enough from the couple next door to pay their rent. She does. She likes them there."
@@ -700,7 +707,8 @@ customs:
     group: fate
     name: {en: "Cradle Lots", ru: "Жребий колыбелей"}
     pulls: [communalism]
-    gives: {global_nobles_estate_power: medium}
+    gives: {}
+    opens: {kind: succession, does: "Only for monarchies: the order of succession Cradle Lots. The heir is drawn with equal chances from all persons of the court under 16, of the nobles and of the ruling house; without any, from those under 30. The one drawn stays heir. The nobles take the heir for theirs: global_nobles_estate_power −20%", ai: "The script sets it together with the custom, and the old order when the custom goes"}
     costs: {nobles_estate_target_satisfaction: small}
     text:
       en: "Babies born in the same week are laid side by side, and the parents draw lots. The countess wept. So did the laundress. Each adores her son."

@@ -502,7 +502,7 @@ events:
     options:
       - {do: "Pay for the move", gain: "The centre of the market is in the own town now", price: "20 months of gold; the old owner has a reason for war for 20 years", commands: [relocate_market, add_gold, add_casus_belli]}
       - {do: "Move only the rich ones", gain: "20% of the burghers of the market town come to the own town, gold: 4 months", price: "Opinion of the old owner -75 for 20 years", commands: [split_pop, add_gold, add_opinion]}
-      - {do: "Tell the owner", gain: "Trade capacity +20% for 20 years, opinion +75", price: "Burghers -20: they had already packed", commands: [add_country_modifier, add_opinion, add_estate_satisfaction]}
+      - {do: "Tell the owner", gain: "He thanks us: the own town has the town right Honest Scales for ever, without a price: local_marketplace_building_levels +5, local_trades_per_burgher +0.2. Opinion +75", price: "Burghers -20: they had already packed", commands: [grant_town_rights, add_opinion, add_estate_satisfaction], opens: town_right}
     ai: "Pays with 40 months in the treasury, else moves the rich ones"
   beggar_who_owns_everything:
     sphere: prosperity
@@ -626,7 +626,7 @@ events:
     when: "An adult heir"
     check: [has_heir, is_adult]
     options:
-      - {do: "Put on a mask too", gain: "Efficiency of the ministers +15% for 20 years, spy network growth +25%", price: "+30 to individualism; each year a chance of 5% that it comes out: legitimacy -40", commands: [add_country_modifier, change_societal_value, add_legitimacy]}
+      - {do: "Put on a mask too", gain: "The reform Court of Masks, for ever and outside the usual number: spy network growth +25%, power of the crown +20%", price: "As long as the reform stands, each year a chance of 5% that it comes out: legitimacy -40", commands: [add_reform, add_legitimacy], opens: reform}
       - {do: "Storm the meeting", gain: "The society is gone: progress of all rebels 0, control of the capital 100", price: "The heir is lost to the throne and goes to a rival; nobles -20", commands: [add_rebel_progress, change_control, move_country, set_as_designated_heir]}
       - {do: "Give up the throne to the mask", gain: "The heir reigns at once with every skill +10; the old ruler stays as a minister", price: "Legitimacy -20, stability -10", commands: [set_new_ruler, add_to_cabinet, add_legitimacy, add_stability]}
     ai: "Puts on a mask; gives up the throne if the heir has the higher sum of skills"
@@ -737,7 +737,7 @@ events:
     options:
       - {do: "Be quick with the bag", gain: "Half of the gold of the nobles, at most 24 months", price: "When the fashion ends in 5 years: nobles -30", commands: [transfer_gold_from_estate, add_estate_satisfaction]}
       - {do: "Let them give it to the villages", gain: "Development +5 in the 5 own rural places with the lowest; peasants +20", price: "Power of the nobles +15% for 20 years: the villages thank them, not the state", commands: [change_development, add_estate_satisfaction, add_country_modifier]}
-      - {do: "Wear rags too", gain: "Court costs -30% for 10 years, deeds +1 for 10 years", price: "Prestige -25, opinion of all rivals -25", commands: [add_country_modifier, add_prestige, add_opinion]}
+      - {do: "Wear rags too", gain: "The law of Rags is open for ever, with 2 policies. Rags at Court: court costs -20%, prestige -0.1 a month. Rags for the Rich: the satisfaction to which peasants tend +10%, that of the nobles -10%. The country starts with the first", price: "Prestige -25, opinion of all rivals -25", commands: [add_policy, add_prestige, add_opinion], opens: law}
     ai: "Takes the bag with a loan, else lets them give"
   ruler_loves_a_portrait:
     sphere: feelings
