@@ -1,0 +1,378 @@
+# One thing that no other race does (PLAN 7.3): exactly one feature for each of the 50 races, beside the numbers of races.yaml.
+# Second pass, 30.12.2026, a proposal [P]. Decided by the author: the dwarves, and that every race gets something interesting.
+#
+# kinds     of data/kinds_of_rewards.yaml, the main one first
+# does      the exact effect. This is what gets built
+# brake     what keeps it from filling the world: a price, a pause or a limit
+# ai        what the computer does; where no computer takes a thing by itself, the script gives it
+# commands  of the game, as in miracles.yaml
+# exists    built already
+# "Of the race": a country whose main people belongs to the race. Checked by python tools/rewards.py
+
+rules:
+  one: "One feature for a race and nothing besides. A new idea for a race takes the place of the old one"
+  war: "Only the dwarves get a reason for war. Land changes its owner without a war only by slimes, the tail of the lizardfolk and the will of the halflings"
+  moves: "A place takes in people by the features of races at most once in 10 years, and loses at most 10% of its people to them in 10 years"
+  treaty: "A treaty carries the rule of one race at most: the first one that was put on it"
+  humans: "What a race opens (unit, ship, levy, building, recipe, road, ability) also opens for humans who learn from it"
+  size: "All numbers are first guesses. A unit of a race is about 10% better than the usual one in its place, not in all"
+
+races:
+  # ---------------------------------------------------------------- the common ones, 748 countries of world 1 and the humans
+  human:
+    name: {en: "Apprenticeship", ru: "Ученичество"}
+    kinds: [offer]
+    exists: true
+    does: "Built: a craft learned from a friendly neighbour of another race for 30 years. New: for these 30 years the country may also use what the race of the teacher opens, if that is a unit, a ship, a levy, a building, a recipe, a road or an ability. What was built or recruited stays"
+    brake: "One teacher at a time"
+    ai: "As it is built: the neighbour with the best opinion"
+    commands: [set_variable]
+  orc:
+    name: {en: "You Feed Him", ru: "Кто осиротил, тот и кормит"}
+    kinds: [people, unit]
+    does: "After a peace with an enemy who lost 2,000 men or more to the orcs, 5% of the peasants of his 5 places nearest to the orc capital move to the own place with the most room and keep people and faith. 15 years later: 1 regiment Foster Sons for each 1,000 of them, 5 at most, heavy infantry, morale_damage_done +15%"
+    brake: "For 15 years the new home pays 25% less tax. Once for an enemy in 25 years"
+    ai: "Happens by itself; recruits the regiments first"
+    commands: [split_pop, add_location_modifier, set_variable]
+  goblin:
+    name: {en: "Nobody Was Using It", ru: "Всё равно стояло"}
+    kinds: [place]
+    does: "A click on a foreign building in a province that touches own land, if fewer than 10% of its workers are there: it loses 1 level, and an own place of the same rank gains 1 level of it, also without the advance for it"
+    brake: "20% of its price goes to the owner, opinion −25 for 10 years. Once in 5 years; no fortress, no holy and no unique building"
+    ai: "Each 5 years the dearest such building, if it makes a good that its market lacks"
+    commands: [change_building_level_in_location, add_gold, add_opinion]
+  elf:
+    name: {en: "The Slow Garden", ru: "Медленный сад"}
+    kinds: [building]
+    does: "The building Slow Garden, one in a province, only in villages. Level 1 where no enemy has stood for 50 years, level 2 after 100, level 3 after 150; the years before 1337 count. Each level: local_monthly_food_modifier +5%, local_migration_attraction +5%, and 0.1 medicaments a month from nothing"
+    brake: "An enemy who occupies the place takes 1 level. A level costs 6 months of gold"
+    ai: "The script builds one each 20 years, in the place with the longest peace"
+    commands: [change_building_level_in_location, set_variable]
+  halfling:
+    name: {en: "The Reading of the Will", ru: "Оглашение завещания"}
+    kinds: [offer]
+    does: "A ruler of 45 or older can write a will once and name 1 to 3 neighbours: each has a truce with the country until that ruler dies. On that day each of them draws: 25% the own border place with the fewest people, 50% 6 months of gold, 25% a kettle, a work of art of quality 1"
+    brake: "What is drawn has to be paid; the capital and towns are never in the draw"
+    ai: "Names the strongest neighbours that have a claim or are rivals"
+    commands: [add_truce_with, change_location_owner, add_gold, create_art]
+  centaur:
+    name: {en: "Nobody Is Riding", ru: "Верхом никто не едет"}
+    kinds: [levy]
+    does: "In war peasants and tribesmen come as the own levy Herd: light cavalry, no horses needed and none paid for. It is as large as the usual levy of infantry, and flanking_ability is that of light cavalry"
+    brake: "In mountains, hills and wetlands the Herd deals 25% less damage, and it cannot storm a fortress"
+    ai: "Raises it in war with its other levies"
+    commands: []
+  kobold:
+    name: {en: "The Owner Is Away", ru: "Хозяин в отъезде"}
+    kinds: [place]
+    does: "10% of the monthly income goes to the Hoard in the capital, up to 36 months of income. The country can borrow all of it at once without interest and has 10 years to put it back. While 12 months or more lie there: prestige +0.1 a month"
+    brake: "Not put back in time: stability −30, and the Hoard is locked for 20 years. An enemy who occupies the capital takes half of it"
+    ai: "Borrows in war with less than 3 months of gold, puts back from 6 months on"
+    commands: [set_variable, change_variable, add_gold, add_stability]
+  spider:
+    name: {en: "Wrapped for Later", ru: "Завёрнуто на потом"}
+    kinds: [war]
+    does: "An enemy army that is in the same place of the spiders on the first day of two months in a row and besieges nothing is wrapped: for 60 days army_movement_speed −95% and morale recovery −50%"
+    brake: "The same army once in a year. Armies that besiege or keep moving are free"
+    ai: "Happens by itself; a computer whose army is inside marches on after 25 days"
+    commands: [add_unit_modifier, set_variable]
+  lizardfolk:
+    name: {en: "Leave the Tail", ru: "Оставить хвост"}
+    kinds: [war]
+    does: "In a war the country can drop one own province that is not its capital's: it goes to the leader of the enemies, the war ends for the country today, and there is a truce of 10 years. Cores on the province stay: the tail may be taken back later"
+    brake: "Once in 40 years. Prestige −15"
+    ai: "With a war score of −40 or worse, or the capital besieged; drops the smallest province on that border"
+    commands: [change_location_owner, leave_all_wars_with, add_truce_with]
+  dwarf:
+    name: {en: "This Is Ours", ru: "Это наше"}
+    kinds: [offer, casus_belli]
+    does: "A click on a foreign place that yields gold, silver or gems opens an event for its owner. He pays: 25% of the tax and output of the place each year for 20 years. Or he refuses: the dwarves have a reason for war for this one place for 10 years"
+    brake: "Once in 20 years for a country, never against dwarves. The war can take this place and no other"
+    ai: "Asks the weakest owner within 15 places, spread by chance over the years; an owner pays if his army is less than twice as large"
+    commands: [add_casus_belli, transfer_yearly_gold, trigger_event_non_silently]
+  werebeast:
+    name: {en: "A Common Shape", ru: "Общий облик"}
+    kinds: [law]
+    exists: true
+    does: "Built for the history: each 10 years a script chooses one of three shapes for the whole country, with the numbers of data/race_traits.yaml. New: in play it is a law of their own with these three policies, hand, paw and den, so that a player chooses and sees it"
+    brake: "10 years between two votes"
+    ai: "Paw before a war, den in defence, else hand"
+    commands: [add_policy, add_country_modifier]
+  # ---------------------------------------------------------------- 20 to 40 countries
+  mushroom:
+    name: {en: "After You", ru: "Только после вас"}
+    kinds: [people, place]
+    does: "An abandoned place next to own land that had people before can be settled without a price and at once: 1,000 peasants come from the nearest own place, and the place belongs to the country. Ruined buildings there keep half of their levels"
+    brake: "Never first on land that was always empty. Once in 5 years"
+    ai: "Takes each such place within 3 places of its border"
+    commands: [change_location_owner, split_pop, change_building_level_in_location]
+  dryad:
+    name: {en: "That Plank Is My Aunt", ru: "Эта доска — моя тётя"}
+    kinds: [offer, place]
+    does: "A dryad finds a relative in a foreign place that touches own land and gives lumber. Its owner chooses: give her back (the raw good becomes wild game for ever), pay 1 month of gold each year for 10 years, or argue: for 10 years each of his armies loses 3% a month in woods and forest of the dryads"
+    brake: "Once in 15 years, one place at a time"
+    ai: "Asks the neighbour with the worst opinion; an owner pays, unless he is a rival"
+    commands: [change_raw_material, transfer_yearly_gold, damage_unit_percent, trigger_event_non_silently]
+  birdfolk:
+    name: {en: "The Flock Turns", ru: "Поворот стаи"}
+    kinds: [law]
+    does: "When a country of birdfolk changes a law, every other one whose capital is within 40 places gets the choice within 30 days: turn too, with the same policy at once and without a price, opinion of each other +25 for 10 years; or fly on, stability −5"
+    brake: "One country starts a turn at most once in 10 years. A policy that a country cannot have does not reach it"
+    ai: "75% turn; 25% if the policy costs them satisfaction of an estate below 40%"
+    commands: [add_policy, add_opinion, add_stability, trigger_event_non_silently]
+  witch:
+    name: {en: "The Mother-in-Law's Word", ru: "Слово тёщи"}
+    kinds: [war, offer]
+    does: "A foreign ruler or heir who is married to a witch of this country has a mother-in-law. Once in his life, within 90 days after he declares a war, she says no: the war ends with a white peace for all"
+    brake: "Needs the marriage. His opinion of the country −50 for 10 years. Not for a war against the witches' own enemies in arms"
+    ai: "Says it when the attacked one is an ally, a subject or has an opinion of 50 or more"
+    commands: [white_peace, add_opinion, set_variable]
+  pony:
+    name: {en: "The Circle", ru: "Кружок"}
+    kinds: [league]
+    does: "The ponies can found one league, the Circle. A neighbour whose opinion of them is 100 or more may join. No member can declare war on a member. Whoever attacks one has an opinion of −50 from all the others for 10 years. Each 1 January the member with the best opinions gets a ribbon: prestige +5"
+    brake: "8 members at most; a member can leave after 10 years"
+    ai: "Founds it with 2 such neighbours; a computer joins if it borders a stronger rival"
+    commands: [create_international_organization, add_country_to_international_organization, add_opinion, add_prestige]
+  ratkin:
+    name: {en: "A Corner Behind the Barrels", ru: "Угол за бочками"}
+    kinds: [abroad]
+    does: "In each foreign port that lies in a market with own ports, the country may build the Rat Quarter without asking, 1 level: the spy network in that country grows by 0.5 a month, and merchant capacity there +5"
+    brake: "5 Quarters at most. When a disease is in a port with a Quarter, it is in the own capital 30 days later. The owner can drive them out: opinion −25"
+    ai: "The script builds one each 10 years, in the port of a rival first"
+    commands: [change_building_level_in_location, add_spy_network, change_disease_presence]
+  gnoll:
+    name: {en: "The Right of the Field", ru: "Право поля"}
+    kinds: [unit]
+    does: "After each battle within 5 places of own land with 1,000 dead or more, whoever fought it, the gnolls gather the arms: for each 1,000 dead they may recruit 1 regiment Field Heirs, 3 at most, without equipment to pay and in 30 days. Heavy infantry of the kind that the dead had"
+    brake: "The right ends after 1 year. No field twice in 5 years"
+    ai: "Recruits them when at war or below its limit of regiments"
+    commands: [set_variable]
+  foxfolk:
+    name: {en: "Cousins on Both Sides", ru: "Родня с обеих сторон"}
+    kinds: [offer]
+    does: "When two countries that both touch own land go to war with each other, each can pay 3 months of gold for advice: it sees all armies of the other for 1 year, and its spy network there is +30. If both pay, both are right"
+    brake: "If both paid, a chance of 25% that it comes out: opinion of both −75 for 10 years, and the gold goes back. Not in a war of the own allies"
+    ai: "Offers each time; a computer pays with 12 months of gold in the treasury"
+    commands: [add_gold, add_spy_network, trigger_event_non_silently]
+  crabfolk:
+    name: {en: "The Sideways Guard", ru: "Гвардия боком"}
+    kinds: [unit]
+    does: "The own unit Sideways Guard, one for each age, in place of the usual heavy infantry: secure_flanks_defense +0.25, strength_damage_taken −10%. An army with 5 of them or more takes no extra damage on its flanks"
+    brake: "movement_speed −15%. Price +15%"
+    ai: "Recruits it in place of its usual heavy infantry"
+    commands: []
+  salamander:
+    name: {en: "A Kiln on Wheels", ru: "Печь на колёсах"}
+    kinds: [unit]
+    does: "The own unit Kiln on Wheels from the first age on: artillery that can shell a fortress a hundred years before the others have cannons. It needs lumber and clay to be built and coal to be used, no saltpeter and no cannons"
+    brake: "10% of the regiments of an army at most. When it rains or snows where it stands, it does not fire"
+    ai: "Takes 1 for each 10 regiments into armies that besiege"
+    commands: []
+  # ---------------------------------------------------------------- 10 to 20 countries
+  molefolk:
+    name: {en: "A Knock from Below", ru: "Стук снизу"}
+    kinds: [war, offer]
+    does: "At a siege in a province that touches own land the molefolk ask both sides. The one who pays more, 2 to 6 months of its gold, gets it: 2 breaches for the besieger, or all breaches closed for the owner of the fortress"
+    brake: "Once in each siege. The other side: opinion −25 for 5 years. In a siege of the own country they work for nothing, once in a war"
+    ai: "Asks each time; a computer offers 2 months, 4 if it is the capital"
+    commands: [add_breach, remove_breach, add_gold, trigger_event_non_silently]
+  naga:
+    name: {en: "The River Came Home", ru: "Река вернулась домой"}
+    kinds: [place]
+    does: "A flood is a feast to them. In own places of naga peasants it does no harm, and in each of them where something is grown the maximum of workers rises by 10% for ever, 5 times at most, as local_max_rgo_size"
+    brake: "Only where the weather brings a flood; once in 10 years for a place"
+    ai: "Happens by itself; fills the new places with workers"
+    commands: [change_max_raw_material_workers, set_variable]
+  hivefolk:
+    name: {en: "The Old Queen Moves Out", ru: "Старая матка улетает"}
+    kinds: [subject]
+    does: "A country with 10 places or more can let one of its provinces swarm: it becomes a new country of its own under the old ruler, with the own kind of subject Daughter Hive. It pays nothing, comes to every defensive war, can never be annexed, and its liberty desire is always 0. The heir takes the old throne"
+    brake: "Once for a ruler. 20% of the people of the capital go along"
+    ai: "With 15 places or more and a ruler of 60 or older; the province farthest from the capital"
+    commands: [create_country_from_location, make_subject_of, set_new_ruler, split_pop]
+  catfolk:
+    name: {en: "It Chose You", ru: "Она вас выбрала"}
+    kinds: [offer]
+    does: "A cat moves in with a foreign ruler until he dies. He gets the trait Chosen: legitimacy +0.1 a month. The catfolk know all that he does: their spy network there does not fall below 50, and there is no fog of war over his land. He cannot send her away"
+    brake: "3 cats at most, 10 years between two. If the catfolk attack him, she stays with him, and the network falls to 0"
+    ai: "Chooses the strongest rival first"
+    commands: [add_trait, add_spy_network, set_variable]
+  troll:
+    name: {en: "A Troll at the Bridge", ru: "Тролль у моста"}
+    kinds: [abroad]
+    does: "In a foreign mountain or hill place that touches own land the country may build the Toll, without asking: 20% of the tax of that place goes to the trolls. The owner can pay him off with 24 months of the toll, or fight him: a battle against 2,000 trolls. Either way the Toll is gone"
+    brake: "3 Tolls at most. A place that is rid of its troll gets none for 50 years"
+    ai: "The script builds one each 10 years in the richest such place; a computer fights if its army has 10 regiments or more"
+    commands: [change_building_level_in_location, transfer_yearly_gold, trigger_event_non_silently]
+  fairy:
+    name: {en: "The Day That Is Not There", ru: "День, которого нет"}
+    kinds: [offer]
+    does: "Once in 12 years there is a day on which nothing counts. The country ends one of its treaties today without a penalty: an alliance, a marriage, a guarantee, a truce, or its place as a subject, if its overlord has fewer than twice its people"
+    brake: "It is a day for all: every country that has a truce with the fairies may end it too, within 30 days"
+    ai: "Ends a truce with a weaker rival, or its place as a subject"
+    commands: [annul_all_treaties_with, remove_truce_with, cancel_subject]
+  fishfolk:
+    name: {en: "Certificate of Dry Land", ru: "Справка о сухости берега"}
+    kinds: [town_right]
+    does: "The fishfolk can offer a foreign port the town right Dry Land, Certified: local_fish_output_modifier +25%, harbor_suitability +0.2. The owner pays 5% of the tax of the port to the fishfolk each year. If he declines, the port is told that its shore is wet: harbor_suitability −0.1 for 10 years"
+    brake: "8 ports at most, one offer in 3 years. War between the two ends it"
+    ai: "Offers to ports in its own sea; an owner takes it with an opinion of 0 or more"
+    commands: [grant_town_rights, revoke_town_rights_of_type, transfer_yearly_gold, trigger_event_non_silently]
+  minotaur:
+    name: {en: "Lost, and Quite Happy", ru: "Заблудились и довольны"}
+    kinds: [building]
+    does: "The building Labyrinth, only in a place with a fortress: a siege there takes 25% longer, and on the first of each month 2% of the besiegers take a wrong turn and are peasants of this place from then on, with their people and faith"
+    brake: "Trade and migration to the place −10%: the merchants get lost too. 1 for a province, price 6 months of gold"
+    ai: "The script builds one each 15 years, first in the capital, then at the border"
+    commands: [change_building_level_in_location, damage_unit_percent, split_pop]
+  mothfolk:
+    name: {en: "Toward the Brightest City", ru: "На самый яркий город"}
+    kinds: [building, people]
+    does: "The building Great Lantern, open to the mothfolk and to every country with 1,000 of them, one for a country, in a city: each 1 January 1% of the mothfolk of all known countries without a Lantern move there. With 2 Lanterns or more they go to the city with more people. It burns 0.5 beeswax and 0.5 lumber a month"
+    brake: "Each year a chance of 3% that another building of the city burns down by 1 level"
+    ai: "The script builds one for the mothfolk at the start, and for others each 25 years"
+    commands: [change_building_level_in_location, split_pop]
+  # ---------------------------------------------------------------- fewer than 10 countries
+  ogre:
+    name: {en: "Without Knocking", ru: "Без стука"}
+    kinds: [unit]
+    does: "The own unit Door Openers, one for each age, in place of the usual heavy infantry. It can shell a fortress like artillery, with its shoulders, and an army with 3 of them or more can storm a fortress without a breach"
+    brake: "A regiment has half of the men and eats twice as much. It loses twice as many men when it storms"
+    ai: "Takes 3 into each army that besieges"
+    commands: []
+  otter:
+    name: {en: "The Raft", ru: "Плот"}
+    kinds: [building]
+    does: "The building Raft Market, one for the country, in a port: local_marketplace_building_levels +5, local_food_capacity_modifier +50%, 5 levels at most. Once a year it can swim to another port of the same sea, an own one or one of a country with an opinion of 50 or more, and is there with all its levels after 90 days"
+    brake: "On the way it gives nothing. If the port falls to an enemy, it swims home and loses 1 level"
+    ai: "The script builds it at the start; it swims to the port whose market lacks the most food"
+    commands: [change_building_level_in_location, set_variable]
+  satyr:
+    name: {en: "The Comedy About You", ru: "Комедия про вас"}
+    kinds: [offer, place]
+    does: "Each 10 years the satyrs write a comedy about the neighbour with the most prestige: a work of art of quality 3 with his name, in their capital. He can laugh: prestige −5, opinion of each other +50 for 10 years. Forbid it: it is played everywhere, prestige −15, satyrs +15. Or buy it: 6 months of gold, and the work is his"
+    brake: "One neighbour once in 30 years"
+    ai: "Happens by itself; a proud computer forbids it, one with 24 months of gold buys it, the others laugh"
+    commands: [create_art, move_art, add_prestige, add_opinion, trigger_event_non_silently]
+  bogfolk:
+    name: {en: "Well Kept", ru: "Хорошо сохранился"}
+    kinds: [building, recipe]
+    does: "The building Peat Cutting, only in wetlands, 5 levels: 0.4 coal a month from 0.05 tools with 1,000 labourers. Each year a chance of 1% for each level that they dig out a person of an old age, well kept, who joins the court: one skill 80, the others 30, age 60"
+    brake: "Each level: local_max_rgo_size −5%. One such person alive at a time"
+    ai: "The script builds a level each 10 years while the market lacks coal"
+    commands: [change_building_level_in_location, create_character]
+  glassfolk:
+    name: {en: "A Witness One Can See Through", ru: "Прозрачный свидетель"}
+    kinds: [offer]
+    does: "Two other countries can ask the glass people to witness their alliance, guarantee or truce. Whoever breaks it: stability −25, and trust of all countries that know the glass people −30 for 20 years. As long as it holds, each pays 1% of its income"
+    brake: "10 treaties at most. The witness cannot declare war on either of the two"
+    ai: "Accepts always; a computer asks for a witness when its new ally has broken a treaty before"
+    commands: [add_stability, add_trust_equilibrium, transfer_yearly_gold, trigger_event_non_silently]
+  snagfolk:
+    name: {en: "Where It Caught", ru: "Где зацепило"}
+    kinds: [people, abroad]
+    does: "A flood or a storm over an own place carries 10% of its snagfolk to another place on a coast within 20 places, chosen by chance, also a foreign one. In a foreign place with 500 snagfolk the country gets the building Snag for nothing: it sees the whole province, and 5% of the trade of the place is caught in it"
+    brake: "They stay there. The owner can clear the Snag away for 3 months of gold, until the next flood"
+    ai: "The script builds the Snag at once"
+    commands: [split_pop, change_building_level_in_location]
+  antfolk:
+    name: {en: "It Was Shorter This Way", ru: "Так короче"}
+    kinds: [road]
+    does: "Antfolk build the paved road from the first day, 200 years before the others: movement costs 30% less, and control reaches farther along it. From the third age on they build the modern road, from the fifth the railway"
+    brake: "Only between own places. Building it takes the usual price and goods"
+    ai: "The script gives the advance at the start. Paves the way from its capital to each own province capital, the nearest first"
+    commands: [research_advance]
+  slime:
+    name: {en: "We Appear to Be Touching", ru: "Кажется, мы соприкасаемся"}
+    kinds: [place]
+    does: "When the land of two countries of slimes touches, they become one country within 1 year: the larger one keeps name, ruler and capital, all places of the smaller become its cores, its wars and loans go over. No antagonism"
+    brake: "Neither can refuse. A country larger than 50 places touches and stays as it is"
+    ai: "Happens by itself; asks for land between itself and other slimes in each peace"
+    commands: [annex_country, add_core]
+  shellfolk:
+    name: {en: "Everyone Moves Up One", ru: "Все на номер больше"}
+    kinds: [people]
+    does: "Each 25 years all own places are ordered by their people, and in each province 10% of the shellfolk of every place move into the next larger one. The largest place of the province gets 1 level of a building of its choice, even above the maximum: that shell is empty now"
+    brake: "A place never falls below 1,000 people by it"
+    ai: "Happens by itself; takes the building with the most levels"
+    commands: [split_pop, change_building_level_in_location]
+  ravenfolk:
+    name: {en: "Witness to the Old Border", ru: "Свидетель старой границы"}
+    kinds: [offer]
+    does: "The ravens remember our history before 1337. They sell a country the proof that one foreign place was once its own, for 6 months of gold: a core on it. A place counts if the country, or the one it came from, held it in the history for 20 years or more"
+    brake: "One proof in 10 years, one for a buyer in 25. Opinion of the owner of the place −50 for 20 years"
+    ai: "Offers it to the neighbour with the most gold; a computer buys if the place touches its land"
+    commands: [add_core, add_gold, add_opinion, trigger_event_non_silently]
+  crawler:
+    name: {en: "What We Leave Behind", ru: "Что мы оставляем после себя"}
+    kinds: [ability]
+    does: "An army of crawlers that stands still in an own place can plough it with its bellies for 90 days: local_monthly_food_modifier +25% there for 10 years, and a road from there to the next own place on its way is half as dear to build"
+    brake: "No fighting meanwhile: land_morale_modifier −50% until it is done. A place once in 10 years"
+    ai: "Uses it at peace, first where a province has less than 25% of its food store"
+    commands: [add_location_modifier]
+  cloudfolk:
+    name: {en: "Where To?", ru: "Куда дует?"}
+    kinds: [task, weather]
+    does: "The cabinet task Where To, by diplomacy, with a neighbour as its target. As long as it runs, each storm, flood or bad harvest that would strike own land goes to an area of that neighbour, and a front is seen on its way there"
+    brake: "It must go to one of them; it does not dissolve. Once it has struck, his opinion −50 for 10 years"
+    ai: "Runs it from the first bad weather on, against a rival, else the neighbour with the worst opinion"
+    commands: [start_weather_system, add_opinion]
+  # ---------------------------------------------------------------- rulers of nobody in world 1, or a system of their own
+  knotfolk:
+    name: {en: "Three Knots", ru: "Три узелка"}
+    kinds: [ability]
+    does: "Each fleet of the country carries a rope with three knots. The first untied: movement speed +50% for 30 days. The second: +100% for 30 days. The third: a storm in the sea where the fleet is, and every fleet there, the own too, loses 20% of its hulls"
+    brake: "Three knots in 25 years for the country, not for each fleet"
+    ai: "The first two when it lands an army or flees, the third against a fleet twice as strong"
+    commands: [add_unit_modifier, start_weather_system, damage_unit_percent]
+  selkie:
+    name: {en: "Without a Ship", ru: "Без корабля"}
+    kinds: [ship]
+    does: "The own unit Seal Host from the first age on: a light ship that is no ship. It costs no lumber and no naval supplies, only three times the sailors, it moves 30% faster, and an enemy fleet sees it only in its own sea"
+    brake: "It carries no soldiers and catches no trade"
+    ai: "Builds it in place of its light ships while it has the sailors"
+    commands: []
+  frogfolk:
+    name: {en: "Everybody's Tadpole", ru: "Общий головастик"}
+    kinds: [succession]
+    does: "The order of succession Common Pond: the heir is the one of all persons of the court under 25 with the highest sum of skills, of any estate, and is adopted. It need not be a child of the ruler. Each new ruler starts with legitimacy 75"
+    brake: "No throne abroad can be inherited, and no foreign ruler can inherit this one"
+    ai: "The script sets it at the start for all monarchies of frogfolk"
+    commands: [change_heir_selection, add_legitimacy]
+  gardener:
+    name: {en: "It Would Do Better as Pears", ru: "Здесь лучше пойдут груши"}
+    kinds: [task, place]
+    does: "The cabinet task Replanting, by administration, on one own place whose raw good is grown: after 5 years it grows another good, chosen from all that grow in the same climate. It also works abroad with an opinion of 50 or more: the owner pays 6 months of the output of the place"
+    brake: "During the 5 years the place yields nothing. The same place once in 50 years"
+    ai: "Replants the good with the lowest price to the one with the highest"
+    commands: [change_raw_material, add_location_modifier]
+  harpy:
+    name: {en: "Carried Off", ru: "Унесли"}
+    kinds: [ability]
+    does: "An army of 3,000 harpies or more in the same province as an enemy army can fly over at night, 1 of 2 times with success: they carry off his commander. His country pays 6 months of gold, or does without him for 2 years"
+    brake: "Once a year for the country. If it fails, the army loses 5% of its men"
+    ai: "Tries it before each battle with an army that has a commander"
+    commands: [remove_commander, add_gold, damage_unit_percent, trigger_event_non_silently]
+  bearfolk:
+    name: {en: "Do Not Wake", ru: "Не будить"}
+    kinds: [unit]
+    does: "From December to February own places with winter eat half. An enemy who occupies one of them in these months wakes them: 2 regiments Woken Bears stand there at once, heavy infantry with morale_damage_done +30%, under the command of the country until the war ends"
+    brake: "One province once in a war. In these three months the country can declare no war"
+    ai: "Happens by itself; attacks the enemy who woke them"
+    commands: [create_mercenary, hire_mercenary, add_province_modifier]
+  undead:
+    name: {en: "Fallen In", ru: "Встать в строй"}
+    kinds: [people]
+    does: "After each battle on land in which the country fights, 20% of the dead of both sides stand up as undead peasants in the nearest own place. For a race without children it is the only way to grow besides turning its own citizens (SPEC 7.2)"
+    brake: "Every living country whose dead they were: opinion −10 for 10 years, for each battle"
+    ai: "Happens by itself"
+    commands: [add_pop, add_opinion]
+  vampire:
+    name: {en: "A Clean Bill of Health", ru: "Справка о чистой крови"}
+    kinds: [law]
+    exists: true
+    does: "Built for the history: a script sets the blood tax, low, usual or high, with the numbers of data/race_traits.yaml. New: in play it is a law of their own with these three policies. As an estate in countries of others: PLAN 6.9"
+    brake: "The high tax lets the people shrink"
+    ai: "High in war, low when the people shrink"
+    commands: [add_country_modifier]

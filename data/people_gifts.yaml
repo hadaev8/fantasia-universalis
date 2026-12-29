@@ -1,0 +1,167 @@
+# What a people has beside the +10% of one good (PLAN 7.5): something better than wheat. A proposal [P] of the second pass, 30.12.2026.
+#
+# The good   Everybody keeps +10% of one good. It is drawn, not always the one that the people makes most of (author, 29.12.2026: normal sampling with a
+#            temperature); [P] temperature 0.5, and rare goods weigh more, see experiments/rewards/goods_draw.py
+# The gift   A third of the peoples gets one gift from this table as well. A gift that everybody has is no gift
+# where      a share of the land where the people is the largest: fields of the map, `coast`, or `life` of its faith; `least` is that share
+# Fields     kind, does, brake, ai, commands as in race_features.yaml. "Of the people": countries whose main people it is, or places where it is the largest
+# Condition  `culture ?= { has_variable = fu_gift_… }` on the culture, set when the game starts, as fu_slavers already is
+# tools/rewards.py checks this file and draws the gifts for world 1
+
+rules:
+  share: "A third of all peoples, drawn by the export. A people whose most made good is an everyday one (livestock, lumber, fish, wheat, wild game, rice) has twice the chance"
+  draw: "Among the gifts that fit its land and life; a gift that fits fewer peoples weighs more. Two peoples that live in one province never get the same gift"
+  who: "A gift of places works wherever the people is the largest of the place, whoever owns it. A gift of countries works for countries whose main people it is"
+  lost: "It goes with the people. A country that takes another main people takes its gift as well"
+temperature: 0.5  # of the good, and the power with which rarity weighs for the gift
+share: 0.333
+
+gifts:
+  # ---------------------------------------------------------------- coast
+  sea_kettle:
+    name: {en: "Sea Kettle", ru: "Морской котёл"}
+    kind: building
+    where: {coast: true, least: 0.5}
+    does: "The building Sea Kettle on coasts, 3 levels: 0.4 salt a month from 0.2 lumber with 500 labourers, also where no salt is in the ground"
+    ai: "The script builds one level each 10 years while the market lacks salt"
+  spare_harbour:
+    name: {en: "Mended Under Way", ru: "Чиним на ходу"}
+    kind: advance
+    where: {coast: true, least: 0.7}
+    does: "An advance of its own, known from the first day: ships repair themselves at sea up to 30%, as others learn in the second age (ship_repair_at_sea +0.025), and naval_unit_attrition −25%"
+    ai: "The script gives it at the start"
+  false_light:
+    name: {en: "A Light on the Rocks", ru: "Огонёк на скалах"}
+    kind: building
+    where: {coast: true, topography: [hills, mountains, plateau], least: 0.4}
+    does: "The building Light on the Rocks, 1 for a province, on coasts: local_navy_attrition +5 for enemy fleets in the sea before it, and each 1 January a chance of 20% of 1 month of gold: a ship was mistaken. Opinion of a chance neighbour −10 each time"
+    ai: "The script builds one each 15 years, on the coast nearest to a rival"
+  # ---------------------------------------------------------------- cold
+  plank_walkers:
+    name: {en: "Plank Walkers", ru: "Ходят на досках"}
+    kind: unit
+    where: {climate: [arctic, subpolar], least: 0.5}
+    does: "The own unit Plank Walkers, light infantry, one for each age: in arctic and subpolar climate movement +40% and damage +15%; elsewhere like the usual one"
+    ai: "Recruits it in place of its usual light infantry"
+  ice_cellar:
+    name: {en: "Last Year's Ice", ru: "Прошлогодний лёд"}
+    kind: building
+    where: {climate: [continental, subpolar, arctic], least: 0.8}
+    does: "The building Ice Cellar, 1 for a place: local_food_capacity_modifier +25%, and the store of its province loses nothing to decay (local_food_decay)"
+    ai: "The script builds one each 10 years, first where the store was empty last"
+  # ---------------------------------------------------------------- forest and jungle
+  charcoal:
+    name: {en: "The Smoking Heap", ru: "Дымящая куча"}
+    kind: recipe
+    where: {vegetation: [forest, woods], least: 0.7}
+    does: "The building Smoking Heap with a recipe of its own, 3 levels in woods and forest: 0.4 coal from 0.6 lumber with 500 labourers. Smiths of the market need not wait for a coal mine"
+    ai: "Uses the recipe at once; the script builds the first level"
+  tree_archers:
+    name: {en: "They Sit in the Trees", ru: "Сидят на деревьях"}
+    kind: unit
+    where: {vegetation: [forest, jungle], least: 0.5}
+    does: "The own unit Tree Archers, light infantry, one for each age: damage +25% in forest, woods and jungle, −10% on open land"
+    ai: "Recruits it in place of its usual light infantry"
+  bitter_bark:
+    name: {en: "Bitter Bark", ru: "Горькая кора"}
+    kind: recipe
+    where: {vegetation: [jungle], least: 0.4}
+    does: "A recipe for the usual apothecary: 0.5 medicaments from 0.3 lumber, with no other goods. It tastes of the tree"
+    ai: "Takes the cheaper recipe, as with all buildings"
+  eats_what_grows:
+    name: {en: "Eats What Grows", ru: "Ест, что растёт"}
+    kind: ability
+    where: {vegetation: [forest, woods, jungle], least: 0.8}
+    does: "An army that stands still can go gathering, as the armies without land do: army_food_gathering +3, land_morale_modifier −25% meanwhile. For countries of the people with land"
+    ai: "Uses it with less than 25% of its food"
+  # ---------------------------------------------------------------- mountains and hills
+  stone_rollers:
+    name: {en: "Stones from Above", ru: "Камни сверху"}
+    kind: unit
+    where: {topography: [mountains, hills], least: 0.6}
+    does: "The own unit Stone Rollers, heavy infantry, one for each age: damage +20% in mountains and hills, −10% in flatland and wetlands"
+    ai: "Recruits it in place of its usual heavy infantry"
+  goat_road:
+    name: {en: "The Goat Knows the Way", ru: "Коза знает дорогу"}
+    kind: town_right
+    where: {topography: [mountains], least: 0.4}
+    does: "The town right Goat Road for towns in mountains and hills: local_distance_from_capital_speed_propagation +20%, local_market_access +10%. Control climbs as well as the goat does"
+    ai: "Gives it to each such town, the farthest from the capital first"
+  # ---------------------------------------------------------------- desert, steppe, wetlands, fields
+  night_well:
+    name: {en: "Night Well", ru: "Ночной колодец"}
+    kind: building
+    where: {climate: [arid, cold_arid, hot_semi_arid, cold_semi_arid], least: 0.6}
+    does: "The building Night Well, 1 for a place, only in dry climate: local_population_capacity_modifier +25%, local_monthly_food_modifier +10%. An enemy army that stands there loses 1% more men a month"
+    ai: "The script builds one each 10 years, in the place with the most people for its room"
+  strike_the_tents:
+    name: {en: "Strike the Tents", ru: "Сворачиваем шатры"}
+    kind: ability
+    where: {vegetation: [grasslands, sparse, desert], life: horde, least: 0.3}
+    does: "The largest army can carry the capital: where it stands still for 30 days, in an own place, the capital is there from then on, without a price. Control counts from the new one"
+    brake: "Once in 5 years"
+    ai: "Moves away when the capital is besieged, and back after the peace"
+  every_rider:
+    name: {en: "Whoever Has a Horse", ru: "У кого есть лошадь"}
+    kind: levy
+    where: {vegetation: [grasslands, sparse], topography: [flatland, plateau], least: 0.6}
+    does: "In war burghers and peasants of markets that sell horses come as the own levy Neighbours on Horseback: light cavalry, half as large as the usual levy"
+    ai: "Raises it in war with its other levies"
+  dykes:
+    name: {en: "Dyke Folk", ru: "Народ у плотины"}
+    kind: building
+    where: {topography: [wetlands], least: 0.2}
+    does: "May build the polders of the unmodded game from the first day, without the advance for them: more room for people, food and development in wetlands on a coast or a lake"
+    ai: "The script builds one level each 10 years"
+  acorn_bread:
+    name: {en: "Second Bread", ru: "Второй хлеб"}
+    kind: law
+    where: {vegetation: [farmland, woods], climate: [oceanic, continental, mediterranean], life: farmers, least: 0.3}
+    does: "The law Second Bread, 2 policies. Acorns for the People: global_pop_food_consumption −5%, peasants tend to 5% less satisfaction. Acorns for the Pigs: global_livestock_output_modifier +15%. In a year of famine the first one counts twice"
+    ai: "The first with a food store below 25%, else the second"
+  # ---------------------------------------------------------------- ways of life
+  glass_coins:
+    name: {en: "Coins of Glass", ru: "Стеклянные монеты"}
+    kind: recipe
+    where: {life: artisans, least: 0.5}
+    does: "A recipe for the usual jewelry guild: 0.4 jewelry from 0.4 glass, without gold, silver or gems"
+    ai: "Takes the cheaper recipe, as with all buildings"
+  masters_lane:
+    name: {en: "Masters' Lane", ru: "Улица мастеров"}
+    kind: town_right
+    where: {life: artisans, least: 0.6}
+    does: "The town right Masters' Lane, 1 town for a country: the maximum of its cloth, fine cloth and jewelry guilds +3 levels"
+    ai: "Gives it to the town with the most guild levels"
+  cousins_counter:
+    name: {en: "A Cousin's Counter", ru: "Прилавок двоюродного брата"}
+    kind: abroad
+    where: {life: traders, least: 0.5}
+    does: "In foreign towns where 500 of the people live, the country can build the Cousin's Counter without asking, 1 level: local_merchant_capacity +5 there and 5% of the tax of the burghers of that town"
+    brake: "5 at most; the owner can close one, opinion −25"
+    ai: "The script builds one each 10 years, in the richest such town"
+  cousins_for_hire:
+    name: {en: "Second Sons for Hire", ru: "Вторые сыновья внаём"}
+    kind: company
+    where: {life: warriors, least: 0.5}
+    does: "Each 10 years a company of 5 regiments of heavy infantry of the people can be hired in its largest town. Its countries pay half. It never serves against a country of its own people"
+    ai: "Hires it at the start of a war with 12 months of gold"
+  bell_ringers:
+    name: {en: "Bell Ringers", ru: "Звонари"}
+    kind: privilege
+    where: {life: temple, least: 0.5}
+    does: "The clergy have the privilege Bell Ringers without a price: when an enemy army enters an own province, the bells tell it: garrisons there +25%, and the levies of the province are ready in 5 days instead of 15. Power of the clergy +5%"
+    ai: "The script gives it at the start"
+  # ---------------------------------------------------------------- what happened to the people itself
+  uncounted:
+    name: {en: "The Uncounted", ru: "Несчитанные"}
+    kind: law
+    where: {ruled_by_few: true}
+    does: "For countries in which the main people is under 20%: the law of the Census, 2 policies. Leave It Be: the largest ruled people tends to 10% more satisfaction, tax_income_efficiency −5%. Everybody Is Counted: tax_income_efficiency +10%, and that people tends to 15% less, since now it knows"
+    ai: "Starts with the first; the second with a loan and no rebels above 25%"
+  keys_without_doors:
+    name: {en: "Keys Without Doors", ru: "Ключи без дверей"}
+    kind: people
+    where: {landless: 200}
+    does: "The people lost its last country within 200 years before 1337. Whoever owns its last capital may call it home once: 20% of it in all known countries move there, and the place becomes a town. The owner's country accepts the people without using cultural capacity"
+    brake: "Opinion of each country that loses 1,000 people or more: −25 for 10 years"
+    ai: "Calls when the place has free room for half of them"

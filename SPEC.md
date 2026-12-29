@@ -496,6 +496,15 @@ The gods declared them a heresy **[D]**.
 - Vampires are a thin ruling layer; income and army strength depend on the number of subjects of other races (the "blood tax") **[D]**.
 - They are a living race, not undead. Relations with necromancers are neutral **[P]**.
 
+### 6.4. What races, peoples and a past open [P]
+
+Beside numbers there are things of one's own: a unit, a building, a law, an offer to a neighbour. The kinds, and which of them a computer takes by itself, are in `data/kinds_of_rewards.yaml`; what no computer takes, a script hands out.
+
+- **Races:** one feature for each of the 50 (`data/race_features.yaml`), and each has something that keeps it from filling the world: a price, a pause or a limit. Only the dwarves get a reason for war **[D]**.
+- **Peoples:** every people keeps +10% of one good, which is drawn **[D]**. A third of them get a gift besides (`data/people_gifts.yaml`), by their land, their way of life or their fate. Two peoples of one province never have the same.
+- **Past of a country:** `data/past_gifts.yaml` has a test for each gift, such as five famines. A country gets the two rarest that it fits and reads why. What happened to the country it came from counts up to the day it left. In world 1 five of six countries have at least one; the others get the Empty Drawer.
+- **Past of a place:** a town that changed hands ten times, a field with 20,000 dead, a port with four floods. The gift belongs to whoever owns the place.
+
 ---
 
 ## 7. Necromancers

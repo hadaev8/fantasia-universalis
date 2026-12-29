@@ -1,0 +1,187 @@
+# Bonuses from the history of a country and of a place (PLAN 7.5). A proposal [P] of the second pass, 30.12.2026. "They Plough Everything" is the author's example.
+#
+# test      [measure, at least] or [measure, at least, line] in the history before 1337; the measures are in tools/rewards.py, from the events in worlds/<seed>/export
+#           own: counted since the country was born. line: also in the countries it came from, until it left them
+# Fields    kind, does, brake, ai as in race_features.yaml. `told` is what the player reads: the reason with the number and the last year
+# Opened by a variable that the export sets on the country or the place on the first day (tried, experiments/unlocks/)
+
+rules:
+  two: "A country gets the two rarest gifts that it fits, and no more"
+  young: "Where the test says line, a country also remembers what happened to the one it came from, up to the year in which it left"
+  places: "A gift of a place belongs to whoever owns the place. A place has one at most, the rarest. A country does not count them among its two"
+  told: "Each gift says why: what happened, how often, and in which year the last time"
+
+countries:
+  ploughs:
+    name: {en: "They Plough Everything", ru: "Они распахали всё"}
+    kind: advance
+    test: [famines, 5, line]
+    does: "An advance of its own, known from the first day: global_monthly_food_modifier +10%, and fields can be planted up to the houses: global_max_rgo_size_modifier_in_non_rural +10%"
+    ai: "The script gives it at the start"
+    told: "{n} famines, the last in {year}"
+  last_barn:
+    name: {en: "The Last Barn", ru: "Последний амбар"}
+    kind: privilege
+    test: [bad_harvests, 12, line]
+    does: "The peasants have the privilege Last Barn: global_food_capacity_modifier +25%. The first time in 10 years that a province has no food, its barn is opened: the store is at 50% again. Power of the peasants +10%"
+    brake: "If it is revoked, peasants −30, and the barn is empty"
+    ai: "The script gives it at the start; no computer revokes it"
+    told: "{n} bad harvests, the last in {year}"
+  three_keys:
+    name: {en: "Council with Three Keys", ru: "Совет с тремя ключами"}
+    kind: reform
+    test: [civil_wars, 3, line]
+    does: "The reform Three Keys, outside the usual number: crown, nobles and burghers hold a key each. No civil war can begin while two of the three are at 40% satisfaction or more; rebels grow 25% slower"
+    brake: "While one of the three is below 25%, no law can be changed"
+    ai: "The script gives it at the start"
+    told: "{n} civil wars, the last in {year}"
+  lost_provinces:
+    name: {en: "The Ministry of Lost Provinces", ru: "Министерство утраченных провинций"}
+    kind: task
+    test: [lost_for_each_held, 4]
+    does: "The cabinet task Ministry of Lost Provinces, by administration. As long as it runs: each 5 years a core on one place that the country lost in the history, the nearest first; a place that comes back in a war has control 50% and is a core at once"
+    brake: "The owner of the place is told of each core: opinion −15 for 10 years"
+    ai: "Runs it at peace, if a neighbour with fewer regiments holds such a place"
+    told: "Lost {n} places for each one that is left"
+  old_land:
+    name: {en: "It Was Only Yesterday", ru: "Это было только вчера"}
+    kind: casus_belli
+    test: [lost_lately, 3]
+    does: "A reason for war against each country that holds 3 places or more which this one lost within 100 years before 1337: for these places only, antagonism −50%. It ends in 1387"
+    ai: "Uses it if its army is larger and no other war is on"
+    told: "{n} places lost since 1237"
+  remembered:
+    name: {en: "A Name That Is Remembered", ru: "Имя, которое помнят"}
+    kind: unit
+    test: [battles_won, 10]
+    does: "The Guard of the greatest battle it won, with the name of the place: 2 regiments of heavy infantry that can be recruited in the capital, morale_damage_taken −25%. When one of them wins a battle, army tradition +2"
+    brake: "If a regiment is destroyed, its name is lost, and the other keeps its own for ever"
+    ai: "Recruits both first"
+    told: "{n} great battles won"
+  practised_bow:
+    name: {en: "A Practised Bow", ru: "Отработанный поклон"}
+    kind: subject
+    test: [freed, 1]
+    does: "Within the first year of a war against it the country can bow: the war ends for it today, and it is a subject of the leader of the enemies, with the own kind of subject Guest. It pays 5% of its income, comes to no war, cannot be annexed, and may leave after 20 years without a war"
+    brake: "Once in 60 years. Prestige −25"
+    ai: "Bows to an enemy with three times its regiments or more"
+    told: "Had an overlord until {year}"
+  second_address:
+    name: {en: "The Second Address", ru: "Второй адрес"}
+    kind: building
+    test: [capital_came_back, 1]
+    does: "The building Old Palace in the last capital before this one, if the country owns it: local_proximity_source +60, where the palace of a capital has 80. The capital can move there and back once in 10 years without a price"
+    ai: "The script builds it at the start"
+    told: "The capital came back after {n} moves"
+  closed_gates:
+    name: {en: "The Gates Know When", ru: "Ворота знают когда"}
+    kind: law
+    test: [epidemics, 20, line]
+    does: "The law of the Gates, 2 policies. Closed at the First Cough: a disease enters own towns half as often, trade_land_efficiency −10% while one is in a neighbouring country. Always Open: global_migration_attraction +10%"
+    ai: "Closes them when a neighbour is ill, opens them 2 years later"
+    told: "{n} epidemics, the last in {year}"
+  storm_glass:
+    name: {en: "Glass from the Storm", ru: "Стекло из грозы"}
+    kind: recipe
+    test: [magic_storms, 8, line]
+    does: "A recipe for the usual glass workshop: 0.6 glass from 0.3 sand, without fuel. The kiln is outside and works when it wants"
+    ai: "Takes the cheaper recipe, as with all buildings"
+    told: "{n} magic storms, the last in {year}"
+  bad_batch:
+    name: {en: "Keep the Bad Batch", ru: "Брак оставить"}
+    kind: advance
+    test: [craft_bad, 1]
+    does: "An advance of its own in the second age: it opens the unique building Shelf of Failures in the capital. Each year a chance of 10% that a failure turns out to be useful: 25% of the current research"
+    ai: "The script gives the building with the advance"
+    told: "The crafts went wrong {n} times, the last in {year}"
+  sons_of_the_beaten:
+    name: {en: "They Fight for Us Now", ru: "Теперь они за нас"}
+    kind: levy
+    test: [conquests, 20]
+    does: "In war the peoples that it conquered in the history come as the own levy Second Loyalty, as large as that of the main people instead of smaller: heavy infantry of their own look"
+    brake: "If its war exhaustion is above 10, a tenth of them goes home each month"
+    ai: "Raises it in war with its other levies"
+    told: "{n} places taken in peaces"
+  old_name:
+    name: {en: "The Name in the Drawer", ru: "Имя в ящике"}
+    kind: name
+    test: [heir_of_the_dead, 10]
+    does: "Once, with a stability of 0 or more: the country takes the name, the flag and the colour of the dead country it came from, gets cores on the places of the old capital's province, and legitimacy +25"
+    brake: "The other heirs of the same dead country can no longer do it. Their opinion −50 for 20 years"
+    ai: "Does it when it is the largest of the heirs"
+    told: "Came from a country of {n} places that is no more"
+  two_prayer_books:
+    name: {en: "Two Prayer Books", ru: "Два молитвенника"}
+    kind: law
+    test: [converted, 1]
+    does: "The law of the Old Book, 2 policies. Keep It on the Shelf: the faith it had before is tolerated like its own. Burn It: global_pop_conversion_speed_modifier +25%, deeds +0.25 a year"
+    ai: "Keeps it with 10% or more of the old faith in the country"
+    told: "Changed its faith in {year}"
+  known_address:
+    name: {en: "The God Knows the Address", ru: "Бог знает адрес"}
+    kind: privilege
+    test: [miracles, 12, line]
+    does: "The clergy have the privilege Keepers of the Address: the first minor miracle in each 25 years costs 10 favour instead of 20. Power of the clergy +5%"
+    ai: "The script gives it at the start"
+    told: "{n} miracles, the last in {year}"
+  drawing_of_that_night:
+    name: {en: "The Drawing of That Night", ru: "Чертёж той ночи"}
+    kind: advance
+    test: [insights, 1]
+    does: "One advance of the second age, drawn by the export from those that open a building, is known from the first day"
+    ai: "The script gives it at the start"
+    told: "The great idea of {year}"
+  sledges:
+    name: {en: "Winter Is a Road", ru: "Зима — это дорога"}
+    kind: ability
+    test: [long_winters, 3, line]
+    does: "An army in a place with winter can take to the sledges for 60 days: movement +50% as long as there is winter, and it loses no men to it"
+    brake: "Afterwards 5% of its men are ill: lost"
+    ai: "Uses it to come to a siege or to flee"
+    told: "{n} long winters, the last in {year}"
+  lodger:
+    name: {en: "The Lodger Reads the Post", ru: "Жилец читает почту"}
+    kind: task
+    test: [subject_years, 15]
+    does: "Only for a subject: the cabinet task Reading the Post, by diplomacy. As long as it runs, the spy network in the country of the overlord grows by 1 a month, and each 1 January a chance of 25% that the letter with the bill is lost: no payment to him in that year"
+    brake: "Each year a chance of 5% that he notices: opinion −50 for 5 years. The task goes when the country is free, the network stays"
+    ai: "Runs it with a liberty desire above 25%"
+    told: "A subject for {n} years"
+  cellar:
+    name: {en: "Under the Fourth Barrel", ru: "Под четвёртой бочкой"}
+    kind: building
+    test: [capital_taken, 7]
+    does: "The building Passage in the capital: when an enemy occupies it, the treasury and the ruler are gone in time: no gold is lost and the ruler is not taken prisoner. On the day it is free again, its control is 100%. Each siege of it starts with 1 regiment of the country inside, without a price"
+    ai: "The script builds it at the start; it does not move with the capital"
+    told: "The capital changed hands {n} times, the last in {year}"
+  empty_drawer:
+    name: {en: "An Empty Drawer", ru: "Пустой ящик"}
+    kind: place
+    test: [nothing, 1]
+    does: "For countries that fit no other gift: the first building of each kind that it does not have yet costs half, 5 times"
+    ai: "Builds the dearest ones first"
+    told: "Nothing has happened here yet"
+
+places:
+  cupboard_of_flags:
+    name: {en: "The Cupboard of Flags", ru: "Шкаф с флагами"}
+    kind: town_right
+    test: [town_taken, 10]
+    does: "The town right Cupboard of Flags, in a town or city that changed hands in peaces so often: each new owner has control 100% on the first day, no rebels for 10 years, and the place is a core after 5 years. local_max_control +10%"
+    brake: "It costs the owner no liberty of his: the right cannot be taken away"
+    ai: "The script gives it at the start"
+    told: "Changed hands {n} times, the last in {year}"
+  powder:
+    name: {en: "Powder from the Last War", ru: "Порох с прошлой войны"}
+    kind: building
+    test: [dead_here, 20000]
+    does: "The building Old Battlefield, 1 level for each 10,000 dead, 5 at most: 0.4 saltpeter a month from nothing with 500 labourers, from the second age on"
+    ai: "The script builds one level each 10 years from 1437 on"
+    told: "{n} dead in the battles here"
+  upstairs_quay:
+    name: {en: "The Quay on the Second Floor", ru: "Пристань на втором этаже"}
+    kind: building
+    test: [floods_here, 4]
+    does: "The building Upstairs Quay stands there: no flood can harm the place or its food, and in the year of a flood local_market_access +25%: ships come to the windows"
+    ai: "The script builds it at the start; it cannot be built elsewhere"
+    told: "{n} floods, the last in {year}"

@@ -9,13 +9,13 @@
 # state     tried in our world, or game: the unmodded game does it, we have not
 
 unit:       {title: "Own unit", how: "country_potential, location_trigger", computer: takes, state: tried}
-ship:       {title: "Own ship", how: "country_potential", computer: takes, state: game}
+ship:       {title: "Own ship", how: "country_potential", computer: takes, state: tried}
 levy:       {title: "Own levy", how: "country_allow of a levy", computer: war, state: tried}
 ability:    {title: "Ability of an army or fleet", how: "hidden", computer: takes, state: tried}
 building:   {title: "Own building", how: "country_potential, location_potential", computer: script, state: tried}
-abroad:     {title: "Own building abroad", how: "country_potential, is_foreign", computer: script, state: game}
+abroad:     {title: "Own building abroad", how: "country_potential, is_foreign", computer: script, state: tried}
 recipe:     {title: "Own recipe", how: "potential of a production method", computer: takes, state: tried}
-road:       {title: "Road ahead of its time", how: "unlock_road_type of an own advance", computer: takes, state: game}
+road:       {title: "Road ahead of its time", how: "unlock_road_type of an own advance", computer: script, state: tried}
 town_right: {title: "Town right", how: "potential, or allow by the place", computer: takes, state: tried}
 law:        {title: "Own law", how: "potential of a law", computer: takes, state: tried}
 privilege:  {title: "Own privilege", how: "potential of a privilege", computer: script, state: tried}
@@ -27,7 +27,7 @@ league:     {title: "League of countries", how: "create_international_organizati
 company:    {title: "Company for hire", how: "create_mercenary", computer: event, state: tried}
 name:       {title: "New name and flag", how: "change_country_name, change_country_flag", computer: event, state: tried}
 casus_belli: {title: "Reason for war", how: "add_casus_belli", computer: event, state: tried}
-advance:    {title: "Own advance", how: "potential of an advance, with requires", computer: takes, state: tried}
+advance:    {title: "Own advance", how: "potential of an advance, with requires", computer: script, state: tried}
 place:      {title: "A place changes for ever", how: "script", computer: event, state: tried}
 people:     {title: "People move", how: "split_pop", computer: event, state: tried}
 offer:      {title: "Offer to another country", how: "action and event", computer: event, state: tried}
