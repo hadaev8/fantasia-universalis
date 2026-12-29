@@ -4,6 +4,7 @@
 # when      the country gets the event only if this holds; `check` are the triggers of the game for it
 # options   do: what the ruler does. gain and price: exact effects. Without a price: no drawback, at most one such option in an event
 #           commands: the commands of the game
+# marks     "the mark of growth" and the like are the traits of data/marks.yaml, one event for each
 # ai        what the computer takes
 # heavy     land, a throne or a country changes: see `rules`
 #
@@ -51,7 +52,7 @@ events:
     when: "The ruler is 30 or older and has no heir"
     check: [has_heir, age_in_years]
     options:
-      - {do: "Adopt it", gain: "An heir of age 0, of the people of a random neighbour; every skill will be 60 to 90", price: "Legitimacy -20; nobles -10 for as long as the heir lives", commands: [create_character, adopt_character, set_as_designated_heir, add_legitimacy]}
+      - {do: "Adopt it", gain: "An heir of age 0, of the people of a random neighbour, with the mark of growth", price: "Legitimacy -20; nobles -10 for as long as the heir lives", commands: [create_character, add_trait, adopt_character, set_as_designated_heir, add_legitimacy]}
       - {do: "Let the temple raise it", gain: "In 16 years a minister with one skill at 90, the others 30", commands: [create_character]}
       - {do: "Ask the nobles for one of theirs", gain: "The most able adult noble of the court is the heir, nobles +20", price: "+20 to aristocracy, power of the crown -10% for 20 years", commands: [set_as_designated_heir, change_societal_value, add_country_modifier]}
     ai: "Asks the nobles if the ruler is 50 or older, else adopts"
@@ -114,7 +115,7 @@ events:
     when: "A minister died within 2 years"
     check: [on_cabinet_death]
     options:
-      - {do: "Bring him back", gain: "He serves again with the skills he had and every skill +10, does not age and needs no pay", price: "Deeds -1 as long as he serves; opinion of all countries of the faith -30", commands: [create_character, add_to_cabinet, add_opinion]}
+      - {do: "Bring him back", gain: "He serves again with the skills he had and every skill +10, needs no pay and has the mark of death", price: "Deeds -1 as long as he serves; opinion of all countries of the faith -30", commands: [create_character, add_trait, add_to_cabinet, add_opinion]}
       - {do: "Burn the necromancer", gain: "Deeds +1 for 10 years, clergy +15", price: "Undead countries that know the country have opinion -100 of it for 50 years", commands: [add_estate_satisfaction, add_opinion]}
       - {do: "Recommend him to a rival", gain: "The strongest rival gets him and accepts. The country has a reason for war against him for 10 years", price: "The rival has a minister with one skill at 90", commands: [create_character, add_casus_belli, move_country]}
     ai: "Burns him; brings the minister back if a seat is empty and deeds were under 1 last year"
@@ -181,7 +182,7 @@ events:
     options:
       - {do: "Give the land back", gain: "The place is given up and belongs to no country. Deeds +1.5 for 30 years; foreign armies lose 1% more men a month in own forests for 30 years", price: "The country loses the place; its people move to the next own place", commands: [abandon_location, split_pop, add_country_modifier]}
       - {do: "Send axes and soldiers", gain: "Output of the place +100% for 10 years", price: "Deeds -1 for 10 years; each year a chance of 10% that 10% of its people are lost", commands: [add_location_modifier, add_pop_size]}
-      - {do: "Ask who speaks for the forest", gain: "A person of age 30 comes: military 80, diplomacy 5, trait for fighting in forests", price: "No new building in the place for 50 years", commands: [create_character, add_trait, add_location_modifier]}
+      - {do: "Ask who speaks for the forest", gain: "A person of age 30 comes: military 80, diplomacy 5, with the mark of elements", price: "No new building in the place for 50 years", commands: [create_character, add_trait, add_location_modifier]}
     ai: "Asks; gives the land back if the place has under 1,000 people"
   floating_island:
     sphere: elements
@@ -213,7 +214,7 @@ events:
     options:
       - {do: "Feed and house them", gain: "The holy site or the capital gains importance +1; 1,000 of them stay in the capital", price: "Food stores of all own provinces fall by 25 percentage points", commands: [create_holy_site, add_pop, change_province_food_percentage]}
       - {do: "Take a toll at each bridge", gain: "Gold: 8 months", price: "Opinion of all countries of the faith -25 for 10 years, deeds -0.5 for 10 years", commands: [add_gold, add_opinion]}
-      - {do: "Give them spears", gain: "10 regiments of light infantry without upkeep for 5 years", price: "Every estate -10, war exhaustion +2", commands: [create_sub_unit, add_estate_satisfaction, add_war_exhaustion]}
+      - {do: "Give them spears", gain: "5 regiments of light infantry without upkeep for 5 years, led by a general with military 60 and the mark of paths", price: "Every estate -10, war exhaustion +2", commands: [create_sub_unit, create_character, add_trait, add_estate_satisfaction, add_war_exhaustion]}
     ai: "Gives them spears at war, takes the toll with a loan, else feeds them"
   wrong_border:
     sphere: paths
@@ -275,7 +276,7 @@ events:
     check: [age_in_years, num_adult_capable_characters]
     options:
       - {do: "Serve the year", gain: "Then legitimacy is 100, peasants and burghers +20, deeds +1 for 10 years", price: "For this year a regent reigns: no wars declared, no laws changed, prestige -10", commands: [set_regent, add_legitimacy, add_estate_satisfaction]}
-      - {do: "Make the judge a minister", gain: "A minister with administration 90, court costs -10% as long as he serves", price: "He cannot be dismissed. Nobles -20", commands: [create_character, add_to_cabinet, add_estate_satisfaction]}
+      - {do: "Make the judge a minister", gain: "A minister with administration 80 and the mark of order", price: "He cannot be dismissed. Nobles -20", commands: [create_character, add_trait, add_to_cabinet, add_estate_satisfaction]}
       - {do: "Send the judge to prison", gain: "+30 to centralization, nobles +10", price: "Legitimacy -25, peasants -15, deeds -1 for 10 years", commands: [change_societal_value, add_legitimacy, add_estate_satisfaction]}
     ai: "Makes the judge a minister; serves if legitimacy is under 40"
   crooked_border:
@@ -337,7 +338,7 @@ events:
     when: "At least 2 ministers"
     check: [any_cabinet]
     options:
-      - {do: "Do not ask", gain: "Every skill of the minister +20", price: "Each year a chance of 5% that he walks away and takes 4 months of gold with him", commands: [add_adm, add_dip, add_mil, add_gold]}
+      - {do: "Do not ask", gain: "The minister has the mark of change", price: "Each year a chance of 5% that he walks away and takes 4 months of gold with him", commands: [add_trait, add_adm, add_dip, add_mil, add_gold]}
       - {do: "Ask the dog", gain: "50%: a spy. The country that sent him, its strongest rival, loses its network here, and the country has a reason for war for 10 years", price: "50%: the real one. He leaves the court for a neighbour, his estate -20", commands: [add_casus_belli, move_country, remove_from_cabinet, add_estate_satisfaction]}
       - {do: "Order two more of them", gain: "Every other minister gets the skills of this one", price: "Deeds -1 for 20 years, legitimacy -15", commands: [add_adm, add_dip, add_mil, add_legitimacy]}
     ai: "Does not ask"
@@ -361,7 +362,7 @@ events:
     check: [at_war, has_commander]
     options:
       - {do: "The ruler fights", gain: "Win: war score +50. The chance is own military / (own + enemy military)", price: "Lose: the ruler dies, war score -25", commands: [add_bonus_warscore, kill_character]}
-      - {do: "The best general fights", gain: "Win: war score +25, and the enemy loses his commander. The chance as above", price: "Lose: the general dies, war score -15", commands: [add_bonus_warscore, kill_character]}
+      - {do: "The best general fights", gain: "Win: war score +25, and the general has the mark of war. The chance as above", price: "Lose: the general dies, war score -15", commands: [add_trait, add_bonus_warscore, kill_character]}
       - {do: "Shoot him as he bows", gain: "The enemy commander dies, his army has a morale of 25%", price: "Deeds -2 for 10 years, opinion of all countries of the pantheon -50 for 20 years", commands: [kill_character, damage_unit_morale_percent, add_opinion]}
     ai: "The general fights if his chance is 50% or more. The ruler fights only with war score -50 or lower"
   no_home_after_war:
@@ -466,7 +467,7 @@ events:
     when: "At peace, with at least 2 neighbours"
     check: [at_war, any_neighbor_country]
     options:
-      - {do: "Be silent", gain: "Truce with every neighbour for 3 years. Then stability +20, and antagonism of all neighbours is gone", price: "No new treaties and no declared wars for 3 years, diplomats 0", commands: [add_truce_with, block_treaties, add_stability, remove_antagonism]}
+      - {do: "Be silent", gain: "Truce with every neighbour for 3 years. Then stability +20, and the ruler has the mark of concord", price: "No new treaties and no declared wars for 3 years, diplomats 0", commands: [add_truce_with, block_treaties, add_stability, add_trait]}
       - {do: "Silence the neighbours", gain: "One neighbour cannot conclude treaties for 10 years, and one of his alliances ends", price: "Deeds -1 for 10 years, his opinion -50 for 20 years", commands: [block_treaties, annul_all_treaties_with, add_opinion]}
       - {do: "Speak only the truth instead", gain: "Trust with all allies 100; +25 to conciliatory", price: "Opinion of all rivals -100 for 20 years, own spy networks fall to 0", commands: [add_trust_equilibrium, change_societal_value, add_spy_network, add_opinion]}
     ai: "Is silent if antagonism of a neighbour is 50 or more, else silences a rival"
@@ -512,7 +513,7 @@ events:
     options:
       - {do: "Take the debts from him", gain: "Power of the nobles -40% for 20 years, one privilege of the nobles is gone", price: "The beggar goes to a rival with 12 months of gold", commands: [add_country_modifier, revoke_estate_privilege, add_gold]}
       - {do: "Sell him a town", gain: "Gold: 30 months", price: "An own town, not the capital, is a free city: a subject republic with liberty desire 25", commands: [add_gold, create_country_from_location, make_subject_of, change_government_type]}
-      - {do: "Let him be, and make him a noble", gain: "A minister with administration 80 and diplomacy 80; +25 to plutocracy", price: "Nobles -25", commands: [create_character, add_to_cabinet, change_societal_value, add_estate_satisfaction]}
+      - {do: "Let him be, and make him a noble", gain: "A minister with administration 80 and the mark of prosperity; +25 to plutocracy", price: "Nobles -25", commands: [create_character, add_trait, add_to_cabinet, change_societal_value, add_estate_satisfaction]}
     ai: "Sells him a town with loans of 12 months or more, else makes him a noble"
   better_than_real:
     sphere: prosperity
@@ -562,7 +563,7 @@ events:
     when: "At least 1 minister"
     check: [any_cabinet]
     options:
-      - {do: "Send the child to school", gain: "In 12 years a person with one skill at 100, chosen today", price: "3 months of gold now, and as much again in 6 years", commands: [create_character, add_gold]}
+      - {do: "Send the child to school", gain: "In 12 years a minister with administration 80 and the mark of knowledge", price: "3 months of gold now, and as much again in 6 years", commands: [create_character, add_trait, add_to_cabinet, add_gold]}
       - {do: "Give the child a chair in the council now", gain: "Court costs -20% and tax income +5% for 10 years", price: "Nobles -20. At 17 the child leaves the court for a neighbour", commands: [create_character, add_country_modifier, move_country, add_estate_satisfaction]}
       - {do: "Find out who made the mistake", gain: "Gold: 8 months, from the pocket of the minister with the lowest skills", price: "He leaves; his estate -15", commands: [remove_from_cabinet, add_gold, add_estate_satisfaction]}
     ai: "Finds the mistake with a loan, else sends the child to school"
@@ -605,9 +606,9 @@ events:
     check: [spy_network, num_rivals]
     options:
       - {do: "Raise the salary", gain: "The rival believes all he writes: truce of 10 years, and the rival learns nothing: his network here stays at 30", price: "4 months of gold each year as long", commands: [add_truce_with, add_yearly_gold]}
-      - {do: "Exchange him at the border", gain: "The rival gives a person with one skill at 85, and all prisoners", price: "The spy network of the rival stays, and the own one there falls to 0", commands: [move_country, move_prisoners_to_safety, add_spy_network]}
+      - {do: "Exchange him at the border", gain: "The rival gives all prisoners and a minister with diplomacy 75 and the mark of secrecy", price: "The spy network of the rival stays, and the own one there falls to 0", commands: [add_trait, add_to_cabinet, move_country, move_prisoners_to_safety, add_spy_network]}
       - {do: "Let him vanish", gain: "All foreign networks in the country fall to 0, defence against spies +50% for 10 years", price: "All own networks abroad fall to 0", commands: [add_spy_network, add_country_modifier]}
-    ai: "Raises the salary if the rival has the larger army, else lets him vanish"
+    ai: "Raises the salary if the rival has the larger army; else exchanges him if the own network there is under 20; else lets him vanish"
   double_on_the_throne:
     sphere: secrecy
     about: "The ruler of a rival has been replaced by an actor, and the actor is on the own payroll"
@@ -712,7 +713,7 @@ events:
     when: "The country has a rival"
     check: [num_rivals]
     options:
-      - {do: "Give him a regiment", gain: "A general with military 70 and two good traits of a general", price: "Nobles -10: he had robbed them", commands: [create_character, add_trait, add_estate_satisfaction]}
+      - {do: "Give him a regiment", gain: "A general with military 70 and the mark of fate", price: "Nobles -10: he had robbed them", commands: [create_character, add_trait, add_estate_satisfaction]}
       - {do: "Give him to a rival as an envoy", gain: "50%: the ruler of the rival dies within a year, in an accident", price: "50%: the envoy likes it there and tells all he knows: the rival has a spy network of 100 in the country", commands: [kill_character, move_country, add_spy_network]}
       - {do: "Try a fourth time", gain: "The rope holds. Nobles +15, stability +5", price: "It was the last of the god's patience: deeds -1.5 for 10 years", commands: [add_estate_satisfaction, add_stability]}
     ai: "Gives him a regiment at war, else to the strongest rival"
@@ -724,10 +725,10 @@ events:
     when: "An own town that is not the capital"
     check: [location_rank, is_capital]
     options:
-      - {do: "Go there and weep with them", gain: "The satisfaction of all people of the town is 100 for 10 years, prestige +15; its prosperity is full after the year", price: "The town produces nothing for 1 year, the ruler neither", commands: [add_pop_satisfaction, add_location_modifier, change_prosperity, add_prestige]}
+      - {do: "Go there and weep with them", gain: "The satisfaction of all people of the town is 100 for 10 years, and the ruler has the mark of feelings", price: "The town produces nothing for 1 year, the ruler neither", commands: [add_pop_satisfaction, add_location_modifier, add_trait]}
       - {do: "Bottle the tears", gain: "Gold: 2 months each year for 10 years", price: "Control of the town 0 as long; deeds -0.5 for 10 years", commands: [add_yearly_gold, change_control]}
       - {do: "Send the whole town on a journey", gain: "20% of its people settle in the 3 own places with the fewest people", price: "Development of the town -5, 3 months of gold", commands: [split_pop, change_development, add_gold]}
-    ai: "Bottles the tears with a loan, else sends them on a journey"
+    ai: "Bottles the tears with a loan, else goes there"
   fashion_of_shame:
     sphere: feelings
     about: "It is in fashion among the nobles to be ashamed of being rich"
@@ -799,9 +800,9 @@ events:
     check: [legitimacy]
     options:
       - {do: "Let them pray", gain: "Control +15 points in every place; as long as the ruler lives, stability under 0 goes up to 0 on each 1 January", price: "Deeds are 0 as long as the ruler lives. When the ruler dies: stability -40", commands: [change_control, add_country_modifier, add_stability]}
-      - {do: "Pray for them in return", gain: "Deeds +2 for 10 years, peasants +15", price: "The ruler has no time for the council: administration -30 for 10 years", commands: [add_estate_satisfaction, add_character_modifier]}
+      - {do: "Pray for them in return", gain: "The ruler has the mark of faith; peasants +15", price: "The ruler has no time for the council: administration -30 for 10 years", commands: [add_trait, add_estate_satisfaction, add_character_modifier]}
       - {do: "Give the prayers to the patron", gain: "The village with the most prayers is a holy site, importance 3", price: "Legitimacy -20: the ruler is a human being after all, or an orc", commands: [create_holy_site, add_legitimacy]}
-    ai: "Gives the prayers to the patron; lets them pray if stability is below 0"
+    ai: "Lets them pray if stability is below 0; prays for them if the administration of the ruler is 60 or more; else gives the prayers to the patron"
   village_with_a_new_god:
     sphere: faith
     about: "A village has invented a god of its own, and it answers better than the others"

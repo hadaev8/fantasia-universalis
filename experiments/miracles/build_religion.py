@@ -12,6 +12,10 @@
     python tools/segment.py events --mods fu_play fu_religion_trial --months 2
     python experiments/rewards/read_probe.py events
 
+    python experiments/miracles/build_religion.py --traits    traits of our own: in which role they work, who gets them by chance, undying persons
+    python tools/segment.py traits --mods fu_play fu_religion_trial --months 5
+    python experiments/rewards/read_probe.py traits
+
 Nothing here is a feature. One country gets every custom of data/customs.yaml at once, so a bonus the game does not know shows in its log.
 """
 import shutil
@@ -245,6 +249,134 @@ fu_re_month = {{ effect = {{
 """
 
 
+# A bonus of each kind that nothing else in world 1 gives: country, army, person
+SIGNS = "can_ignore_papal_bulls = yes call_jihad_cost_modifier = 1 can_recruit_crusader_regiments = yes army_disembark_speed = 1 blocked_from_marriage = yes"
+KINDS = ("ruler", "general", "cabinet", "health")
+
+
+def traits():
+    out = [f"fu_tr_{k} = {{ category = {k} allow = {{ always = no }} modifier = {{ {SIGNS} }} }}" for k in KINDS]
+    out += ["fu_tr_skill = { category = health allow = { always = no } modifier = { adm = 20 } }",
+            "fu_tr_undying = { category = health allow = { always = no } modifier = { is_immortal = yes } }",
+            "fu_tr_strong = { category = general chance = { base = 0 } modifier = { military_tactics = 3 discipline = 1 land_morale_modifier = 2 } }",
+            "fu_tr_plain = { category = ruler }", "fu_tr_zero = { category = ruler chance = { base = 0 } }"]
+    show = lambda v: "yes" if v is True else f"{v:g}"  # noqa: E731
+    out += [f"fu_mark_{s} = {{ category = {m['category']} chance = {{ base = 0 }} modifier = {{ {' '.join(f'{k} = {show(v)}' for k, v in m['modifier'].items())} }} }}"
+            for s, m in religion.load("marks")["marks"].items()]
+    return "\n".join(out) + "\n"
+
+
+def traits_only(p):
+    """Each kind of trait on a ruler, a minister, a courtier and a commander, each in a country of its own."""
+    w = [f"c:{x}" for pair in p["wars"] for x in pair]
+    whom = {"ruler": "ruler ?= { save_scope_as = X }", "minister": "random_character = { limit = { in_cabinet = yes } save_scope_as = X }",
+            "courtier": "random_character = { limit = { is_ruler = no in_cabinet = no is_general = no is_adult = yes } save_scope_as = X }"}
+
+    def signs(name):
+        return f"""{ladder(f"{name}: country", "modifier:call_jihad_cost_modifier", [0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 1.5, 2])} {when(f"{name}: country, yes or no", "modifier:can_ignore_papal_bulls = yes")}"""
+
+    first, later, n, old = "", "", 0, f"c:{p['far']}"
+    for kind in KINDS:
+        for role, find in whom.items():
+            c, name, x = old if (kind, role) == ("health", "ruler") else w[n], f"{kind} trait on a {role}", f"fu_tr_x{n}"
+            n += 1
+            first += f"""
+	{c} = {{ {find.replace("X", x)} set_variable = {{ name = fu_tr_who value = scope:{x} }} }}
+	scope:{x} ?= {{ add_trait = trait:fu_tr_{kind} {when(f"{name}: has it", f"has_trait = fu_tr_{kind}")} }}"""
+            later += f"""
+	{c} ?= {{ {signs(name)} var:fu_tr_who ?= {{ {when(f"{name}: person", "modifier:blocked_from_marriage = yes")} {when(f"{name}: still has it", f"has_trait = fu_tr_{kind}")} }} }}"""
+    sold = w[n:]
+    first += f"""
+	{" ".join(f"{c} = {{ raise_all_levies = {{ type = army instant = yes }} }}" for c in sold)}
+	{" ".join(f"{x} = {{ declare_war_with_cb = {{ target = {y} type = casus_belli:cb_humiliate }} }}" for x, y in zip(sold[::2], sold[1::2]))}
+	{" ".join(f"{x} = {{ set_variable = {{ name = fu_tr_side value = {1 if i % 2 else 3} }} }} {y} = {{ set_variable = {{ name = fu_tr_side value = {2 if i % 2 else 4} }} }}" for i, (x, y) in enumerate(zip(sold[::2], sold[1::2])))}
+	{old} = {{
+		ruler ?= {{ {ladder("administration before", "adm", range(0, 101, 5))} add_trait = trait:fu_tr_skill {ladder("administration with a trait of +20", "adm", range(0, 101, 5))} }}
+		while = {{ count = 40 create_character = {{ age = 90 save_scope_as = fu_tr_old }} scope:fu_tr_old = {{ add_trait = trait:fu_tr_undying set_variable = {{ name = fu_tr_old value = 1 }} }} }}
+		while = {{ count = 40 create_character = {{ age = 90 save_scope_as = fu_tr_old }} scope:fu_tr_old = {{ set_variable = {{ name = fu_tr_old value = 2 }} }} }}
+		create_character = {{ age = 30 save_scope_as = fu_tr_killed }}
+		scope:fu_tr_killed = {{ add_trait = trait:fu_tr_undying {when("undying", "is_immortal = yes")} }}
+		create_character = {{ age = 40 save_scope_as = fu_tr_minister }}
+		scope:fu_tr_minister = {{ add_trait = trait:fu_mark_order }}
+		random_character = {{ limit = {{ in_cabinet = yes }} save_scope_as = fu_tr_sacked }}
+		remove_from_cabinet = scope:fu_tr_sacked
+		random_cabinet = {{ limit = {{ NOT = {{ exists = cabinet_member }} }} add_to_cabinet = scope:fu_tr_minister }}
+		{ladder("research before", "research_progress", [0, 1, 2, 5, 10, 20, 50, 100, 200, 500])}
+		add_research_progress = 10
+		{ladder("research after 10 more", "research_progress", [0, 1, 2, 5, 10, 20, 50, 100, 200, 500])}
+		every_rival = {{ save_scope_as = fu_tr_rival {old} = {{ add_spy_network = {{ target = scope:fu_tr_rival value = 15 }} }} {when("network in a rival", "always = yes")} }}
+		kill_character = {{ target = scope:fu_tr_killed }}
+		scope:fu_tr_killed = {{ {when("undying and killed by script: alive", "is_alive = yes")} }}
+	}}"""
+    armies = "".join(f"""
+	if = {{
+		limit = {{ NOT = {{ has_global_variable = fu_tr_army_{k} }} any_country = {{ NOT = {{ has_variable = fu_tr_army }} any_army = {{ has_commander = yes }} }} }}
+		set_global_variable = {{ name = fu_tr_army_{k} value = 1 }}
+		random_country = {{
+			limit = {{ NOT = {{ has_variable = fu_tr_army }} any_army = {{ has_commander = yes }} }}
+			set_variable = {{ name = fu_tr_army value = {i} }}
+			create_character = {{ age = 30 mil = 50 save_scope_as = fu_tr_g{i} }}
+			scope:fu_tr_g{i} = {{ add_trait = trait:fu_tr_{k} }}
+			random_army = {{ limit = {{ has_commander = yes }} set_as_commander = scope:fu_tr_g{i} }}
+		}}
+	}}
+	random_country = {{
+		limit = {{ has_variable = fu_tr_army var:fu_tr_army = {i} }}
+		{signs(f"{k} trait on a commander")}
+		{when(f"{k} trait on a commander: he leads", f"any_character = {{ has_trait = fu_tr_{k} is_general = yes }}")}
+		{when(f"{k} trait on a commander: an army has it, number", "any_army = { modifier:army_disembark_speed > 0 }")}
+		{when(f"{k} trait on a commander: an army has it, yes or no", "any_army = { modifier:can_recruit_crusader_regiments = yes }")}
+	}}""" for i, k in enumerate(KINDS, 1))
+    count = f"""
+	every_country = {{ every_character = {{ limit = {{ is_adult = yes NOT = {{ has_trait = fu_mark_growth }} }} add_trait = trait:fu_mark_growth }} }}
+	every_country = {{ every_army = {{
+		limit = {{ has_commander = yes }}
+		if = {{
+			limit = {{ location = {{ OR = {{ vegetation = vegetation:woods vegetation = vegetation:forest vegetation = vegetation:jungle }} }} }}
+			add_unit_modifier = {{ modifier = fu_in_the_forest months = 1 mode = replace }}
+			{when("army in the forest has its bonus", "has_unit_modifier = fu_in_the_forest")}
+		}}
+		if = {{ limit = {{ in_siege = yes }} {when("army in a siege: siege of the place", "location = { exists = siege }")} siege = {{ add_breach = 1 {when("breach by a general", "has_breach = yes")} }} }}
+		if = {{ limit = {{ owner = {{ has_variable = fu_tr_side var:fu_tr_side = 2 }} }} owner = {{ every_character = {{ limit = {{ is_general = yes NOT = {{ has_trait = fu_tr_strong }} }} add_trait = trait:fu_tr_strong }} }} }}
+	}} }}
+	{old} = {{
+		random_character = {{ limit = {{ has_trait = fu_mark_order }}
+			{when("mark of Order: in the council", "in_cabinet = yes")}
+			{ladder("mark of Order: efficiency", "modifier:character_cabinet_efficiency", [-0.5, -0.2, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1])}
+			{when("mark of Order: cannot be dismissed", "modifier:cannot_be_removed_from_from_cabinet = yes")}
+		}}
+		ruler ?= {{ {ladder("administration of that ruler later", "adm", range(0, 101, 5))} }}
+		every_character = {{ limit = {{ has_variable = fu_tr_old var:fu_tr_old = 1 }} {when("aged 90, undying, alive", "is_alive = yes")} }}
+		every_character = {{ limit = {{ has_variable = fu_tr_old var:fu_tr_old = 2 }} {when("aged 90, alive", "is_alive = yes")} }}
+	}}
+	every_country = {{ every_character = {{
+		{" ".join(f'if = {{ limit = {{ has_trait = fu_tr_{k} }} {when(f"holders of {k}", "always = yes")} }}' for k in ("plain", "zero", "ruler"))}
+	}} }}"""
+    return f"""weather_monthly_pulse = {{ on_actions = {{ fu_re_month }} }}
+on_battle_won_character = {{ on_actions = {{ fu_re_won }} }}
+on_battle_lost_character = {{ on_actions = {{ fu_re_lost }} }}
+on_character_death = {{ on_actions = {{ fu_re_death }} }}
+on_character_birth = {{ on_actions = {{ fu_re_birth }} }}
+on_war_declared = {{ on_actions = {{ fu_re_war }} }}
+fu_re_won = {{ effect = {{ if = {{ limit = {{ owner ?= {{ has_variable = fu_tr_side }} }}
+	{" ".join(f'if = {{ limit = {{ owner = {{ var:fu_tr_side = {n} }} }} {when(f"won: {who}", "always = yes")} }}' for n, who in ((1, "the larger, against strong generals"), (2, "the smaller, with strong generals"), (3, "the larger, no trait in the war"), (4, "the smaller, no trait in the war")))}
+}} }} }}
+fu_re_lost = {{ effect = {{ }} }}
+fu_re_death = {{ effect = {{ scope:character ?= {{ if = {{ limit = {{ has_trait = fu_tr_undying }} {when("death names the bearer", "always = yes")} }} }} }} }}
+fu_re_birth = {{ effect = {{
+	{when("born: scope:character", "exists = scope:character")}
+	scope:character ?= {{ {when("born: a parent bears the mark", "any_parent = { has_trait = fu_mark_growth }")} add_trait = trait:child_prodigy {when("born: prodigy", "has_trait = child_prodigy")} }}
+}} }}
+fu_re_war = {{ effect = {{ scope:actor ?= {{ {when("a declared war names the country", "at_war = yes")} }} }} }}
+fu_re_month = {{ effect = {{
+	if = {{ limit = {{ NOT = {{ has_global_variable = fu_re_begun }} }} set_global_variable = {{ name = fu_re_begun value = 1 }} {first} }}
+	else = {{ {later} }}
+	{armies}
+	{count}
+}} }}
+"""
+
+
 def read():
     from collections import defaultdict
     from statistics import mean, median
@@ -268,8 +400,11 @@ def main():
         ".metadata/metadata.json": METADATA,
         "main_menu/common/static_modifiers/fu_religion_trial.txt": modifiers(),
         "in_game/common/building_types/fu_religion_trial.txt": MONASTERY,
-        "in_game/common/on_action/fu_religion_trial.txt": pull_only() if "--pull" in sys.argv else events_only(pick()) if "--events" in sys.argv else effects(pick()),
+        "in_game/common/on_action/fu_religion_trial.txt": pull_only() if "--pull" in sys.argv else events_only(pick()) if "--events" in sys.argv else traits_only(pick()) if "--traits" in sys.argv else effects(pick()),
     }
+    if "--traits" in sys.argv:
+        files["main_menu/common/static_modifiers/fu_religion_trial.txt"] += "fu_in_the_forest = { game_data = { category = unit } commander_combat_bonus = 2 land_morale_modifier = 0.1 }\n"
+        files["in_game/common/traits/fu_religion_trial.txt"] = traits()
     for name, text in files.items():
         path = OUT / name
         path.parent.mkdir(parents=True, exist_ok=True)

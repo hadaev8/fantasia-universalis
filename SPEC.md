@@ -405,6 +405,15 @@ Daily life among the believers, no deed of a god (5.6) and no demand (5.4). The 
 - **Heavy events** change land, a throne or a capital: at most one in 50 years for a country, and rarer for the computer, about 7 a year in the world.
 - **Favour** comes from them only through the yearly count of deeds (5.2), so small countries cannot collect it.
 
+### 5.11. Marks of the gods [P]
+
+A mark is a trait that a person gets from a god: 14, one for each sphere, with exact effects in `data/marks.yaml`.
+
+- **Role:** 4 marks work for generals, 4 for ministers, 3 for rulers and 3 for anyone. In another role a mark sleeps.
+- **For life:** a mark is not inherited, and it goes with the person to another court.
+- **Rare:** at most one for a person, and one living bearer of each mark for a country. The game never gives one by itself.
+- **Where from:** one event of each sphere (5.10) and the great miracle of the number seven. A mark stands in place of an effect that was there. Mighty miracles give none: they change land and countries, not persons.
+
 ## 6. Races
 
 ### 6.1. The v1 set

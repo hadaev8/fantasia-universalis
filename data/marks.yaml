@@ -1,0 +1,148 @@
+# Marks of the gods: 14 character traits of our own, one for each sphere. A proposal [P] for the author.
+#
+# name      of the trait. Texts for the player come later
+# role      who can use it: ruler, general, minister, or anyone. In another role the mark sleeps, and wakes when the person takes the role
+# category  of the trait in the game. The game counts a trait only in the role of its category; "health" counts for the person in every role (tried)
+# modifier  lines of the trait itself. The first is the main gain: no two marks share it, and none is the religious modifier of its own sphere
+# deed      what a script does, and `hook` is where the game calls it.
+# price     also by script or in the modifier. 5 of 14 have none
+# event     the event of data/events.yaml that gives it
+#
+# Checked by python tools/religion.py, tried in the game with experiments/miracles/build_religion.py --traits
+
+rules:
+  who: "A person has at most one mark. A country has at most one living bearer of each mark: with a bearer at the court, the option that gives the mark is closed. So it is if the person who would get it has a mark already"
+  how_long: "For life. A mark is not inherited, goes with the person to another court, and is not touched by miracles that change traits"
+  chance: "The game never gives a mark by itself: `chance = { base = 0 }`"
+  source: "One event of each sphere, and the great miracle of the number seven, whose good trait for the heir is now the mark of the first sphere of the patron. Nothing new is given: each mark stands in place of an effect that was there"
+  number: "About 70 events a year in the world, 14 of the 75 can give a mark, so 13 marks a year at most, and 4 to 7 if a third to a half of the countries choose that option. A player meets such an event about every 36 years"
+  dates: "A yearly deed happens on 1 January, a monthly one on the first day of the month, if the bearer has the role on that day"
+
+marks:
+  growth:
+    name: {en: "House Full of Children", ru: "Полный дом детей"}
+    role: anyone
+    category: health
+    modifier: {marriage_desirability: 20}
+    deed: "Each child of the bearer is born with the trait child_prodigy of the game: education +55%"
+    hook: on_character_birth
+    commands: [add_trait]
+    event: foundling
+  death:
+    name: {en: "Expected Later", ru: "Ждут попозже"}
+    role: anyone
+    category: health
+    modifier: {is_immortal: true, blocked_from_marriage: true}
+    deed: "Neither age nor illness kills the bearer for 50 years"
+    price: "The bearer dies on the same day 50 years later, and cannot marry"
+    hook: on_character_death
+    commands: [kill_character]
+    event: minister_from_the_grave
+  elements:
+    name: {en: "The Forest Walks Along", ru: "Лес идёт следом"}
+    role: general
+    category: general
+    modifier: {food_consumption_modifier: -0.5}
+    deed: "In every month that begins with the army in woods, forest or jungle, it gets commander_combat_bonus +2 and land_morale_modifier +10% for that month"
+    hook: monthly
+    commands: [add_unit_modifier]
+    event: forest_wants_its_land
+  paths:
+    name: {en: "Always Next Door", ru: "Всегда по соседству"}
+    role: general
+    category: general
+    modifier: {move_to_assist_on_adjacent_combat: true, movement_speed_if_no_road: 0.2, army_disembark_speed: 0.5}
+    event: ten_thousand_pilgrims
+  order:
+    name: {en: "Item Nine of the Agenda", ru: "Девятый вопрос повестки"}
+    role: minister
+    category: health
+    modifier: {character_cabinet_efficiency: 0.5, cannot_be_removed_from_from_cabinet: true}
+    price: "The minister cannot be dismissed"
+    event: judge_and_ruler
+  change:
+    name: {en: "Somebody Else Since Monday", ru: "С понедельника другой человек"}
+    role: anyone
+    category: health
+    modifier: {}
+    deed: "On each 1 January one skill by chance +4, at most to 100"
+    price: "On the same day another skill by chance −2, at least to 1"
+    hook: yearly
+    commands: [add_adm, add_dip, add_mil]
+    event: not_the_same_minister
+  war:
+    name: {en: "Never Came Second", ru: "Вторым не приходил"}
+    role: general
+    category: general
+    modifier: {military_tactics: 0.25}
+    deed: "Each battle won: military skill +3, at most to 100"
+    price: "Each battle lost: a chance of 25% that the bearer dies"
+    hook: on_battle_won_character
+    commands: [add_mil, kill_character]
+    event: duel_for_the_war
+  concord:
+    name: {en: "Hard to Be Angry With", ru: "Сердиться не выходит"}
+    role: ruler
+    category: ruler
+    modifier: {antagonism_received_modifier: -0.2, subject_loyalty: 15}
+    price: "Each war that the country declares: stability −25"
+    hook: on_war_declared
+    commands: [add_stability]
+    event: years_of_silence
+  prosperity:
+    name: {en: "Counts in Sleep", ru: "Считает во сне"}
+    role: minister
+    category: cabinet
+    modifier: {bank_interest: -0.02, nobles_estate_target_satisfaction: -0.05}
+    deed: "On each 1 January 1 month of gold"
+    price: "Satisfaction to which the nobles tend −5%"
+    hook: yearly
+    commands: [add_gold]
+    event: beggar_who_owns_everything
+  knowledge:
+    name: {en: "Read It Already", ru: "Уже читал"}
+    role: minister
+    category: cabinet
+    modifier: {global_monthly_literacy: 0.05}
+    deed: "On every fifth 1 January in the council the current research moves by 25% of its cost"
+    price: "The diplomacy of the bearer falls to 10 when the mark is given"
+    hook: yearly
+    commands: [add_research_progress, add_dip]
+    event: child_who_corrects_the_council
+  secrecy:
+    name: {en: "Was Not There", ru: "Там не был"}
+    role: minister
+    category: cabinet
+    modifier: {counter_espionage: 0.25}
+    deed: "On each 1 January the spy network in each rival +15"
+    hook: yearly
+    commands: [add_spy_network]
+    event: spy_with_two_salaries
+  fate:
+    name: {en: "It Was Open", ru: "Было не заперто"}
+    role: general
+    category: general
+    modifier: {siege_ability: 0.15}
+    deed: "In every month that begins with the army besieging a fortress, a chance of 20% of 1 breach there"
+    hook: monthly
+    commands: [add_breach]
+    event: rope_broke_three_times
+  feelings:
+    name: {en: "Everybody's Favourite", ru: "Всеобщая любовь"}
+    role: ruler
+    category: ruler
+    modifier: {peasants_estate_target_satisfaction: 0.1, monthly_war_exhaustion: -0.05}
+    price: "When the bearer dies or leaves the throne: stability −20"
+    hook: on_new_ruler
+    commands: [add_stability]
+    event: town_that_weeps
+  faith:
+    name: {en: "Gets an Answer", ru: "Небо отвечает"}
+    role: ruler
+    category: ruler
+    modifier: {global_pop_conversion_speed_modifier: 0.25}
+    deed: "Minor and medium miracles of the country cost 15% less favour"
+    price: "Deeds that the patron dislikes count twice"
+    hook: script
+    commands: []
+    event: ruler_is_worshipped

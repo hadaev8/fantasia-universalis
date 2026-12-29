@@ -4,8 +4,8 @@ import pytest
 import religion
 
 KNOWN = religion.aspects()
-MIGHTY, MIRACLES, PLACES, BEHAVIOUR, CUSTOMS, EVENTS = (
-    religion.load(x) for x in ("mighty", "miracles", "holy_places", "behaviour", "customs", "events"))
+MIGHTY, MIRACLES, PLACES, BEHAVIOUR, CUSTOMS, EVENTS, MARKS = (
+    religion.load(x) for x in ("mighty", "miracles", "holy_places", "behaviour", "customs", "events", "marks"))
 MODIFIERS = religion.load("religious_modifiers")
 
 
@@ -165,3 +165,41 @@ def test_mistakes_in_the_events_are_named(change, said):
     data = copy.deepcopy(EVENTS)
     change(data["events"])
     assert said in religion.event_problems(data)
+
+
+def marks_wrong(marks=MARKS, events=EVENTS):
+    return religion.mark_problems(marks, MODIFIERS, events, religion.modifier_kinds())
+
+
+def test_the_marks_are_in_order():
+    assert marks_wrong() == []
+
+
+@pytest.mark.parametrize("change, said", [
+    (lambda m: m.pop("war"), "war: no mark"),
+    (lambda m: m["war"].update(category="health"), "war: a trait of the category health does not work for the role general"),
+    (lambda m: m["change"].pop("deed"), "change: does nothing"),
+    (lambda m: m["fate"].pop("hook"), "fate: no hook for what the script does"),
+    (lambda m: m["war"].update(modifier={"siege_ability": 0.1}), "two marks have the main gain siege_ability"),
+    (lambda m: m["war"].update(modifier={"land_morale_modifier": 0.05}), "war: has the religious modifier of its own sphere"),
+    (lambda m: m["knowledge"].update(modifier={"research_speed_modifier": 0.1}), "knowledge: research_speed_modifier 0.1 is above 0.05"),
+    (lambda m: m["war"].update(deed="Wins many battles"), "war: deed is vague: many"),
+    (lambda m: m["war"].update(event="foundling"), "war: foundling is no event of its sphere"),
+])
+def test_mistakes_in_the_marks_are_named(change, said):
+    data = copy.deepcopy(MARKS)
+    change(data["marks"])
+    assert said in marks_wrong(data)
+
+
+def test_a_mark_comes_from_its_own_event_only():
+    events = copy.deepcopy(EVENTS)
+    events["events"]["foundling"]["options"][1]["gain"] += ", with the mark of war"
+    assert {"war: 2 events give its mark, not 1", "foundling: gives the mark of war, which belongs to another event", "foundling: gives a mark without add_trait"} <= set(marks_wrong(events=events))
+
+
+def test_a_mark_works_on_what_its_role_can_reach():
+    data = copy.deepcopy(MARKS)
+    data["marks"]["growth"]["modifier"] = {"siege_ability": 0.1}
+    if religion.modifier_kinds():
+        assert "growth: siege_ability is of the kind Unit, not Character" in marks_wrong(data)

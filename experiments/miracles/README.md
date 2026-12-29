@@ -41,6 +41,24 @@ Run in the game 1.4.10 on 29.12.2026, four times, about two minutes each, withou
 - **Prisoners:** no army had any in a year with 25 wars.
 - Not measured: `damage_unit_percent` (the army of the trial was too small), `lift_fog_of_war`, `block_treaties`; they gave no error.
 
+## The fourth trial: traits of our own
+
+`build_religion.py --traits`, 30.12.2026, for [marks.yaml](../../data/marks.yaml). The last run went over 11 months.
+
+- **All 14 marks load**, and the game complains about none of their modifiers.
+- **A trait counts only in the role of its category.** `ruler`: only while the person rules. `cabinet`: only in the council, and only the lines for the
+  country, not those for the person. `health`: the lines for the person in every role, none for the country.
+- **Generals:** the bonus cannot be read from the army with `modifier:`, but it works. In wars whose smaller side had very strong generals it won 18 of 26
+  battles, in wars without the trait 4 of 23.
+- **By chance:** a trait without `chance` spread to 6 persons of the world by itself, one with `chance = { base = 0 }` to none. `add_trait` gives it all the same.
+- **`is_immortal`:** of 40 persons aged 90 all lived after 4 months, of 40 without it 20. In one run 1 of the 40 was gone. `kill_character` kills them.
+- **Bonuses need a day:** right after `add_trait` skills and modifiers are the old ones, a month later the new ones.
+- **`has_trait`** takes the bare name, `add_trait` takes `trait:name`.
+- **Hooks that work:** `on_battle_won_character` and `on_battle_lost_character` (the general is the scope itself), `on_character_birth` (`scope:character`;
+  also fires for persons made by script, who have no parents), `on_war_declared` (`scope:actor`). `on_character_death` did not name the person we killed by script.
+- **Also work:** `add_unit_modifier` by the landscape under the army, `add_breach` from the army (`siege = { … }`), `add_spy_network` in a rival, `add_research_progress`.
+- **Not tried:** a death on a set date after years, and whether a battle kills an undying person.
+
 ## The third trial: commands for the events
 
 `build_religion.py --events`, run twice on 29.12.2026, for [events.yaml](../../data/events.yaml).

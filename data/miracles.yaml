@@ -1167,7 +1167,7 @@ miracles:
     tier: great
     target: own country
     effects: [seven_years]
-    does: "Every 7 July for 7 years one of seven, in random order, each once: gold for 3 months of income; stability +10; prestige +10; all food stores full; all estates +10 satisfaction; 25% of the current research; a good trait for the heir"
+    does: "Every 7 July for 7 years one of seven, in random order, each once: gold for 3 months of income; stability +10; prestige +10; all food stores full; all estates +10 satisfaction; 25% of the current research; the mark of the first sphere of the patron for the heir (marks.yaml)"
     needs: "None"
     ai: "Always"
     price: "On 7 July of the eighth year stability −20"
@@ -1281,7 +1281,7 @@ miracles:
     tier: minor
     target: own person
     effects: [new_traits]
-    does: "Removes all traits of one person and gives as many random ones"
+    does: "Removes all traits of one person, but no mark of a god, and gives as many random ones"
     needs: "An own person with at least 1 trait"
     ai: "Ruler or heir with at least 2 bad traits"
     unasked: no

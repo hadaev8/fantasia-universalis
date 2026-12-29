@@ -2,7 +2,7 @@
 
     python tools/religion.py [--seed 1] [--worlds 200]
 
-Reads religious_modifiers.yaml, mighty.yaml, holy_places.yaml, behaviour.yaml, customs.yaml and events.yaml in data/. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
+Reads religious_modifiers.yaml, mighty.yaml, holy_places.yaml, behaviour.yaml, customs.yaml, events.yaml and marks.yaml in data/. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
 """
 import argparse
 import json
@@ -482,6 +482,64 @@ def event_page(data):
     return out
 
 
+# ---------------------------------------------------------------- marks of the gods
+
+# The game counts a trait only in the role of its category; "health" works on the person in every role, but not on the country
+ROLES = {"ruler": {"ruler": "Country"}, "general": {"general": "Unit"}, "minister": {"cabinet": "Country", "health": "Character"}, "anyone": {"health": "Character"}}
+HOOKS = {"monthly", "yearly", "script"}
+
+
+def modifier_kinds():
+    """What each modifier of the game belongs to: Country, Unit, Character and so on."""
+    path = RUN_DIR / "docs/modifiers.log"
+    return dict(re.findall(r"(?m)^Tag: (\w+), Categories: ([^,]+)", path.read_text(encoding="utf-8-sig"))) if path.exists() else None
+
+
+def mark_problems(data, religious, events, kinds=None, effects=None, triggers=None):
+    marks, out, mains = data["marks"], [], Counter()
+    out += [f"{s}: no mark" for s in TITLES if s not in marks] + [f"unknown sphere {s}" for s in marks if s not in TITLES]
+    out += vague("rules", data["rules"], list(data["rules"]))
+    for key, m in marks.items():
+        lines = m["modifier"]
+        kind = ROLES.get(m["role"], {}).get(m["category"])
+        if not kind:
+            out.append(f"{key}: a trait of the category {m['category']} does not work for the role {m['role']}")
+        if not lines and "deed" not in m:
+            out.append(f"{key}: does nothing")
+        if ("commands" in m or "deed" in m) and "hook" not in m:
+            out.append(f"{key}: no hook for what the script does")
+        if lines:
+            mains[next(iter(lines))] += 1
+        if religious["spheres"].get(key, {}).get("number", [None])[0] in lines:
+            out.append(f"{key}: has the religious modifier of its own sphere")
+        out += [f"{key}: {n} {lines[n]:g} is above {most:g}" for n, most in CEILINGS.items() if n in lines and lines[n] > most]
+        out += vague(key, m, ["deed", "price"])
+        if kinds:
+            out += [f"{key}: {n} is of the kind {kinds.get(n)}, not {kind}" for n in lines if kind and kinds.get(n) != kind]
+        if effects:
+            out += [f"{key}: no command {c}" for c in m.get("commands", []) if c not in effects]
+        if triggers and "hook" in m and m["hook"] not in HOOKS | triggers:
+            out.append(f"{key}: no hook {m['hook']}")
+        event = events["events"].get(m["event"])
+        if not event or event["sphere"] != key:
+            out.append(f"{key}: {m['event']} is no event of its sphere")
+    out += [f"two marks have the main gain {n}" for n, k in mains.items() if k > 1]
+    out += [f"two marks are called {n}" for lang in ("en", "ru") for n, k in Counter(m["name"][lang] for m in marks.values()).items() if k > 1]
+    given = [(s, k, "add_trait" in o["commands"]) for k, e in events["events"].items() for o in e["options"] for s in re.findall(r"mark of (\w+)", o["gain"])]
+    out += [f"{key}: {n} events give its mark, not 1" for key in marks if (n := sum(s == key for s, *_ in given)) != 1]
+    out += [f"{k}: gives the mark of {s}, which belongs to another event" for s, k, _ in given if marks.get(s, {}).get("event") != k]
+    return out + [f"{k}: gives a mark without add_trait" for _, k, adds in given if not adds]
+
+
+def mark_page(data):
+    out = ["", "## Marks of the gods", "", *(f"- **{k.replace('_', ' ').capitalize()}:** {v}." for k, v in data["rules"].items()), "",
+           "| Sphere | Mark | Works for | Always | By script | Price | Event |", "|---|---|---|---|---|---|---|"]
+    for key, m in data["marks"].items():
+        lines = "; ".join(n if v is True else f"{n} {v:+g}" for n, v in m["modifier"].items())
+        out.append(f"| {TITLES[key]} | {m['name']['en']} / {m['name']['ru']} | {m['role']} | {lines or '—'} | {m.get('deed', '—')} | {m.get('price', '—')} | {m['event'].replace('_', ' ')} |")
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--seed", type=int, default=1)
@@ -494,14 +552,15 @@ def main():
     behaviour, triggers = load("behaviour"), names("triggers", "## ")
     triggers = triggers and triggers | set(re.findall(r"(?m)^(on_\w+):", (RUN_DIR / "docs/on_actions.log").read_text(encoding="utf-8-sig")))
     customs, events, effects = load("customs"), load("events"), names("effects", "## ")
+    marks = load("marks")
     wrong = (modifier_problems(religious, modifiers) + mighty_problems(mighty, known, load("miracles"), effects) + place_problems(places, modifiers)
              + behaviour_problems(behaviour, known, triggers) + custom_problems(customs, religious, modifiers)
-             + event_problems(events, effects, triggers))
+             + event_problems(events, effects, triggers) + mark_problems(marks, religious, events, modifier_kinds(), effects, triggers))
     print("\n".join(wrong) or "the files are in order")
     modifier_report(args.seed, args.worlds, known, religious)
     out = RUN_DIR / "religion.md"
     page = ["# Religion: the rules in numbers", "", "Made by `tools/religion.py` from the files in `data/`; changes belong there. A proposal, nothing is in the game yet.", "",
-            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious), *behaviour_page(known, behaviour), *custom_page(customs), *event_page(events)]
+            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious), *behaviour_page(known, behaviour), *custom_page(customs), *event_page(events), *mark_page(marks)]
     out.write_text("\n".join(page) + "\n", encoding="utf-8")
     print(out)
 
