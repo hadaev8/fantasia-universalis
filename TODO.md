@@ -20,7 +20,7 @@ Ideas the author wants to come back to. Ideas that wait for a stage are at the e
   - Four laws of inheritance without men (`heir_selections/fu_women.txt`), one for each kind of government. Every year a witch country with another law gets the right one, and a man on the throne hands it over to his heiress or to a new woman, unless he rules other countries too.
   - Men lead no armies and sit in no cabinet (`block_male_leader`, `block_male_cabinet`). To check: whether the game then makes enough women for generals and ministers. If not, these two lines in `data/races.yaml` go, and the throne stays.
   - To check: what happens when a queen dies and no woman of the family is left. If the laws fail (author's idea): an event removes the male characters. **[P]** Send them from the court instead of killing them, otherwise the ruling families die out for want of husbands.
-- [ ] **What two aspects of a god give together** (author's ideas, 26.12.2026). Death and dreams: the followers want to die of old age in their own bed and not on a battlefield; a curse that takes sleep from an enemy ruler, who dies after a week.
+- [ ] **What two aspects of a god give together** (author's ideas, 26.12.2026). Death and dreams: the followers want to die of old age in their own bed and not on a battlefield; a curse that takes sleep from an enemy ruler, who dies after a week. **[P]** A ritual that opens only when one god has both aspects (`PLAN.md`, 6.5c).
 - [ ] **Other events between gods** (stage 6.7c), besides quarrels over the wars of their followers.
 - [x] **Magical weather for play:** now stage 6.5e of `PLAN.md` (author, 29.12.2026). Plain good and bad years of the history are stage 5.6.
 - [ ] **More goods** from the list of ideas, besides those already in the game.
