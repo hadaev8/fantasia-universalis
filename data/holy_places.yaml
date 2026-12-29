@@ -1,0 +1,78 @@
+# Holy buildings, holy sites and the reach of the miracles (SPEC 5.8, PLAN 6.5c and 6.5d). A proposal [P] for the author.
+# Measured on world 1 in 1337 by experiments/miracles/reach.py: only 238 of 1,732 countries have a holy building, so reach cannot
+# hang on the buildings alone. Half of the countries own 3 places or fewer.
+
+reach:
+  # Whoever fulfils one of these is in reach of every miracle below the mighty tier. Provinces have 5.5 places, areas 32.
+  land: "Own land, and the land of own subjects"
+  border: "Every foreign province in which a place touches own land"
+  buildings: "What a holy building of the country covers, see below, and what a holy site covers for its owner, if the owner has the faith"
+  not_needed: "Countries, rulers and wars need no reach: it is enough that the country knows them. A mighty miracle needs none at all"
+  armies: "An army is in reach when it stands in a place that is in reach"
+
+buildings:
+  temple:
+    name: {en: "Temple", ru: "Храм"}
+    exists: true
+    covers: province
+    where: "Own towns and cities, as in the unmodded game"
+    gives: "What it gives in the unmodded game"
+  estate_temples:
+    name: {en: "Shrine and temple of the nobles", ru: "Часовня и храм знати"}
+    exists: true
+    keys: [local_shrine, nobled_sponsored_temple]
+    covers: province
+    where: "Built by the estates, as in the unmodded game"
+    gives: "What they give in the unmodded game"
+  order_house:
+    name: {en: "House of an order", ru: "Дом ордена"}
+    exists: true
+    keys: [fu_order_house]
+    covers: province
+    where: "Foreign land, only for holy orders"
+    gives: "What it gives today"
+  monastery:
+    name: {en: "Monastery", ru: "Монастырь"}
+    exists: false
+    keys: [fu_monastery]
+    covers: area
+    where: "Any own place, or a foreign place whose owner has opinion 0 or more of the country and is not at war with it. One in each area for each country. Abroad at most 1 in 1337 and 1 more with each age, 6 in the last"
+    price: "200 gold and 2 years; 100 clergy from the own capital move there"
+    upkeep: "Food and cloth, as the monastery of the unmodded game"
+    modifiers: {local_clergy_max_literacy: 10, local_max_literacy: 2.5, local_clergy_food_consumption: 0.1}
+    gives: "At home: favour +0.25 a year for each, +0.5 at most. Abroad: no favour, but reach over the whole area"
+    ends: "The owner of the land can expel it: the country that built it has opinion −50 of him for 20 years. War does not close it. If the place changes its owner, it stays. If its country falls, it goes to the new owner of the place, if he has the same faith, else it is gone"
+    ai: "One at home when it has 400 gold. Abroad in the area where most countries of its rivals lie"
+
+# A holy site has a type (the heaviest sphere of its god) and an importance from 1 to 5, as in the unmodded game.
+sites:
+  covers: {1: province, 2: province, 3: area, 4: area, 5: area}
+  holy_to: "All faiths of the pantheon to which the god belongs, their schisms and heresies too"
+  place: "Where most people have one of these faiths: the bonus of the type times the importance"
+  owner: "Who owns it: the bonus of the type once, whatever the importance and his own faith. It is one half of the religious modifier of the sphere"
+  god: "The income of the god is 1% higher for each point of importance, as long as a country of its pantheon owns the site; 20% at most"
+  favour: "Favour +0.25 a year for each site of the own faith, +0.5 at most"
+  lost: "If a country of another pantheon takes it, every country of the faith that touches the new owner has a reason for war against him, until the site is back"
+  destroy: "An owner of another pantheon can destroy it for stability −10. Every country of the faith has opinion −50 of him for 20 years, and the god does not like him for 20 years (SPEC 5.6)"
+  sources:
+    - {from: "The oldest town of a faith with at least 10 countries, by the history before 1337", importance: 3, in_world_1: "37 at most"}
+    - {from: "The place where a god worked the most miracles before 1337", importance: 2, in_world_1: "14"}
+    - {from: "The common miracle The God Was Here", importance: 1}
+    - {from: "A mighty miracle: the place it changed, or the capital of the winner if it changed none of his places", importance: 5}
+  rule: "Two sources at one place make one site with the higher importance. At most one site of a faith in a province"
+  types:
+    # place: a modifier of the place for each point of importance; at 5 no more than 40% (the ceiling for one place)
+    growth:     [local_monthly_food_modifier, 0.05]
+    death:      [local_hostile_attrition, 0.2]
+    elements:   [local_raw_material_output, 0.05]
+    paths:      [local_merchant_capacity_modifier, 0.05]
+    order:      [local_max_control, 0.02]
+    change:     [local_pop_assimilation_speed_modifier, 0.05]
+    war:        [local_levy_size_modifier, 0.05]
+    concord:    [local_migration_attraction, 0.05]
+    prosperity: [local_production_efficiency, 0.03]
+    knowledge:  [local_max_literacy, 2]
+    secrecy:    [local_defensive, 0.05]
+    fate:       [local_monthly_prosperity, 0.0005]
+    feelings:   [local_cultural_influence, 0.05]
+    faith:      [local_pop_conversion_speed_modifier, 0.05]

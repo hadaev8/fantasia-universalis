@@ -5,6 +5,7 @@ Do the commands behind [miracles.yaml](../../data/miracles.yaml) do what the mir
     python experiments/miracles/build_probe.py      builds mod/fu_miracles, a layer above fu_play (world 1)
     python tools/segment.py miracles --mods fu_play fu_miracles --months 7
     python experiments/rewards/read_probe.py miracles
+    python experiments/miracles/reach.py            how many foreign places each rule of reach offers, in world 1
 
 Run in the game 1.4.10 on 29.12.2026, four times, about two minutes each, without graphics.
 

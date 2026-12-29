@@ -110,7 +110,7 @@ def page(aspects, data, reach):
            "- **Needs:** without this it cannot be asked for, beside favour, power and reach.",
            "- **Computer:** when a computer country asks for it, or whom it chooses.",
            "- **Unasked:** the god may also do it by itself, as help or as harm.",
-           "- **In reach:** own land, a neighbouring country, or a place with or next to a holy building or holy site of the country.",
+           "- **In reach:** own land and that of subjects, a foreign province that touches own land, the province of a temple or the area of a monastery (`data/holy_places.yaml`).",
            "- A star after the number of the aspect: a country of world 1 can ask for it.", ""]
 
     def entry(number, m, about):

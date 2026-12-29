@@ -4,7 +4,7 @@ import pytest
 import religion
 
 KNOWN = religion.aspects()
-MIGHTY, MIRACLES = religion.load("mighty"), religion.load("miracles")
+MIGHTY, MIRACLES, PLACES = (religion.load(x) for x in ("mighty", "miracles", "holy_places"))
 MODIFIERS = religion.load("religious_modifiers")
 
 
@@ -69,3 +69,20 @@ def test_two_gods_of_one_sphere_offer_different_things():
     for sphere in MIGHTY["spheres"]:
         twists = [t for a, t in MIGHTY["aspects"].items() if KNOWN[a]["sphere"] == sphere]
         assert len(twists) == len(set(twists)) > 0
+
+
+def test_the_holy_places_are_in_order():
+    assert religion.place_problems(PLACES) == []
+
+
+@pytest.mark.parametrize("change, said", [
+    (lambda d: d["sites"]["types"].pop("fate"), "fate: no type of holy site"),
+    (lambda d: d["sites"]["types"].update(war=["local_levy_size_modifier", 0.1]), "war: a site of importance 5 gives 50%, more than 40%"),
+    (lambda d: d["sites"]["covers"].pop(5), "a site needs what it covers for each importance"),
+    (lambda d: d["buildings"]["temple"].update(covers="region"), "temple: covers region"),
+    (lambda d: d["reach"].update(land="Some land"), "reach: land is vague: Some"),
+])
+def test_mistakes_in_the_holy_places_are_named(change, said):
+    data = copy.deepcopy(PLACES)
+    change(data)
+    assert said in religion.place_problems(data)

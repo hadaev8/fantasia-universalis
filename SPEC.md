@@ -361,6 +361,19 @@ One modifier has two lines **[P]**: a small number and a slow pull towards one o
 - The head and the patron may pull to opposite sides; then the two pulls cancel out.
 - The numbers of the lifestyle (4.5) stay beside them.
 
+### 5.8. Holy places and the reach of miracles [P]
+
+The numbers are in `data/holy_places.yaml`. Minor, medium and great miracles have the same reach; a mighty one needs none, and neither does a miracle aimed at a country, a ruler or a war. In reach is:
+
+1. own land and the land of own subjects;
+2. every foreign province that touches own land: 16 places for the middle country of world 1, 229 at most;
+3. the province of a temple, a shrine or a house of an order, and the area of a monastery.
+
+- **Holy buildings only widen the reach.** 238 of the 1,732 countries of 1337 have one, so the others could not aim at anything abroad if it hung on the buildings alone.
+- **The monastery** is a new building, one in an area for each country. At home it gives favour, abroad it carries the reach, also for a country without land. The owner of the land has to agree when it is built and can expel it, at the cost of opinion.
+- **A holy site** has the type of the heaviest sphere of its god and an importance from 1 to 5. It strengthens its place by the importance, gives its owner half of the religious modifier of that sphere, and raises the income of the god. Sites come from the oldest towns, from the places with the most miracles, and from miracles in play; a mighty miracle leaves one of the highest importance.
+- **Who loses a site to another pantheon** gets a reason for war; who destroys one is disliked by the god (5.6).
+
 ---
 
 ## 6. Races

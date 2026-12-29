@@ -16,8 +16,8 @@
 #           price    beside favour; only where it makes the miracle more interesting
 #           unasked  help or harm: the god may do it by itself to whom it likes or dislikes (SPEC 5.6); no: only when asked
 #           text     a first draft for the text of the game, not a rule. Where it says something else, `does` counts
-# Reach     A target is in reach if it lies in own land, in a neighbouring country, or in a place with a holy building or holy site of the
-#           country or next to one (PLAN 6.5c). "Known" countries and wars need no reach.
+# Reach     A target is in reach if it lies in own land or that of a subject, in a foreign province that touches own land, or in what a holy
+#           building or holy site covers (data/holy_places.yaml). "Known" countries and wars need no reach.
 # Numbers   Satisfaction, stability, legitimacy, prestige, opinion, trust, control and skills as the game shows them. All are first guesses [P].
 # tools/miracles.py checks this file and makes a page to read.
 

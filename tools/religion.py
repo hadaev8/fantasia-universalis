@@ -2,23 +2,26 @@
 
     python tools/religion.py [--seed 1] [--worlds 200]
 
-Reads data/religious_modifiers.yaml and mighty.yaml. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
+Reads religious_modifiers.yaml, mighty.yaml and holy_places.yaml in data/. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
 """
 import argparse
 import json
 import re
 from collections import Counter
+from functools import cache
 
 import yaml
 
+import modifier_list
 from miracles import LONGEST, SCRIPT, TITLES, VAGUE
-from paths import ROOT, RUN_DIR
+from paths import GAME_DIR, ROOT, RUN_DIR
 
 PRICES = {1: 1, 2: 0.8, 3: 0.6, 4: 0.45, 5: 0.25}  # of an aspect, by its group (SPEC 4.1)
 # The pairs of societal values that are open from the first day. The others open in ages 3 to 5.
 PAIRS = [("centralization", "decentralization"), ("traditionalist", "innovative"), ("spiritualist", "humanist"), ("aristocracy", "plutocracy"),
          ("serfdom", "free_subjects"), ("belligerent", "conciliatory"), ("quality", "quantity"), ("offensive", "defensive"), ("land", "naval"),
          ("capital_economy", "traditional_economy"), ("individualism", "communalism")]
+PLACE_CEILING = 0.4  # for one place (rewards), in shares
 OPPOSITE = {**dict(PAIRS), **{b: a for a, b in PAIRS}}
 
 
@@ -117,10 +120,21 @@ def modifier_report(seed, worlds, known, data):
     print(f"  world {seed}:", dict(kinds))
 
 
+@cache
+def shown():
+    """How the game shows each modifier: {name: definition}, empty without the game."""
+    out = {}
+    for path in sorted((GAME_DIR / modifier_list.DEFINITIONS).glob("*.txt")):
+        out |= modifier_list.definitions(modifier_list.read(path))
+    return out
+
+
 def size(modifier_name, value):
-    if modifier_name.endswith("max_literacy"):  # the game counts it in percent already
+    """A bonus as a player reads it."""
+    kind = shown().get(modifier_name, {})
+    if kind.get("already_percent") == "yes":
         return f"{value:+g}%"
-    return f"{value:+g}" if abs(value) >= 0.5 or modifier_name.startswith("monthly_") else f"{value * 100:+g}%"
+    return f"{round(value * 100, 3):+g}%" if kind.get("percent") == "yes" else f"{value:+g}"
 
 
 def modifier_page(seed, known, data):
@@ -198,6 +212,46 @@ def mighty_page(known, data):
     return out
 
 
+# ---------------------------------------------------------------- holy places
+
+def place_problems(data, known_modifiers=None):
+    out, types = [], data["sites"]["types"]
+    out += [f"{s}: no type of holy site" for s in TITLES if s not in types]
+    out += [f"the site bonus {m} stands {c} times" for m, c in Counter(m for m, _ in types.values()).items() if c > 1]
+    for s, (m, v) in types.items():
+        if m.startswith("local_") and not m.endswith(("literacy", "attrition")) and v * 5 > PLACE_CEILING + 1e-9:
+            out.append(f"{s}: a site of importance 5 gives {v * 5:.0%}, more than {PLACE_CEILING:.0%}")
+    if set(data["sites"]["covers"]) != {1, 2, 3, 4, 5}:
+        out.append("a site needs what it covers for each importance")
+    out += [f"{b}: covers {x['covers']}" for b, x in data["buildings"].items() if x["covers"] not in ("province", "area")]
+    for key, x in {**data["buildings"], "sites": data["sites"], "reach": data["reach"]}.items():
+        out += vague(key, x, [k for k, v in x.items() if isinstance(v, str)])
+    if known_modifiers:
+        used = {m for m, _ in types.values()} | {m for b in data["buildings"].values() for m in b.get("modifiers", {})}
+        out += [f"no modifier {m}" for m in sorted(used - known_modifiers)]
+    return out
+
+
+def place_page(data, religious):
+    sites = data["sites"]
+    out = ["", "## Holy places", "", "### Reach of a miracle", "", *(f"- {x}." for x in data["reach"].values()), "",
+           "### Buildings", "", "| Building | Covers | Where | Gives |", "|---|---|---|---|"]
+    for b in data["buildings"].values():
+        out.append(f"| **{b['name']['en']}**<br>{b['name']['ru']}{'' if b['exists'] else '<br>*new*'} | the {b['covers']} | {b['where']}. | {b['gives']}. |")
+    new = next(b for b in data["buildings"].values() if not b["exists"])
+    out += ["", "The monastery:", "", f"- **Price:** {new['price']}.", f"- **Upkeep:** {new['upkeep']}.",
+            "- **The place:** " + ", ".join(f"`{m}` {size(m, v)}" for m, v in new["modifiers"].items()) + ".", f"- **Its end:** {new['ends']}.", f"- **Computer:** {new['ai']}.",
+            "", "### Holy sites", "", *(f"- **{title}:** {sites[k]}." for k, title in (("holy_to", "Holy to"), ("place", "The place"), ("owner", "The owner"), ("god", "The god"),
+                                                                                         ("favour", "Favour"), ("lost", "If it is lost"), ("destroy", "Destroying it"), ("rule", "Rule"))),
+            "- **Reach:** " + ", ".join(f"importance {k} the {v}" for k, v in sites["covers"].items()) + ".",
+            "", "| Where a site comes from | Importance | World 1 |", "|---|---|---|", *(f"| {x['from']} | {x['importance']} | {x.get('in_world_1', 'in play')} |" for x in sites["sources"]),
+            "", "| Sphere of the site | The place, for each point | At importance 5 | The owner |", "|---|---|---|---|"]
+    for s, (m, v) in sites["types"].items():
+        k, w = religious["spheres"][s]["number"]
+        out.append(f"| {TITLES[s]} | `{m}` {size(m, v)} | {size(m, 5 * v)} | `{k}` {size(k, w / 2)} |")
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--seed", type=int, default=1)
@@ -206,12 +260,13 @@ def main():
     known, modifiers = aspects(), names("modifiers", "Tag: ")
     religious = load("religious_modifiers")
     mighty = load("mighty")
-    wrong = modifier_problems(religious, modifiers) + mighty_problems(mighty, known, load("miracles"), names("effects", "## "))
+    places = load("holy_places")
+    wrong = modifier_problems(religious, modifiers) + place_problems(places, modifiers) + mighty_problems(mighty, known, load("miracles"), names("effects", "## "))
     print("\n".join(wrong) or "the files are in order")
     modifier_report(args.seed, args.worlds, known, religious)
     out = RUN_DIR / "religion.md"
     page = ["# Religion: the rules in numbers", "", "Made by `tools/religion.py` from the files in `data/`; changes belong there. A proposal, nothing is in the game yet.", "",
-            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty)]
+            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious)]
     out.write_text("\n".join(page) + "\n", encoding="utf-8")
     print(out)
 

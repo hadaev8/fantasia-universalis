@@ -503,14 +503,15 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
     - The list of places then stays short, so the step "region first" of 6.5b may not be needed **[P]**.
     - What there is in world 1 in 1337: 337 `temple`, 859 `nobled_sponsored_temple`, 131 `local_shrine`; 4 holy orders with houses (`fu_order_house`). No monastery: those of the game belong to its own religions, so ours would be a new building.
     - By the files `every_owned_foreign_building_location` gives the places of the houses of a country, and `distance_to_squared` is the cheap way to compare distances. Not tried in the game.
-    - Open **[P]**: which buildings count, the radius, whether a ruined or conquered house still counts.
+    - **Decided as a proposal** (29.12.2026, **[P]**): SPEC 5.8 and `data/holy_places.yaml`. Provinces and areas instead of a radius, so a player can see them on the map and nothing has to be measured. The buildings alone cannot carry the reach, since only 238 of 1,732 countries have one (`experiments/miracles/reach.py`); foreign provinces at the border always belong to it. One rule for all tiers but the mighty one, which answers the open question of 6.5b.
   - Result: a miracle reaches the surroundings of a holy building of the country and nothing beyond, and cannot be repeated where it is allowed once; one country in the world gets the mighty one of an age.
   - Verify: `python tools/validate.py miracles --mighty`
 - [ ] **6.5d 🎮 Holy sites**
   - Added by the author on 28.12.2026; the place in M6 and the rules below are **[P]**. The 257 holy sites of vanilla went out with its religions, and our faiths have none, neither in the history nor in 1337.
   - By the files a site is a location with a type, an importance from 1 to 5, a list of religions and, if wanted, a god. It gives a bonus to the place where its faith prevails, to the country that owns it and to the whole religion. Our types and bonuses follow the 14 spheres.
   - Sites come from the history, so the export writes them and world 1 needs no new run: the oldest city of a faith, and the place where a god worked a miracle of medium size or the most miracles. The log has a place for every miracle; there were no great ones and only 14 medium ones. A schism has no place in the log.
-  - In play a great miracle can make a new site; the game has the effects `create_holy_site` and `destroy_holy_site`.
+  - In play the common miracle "The God Was Here" makes a small site and a mighty miracle one of the highest importance; the game has the effects `create_holy_site` and `destroy_holy_site`.
+  - The 14 types with their bonuses, the four sources and what follows a loss: `data/holy_places.yaml` (29.12.2026, **[P]**). World 1 starts with about 50.
   - Result: every faith with land has a site that it can explain; who owns it gets the bonus and loses it with the place; the player sees it on the map mode of holy sites.
   - Verify: `python tools/validate.py sites --seed 1`
 - [ ] **6.5e 🎮 Magical weather**
