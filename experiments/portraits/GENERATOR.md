@@ -1,4 +1,38 @@
-# P2 — a private Colab trial
+# P2 — Z-Image Base on a free Colab T4
+
+The author's current choice is [Z-Image Base](https://huggingface.co/Tongyi-MAI/Z-Image), **not Turbo**.
+Use the non-distilled model for the first style LoRA. The SD 1.5 experiment below is a fallback, not the
+current generator. Its weights and inpaint script are not compatible with Z-Image.
+
+## Prepare the private Z-Image trial
+
+From the repository root, with Python, NumPy, Pillow and nbformat. Choose a new run name each time:
+
+```powershell
+python experiments/portraits/zimage.py '.private/art source' .private/FU-ZImage-06
+```
+
+This reads only the 16 selected 2000 × 840 infantry paintings under `base/units`. One 840-square crop per
+painting, downsampled to 512, is stored with an individual content caption in `style16.zip`. Do not treat
+the shorter side as 1024 or count detail from an upscale. The provided set favours men, weapons and groups.
+Reject repeated faces, weapon fragments and extra people in the controls. Keep inputs, results and adapters
+out of git; the author's provision of sources for this experiment does not establish publication rights.
+
+The generated notebook contains code and an archive digest, **not the paintings**.
+
+`zimage_run.py` caches Qwen embeddings then releases Qwen, caches VAE latents and parks the VAE on CPU.
+It trains rank-4 attention adapters with checkpointing, NF4 transformer weights, fp32 transformer compute
+and batch one. Qwen alone uses fp16. Do not switch the transformer to fp16: the first loss was nonfinite.
+The test budget is 96 updates, six shuffled passes. Checkpoints inside the VM are temporary. The final ZIP
+contains PEFT adapter tensors, six 512 × 640 controls, a comparison sheet and the run report. Check its CRC
+before releasing the VM. Top row: trigger; bottom: same adapter, same seed, no trigger. Require a shared
+hand only on top and a recognizable orc, human and expressive slime. Do not proceed to masked edits without
+passing this test. A Z-Image edit path still needs validation; don't load this adapter into SD 1.5.
+
+**Run 05:** 96 steps and all six controls completed on a Tesla T4, peak PyTorch reservation 7.72 GiB.
+[The three subjects did not pass the style check](DEVELOPMENT_NOTES.md). Keep 2.4 on hold.
+
+## Earlier SD 1.5 proposal (inactive)
 
 Use [Stable Diffusion 1.5](https://huggingface.co/sd-legacy/stable-diffusion-v1-5) (CreativeML OpenRAIL-M)
 and [Diffusers LoRA](https://huggingface.co/docs/diffusers/v0.35.1/en/training/lora). Review the model licence

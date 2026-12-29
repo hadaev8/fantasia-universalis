@@ -184,9 +184,34 @@ or becoming ruler was not tested.
 
 ## Generator selection (2.0, 29.12.2026)
 
-The target changed from a rented 24 GB card to 15 GB Colab. Choose SD 1.5 with a rank-4 UNet LoRA,
-not full-model training. Use the same weights for the control and masked edits. See [the recipe](GENERATOR.md).
-No GPU measurement or style result is implied by the choice.
+The author switched the 15 GB Colab trial from SD 1.5 to Z-Image Base. Use [the current recipe](GENERATOR.md).
+The earlier SD notebook is not a Z-Image trainer.
+
+Of 2042 supplied DDS files, many apparent high-resolution 3840 × 2160 country pictures are map fragments.
+The sixteen 2000 × 840 unit paintings share a clearer figurative style. Reviewed crops locally, excluding masks,
+and captioned one foreground sitter per painting. Keep an eye on the two crossbows across faces. The style ZIP
+is private and is hash-bound to its generated notebook, not embedded in it. The training target is clean latent
+minus noise: [Diffusers 0.37.1](https://github.com/huggingface/diffusers/blob/v0.37.1/src/diffusers/pipelines/z_image/pipeline_z_image.py)
+uses time 1 − sigma, then negates the model output before the scheduler step.
+
+Run 04 reproduced the failure on cached weights: caption and VAE
+encoding passed, both transformer shards loaded, and the fp16 loss was nonfinite on step one. Run 05 keeps
+NF4 storage but uses float32 arithmetic and checks both loss and gradient norm.
+
+### Run 05 — completed, style check failed (2.3, 29.12.2026)
+
+Verified the ZIP CRC, model revision, all three paired prompts and seeds, and pixel equality between the six
+512 × 640 controls and the corresponding sheet tiles.
+The adapter has 272 float32 tensors (4,177,920 finite values). All 96 losses were finite, range 0.352–0.708.
+Tesla T4 peak reserved by PyTorch: **7.71875 GiB**, not total GPU usage. This verifies the training and sampling
+configuration, not the VRAM cost of full-size inpainting.
+
+The top orc has a painted brow, tusks and broad planes of light, unlike the smoother, open-mouthed control.
+The triggered human still resembles a studio photograph. Both slimes have a readable face but look like glossy
+cast glass. The three triggered images do not share the painted finish. Each pair has the adapter loaded on both
+sides, so this checks the trigger, not the contribution of the adapter alone. Before training again, compare
+adapter off/on with the same seed and prompt, including a common explicit painting description. Do not advance
+to the game trial on the strength of the orc alone.
 
 ## Before judging the generator (2.4)
 

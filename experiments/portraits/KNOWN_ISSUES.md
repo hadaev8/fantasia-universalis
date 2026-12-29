@@ -7,7 +7,9 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 
 | Issue | What was seen | Stage |
 |---|---|---|
-| **Style sources and GPU run outstanding** | Only the six pilot PNGs were available for this trial, not a cleared captioned set. The [Colab recipe](GENERATOR.md) needs a real memory measurement and a paired style review | 2.1–2.3 |
+| **Z-Image candidate set** | The 16 supplied paintings are 2000 × 840, not 1024 on both axes. Weapons, repeated soldiers and male faces may dominate. Check the paired controls, training rights and publication rights separately | 2.1–2.3 |
+| **Inconsistent style across subjects** | Run 05 completed, but only the triggered orc looked convincingly painted. Human and slime retained photographic or glass-like finishes. Test the same prompts without the adapter before changing training settings | 2.3 |
+| **Z-Image masked editing** | `trial.py paint` is SD-only. Reuse the masks and importer, not the old pipeline or LoRA. Validate Z-Image edits only after the controlled style test | 2.4 |
 | **Children default to 3D models** | Special cards work on the slime demo. The regular pilot has no separate child or elder paintings | P3 |
 | **Hair mask is a proposed silhouette** | The trial paints the entire reserved patch, including space above the scalp. Reject background, skin or ear pixels inside it. Check that grey strands take the hair gene well | 2.4 |
 | **Both sexes need separate kit support** | `kits` is keyed by build with one `sex`, and the builder assigns `layered[race]` anew for each head entry. Merge both sexes without losing the first one's coats or faces. Check male and female variants together. Orc and human women still use 3D | Before P3 |
@@ -37,4 +39,4 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 - The author accepted the 50 painting briefs as a starting point, not a production order. About 440 pictures,
   three shared builds and 16 whole-card races remain estimates.
 - That coats fit all races of one build was seen for orc and human only, and that human had been painted to the orc's measure.
-- No generator of our own has been tried. If stage 2.4 fails, the way of the pilot remains: a chat model, one base picture, edits, and `cut_art.py`.
+- Z-Image Base ran on the T4 but did not pass the first style comparison. If stage 2.4 fails, the way of the pilot remains: a chat model, one base picture, edits, and `cut_art.py`.
