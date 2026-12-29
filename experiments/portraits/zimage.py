@@ -1,11 +1,13 @@
-"""Package the private infantry set and a separate code-only T4 notebook."""
+"""Package a private pilot or the full artwork collection and a separate T4 notebook."""
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
+import re
 from zipfile import ZipFile
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageOps
 
 # Filename suffix, centre x, content. One sitter per 2000 x 840 painting.
 CROPS = [
@@ -44,9 +46,51 @@ def pack(source, dest):
         z.writestr('captions.json', json.dumps(rows))
 
 
-def notebook(archive, path):
+def pack_all(source, dest):
+    paths = sorted(p for p in source.rglob('*') if p.is_file() and p.suffix.lower() in {'.dds', '.png'})
+    masks = {p.parent.parent / p.name: p for p in paths if p.parent.name == 'masks'}
+    if not paths or masks.keys() - set(paths):
+        raise ValueError('Empty source or unpaired unit mask')
+    rows = []
+    with ZipFile(dest, 'x') as z:
+        for path in paths:
+            if path.parent.name == 'masks':
+                continue
+            rel = path.relative_to(source)
+            stem = re.split('_metadata_', path.stem)[0]
+            tags = [*rel.parts[1:-1], stem]
+            caption = ', '.join(dict.fromkeys(t.replace('_', ' ').strip() for t in tags))
+            key = f'{len(rows):04}'
+            row = dict(file=key + '.jpg', source=rel.as_posix(), caption=caption)
+            with Image.open(path) as src:
+                image = src.convert('RGBA')
+            # Preserve panoramas, remove transparent margins, cap tokens at the pilot's 512².
+            box = image.getbbox() or (0, 0, *image.size)
+            art = image.crop(box)
+            ratio = max(0.125, min(8, art.width / art.height))
+            w = max(1, round(32 * math.sqrt(ratio)))
+            size = 16 * w, 16 * (1024 // w)
+            canvas = Image.new('RGB', art.size, (104, 99, 92))
+            canvas.paste(art, mask=art.getchannel('A'))
+            with z.open(row['file'], 'w') as f:
+                ImageOps.pad(canvas, size, color=(104, 99, 92)).save(f, 'JPEG', quality=96, subsampling=0)
+            if path in masks:
+                with Image.open(masks[path]) as mask:
+                    # Some masks are constant 1x1 swatches; others use slightly different exports.
+                    r, g, b = mask.convert('RGB').resize(image.size).crop(box).split()
+                emphasis = ImageChops.lighter(r, ImageChops.lighter(g, b))
+                row.update(mask=key + '.png', mask_source=masks[path].relative_to(source).as_posix())
+                with z.open(row['mask'], 'w') as f:
+                    ImageOps.pad(emphasis, size, color=0).resize((size[0]//8, size[1]//8), Image.Resampling.BOX).save(f, 'PNG')
+            rows.append(row)
+        z.writestr('captions.json', json.dumps(rows))
+    print(len(rows), 'images and', len(masks), 'paired masks')
+
+
+def notebook(archive, path, *, drive=False):
     import nbformat as nb
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    with archive.open('rb') as f:
+        digest = hashlib.file_digest(f, 'sha256').hexdigest()
     source = Path(__file__).with_name('zimage_run.py').read_text(encoding='utf-8')
     setup = '''import subprocess, sys, torch
 from google.colab import files
@@ -61,20 +105,25 @@ assert list(uploaded) == [archive.name] and hashlib.sha256(archive.read_bytes())
 del uploaded'''
     # Run with the freshly installed libraries, not older modules cached by the notebook kernel.
     compile(source, 'zimage_run.py', 'exec')
+    arguments = ', str(root)' if drive else ''
     launch = f'''import os
-with subprocess.Popen([sys.executable, '-u', 'zimage_run.py', str(archive), {path.stem!r}],
+with subprocess.Popen([sys.executable, '-u', 'zimage_run.py', str(archive), {path.stem!r}{arguments}],
                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                       env=dict(os.environ, HF_HUB_DISABLE_PROGRESS_BARS='1')) as proc:
     for line in proc.stdout:
         print(line, end='', flush=True)
     if proc.wait():
-        raise RuntimeError('Z-Image failed; see training output above')
-files.download({path.with_suffix('.zip').name!r})'''
+        raise RuntimeError('Z-Image failed; see training output above')'''
+    if not drive:
+        launch += f'\nfiles.download({path.with_suffix(".zip").name!r})'
     cells = [nb.v4.new_markdown_cell('# Fantasia Universalis · Z-Image Base · private T4 trial\nOne run. Upload the prepared ZIP to the VM. No Drive mount, tokens or publishing.'),
              nb.v4.new_code_cell(setup), nb.v4.new_code_cell(upload),
              nb.v4.new_code_cell("Path('zimage_run.py').write_text(r'''" + source + "''', encoding='utf-8')"),
              nb.v4.new_code_cell(launch)]
-    book = nb.v4.new_notebook(cells=cells, metadata={'accelerator': 'GPU', 'colab': {'gpuType': 'T4', 'private_outputs': True},
+    if drive:
+        from zimage_drive import drive_cells
+        cells = drive_cells(nb, setup, source, launch, digest, path.stem)
+    book = nb.v4.new_notebook(cells=cells, metadata={'accelerator': 'GPU', 'colab': {'name': path.name, 'gpuType': 'T4', 'private_outputs': True},
                                                   'kernelspec': {'name': 'python3', 'display_name': 'Python 3'}})
     nb.validate(book)
     for cell in cells[1:]:
@@ -87,8 +136,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('out', type=Path)
+    parser.add_argument('--drive', action='store_true', help='All artwork, Drive checkpoints')
     args = parser.parse_args()
     args.out.mkdir()
-    archive = args.out / 'style16.zip'
-    pack(args.source, archive)
-    notebook(archive, args.out / (args.out.name + '.ipynb'))
+    archive = args.out / ('style-all.zip' if args.drive else 'style16.zip')
+    (pack_all if args.drive else pack)(args.source, archive)
+    notebook(archive, args.out / (args.out.name + '.ipynb'), drive=args.drive)

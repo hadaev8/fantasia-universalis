@@ -4,12 +4,36 @@ The author's current choice is [Z-Image Base](https://huggingface.co/Tongyi-MAI/
 Use the non-distilled model for the first style LoRA. The SD 1.5 experiment below is a fallback, not the
 current generator. Its weights and inpaint script are not compatible with Z-Image.
 
-## Prepare the private Z-Image trial
+## Full-source Drive run (06)
+
+Use a new folder name when rebuilding. The local notebook is tied to the exact ZIP bytes.
+
+```powershell
+python experiments/portraits/zimage.py '.private/art source' .private/FU-ZImage-06 --drive
+```
+
+The first export is at step 1, then every 100 updates. Two alternating recovery slots store trainable
+parameters, AdamW state and loss history. Exported LoRAs alone cannot resume training.
+
+Settings adapted from the [Z-Image Base reply](https://www.reddit.com/r/drawthingsapp/comments/1twtxcv/successful_z_and_k9b_lora_training_parameters/opsinx0/)
+([archived discussion](https://api.pullpush.io/reddit/search/comment/?subreddit=drawthingsapp&link_id=1twtxcv&after=1780593000&before=1780800000&size=10)).
+Use rank 16, constant 0.0001 and 3000 updates: low rate and high step count from the suggested ranges for a
+larger set. The reply describes character training, not a validated style transfer recipe. Keep the prior
+attention targets, NF4 storage, float32 transformer and batch one. Do not import the separate Klein JSON.
+
+The archive covers 2042 DDS and six PNGs: 1838 samples, including icons, backgrounds and three empty
+placeholders, plus 210 masks paired by filename. Five non-image configuration files are not training examples.
+Short captions come from filenames and categories, not a visual captioning model. Transparent margins are
+cropped, images padded to multiples of 16 within 512² pixels and masks aligned to the same canvas. The strongest
+RGB mask channel adds up to 25% relative weight before mean normalization. This is an experimental emphasis,
+not a claim that unit masks are face masks. First pass visits every sample once; the second pass is partial.
+
+## Earlier private Z-Image trial (16 images, no Drive)
 
 From the repository root, with Python, NumPy, Pillow and nbformat. Choose a new run name each time:
 
 ```powershell
-python experiments/portraits/zimage.py '.private/art source' .private/FU-ZImage-06
+python experiments/portraits/zimage.py '.private/art source' .private/FU-ZImage-pilot
 ```
 
 This reads only the 16 selected 2000 × 840 infantry paintings under `base/units`. One 840-square crop per

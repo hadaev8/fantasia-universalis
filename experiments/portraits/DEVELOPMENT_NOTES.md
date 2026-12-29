@@ -213,6 +213,14 @@ sides, so this checks the trigger, not the contribution of the adapter alone. Be
 adapter off/on with the same seed and prompt, including a common explicit painting description. Do not advance
 to the game trial on the strength of the orc alone.
 
+### Run 06 — full source and Drive recovery (prepared, not run)
+
+29.12.2026: the notebook verified writes and alternated recovery slots.
+All 2048 images accounted for, CRC checked and all 1838 training canvases decoded. Eighteen unit masks have
+different dimensions from their source, including 1 × 1 swatches. Resize before applying the source crop.
+The CPU test corrupts the newest slot, restores the previous model and optimizer, and reproduces the next update.
+GPU recovery remains unverified. No Run 06 checkpoint exists yet.
+
 ## Before judging the generator (2.4)
 
 29.12.2026: `trial.py pack` uses the pilot's collar masks **before** painting. Below row 789 the old common
