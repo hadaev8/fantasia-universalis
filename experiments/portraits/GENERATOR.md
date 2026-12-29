@@ -14,3 +14,47 @@ instead of shrinking a face to a fraction of a full figure. Upsampling is not ne
 Use the same four-channel base for masked latent blending, not a second nine-channel checkpoint. This keeps
 the LoRA on the model it was trained against. Always restore unselected source pixels afterwards. A GPU smoke
 run and a visual comparison are still required; this is a memory budget, not a measured fit.
+
+## 2.1 — prepare locally
+
+Put 15–40 distinct, coherent, **cleared for training and Colab upload** square crops (at least 1024 px)
+in `.private/style` with UTF-8 `sources.csv`. Keep faces, lighting and brushwork; vary sitters, clothing and
+backgrounds. Reject frames, signatures, lettering, repeated crops of the same painting and upscales. Record
+the actual page or asset reference and permission evidence privately. `yes` is your attestation, not a licence check.
+Describe content briefly, not the style. The script adds `fupaint` once.
+
+```csv
+file,source,caption,cleared
+01.png,replace with source and rights record,"elderly merchant in a brown coat, facing left",no
+```
+
+```powershell
+python experiments/portraits/generator.py prepare .private/style .private/style.zip
+```
+
+Only resized images and captions go into the archive. Inspect them before upload. Do not substitute the six
+pilot edits for the style set. They are not independent examples.
+
+## 2.3 — private Colab notebook, GPU runtime
+
+Upload `generator.py` and the new `style.zip` through Files. Run these lines in separate cells, stopping on
+errors. Use the runtime's matching PyTorch and torchvision. The [upstream trainer](https://github.com/huggingface/diffusers/blob/v0.35.1/examples/text_to_image/train_text_to_image_lora.py)
+is versioned with Diffusers. Use fresh output directories; no Drive mount or Hub write token needed.
+
+```python
+!nvidia-smi
+%pip install -q diffusers==0.35.1 transformers==4.55.4 accelerate==1.10.1 peft==0.17.1 datasets==3.6.0 tensorboard
+!curl -fLO https://raw.githubusercontent.com/huggingface/diffusers/v0.35.1/examples/text_to_image/train_text_to_image_lora.py
+!unzip -n style.zip
+!python generator.py train style smoke --steps 2
+!python generator.py train style weights --steps 500
+!python generator.py compare weights review
+from IPython.display import display, Image
+display(Image(filename='review/comparison.png'))
+```
+
+Record GPU, peak reserved GiB (PyTorch only), steps and library versions. Download the LoRA safetensors and
+review directory before disconnect. Top row: trigger; bottom: same adapter, prompts and seeds minus the trigger.
+Require a consistent hand across orc, human and slime **only on top**, no copied sitter, and a readable slime face.
+If style leaks into both rows, try an earlier checkpoint (`weights/checkpoint-400`) or revise the set. Do not
+advance on a failed comparison. No Colab run is recorded yet.

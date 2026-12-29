@@ -57,6 +57,7 @@ The [game checklist](CHECKS.md) groups repeatable checks by launch. Offline prev
 
 - [x] **2.0 Pick of image generator.** SD 1.5 + attention LoRA for a 15 GB Colab GPU. [Recipe and limits](GENERATOR.md). Selection only; measure peak memory in 2.3.
 - [ ] **2.1 Style set.** Hi res images sourced from Paradox's own art from artbook or game's files.
+  - Awaiting cleared sources. [Private preparation and Colab commands](GENERATOR.md) are ready for a trial.
 - [ ] **2.3 🌐 Tune with style.**
   - Check: orc, human and slime look like one hand's work, and a picture without the trigger word does not.
 - [ ] **2.4 🌐 🎮 Small trial.** 3 faces, 2 coats and 2 hairstyles on the pilot orc.

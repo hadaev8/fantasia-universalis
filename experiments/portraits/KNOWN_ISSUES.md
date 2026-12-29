@@ -7,6 +7,7 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 
 | Issue | What was seen | Stage |
 |---|---|---|
+| **Style sources and GPU run outstanding** | Only the six pilot PNGs were available for this trial, not a cleared captioned set. The [Colab recipe](GENERATOR.md) needs a real memory measurement and a paired style review | 2.1–2.3 |
 | **Children default to 3D models** | Special cards work on the slime demo. The regular pilot has no separate child or elder paintings | P3 |
 | **Separate hairstyles need an importer** | A hair shader exists, but `cut_art.py` treats all `coats` entries as garments and uses them to trim shoulders. Do not put hair there. Add a separate hair input and preview all 12 combinations | 2.4 |
 | **Both sexes need separate kit support** | `kits` is keyed by build with one `sex`, and the builder assigns `layered[race]` anew for each head entry. Merge both sexes without losing the first one's coats or faces. Check male and female variants together. Orc and human women still use 3D | Before P3 |
