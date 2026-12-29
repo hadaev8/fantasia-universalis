@@ -15,6 +15,7 @@ def test_the_file_is_in_order():
     (lambda d: d["miracles"]["rust"].update(tier="huge"), "rust: tier huge"),
     (lambda d: d["miracles"]["rust"].update(effects=["magic"]), "rust: unknown effect magic"),
     (lambda d: d["miracles"]["life"].update(unasked="help"), "life: a god does nothing great unasked (SPEC 5.6)"),
+    (lambda d: d["miracles"]["rust"].update(does="A few walls are gone"), "rust: does is vague: A few"),
     (lambda d: d["miracles"]["rust"]["name"].update(en="One Dry Twig"), "the name One Dry Twig stands 2 times"),
     (lambda d: d["miracles"]["fire"].update(effects=["army_loss"]), "army_loss twice in elements"),
 ])

@@ -7,6 +7,7 @@ god has something that a small country can afford. Needs no run of the game; wit
 """
 import argparse
 import json
+import re
 from collections import Counter
 
 import yaml
@@ -14,7 +15,9 @@ import yaml
 from paths import ROOT, RUN_DIR
 
 TIERS = {"minor": 20, "medium": 40, "great": 80}
-KEYS = {"name", "tier", "target", "effects", "when", "unasked", "does", "price"}
+KEYS = {"name", "tier", "target", "effects", "does", "needs", "ai", "unasked", "text", "price"}
+VAGUE = re.compile(r"(?<!as )\b(some|somebody|somewhat|a little|a few|suddenly|nobody|almost|several|many|much|probably|usually|perhaps|very)\b", re.I)
+LONGEST = 340  # an instruction, not a story
 MOST = 3  # aspects that may share a main effect
 SCRIPT = {"random_list"}  # part of the script language, not in the game's list of effects
 TITLES = {"growth": "Growth", "death": "Death and decay", "elements": "Elements", "paths": "Paths", "order": "Order", "change": "Change and strife",
@@ -43,6 +46,11 @@ def problems(aspects, data, commands=None):
             out.append(f"{key}: unasked {m['unasked']}")
         if m["tier"] == "great" and m["unasked"]:
             out.append(f"{key}: a god does nothing great unasked (SPEC 5.6)")
+        for part in ("does", "needs", "ai", "price"):
+            if word := VAGUE.search(m.get(part, "")):
+                out.append(f"{key}: {part} is vague: {word[0]}")
+            if len(m.get(part, "")) > LONGEST:
+                out.append(f"{key}: {part} is longer than {LONGEST} signs")
         out += [f"{key}: unknown effect {e}" for e in m["effects"] if e not in effects]
     for lang in ("en", "ru"):
         names = Counter(m["name"][lang] for m in entries.values())
@@ -97,16 +105,22 @@ def page(aspects, data, reach):
     count = Counter(m["tier"] for m in data["miracles"].values())
     out = ["# Miracles of the 114 aspects", "",
            "Made by `tools/miracles.py` from `data/miracles.yaml`; changes belong there. A proposal, nothing is in the game yet.", "",
-           f"{count['minor']} minor (20 favour), {count['medium']} medium (40), {count['great']} great (80). "
-           f"{sum('price' in m for m in data['miracles'].values())} have a price besides favour. "
-           "**Unasked** says whether a god may also do it by itself, as help or as harm. "
-           "The number is the one of the aspect; a star means that some country of world 1 can ask for it.", ""]
+           f"{count['minor']} minor (20 favour, 10 power), {count['medium']} medium (40, 40), {count['great']} great (80, 150). "
+           f"{sum('price' in m for m in data['miracles'].values())} have a price besides favour.", "",
+           "- **Needs:** without this it cannot be asked for, beside favour, power and reach.",
+           "- **Computer:** when a computer country asks for it, or whom it chooses.",
+           "- **Unasked:** the god may also do it by itself, as help or as harm.",
+           "- **In reach:** own land, a neighbouring country, or a place with or next to a holy building or holy site of the country.",
+           "- A star after the number of the aspect: a country of world 1 can ask for it.", ""]
 
     def entry(number, m, about):
-        extra = f" *Price:* {m['price']}." if "price" in m else ""
-        out.append(f"| {number} | **{m['name']['en']}**<br>{m['name']['ru']}<br>*{about}* | {m['tier']} | {m['target']} | {m['does']}{extra} | {m['unasked'] or '—'} |")
+        extra = f" **Price:** {m['price']}." if "price" in m else ""
+        if any(data["effects"][e]["state"] == "open" for e in m["effects"]):
+            extra += " **Not proven:** our trial of this effect gave no result yet."
+        out.append(f"| {number} | **{m['name']['en']}**<br>{m['name']['ru']}<br>*{about}* | {m['tier']} | {m['target']} | {m['does']}.{extra} | "
+                   f"{m['needs']} | {m['ai']} | {m['unasked'] or '—'} |")
 
-    head = ["| No. | Miracle and aspect | Tier | Aimed at | What happens | Unasked |", "|---|---|---|---|---|---|"]
+    head = ["| No. | Miracle and aspect | Tier | Target | Effect | Needs | Computer | Unasked |", "|---|---|---|---|---|---|---|---|"]
     out += ["## Every god has these two", "", *head]
     for key, letter in zip(data["common"], "ab"):
         entry(letter, data["common"][key], "every god")

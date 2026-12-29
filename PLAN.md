@@ -461,7 +461,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - Result: highest favour goes first; refusals return 75%; each tier takes its favour and its power; where a negative modifier belongs to the price, the player reads it before paying.
   - Verify: `python tools/validate.py requests`
 - [ ] **6.4 🎮 First miracles**
-  - **The table** `data/miracles.yaml` has one miracle for each of the 114 aspects and two for every god (29.12.2026, **[P]**: the author has not read it yet). `python tools/miracles.py` checks it and makes a page to read, `.run/miracles.md`.
+  - **The table** `data/miracles.yaml` has one miracle for each of the 114 aspects and two for every god (29.12.2026, **[P]**: the author is reading it). Each says exactly what to build: `does`, `needs`, `ai`, `price`; `text` is only a draft for the text of the game. `python tools/miracles.py` checks it and makes a page to read, `.run/miracles.md`.
   - A miracle does something one can see; a plain modifier is only its by-product or its price **[P]**.
   - The effects are the parts to build, about 100 of them; a miracle is then an effect with a target, a price and a text. Most were tried in the game: `experiments/miracles/`.
   - First the two common ones and "The King Talks in His Sleep" (Dreams), to try what all share: the price, the refusal, the choice of a target, the message **[P]**.
