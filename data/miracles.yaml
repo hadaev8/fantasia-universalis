@@ -65,7 +65,7 @@ effects:
   advance: {see: "An advance is learnt at once", commands: [research_advance], state: tried}
   steal_advance: {see: "What a foreign court has learnt you know as well", commands: [research_advance], state: tried}
   research_lost: {see: "A foreign court forgets what it was working on", commands: [add_research_progress], state: tried}
-  institution: {see: "A new way of life arrives in a town", commands: [change_institution_progress], state: game}
+  institution: {see: "An institution appears in a town", commands: [change_institution_progress], state: game}
   discover: {see: "Unknown land on the map", commands: [discover_area], state: game}
   reveal: {see: "A foreign country without fog for a year", commands: [lift_fog_of_war], state: game}
   tell: {see: "What a foreign court is hiding, as a text", commands: [trigger_event_non_silently], state: tried}
@@ -924,9 +924,9 @@ miracles:
     tier: medium
     target: own town
     effects: [institution]
-    when: "a new way of life has reached others but not you"
+    when: "most other countries have an institution that you lack"
     unasked: help
-    does: "The one just ahead of the last is caught by the coats and given a post. The new way of life that most others already have arrives in one of your towns."
+    does: "You were already looking for your coat when the god caught you by the sleeve. An institution that most other countries already have appears in a town of your choice."
   bad_ideas_that_worked:
     name: {en: "By Catapult", ru: "Катапультой"}
     tier: medium
