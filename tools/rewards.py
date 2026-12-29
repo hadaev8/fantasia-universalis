@@ -322,8 +322,8 @@ def who(where):
     return "; ".join(x for x in (land, f"way of life: {where['life']}" if "life" in where else "") if x)
 
 
-def counted(seed, peoples, past):
-    """{gift: (fit, get)} on one world, and lines that say how it spreads."""
+def drawn(seed, peoples, past):
+    """All that the export would hand out in one world: people and past of each country, and what the draws need."""
     import mapdata
     import simworld
     from peoples import specialties
@@ -334,16 +334,26 @@ def counted(seed, peoples, past):
     life_of = {f: lives.get(f) or lives.get(re.sub(r"_[a-z]+$", "", f)) for f in faiths}
     land = mapdata.locations()
     facts = people_facts(world, land, life_of)
-    goods = {people: re.fullmatch(r"local_(\w+)_output_modifier", next(iter(m)))[1] for people, m in specialties(world["locations"]).items()}
+    goods = {people.removeprefix("fu_"): re.fullmatch(r"local_(\w+)_output_modifier", next(iter(m)))[1] for people, m in specialties(world["locations"]).items()}
+    if not set(facts) <= set(goods):
+        raise SystemExit(f"no good for {sorted(set(facts) - set(goods))[:5]}")
     chosen, fit = people_draw(peoples, facts, land, seed, goods)
     of_country, of_place, past_fit = past_draw(past, world)
+    return {"world": world, "made": made, "land": land, "facts": facts, "goods": goods, "life_of": life_of, "chosen": chosen, "fit": fit | past_fit,
+            "of_country": of_country, "of_place": of_place}
+
+
+def counted(seed, peoples, past):
+    """{gift: (fit, get)} on one world, and lines that say how it spreads."""
+    d = drawn(seed, peoples, past)
+    world, land, facts, chosen, of_country, of_place = (d[k] for k in ("world", "land", "facts", "chosen", "of_country", "of_place"))
     got = Counter(chosen.values()) + Counter(k for ks in of_country.values() for k in ks) + Counter(of_place.values())
     n = len(world["countries"])
     owned = Counter(v["owner"] for v in world["locations"].values() if v.get("owner"))
     lines = [f"{len(chosen)} of {len(facts)} peoples have a gift; {sum(not any(fits_people(x['where'], f, land) for x in peoples['gifts'].values()) for f in facts.values())} fit none",
              f"countries with 0/1/2 gifts of history: {'/'.join(str(sum(len(of_country.get(t, [])) == i for t in world['countries'])) for i in range(3))} of {n}",
              f"places with a gift: {len(of_place)}; places with an owner: {sum(owned.values())}"]
-    return {k: (v, got[k]) for k, v in (fit | past_fit).items()}, lines
+    return {k: (v, got[k]) for k, v in d["fit"].items()}, lines
 
 
 def main():
