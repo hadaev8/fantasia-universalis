@@ -44,9 +44,9 @@ Style line, the same in all prompts; the author may replace it, but only once fo
 
 The author's idea of 27.12.2026, and the better way to the full set. General chat models repaint the whole picture at every
 edit. A model that we run ourselves changes only the masked part, and one small style add-on (LoRA) holds all races together.
-Nothing of this has been tried yet; the facts below were looked up on 27.12.2026.
+For the 15 GB Colab trial use [the P2 recipe](GENERATOR.md). The earlier rented-GPU proposal follows for comparison.
 
-**Model.** First choice FLUX.2 klein 4B Base: Apache 2.0, so no limits on a published mod, and the `diffusers` library has a
+**Alternative model.** FLUX.2 klein 4B Base: Apache 2.0. The `diffusers` library has a
 mask pipeline for the klein family (`Flux2KleinInpaintPipeline`, which also takes a reference picture). Its example uses
 the 9B model; 4B has to be tried. Klein 9B (non-commercial licence) and FLUX 3 Image Klein (its own "Kommunity" licence)
 may paint better, but their licences have to be read first: both texts are behind a sign-in.

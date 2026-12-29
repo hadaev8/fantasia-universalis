@@ -58,7 +58,7 @@ window with a portrait would have to be changed.
 
 ## Running it
 
-[Generator masks](MASKS.md) · [Pose guides](POSES.md) · [Painter briefs](PAINTER.md) · [Remaining game checks](CHECKS.md)
+[Generator](GENERATOR.md) · [Generator masks](MASKS.md) · [Pose guides](POSES.md) · [Painter briefs](PAINTER.md) · [Game checks](CHECKS.md)
 
     python experiments/portraits/build_probe.py      builds mod/fu_portraits with placeholders
     python experiments/portraits/build_probe.py --art FOLDER      with the pilot pictures

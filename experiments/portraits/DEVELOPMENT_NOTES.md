@@ -182,6 +182,12 @@ plus the regular image. The gallery asks for one of each; a slot may be empty if
 No card errors found in the supplied log. These are diagnostic stand-ins. A single character ageing through the thresholds
 or becoming ruler was not tested.
 
+## Generator selection (2.0, 29.12.2026)
+
+The target changed from a rented 24 GB card to 15 GB Colab. Choose SD 1.5 with a rank-4 UNet LoRA,
+not full-model training. Use the same weights for the control and masked edits. See [the recipe](GENERATOR.md).
+No GPU measurement or style result is implied by the choice.
+
 ## Before judging the generator (2.4)
 
 Keep the original edits. Compare **all 12** orc combinations (3 heads × 2 coats × 2 hairstyles) before the cutter
