@@ -46,7 +46,8 @@ Run in the game 1.4.10 on 29.12.2026, four times, about two minutes each, withou
 `build_religion.py`, run twice on 29.12.2026. These work:
 
 - **Customs and holy sites:** one country took the bonuses of all 86 customs, one place those of all 14 kinds of sites, without an error.
-- **Monastery:** built at once by script in a foreign country and at home. Not tried: whether the computer builds it, and the expulsion.
+- **Monastery:** built at once by script in a foreign country and at home; both stood. The log complains twice: our trial building has no production
+  method, and `construct_building` did not pass a check when the file was read. To clear up when the real building is made. Not tried: whether the computer builds it, and the expulsion.
 - **State:** another faith of the state (`change_religion`), rebels that rise as a country of their own (`start_civil_war`).
 - **Armies:** strength from 0.45 to 0.2 and back to 0.35 with `add_subunit_strength_percentage`. `destroy_unit` gave no error, but the country had
   more than 50 regiments before and after, so it is not measured.
