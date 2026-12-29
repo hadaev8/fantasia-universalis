@@ -29,6 +29,22 @@ the file of the thing has a condition for the country or the place. Outside of t
 - **`has_policy` and `is_subject_type` take the bare name,** without `policy:` or `subject_type:`.
 - **A league needs a line of its own in `biases/`** (`io_opinion_…`), or the game complains.
 
+## The second trial: peoples, ships, roads
+
+`build_gifts.py`, four months, for what the tables of races and peoples (`race_features.yaml`, `people_gifts.yaml`) rest on.
+
+| What | Result |
+|---|---|
+| Condition by people: `culture ?= { has_variable = … }`, set on the culture when the game starts | works for a unit and a law. The computer took the law: 32 of 246 countries in 4 months |
+| Condition by the largest people of a place: `dominant_culture ?= { has_variable = … }` | works: the building stands where the people is the largest and is refused elsewhere |
+| Own building abroad without good relations, given by script | stands and stays |
+| Own light ship without lumber | works; 31 of 177 goblin countries had built one in the first month |
+| Paved road by an own advance in the first age | building it begins; it takes longer than the four months of the trial |
+| Heavy infantry with `bombard = yes` | loads and can be made. Whether it shells a fortress was not seen |
+| Own advance | again nobody researched it by itself |
+
+A town right answers `is_available_for` with yes for everybody, also if its `potential` asks for the country.
+
 ## Not tried
 
-Ships, roads and buildings abroad of our own, new flags to the eye, what the windows show, and all sizes of the numbers.
+New flags to the eye, what the windows show, and all sizes of the numbers.
