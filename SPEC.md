@@ -306,14 +306,14 @@ A miracle is a strong effect that a god works with its power. **Magic and ritual
 
 Miracles come in tiers, by the power of the god and by the favour paid **[D]**; the numbers are **[P]**:
 
-| Tier | Favour | God's power | What it does | Negative modifier as a part of the price |
-|---|---|---|---|---|
-| Minor | 20 | 10 | Helps a place, a person or an army for some years | None |
-| Medium | 40 | 40 | Changes a place, a town or a person, or a whole country for some years | A light one, for as long as the effect lasts |
-| Great | 80 | 150 | Changes something for ever, the course of a war or the fate of a region | A heavy one, 10 to 20 years |
-| Mighty | 100 | All it has **[P]** | Changes the map; once an age in the whole world | A heavy one, or something that comes back later |
+| Tier | Favour | God's power | What it does |
+|---|---|---|---|
+| Minor | 20 | 10 | Helps a place, a person or an army for some years |
+| Medium | 40 | 40 | Changes a place, a town or a person, or a whole country for some years |
+| Great | 80 | 150 | Changes something for ever, the course of a war or the fate of a region |
+| Mighty | 100 | All it has **[P]** | Changes the map; once an age in the whole world |
 
-- **The negative modifier belongs to the miracle** **[D]** (author, 29.12.2026): the god who calms a town leaves its people sleepy. It tells the same story as the effect **[P]** and the player sees it before paying.
+- **A negative modifier may be a part of the price, but not every time** **[D]** (author, 29.12.2026). It is a means to make miracles differ: some cost only favour, some leave something behind, for example the god who calms a town leaves its people sleepy. Where there is one, it tells the same story as the effect **[P]**, and the player sees it before paying.
 - Every miracle belongs to one tier. The common ones are minor and medium, so that every country has something it can afford **[P]**.
 - **Mighty:** the first country with 100 favour gets it, the others wait for the next age **[D]**. More in `PLAN.md`, 6.5c.
 
@@ -338,8 +338,8 @@ A god may use the same miracles by itself **[D]** (author, 29.12.2026): bad ones
 
 | | Whom **[P]** | What |
 |---|---|---|
-| **It likes** | Countries of its faith with much favour, that keep its commandments or fulfilled a demand | The good side of a miracle, without its price |
-| **It does not like** | Undead and necromancers **[D]**, vampires, countries that break its commandments or refused a demand, countries whose head god it hates (relation −60 or lower) | The bad side of a miracle, or the negative modifier alone |
+| **It likes** | Countries of its faith with much favour, that keep its commandments or fulfilled a demand | A miracle that helps, without its price |
+| **It does not like** | Undead and necromancers **[D]**, vampires, countries that break its commandments or refused a demand, countries whose head god it hates (relation −60 or lower) | A miracle that harms |
 
 - A god spends about a tenth of its income this way: 7 medium miracles a year in the whole world **[P]**.
 - Only minor and medium ones, and the same country not again within ten years **[P]**.

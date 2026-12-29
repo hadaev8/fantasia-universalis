@@ -457,8 +457,8 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - Verify: `python tools/validate.py modifiers --religion`
 - [ ] **6.3 🎮 Miracle requests and tiers**
   - Tiers by the power of the god and the favour paid (author, 29.12.2026). SPEC 5.3: minor 20 favour and 10 power, medium 40 and 40, great 80 and 150 **[P]**, mighty 100 (6.5c).
-  - Negative modifiers are a part of the price (author, 29.12.2026): none for a minor miracle, a light one for a medium, a heavy one for a great **[P]**.
-  - Result: highest favour goes first; refusals return 75%; each tier takes its favour and its power and leaves its negative modifier, which the player reads before paying.
+  - A negative modifier may be a part of the price, but not every time (author, 29.12.2026): it is a means to make the miracles differ.
+  - Result: highest favour goes first; refusals return 75%; each tier takes its favour and its power; where a negative modifier belongs to the price, the player reads it before paying.
   - Verify: `python tools/validate.py requests`
 - [ ] **6.4 🎮 Miracles of the 14 spheres and the common ones**
   - One for each sphere and one or two that every god has **[P]**. The first one, to try what all share: "The King Talks in His Sleep" **[P]**.
