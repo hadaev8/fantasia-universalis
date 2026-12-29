@@ -26,13 +26,13 @@ This is a side project. The plan of the mod itself is [PLAN.md](../../PLAN.md) i
 ## P1. The technique, finished with the pictures we have
 
 No new art and no internet needed. Do this first: it can still change what the art has to look like.
-The [game checklist](CHECKS.md) groups outstanding checks by launch. Offline previews do not pass game checks.
+The [game checklist](CHECKS.md) groups repeatable checks by launch. Offline previews do not pass game checks.
 
 - [x] **1.1 🎮 New colours of light orcs.** Checked 28.12.2026 in EU5 1.4.10 with the pilot gallery.
   - Normal genes gave three darker orcs. A second run with the ramp sampled at 0.62 showed both faces olive-green, not pink.
-- [ ] **1.2 🎮 The real windows.** Character window, events with several figures, court lists, end of the game.
-  - Check: a photo of each. No card ends above the lower edge of its frame, no 3D parts show, nothing moves oddly.
-  - 28.12.2026: character, People list and two framed event heads passed. Moving torsos and the end screen still need photos.
+- [x] **1.2 🎮 The real windows.** Character view, People list and two framed event heads passed on 28.12.2026.
+  - 29.12.2026: both expedition torsos stayed aligned; the end popup showed the painted ruler down to the nameplate.
+    No premature cutoff or exposed 3D parts seen. A map tooltip obscured the right edge of the end portrait.
 - [x] **1.3 🎮 Load test.** 28.12.2026: 438 picture paths and 272 masks against `fu_play` alone, no gallery.
   - Median private memory +162 MiB, working set +90 MiB, 52 → 53 FPS, 251.21 → 245.75 seconds to map.
     Keep 512 × 768 for the pilot and 438 as a provisional budget. [One observer pair](DEVELOPMENT_NOTES.md) does not

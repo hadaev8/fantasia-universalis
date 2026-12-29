@@ -22,7 +22,6 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 |---|---|---|
 | **Memory with distinct art on screen** | 438 registered picture paths added 162 MiB median private memory in observer mode. A busy court with unique art may cost more | Before P3 |
 | Baseline startup crash | One `fu_play`-only launch failed with a pure virtual function call on 28.12.2026. Retry and stress run succeeded. Cause unknown | P1 |
-| **The real windows** | `dynastic.11` used two framed heads, not moving torsos. The end screen is also outstanding | 1.2 |
 | Vanilla headwear trigger | Interactive log: `01_headwear.txt:262` compares against a missing Christian religion group. No visible fault in the captured cards | 1.2 |
 | How dark or light the skin genes of each race really are | Seen on a handful of characters. Both sample humans were brown. The ramps may need other middle points | 1.1 |
 | A picture is kept for life | After a new start the characters had the same faces. Not checked: loading a save, adding pictures to a race later, a character who becomes ruler | 1.2 |

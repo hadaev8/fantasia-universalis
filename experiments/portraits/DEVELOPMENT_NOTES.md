@@ -30,7 +30,7 @@ python experiments/portraits/run_probe.py stop
   2,000 of the pixels sampled every 10 pixels in `(10,130)–(1590,750)` were RGB (66,60,49), the rendered backdrop,
   not the texture's (70,62,52). This is for 1920 × 1080. Check the photo for tooltips before taking measurements.
 
-## Real windows (1.2, partial)
+## Real windows (1.2, EU5 1.4.10, 28–29.12.2026)
 
 In `p1-20261228-175802`, Count Ralerus's fur coat reached the lower frame in the character panel. Society → People →
 Characters mixed human male cards with 3D children without visible bleed. `event dynastic.11` opened **Family Secret?**
@@ -49,14 +49,23 @@ also uses `camera_torso_left_further_out` and `EventWindow.GetPortraitAnimation`
 3.13 units. `test_pilot` also checks substantial opacity in the middle of the last row of the compressed figures and coats.
 Neither test measures animated anchor drift, widget masks or `camera_body`, which uses a different node.
 
-`--window-check` is an opt-in disposable campaign for the [two remaining checks](CHECKS.md). It copies the single
+`--window-check` is an opt-in disposable campaign for the [expedition and end checks](CHECKS.md). It copies the single
 `fu_play` bookmark into the probe with a seven-day duration, sets `NGame.END_DATE` to match and schedules a survey
 one day after the lobby for non-AI countries with a ruler. The survey uses the expedition `on_start` scope and
 two saved characters, not a GUI replacement.
-Check that EU5 actually selects the expedition layout and honours the shortened date. Both remain unverified until
-the live run. A regular build removes all six extra files. The guide is restricted to races with male pilot art.
-`FU_SURVEY|` log markers distinguish a missing guide from a failed trip or event. The first end popup uses a
-200 × 300 right-facing torso with the full gradient mask; capture it before proceeding to the separate summary.
+The guide is restricted to races with male pilot art. In Raleravia the event opened automatically on 2 April 1337,
+without a console command. No `FU_SURVEY|` markers were found in the logs despite the visible event.
+
+In the same private set, `survey-first.png` shows Count Ralerus in fur and Garor Perorastad in a plain coat on
+opposite sides of **The Survey Party**. Both fade into the nameplates without a horizontal cutoff or 3D bleed.
+Compared with `survey-final.png`, the best integer translation was (0, 0) for each face and coat. Minimized mean
+absolute RGB difference over ±5 pixels in both directions, using 44-pixel strips centred on x=691 and 1250,
+y=[393,453) and [480,550) in the 1922 × 1119 frames. This checks alignment at two instants, not every animation.
+
+After **Set out**, `end.png` shows the 9 April 1337 end popup, one day after the configured limit. The ruler's face,
+chain and coat are visible to the nameplate. A debug location tooltip covers the right shoulder and popup text;
+do not use this frame to judge that shoulder. After EU5 closed, restored the regular pilot and compared all 25 files
+byte for byte with the pre-refactor baseline. No test bookmark, end date, trip, event, hook or labels remain installed.
 
 The first launch on 29.12.2026 reported a missing title for `fu_window.1` even though it is hidden. Added a
 localized title in the generator for the next build; this does not change an already running game.

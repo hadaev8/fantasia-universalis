@@ -62,7 +62,7 @@ python $p/run_probe.py stop
 
 ## 1.2 — play with no overlay
 
-### Remaining checks: expedition and end screen (one disposable game)
+### Repeat the expedition and end screen checks (one disposable game)
 
 With EU5 closed, use the variables from the top of this page. This build shadows the `fu_play` bookmark in
 `fu_portraits` and sets a seven-day campaign limit. **Start a new game**, not a save. Do not use this build for play.
@@ -83,7 +83,8 @@ python $p/run_probe.py shot $out/survey-first.png
 python $p/run_probe.py shot $out/survey-second.png
 ```
 
-Choose **Set out.** Unpause through 8 April 1337. If no end screen appears by 10 April, stop rather than waiting.
+Move the pointer clear of the map to avoid debug tooltips. Choose **Set out.** Unpause if needed. The end popup
+appeared on 9 April 1337 in EU5 1.4.10. If no end screen appears by 10 April, stop rather than waiting.
 Capture the first end popup with the ruler on the left before dismissing it, or the unexpected view if either check fails.
 
 ```powershell

@@ -24,12 +24,13 @@ each character gets one of the variants. The same characters had the same faces 
   comes back within 11 of 255 of what was drawn.
 - The art, 56 units down from the neck, reaches below the lower edge in every torso camera (52.86 at most). That is only
   about 3 units to spare: the figure has to be cut by the lower edge of the picture, not end above it.
+- The character view, People list, framed event, two expedition torsos and end popup passed on 28–29.12.2026.
+  See [test results and capture limitations](DEVELOPMENT_NOTES.md) and the [game checklist](CHECKS.md).
 - No errors about the cards in the logs.
 
 ## Not tested
 
-- Moving torso events and end of the game. Character view, People list and a two-head event passed on 28.12.2026. See the [game checklist](CHECKS.md).
-- Children keep the 3D models. Old age has no art.
+- A character ageing through the special-card thresholds. The slime demo showed different people at different ages.
 - Hundreds of distinct pictures visible in a busy court. The [observer benchmark](DEVELOPMENT_NOTES.md) with 438 registered
   picture paths added 162 MiB of median private memory, with no clear FPS change in one pair of runs.
 
