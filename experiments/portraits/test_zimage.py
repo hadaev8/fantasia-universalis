@@ -76,6 +76,7 @@ def test_drive_notebook(tmp_path, monkeypatch):
     nb.validate(obj)
     assert len(obj.cells) == 7 and obj.metadata.colab.gpuType == 'T4'
     assert "drive.mount('/content/drive')" in obj.cells[1].source
+    assert 'input(' not in obj.cells[1].source and 'CONFIRM' not in obj.cells[1].source
     assert drive.digest(archive) in obj.cells[3].source
     assert 'str(root)' in obj.cells[5].source and 'files.download' not in obj.cells[5].source
     assert 'drive.flush_and_unmount()' in obj.cells[6].source

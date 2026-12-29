@@ -83,8 +83,6 @@ Rerun this same notebook to continue. The VM will rebuild frozen embeddings and 
 from pathlib import Path
 import shutil, os, sys, subprocess, torch
 assert torch.cuda.is_available() and 'T4' in torch.cuda.get_device_name(), 'Select a free T4'
-if input('Confirm the training folder before mounting. Type CONFIRM: ') != 'CONFIRM':
-    raise RuntimeError('Folder not confirmed')
 drive.mount('/content/drive')
 root = Path('/content/drive/MyDrive/FU-Portraits') / {name!r}
 if not (root / 'style-all.zip').is_file():
