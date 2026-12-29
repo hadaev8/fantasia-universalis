@@ -383,6 +383,16 @@ The numbers are in `data/holy_places.yaml`. Minor, medium and great miracles hav
 - **A holy site** has the type of the heaviest sphere of its god and an importance from 1 to 5. It strengthens its place by the importance, gives its owner half of the religious modifier of that sphere, and raises the income of the god. Sites come from the oldest towns, from the places with the most miracles, and from miracles in play; a mighty miracle leaves one of the highest importance.
 - **Who loses a site to another pantheon** gets a reason for war; who destroys one is disliked by the god (5.6).
 
+### 5.9. Customs [P]
+
+For the first version **[D]** (author, 26.12.2026): habits that make countries of one race and one faith differ, such as a village that repeats every law aloud or a table where the most indebted sits at the head. The 86 customs with their numbers are in `data/customs.yaml`: 5 for each sphere, 2 for each way of life, 4 for the vampires.
+
+- **What one does:** it pulls one or two societal values by 0.05 a month, gives one main bonus, seldom a second small one, and usually has one bad number; 9 have none.
+- **How many:** one from the start, a second from 1437, a third from 1637; vampires two. At most one from each sphere and one from the way of life.
+- **The price is stability, not favour:** 10 for a custom in an empty slot, 40 more to drop one, and at least 50 years between two changes. Favour stays for miracles.
+- **Other customs:** 19 pairs exclude each other; countries also like or dislike each other for their customs, by 5 or 10 points of opinion.
+- **Limits:** the way of life, two gods and all customs together give at most +5% discipline, +10% morale and +15% food, taxes or production. No custom makes the people grow faster.
+
 ---
 
 ## 6. Races

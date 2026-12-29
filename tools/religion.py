@@ -2,7 +2,7 @@
 
     python tools/religion.py [--seed 1] [--worlds 200]
 
-Reads religious_modifiers.yaml, mighty.yaml, holy_places.yaml and behaviour.yaml in data/. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
+Reads religious_modifiers.yaml, mighty.yaml, holy_places.yaml, behaviour.yaml and customs.yaml in data/. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
 """
 import argparse
 import json
@@ -23,6 +23,11 @@ PAIRS = [("centralization", "decentralization"), ("traditionalist", "innovative"
          ("capital_economy", "traditional_economy"), ("individualism", "communalism")]
 # Conditions that the script of the unmodded game uses, though its list of triggers lacks them
 UNLISTED = {"societal_value", "is_allied_with", "modifier"}
+LATER = {"outward": "inward", "mercantilism": "free_trade", "absolutism": "liberalism"}  # open in age 3, 4 and 5
+# The most a country may have from its way of life, two gods and its customs together; literacy is counted in percent
+CEILINGS = {"discipline": 0.05, "research_speed_modifier": 0.05, "land_morale_modifier": 0.1, "global_monthly_food_modifier": 0.15,
+            "global_production_efficiency": 0.15, "tax_income_efficiency": 0.15, "global_max_literacy": 15, "global_migration_attraction": 0.15}
+SAME_GAIN = 4  # customs of the 86 that may share their main gain
 PLACE_CEILING = 0.4  # for one place (rewards), in shares
 OPPOSITE = {**dict(PAIRS), **{b: a for a, b in PAIRS}}
 
@@ -265,11 +270,11 @@ def lines_of(god_aspects, known, data):
     return likes, dislikes
 
 
-def deeds(data, likes=0, dislikes=0, monasteries=0, sites=0, book=(), temple_life=False):
+def deeds(data, likes=0, dislikes=0, monasteries=0, sites=0, book=(), temple_life=False, customs=0):
     """What a year of a country is worth to its patron, before the share and the weight of the people."""
     f = data["favour"]
     total = (f["base"] + f["like"] * likes + f["dislike"] * dislikes + f["monastery"] * min(monasteries, 2) + f["holy_site"] * min(sites, 2)
-             + f["temple_life"] * temple_life + sum(data["book"][x]["favour"] for x in book))
+             + f["temple_life"] * temple_life + customs + sum(data["book"][x]["favour"] for x in book))
     return round(min(f["most"], max(f["least"], total)), 2)
 
 
@@ -332,6 +337,102 @@ def behaviour_page(known, data):
     return out
 
 
+# ---------------------------------------------------------------- customs
+
+def effects_of(custom, data):
+    """{modifier: value} of a custom, the bad numbers with their sign turned."""
+    sizes = data["sizes"]
+    return ({m: sizes[m][s == "medium"] for m, s in custom["gives"].items()}
+            | {m: -sizes[m][s == "medium"] for m, s in custom["costs"].items()})
+
+
+def group_title(group):
+    return TITLES.get(group) or ("Vampires" if group == "vampires" else load("lifestyles")["lifestyles"][group]["name"]["en"])
+
+
+def ceiling(modifier_name, data, religious):
+    """The most that a country can get of a modifier: way of life, the same god twice, one custom of each group."""
+    lives, best = load("lifestyles")["lifestyles"], []
+    of_god = max([0, *(2 * x["number"][1] for x in religious["spheres"].values() if x["number"][0] == modifier_name)])
+    for life, entry in lives.items():
+        groups = {}
+        for c in data["customs"].values():
+            if c["group"] in (life, *TITLES):
+                groups[c["group"]] = max(groups.get(c["group"], 0), effects_of(c, data).get(modifier_name, 0))
+        spheres = sorted((v for g, v in groups.items() if g != life), reverse=True)
+        own = groups.get(life, 0)
+        slots = len(data["rules"]["slots"]["normal"])
+        best.append(entry["modifiers"].get(modifier_name, 0) + of_god + max(own + sum(spheres[:slots - 1]), sum(spheres[:slots])))
+    return round(max(best), 4)
+
+
+def custom_problems(data, religious, known_modifiers=None):
+    customs, out = data["customs"], []
+    lives = load("lifestyles")["lifestyles"]
+    wanted = {**{s: 5 for s in TITLES}, **{w: 2 for w in lives}, "vampires": 4}
+    found = Counter(c["group"] for c in customs.values())
+    out += [f"{g}: {found[g]} customs, not {n}" for g, n in wanted.items() if found[g] != n] + [f"unknown group {g}" for g in found if g not in wanted]
+    if sorted(c["number"] for c in customs.values()) != list(range(1, 87)):
+        out.append("the numbers are not 1 to 86")
+    open_later = set(LATER) | set(LATER.values())
+    if set(data["later"]) != open_later:
+        out.append("the values that open later are not the six of the game")
+    mains, in_group = Counter(), Counter()
+    for key, c in customs.items():
+        used = [*c["gives"], *c["costs"]]
+        out += [f"{key}: no size for {m}" for m in used if m not in data["sizes"]]
+        out += [f"{key}: {m} is both a gain and a cost" for m in c["gives"] if m in c["costs"]]
+        out += [f"{key}: the size of {m} is {s}" for k in ("gives", "costs") for m, s in c[k].items() if s not in ("small", "medium")]
+        out += [f"{key}: more people, which no race and no custom may give" for m in used if "population_growth" in m]
+        out += [f"{key}: unknown value {v}" for v in c["pulls"] if v not in OPPOSITE and v not in open_later]
+        if any(OPPOSITE.get(v) in c["pulls"] for v in c["pulls"]):
+            out.append(f"{key}: pulls to both sides of a value")
+        if not c["gives"] or not c["pulls"]:
+            out.append(f"{key}: gives nothing or pulls nowhere")
+            continue
+        main = next(iter(c["gives"]))
+        mains[main] += 1
+        in_group[c["group"], main] += 1
+        if c["group"] in TITLES and religious["spheres"][c["group"]]["number"][0] == main:
+            out.append(f"{key}: its main gain is the religious modifier of its own sphere")
+        out += [f"{key}: the text ({lang}) is longer than 200" for lang, text in c["text"].items() if len(text) > 200]
+    out += [f"{g}: two customs with the main gain {m}" for (g, m), n in in_group.items() if n > 1]
+    out += [f"{n} customs with the main gain {m}" for m, n in mains.items() if n > SAME_GAIN]
+    out += [f"two customs are called {n}" for lang in ("en", "ru") for n, k in Counter(c["name"][lang] for c in customs.values()).items() if k > 1]
+    pairs = Counter(frozenset(x) for k in ("excludes", "dislike", "like") for x in data["opinions"][k])
+    out += [f"customs {sorted(x)} stand twice in the opinions" for x, n in pairs.items() if n > 1]
+    out += [f"customs {x} stand twice in the opinions" for x in data["opinions"]["dislikes"] if frozenset(x) in pairs]
+    out += [f"the opinions name custom {n}" for k in ("excludes", "dislike", "dislikes", "like") for x in data["opinions"][k] for n in x if not 1 <= n <= 86]
+    if not any("no size" in x or "customs, not" in x for x in out):
+        out += [f"{m}: a country can get {got:g}, more than {most:g}" for m, most in CEILINGS.items() if (got := ceiling(m, data, religious)) > most + 1e-9]
+    if known_modifiers:
+        out += [f"no modifier {m}" for m in data["sizes"] if m not in known_modifiers and m != "deeds"]
+        out += [f"no modifier monthly_towards_{v}" for v in {*OPPOSITE, *open_later} if f"monthly_towards_{v}" not in known_modifiers]
+    return out
+
+
+def custom_page(data):
+    rules, by_no = data["rules"], {c["number"]: c for c in data["customs"].values()}
+    enemies = {n: sorted({b if a == n else a for a, b in data["opinions"]["excludes"] if n in (a, b)}) for n in by_no}
+
+    def line(custom, k):
+        values = effects_of(custom, data)
+        return "<br>".join(f"favour a year {values[m]:+g}" if m == "deeds" else f"`{m}` {size(m, values[m])}" for m in custom[k]) or "—"
+
+    out = ["", "## Customs", "", f"- **Slots:** from {', '.join(map(str, rules['slots']['normal']))}; vampires from {', '.join(map(str, rules['slots']['vampires']))}.",
+           *(f"- **{title}:** {rules[k]}." for k, title in (("groups", "Which together"), ("list", "What a faith offers"), ("start", "At the start"), ("take", "Taking one"), ("drop", "Dropping one"),
+                                                             ("why_not_favour", "Why not for favour"), ("faith_changes", "A new faith"), ("ai", "Computer"))),
+           f"- **Pull:** each value by {data['pull']} a month."]
+    last = None
+    for n, c in sorted(by_no.items()):
+        if c["group"] != last:
+            last = c["group"]
+            out += ["", f"### {group_title(last)}", "", "| No. | Custom | Pulls to | Gives | Costs | Not with |", "|---|---|---|---|---|---|"]
+        pulls = ", ".join(v.replace("_", " ") + (f" (from age {data['later'][v]})" if v in data["later"] else "") for v in c["pulls"])
+        out.append(f"| {n} | **{c['name']['en']}**<br>{c['name']['ru']} | {pulls} | {line(c, 'gives')} | {line(c, 'costs')} | {', '.join(map(str, enemies[n])) or '—'} |")
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--seed", type=int, default=1)
@@ -343,12 +444,14 @@ def main():
     places = load("holy_places")
     behaviour, triggers = load("behaviour"), names("triggers", "## ")
     triggers = triggers and triggers | set(re.findall(r"(?m)^(on_\w+):", (RUN_DIR / "docs/on_actions.log").read_text(encoding="utf-8-sig")))
-    wrong = modifier_problems(religious, modifiers) + behaviour_problems(behaviour, known, triggers) + place_problems(places, modifiers) + mighty_problems(mighty, known, load("miracles"), names("effects", "## "))
+    customs = load("customs")
+    wrong = (modifier_problems(religious, modifiers) + mighty_problems(mighty, known, load("miracles"), names("effects", "## ")) + place_problems(places, modifiers)
+             + behaviour_problems(behaviour, known, triggers) + custom_problems(customs, religious, modifiers))
     print("\n".join(wrong) or "the files are in order")
     modifier_report(args.seed, args.worlds, known, religious)
     out = RUN_DIR / "religion.md"
     page = ["# Religion: the rules in numbers", "", "Made by `tools/religion.py` from the files in `data/`; changes belong there. A proposal, nothing is in the game yet.", "",
-            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious), *behaviour_page(known, behaviour)]
+            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious), *behaviour_page(known, behaviour), *custom_page(customs)]
     out.write_text("\n".join(page) + "\n", encoding="utf-8")
     print(out)
 

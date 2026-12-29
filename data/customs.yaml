@@ -1,0 +1,996 @@
+# The 86 customs (PLAN 6.9a): 5 for each sphere, 2 for each way of life, 4 for the vampires. A proposal [P] for the author.
+#
+# Made as religious aspects of the game (in_game/common/religious_aspects). A country picks them from the list of its faith.
+#   pulls    each moves its societal value by `pull` a month. Those in `later` begin when their value opens
+#   gives    the first is the main gain. No two customs of a group have the same one, no more than 4 of all 86, and none has the number
+#   costs    of the religious modifier of its own sphere. Many customs have one bad number, 9 have none
+#            small and medium: see `sizes`, about a half and a whole of what one entry of the unmodded game gives
+#   deeds    favour a year, added to the deeds of behaviour.yaml, so that small countries gain little by it. By script, not by a modifier
+#   opinions between countries, by the numbers of the customs: both ways for `excludes`, `dislike` and `like`, one way for `dislikes`
+#
+# Checked by python tools/religion.py, which also writes all numbers into .run/religion.md
+
+rules:
+  slots: {normal: [1337, 1437, 1637], vampires: [1337, 1437]}
+  groups: "At most one custom from each sphere and one from the way of life. Vampires choose from their own four"
+  list: "A faith offers both customs of its way of life and, for each sphere of its gods, 5 customs if it has up to 3 spheres, 3 if it has 4 or 5, 2 if it has more. The export draws them, first those that pull to different sides"
+  start: "In 1337 every country has one custom. The export draws it: twice the chance for each pull on whose side the value of the country already is, half for each on whose other side it is"
+  take: "Stability −10 for a custom in an empty slot"
+  drop: "Stability −40, and not within 50 years after the last change. The new one costs its −10 besides"
+  why_not_favour: "Favour buys miracles. A custom paid with it would cost a small country a century of favour, and every custom would delay the race for the mighty miracle"
+  faith_changes: "A custom that the new faith does not offer goes, without a price, and its slot can be filled at once"
+  ai: "Fills an empty slot when its stability is 30 or more. It weighs the customs as at the start, and takes none whose bad number hits what it lacks: no tax loss with a loan, no loss of satisfaction for an estate below 40%. It drops a custom only when the custom pulls against 2 of its values that are beyond 50"
+pull: 0.05
+later: {inward: 3, outward: 3, mercantilism: 4, free_trade: 4, absolutism: 5, liberalism: 5}
+
+opinions:
+  sizes: {excludes: -10, dislike: -5, dislikes: -5, like: 5}
+  excludes: [[2, 4], [2, 72], [4, 72], [6, 26], [9, 43], [13, 15], [16, 18], [20, 48], [25, 37], [33, 35], [39, 40], [41, 42], [49, 55], [52, 65], [53, 54], [69, 70], [81, 82], [83, 84], [84, 86]]
+  dislike: [[1, 21], [7, 58], [22, 36], [22, 26], [28, 79], [29, 39], [40, 57], [44, 45], [49, 52], [62, 80]]
+  dislikes: [[3, 64], [8, 10], [8, 28], [11, 64], [17, 18], [19, 16], [23, 24], [24, 25], [32, 36], [33, 31], [38, 52], [43, 75], [49, 14], [50, 25], [51, 75], [54, 52], [59, 31], [61, 73], [67, 68], [68, 81], [70, 68], [73, 8], [74, 55], [77, 16], [85, 86], [86, 83]]
+  like: [[9, 41], [6, 24], [37, 19], [29, 60], [47, 49], [31, 77], [62, 86], [30, 48]]
+
+sizes:
+  # modifier: [small, medium] as a gain; a cost is the same with the other sign
+  antagonism_received_modifier: [-0.05, -0.1]
+  army_maintenance_efficiency: [0.05, 0.1]
+  army_tradition_from_battle: [0.25, 0.5]
+  bank_interest: [-0.005, -0.01]
+  burghers_estate_max_tax: [0.05, 0.1]
+  burghers_estate_target_satisfaction: [0.025, 0.05]
+  casus_belli_creation_speed_modifier: [0.125, 0.25]
+  change_policy_cost_modifier: [-0.05, -0.1]
+  clergy_estate_max_tax: [0.05, 0.1]
+  clergy_estate_target_satisfaction: [0.025, 0.05]
+  counter_espionage: [0.1, 0.2]
+  country_cabinet_efficiency: [0.025, 0.05]
+  court_spending_efficiency: [0.05, 0.1]
+  cultural_tradition_modifier: [0.05, 0.1]
+  declaring_war_cost_modifier: [-0.05, -0.1]
+  deeds: [0.25, 0.5]
+  diplomatic_reputation: [0.5, 1]
+  discipline: [0.025, 0.05]
+  expand_rgo_farming_cost_modifier: [-0.1, -0.2]
+  global_build_buildings_efficiency: [0.05, 0.1]
+  global_construction_speed: [0.05, 0.1]
+  global_crown_estate_power: [0.05, 0.1]
+  global_defensive: [0.05, 0.1]
+  global_disease_resistance: [0.025, 0.05]
+  global_distance_from_capital_speed_propagation: [0.05, 0.1]
+  global_estate_target_satisfaction: [0.025, 0.05]
+  global_fruit_output_modifier: [0.1, 0.2]
+  global_institution_growth_modifier: [0.1, 0.2]
+  global_levy_size_modifier: [0.05, 0.1]
+  global_life_expectancy: [1, 2]
+  global_lumber_output_modifier: [0.05, 0.1]
+  global_max_control: [0.025, 0.05]
+  global_max_literacy: [2.5, 5]
+  global_max_rural_control: [0.025, 0.05]
+  global_merchant_capacity_modifier: [0.05, 0.1]
+  global_migration_attraction: [0.05, 0.1]
+  global_migration_speed_modifier: [0.05, 0.1]
+  global_monthly_control: [0.0005, 0.001]
+  global_monthly_food_modifier: [0.025, 0.05]
+  global_monthly_literacy: [0.005, 0.01]
+  global_monthly_prosperity: [0.0005, 0.001]
+  global_nobles_estate_power: [-0.1, -0.2]
+  global_pop_assimilation_speed_modifier: [0.05, 0.1]
+  global_pop_conversion_speed_modifier: [0.05, 0.1]
+  global_pop_food_consumption: [-0.025, -0.05]
+  global_pop_promotion_speed_modifier: [0.05, 0.1]
+  global_production_efficiency: [0.0125, 0.025]
+  global_sailors_modifier: [0.05, 0.1]
+  global_separatism: [-0.025, -0.05]
+  global_supply_limit_modifier: [0.05, 0.1]
+  global_tools_output_modifier: [0.05, 0.1]
+  global_trade_center_power: [0.05, 0.1]
+  improve_relation_impact: [0.05, 0.1]
+  land_morale_modifier: [0.025, 0.05]
+  land_morale_recovery: [0.01, 0.02]
+  land_unit_attrition: [-0.05, -0.1]
+  legislative_efficiency: [0.05, 0.1]
+  levy_recovery_modifier: [0.05, 0.1]
+  minting_income_factor: [0.05, 0.1]
+  monthly_prestige: [0.05, 0.1]
+  monthly_rebel_growth: [-0.0005, -0.001]
+  monthly_war_exhaustion: [-0.025, -0.05]
+  navy_maintenance_efficiency: [0.05, 0.1]
+  nobles_estate_max_tax: [0.05, 0.1]
+  nobles_estate_target_satisfaction: [0.025, 0.05]
+  peasants_estate_target_satisfaction: [0.025, 0.05]
+  regiment_recruit_speed: [0.1, 0.2]
+  regiment_reinforcement_speed: [0.05, 0.1]
+  replace_cabinet_member_cost_modifier: [-0.05, -0.1]
+  ship_build_speed: [0.05, 0.1]
+  spy_network_construction: [0.05, 0.1]
+  stability_cost_efficiency: [0.1, 0.2]
+  tax_income_efficiency: [0.0125, 0.025]
+  tolerance_heathen: [0.5, 1]
+  tolerance_own: [0.5, 1]
+  total_loan_capacity_modifier: [0.15, 0.3]
+  trade_income: [0.025, 0.05]
+  trade_land_efficiency: [0.1, 0.2]
+  trade_sea_efficiency: [0.1, 0.2]
+
+customs:
+  # growth
+  it_sprouted_here:
+    number: 1
+    group: growth
+    name: {en: "It Sprouted Here", ru: "Здесь проросло"}
+    pulls: [spiritualist, traditional_economy]
+    gives: {global_monthly_prosperity: medium, deeds: small}
+    costs: {global_construction_speed: medium}
+    text:
+      en: "A sprout in the road? The road goes round. A sprout on the doorstep? Cut another door. The throne was moved last spring, and the oak is doing well."
+      ru: "Росток в колее — дорога пойдёт в обход. Росток на пороге — прорубим другую дверь. В тронном зале с весны растёт дуб, и трон пришлось подвинуть."
+  cradle_strings:
+    number: 2
+    group: growth
+    name: {en: "Cradle Strings", ru: "Уличная люлька"}
+    pulls: [communalism, free_subjects]
+    gives: {global_life_expectancy: medium}
+    costs: {tax_income_efficiency: small}
+    text:
+      en: "The cradle string hangs out in the street, and whoever passes gives it a pull. The baby at the toll gate sleeps beautifully. We have had three petitions to move the gate."
+      ru: "Верёвочка от люльки висит на улице, и прохожий обязан качнуть. У мельницы качают без передышки. Малыш привык, и в праздник отец катает под окном пустую телегу."
+  the_wrong_field:
+    number: 3
+    group: growth
+    name: {en: "The Wrong Field", ru: "Неправильное поле"}
+    pulls: [innovative]
+    gives: {global_institution_growth_modifier: medium}
+    costs: {global_monthly_food_modifier: small}
+    text:
+      en: "Every village sows one field wrong on purpose: wrong seed, wrong month, wrong way up. It mostly fails. Everything else we eat began there."
+      ru: "Одно поле в деревне нарочно засевают неправильно: не тем, не тогда и не так. Обычно там ничего не растёт. Зато всё, что мы едим, когда-то выросло именно там."
+  the_measuring_hook:
+    number: 4
+    group: growth
+    name: {en: "The Measuring Hook", ru: "Крюк на вырост"}
+    pulls: [serfdom, aristocracy]
+    gives: {expand_rgo_farming_cost_modifier: medium}
+    costs: {peasants_estate_target_satisfaction: small}
+    text:
+      en: "A child who can reach the tool hook belongs to the estate. One lord has hung his hooks at knee height. The court has written to ask what he feeds his tenants."
+      ru: "Дотянулся ребёнок до крюка с инструментом — теперь он господский работник. — Мам, я уже достаю! — Тише ты, приказчик ещё во дворе."
+  the_next_bend:
+    number: 5
+    group: growth
+    name: {en: "The Next Bend", ru: "За поворотом"}
+    pulls: [land]
+    gives: {global_supply_limit_modifier: medium}
+    costs: {}
+    text:
+      en: "Eat by the road, and you plant the seed at the next bend. An army marched through the summer I was born. We still pick there every year, all the way to the border."
+      ru: "Сорвал ягоду у дороги — неси косточку до поворота и там посади. К перевалу так и ищи: до кислых всё прямо, а где рот сведёт, бери налево."
+  # death
+  burying_the_office:
+    number: 6
+    group: death
+    name: {en: "Burying the Office", ru: "Похороны должности"}
+    pulls: [decentralization, humanist]
+    gives: {court_spending_efficiency: medium}
+    costs: {global_max_rural_control: small}
+    text:
+      en: "When an official dies, his chair stands empty for a hundred days. If no one misses him, the post is buried beside him. The graveyard is full of inspectors."
+      ru: "После смерти чиновника его место сто дней пустует. Если никто не заметил, хоронят и должность. Хуже, если заметили, что стало лучше."
+  faces_of_ash:
+    number: 7
+    group: death
+    name: {en: "Faces of Ash", ru: "Лица из золы"}
+    pulls: [centralization, traditionalist]
+    gives: {nobles_estate_max_tax: medium}
+    costs: {nobles_estate_target_satisfaction: small}
+    text:
+      en: "Every morning the heirs mould the last owner's face in ash at the gate. If it is gone by noon, so is the estate. One family employs six cousins to see to the nose."
+      ru: "Каждое утро наследники лепят у ворот лицо покойного хозяина из золы. Рассыпалось до полудня — имение в казну. У нашего нос отвалился. Беги за золой!"
+  shares_in_the_unfinished:
+    number: 8
+    group: death
+    name: {en: "Shares in the Unfinished", ru: "Наследство недоделанного"}
+    pulls: [communalism, traditionalist]
+    gives: {global_construction_speed: medium}
+    costs: {global_tools_output_modifier: small}
+    text:
+      en: "The carpenter died halfway through a barn and a quarrel. One neighbour took the barn. The other goes round every market day to continue the shouting."
+      ru: "Плотник умер, не достроив амбар и не доругавшись с зятем. Амбар взял на себя сосед слева, зятя — сосед справа. Уже ходил, кричал."
+  debts_die_too:
+    number: 9
+    group: death
+    name: {en: "Debts Die Too", ru: "Долг умирает с должником"}
+    pulls: [free_subjects, traditional_economy]
+    gives: {peasants_estate_target_satisfaction: medium}
+    costs: {bank_interest: medium}
+    text:
+      en: "At the funeral the creditors break their tally sticks into the grave. No child inherits a debt, so no lender trusts an old man."
+      ru: "На похоронах кредиторы ломают бирки над могилой. Долг отца сыну не переходит, поэтому старикам в долг не дают."
+  living_wake:
+    number: 10
+    group: death
+    name: {en: "Living Wake", ru: "Прижизненные поминки"}
+    pulls: [innovative]
+    gives: {replace_cabinet_member_cost_modifier: medium}
+    costs: {diplomatic_reputation: small}
+    text:
+      en: "The old choose their day, hear their own funeral speeches and hand over the keys. After that they are fed, loved and never asked for advice."
+      ru: "Старик сам назначает день, слушает надгробные речи и отдаёт ключи. Потом его кормят, любят и ни о чём не спрашивают."
+  # elements
+  weather_answerer:
+    number: 11
+    group: elements
+    name: {en: "Weather Answerer", ru: "Ответчик за погоду"}
+    pulls: [decentralization]
+    gives: {monthly_rebel_growth: medium}
+    costs: {}
+    text:
+      en: "Each week one villager answers for the weather. For sun he gets pies, for hail a ducking in the pond. The storm cannot be scolded; he can."
+      ru: "Каждую неделю кто-то в деревне отвечает за погоду. За солнце ему несут пироги, за град макают в пруд. На тучу ведь не накричишь."
+  the_floating_price:
+    number: 12
+    group: elements
+    name: {en: "The Floating Price", ru: "Цена на плаву"}
+    pulls: [naval]
+    gives: {trade_sea_efficiency: medium}
+    costs: {trade_land_efficiency: small}
+    text:
+      en: "A parcel must float to the count of ten, or it travels free. Children learn to count at the freight basin. You can tell which side of the counter they grew up on."
+      ru: "Тюк бросают в чан и считают до десяти. Утонул — вези даром. Семь… Восемь… На слове «девять» приказчик побежал за новой обёрткой."
+  the_boat_in_the_attic:
+    number: 13
+    group: elements
+    name: {en: "The Boat in the Attic", ru: "Лодка на чердаке"}
+    pulls: [naval]
+    gives: {ship_build_speed: medium}
+    costs: {global_lumber_output_modifier: small}
+    text:
+      en: "The sea is a month away, yet every attic holds a boat. Once a year the family climbs in and settles who doesn't fit. Supper afterwards is quiet."
+      ru: "До моря месяц пути, но лодка на чердаке есть у каждого. Раз в год семья садится в неё и выясняет, кому не хватило места. Потом ужинают молча."
+  said_in_a_storm:
+    number: 14
+    group: elements
+    name: {en: "Said in a Storm", ru: "Сказано в грозу"}
+    pulls: [free_subjects]
+    gives: {global_estate_target_satisfaction: small}
+    costs: {diplomatic_reputation: small}
+    text:
+      en: "Nothing said in a storm counts; it was only weather. At the first thunder half the village hurries up to the manor to have a word."
+      ru: "Слова, сказанные в грозу, не считаются: это говорила погода. При первом громе полдеревни бежит к дому господина — побеседовать."
+  backs_to_the_water:
+    number: 15
+    group: elements
+    name: {en: "Backs to the Water", ru: "Спиной к воде"}
+    pulls: [land, defensive]
+    gives: {global_defensive: medium}
+    costs: {trade_sea_efficiency: small}
+    text:
+      en: "We build no window that faces water. Visitors say there is a splendid view behind that wall. We know. It has been trying to get our attention for years."
+      ru: "Окон на воду у нас не делают. Приезжие говорят, что за стеной чудесный вид. Мы не проверяли и вам не советуем: вода не любит, когда глазеют."
+  # paths
+  door_kin:
+    number: 16
+    group: paths
+    name: {en: "Door Kin", ru: "Родня порога"}
+    pulls: [defensive, communalism]
+    gives: {counter_espionage: medium}
+    costs: {global_migration_attraction: small}
+    text:
+      en: "To be let in you need someone's little door on your belt, and they answer for you. The innkeeper has a rack of costly ones. The plain one is for people he trusts."
+      ru: "Войдёшь, только если кто-то из дома повесит тебе на пояс маленькую дверь и за тебя ответит. У меня три двери, а ночую под небом. Все три от лавок."
+  no_road_twice:
+    number: 17
+    group: paths
+    name: {en: "No Road Twice", ru: "Дважды одной дорогой"}
+    pulls: [offensive]
+    gives: {global_distance_from_capital_speed_propagation: medium}
+    costs: {land_unit_attrition: small}
+    text:
+      en: "No one goes home by the road he left on, not even from the well. The land is a web of roads, and an army that advances cannot simply turn back."
+      ru: "Домой не возвращаются той же дорогой, даже от колодца. Дорог в стране без счёта, а войско, раз выступив, назад повернуть не может."
+  straight_through:
+    number: 18
+    group: paths
+    name: {en: "Straight Through", ru: "Право насквозь"}
+    pulls: [decentralization, free_subjects]
+    gives: {trade_land_efficiency: medium}
+    costs: {counter_espionage: medium}
+    text:
+      en: "If a house has a way out at the back, anyone may walk straight through. The shortest road to the palace runs between my parents. They have slept apart for years."
+      ru: "Кто видит выход напротив, вправе пройти дом насквозь. Мимо меня дважды пронесли один и тот же шкаф. На третий раз попросил поставить. Купил."
+  not_without_the_uninvited:
+    number: 19
+    group: paths
+    name: {en: "Not Without the Uninvited", ru: "Без незваного не садимся"}
+    pulls: [humanist]
+    gives: {global_pop_assimilation_speed_modifier: medium}
+    costs: {global_pop_food_consumption: small}
+    text:
+      en: "No one eats until someone uninvited turns up. The soup is cooling and Father has gone out to the road with a rope. You look hungry."
+      ru: "Пока не явится незваный гость, есть нельзя. Суп стынет, отец уже вышел на дорогу с верёвкой. Вы, кажется, никуда не торопитесь?"
+  the_telling_bench:
+    number: 20
+    group: paths
+    name: {en: "The Telling Bench", ru: "Скамья у ворот"}
+    pulls: [traditionalist, inward]
+    gives: {cultural_tradition_modifier: medium, spy_network_construction: small}
+    costs: {global_institution_growth_modifier: small}
+    text:
+      en: "A returning traveller sits on the gate bench and tells all he saw abroad until sunset. Then he goes in and never speaks of it again. The clerk beside him writes fast."
+      ru: "Вернувшийся садится на скамью у ворот и до заката рассказывает всё, что видел. Потом входит в город, и больше об этом ни слова. Писец на скамье не дремлет."
+  # order
+  mirror_street:
+    number: 21
+    group: order
+    name: {en: "Mirror Street", ru: "Зеркальная улица"}
+    pulls: [communalism]
+    gives: {global_max_control: small}
+    costs: {global_build_buildings_efficiency: medium}
+    text:
+      en: "Facing houses must match. If his porch falls, yours comes down too. Nowhere in the world does a man run faster to put out his neighbour's fire."
+      ru: "Дома напротив должны быть одинаковы. У соседа рухнуло крыльцо — ломай и своё. Зато нигде так быстро не бегут тушить чужую крышу."
+  the_judges_tenth:
+    number: 22
+    group: order
+    name: {en: "The Judge's Tenth", ru: "Десятая доля судьи"}
+    pulls: [free_subjects, humanist]
+    gives: {monthly_rebel_growth: medium}
+    costs: {legislative_efficiency: small}
+    text:
+      en: "A judge serves one tenth of every sentence he passes, in the same cell. Sentences here are short, and the cells have decent blankets."
+      ru: "Десятую часть каждого срока судья сидит сам, в той же камере. Приговоры у нас коротки, а судьи седы и немногословны."
+  one_dinner_bell:
+    number: 23
+    group: order
+    name: {en: "One Dinner Bell", ru: "Обед по колоколу"}
+    pulls: [centralization, quality]
+    gives: {army_maintenance_efficiency: medium}
+    costs: {peasants_estate_target_satisfaction: small}
+    text:
+      en: "When the bell rings, the whole country eats: the ploughman, the judge in mid-sentence, the army on the march. The enemy knows the hour too."
+      ru: "Бьёт колокол — и ест вся страна: пахарь в борозде, судья посреди приговора, войско в походе. Враг тоже знает этот час."
+  law_by_chorus:
+    number: 24
+    group: order
+    name: {en: "Law by Chorus", ru: "Закон хором"}
+    pulls: [decentralization]
+    gives: {peasants_estate_target_satisfaction: medium}
+    costs: {legislative_efficiency: medium}
+    text:
+      en: "A law binds a village only after the village has repeated it aloud. At the clauses on taxes whole valleys are known to lose their voice."
+      ru: "Закон действует в деревне, только когда она хором его повторила. На словах о податях целые долины вдруг теряют голос."
+  two_keyholes:
+    number: 25
+    group: order
+    name: {en: "Two Keyholes", ru: "Две скважины"}
+    pulls: [centralization, absolutism]
+    gives: {global_crown_estate_power: medium}
+    costs: {burghers_estate_target_satisfaction: medium}
+    text:
+      en: "Every door has two keyholes. The lower one is yours. The upper takes the crown's key, of which there is exactly one. The locksmiths all say so."
+      ru: "В каждой двери две скважины. Нижняя ваша. К верхней подходит ключ государя, он один на всю страну. Так говорят слесари, и глаза у них честные."
+  # change
+  two_laws_for_everything:
+    number: 26
+    group: change
+    name: {en: "Two Laws for Everything", ru: "На всё два закона"}
+    pulls: [centralization, traditionalist]
+    gives: {tax_income_efficiency: medium}
+    costs: {burghers_estate_target_satisfaction: small, stability_cost_efficiency: small}
+    text:
+      en: "One law says shops must open before dawn. Another forbids it. Both are in force. Choose which to break and have the fine ready; others are waiting."
+      ru: "Один закон велит открывать лавку до рассвета, другой это запрещает. Действуют оба. Выберите, какой нарушать, и приготовьте мелочь на штраф."
+  the_loser_takes_charge:
+    number: 27
+    group: change
+    name: {en: "The Loser Takes Charge", ru: "Проигравший за старшего"}
+    pulls: [conciliatory, communalism]
+    gives: {country_cabinet_efficiency: medium}
+    costs: {global_construction_speed: medium}
+    text:
+      en: "Whoever loses the vote must carry out the winner's plan. I beg the assembly to consider a smaller drain. I have a bad back and a dreadful feeling I shall lose."
+      ru: "Проиграл спор — сам и выполняй чужой план. Долго выбирали, кому строить мост. Наконец нашли перевозчика, который поклялся его сжечь."
+  halfway_through:
+    number: 28
+    group: change
+    name: {en: "Halfway Through", ru: "Вторая половина"}
+    pulls: [innovative, individualism]
+    gives: {global_pop_promotion_speed_modifier: medium}
+    costs: {global_tools_output_modifier: small}
+    text:
+      en: "Halfway through life you quit your trade and become some youngster's apprentice. The general bakes now. The dough obeys him, but it will not rise."
+      ru: "В середине жизни каждый бросает своё ремесло и идёт в ученики к тому, кто моложе. Генерал третий год печёт хлеб. Тесто его боится, но не поднимается."
+  loud_neighbours:
+    number: 29
+    group: change
+    name: {en: "Loud Neighbours", ru: "Громкие соседи"}
+    pulls: [belligerent]
+    gives: {global_separatism: medium}
+    costs: {diplomatic_reputation: small}
+    text:
+      en: "Every household owes one loud quarrel a season, at the fence, with witnesses. Those who quarrel with nobody are clearly plotting something."
+      ru: "Раз в сезон каждый двор обязан громко поругаться с соседом, у забора и при свидетелях. Кто не ругается, тот что-то замышляет."
+  the_first_misuse:
+    number: 30
+    group: change
+    name: {en: "The First Misuse", ru: "Не по назначению"}
+    pulls: [innovative, plutocracy]
+    gives: {global_tools_output_modifier: medium}
+    costs: {}
+    text:
+      en: "A new tool goes first to the trade next door, to find another use for it. The pastry cooks have had the siege engine since breakfast. It smells very good over there."
+      ru: "Новый инструмент сначала отдают чужому цеху: пусть найдёт другое применение. Зажим сделали плотники. Первыми в очередь встали прачки, потом хирурги."
+  # war
+  a_stone_each:
+    number: 31
+    group: war
+    name: {en: "A Stone Each", ru: "По камню с каждого"}
+    pulls: [offensive, quantity]
+    gives: {casus_belli_creation_speed_modifier: medium}
+    costs: {trade_land_efficiency: small}
+    text:
+      en: "For each raid left unanswered, every house lays a stone in the road. We have made peace six times with the far bank. The road is now level with the upstairs windows."
+      ru: "За каждый неотомщённый набег всякий двор кладёт на улицу камень. Уносит его тот, кто идёт мстить. До границы далеко? У меня её целый воз под окнами."
+  revenge_by_exchange:
+    number: 32
+    group: war
+    name: {en: "Revenge by Exchange", ru: "Месть по обмену"}
+    pulls: [belligerent, communalism]
+    gives: {declaring_war_cost_modifier: medium}
+    costs: {antagonism_received_modifier: small}
+    text:
+      en: "To avenge yourself is selfish. Ask a neighbour; one day he'll ask you. So the man who comes for you here will be a stranger, and quite polite."
+      ru: "Мстить за себя стыдно: это корысть. Попроси соседа, а потом отплатишь тем же. Так что убьют тебя здесь безо всякой злобы."
+  praise_from_the_enemy:
+    number: 33
+    group: war
+    name: {en: "Praise from the Enemy", ru: "Награда от врага"}
+    pulls: [quality, conciliatory]
+    gives: {army_tradition_from_battle: medium}
+    costs: {nobles_estate_target_satisfaction: small}
+    text:
+      en: "Only the enemy may decorate our soldiers. After a battle we ask the prisoners whom they feared. Half our generals have never been mentioned."
+      ru: "Награждает у нас только враг: после боя пленных спрашивают, кого они боялись. Кормят их хорошо, но не слишком, чтобы не льстили."
+  the_enemy_teaches:
+    number: 34
+    group: war
+    name: {en: "The Enemy Teaches", ru: "Враг учит"}
+    pulls: [quality, defensive]
+    gives: {discipline: small}
+    costs: {regiment_recruit_speed: medium}
+    text:
+      en: "Our best fighter wears the enemy's colours and shows the trick that beat us. The little ones cheer when our side goes down. Give them another week."
+      ru: "Приём, которым нас побили, показывает лучший боец, одетый врагом. Учится весь двор. Дед трижды брал эту крепость, а зовут того, кого с неё сбросили."
+  the_roll_is_full:
+    number: 35
+    group: war
+    name: {en: "The Roll Is Full", ru: "Список полон"}
+    pulls: [quantity, communalism]
+    gives: {regiment_reinforcement_speed: medium}
+    costs: {}
+    text:
+      en: "The company roll never changes. When a man falls, a recruit takes his name, his bunk and his debts. Our sergeant is two hundred years old and new to horses."
+      ru: "Список роты не меняется. Пал боец — новобранец берёт его имя, койку и долги. Нашему знаменосцу двести лет. Воюет он третий месяц и пока боится лошадей."
+  # concord
+  the_village_culprit:
+    number: 36
+    group: concord
+    name: {en: "The Village Culprit", ru: "Штатный виноватый"}
+    pulls: [traditionalist, communalism]
+    gives: {stability_cost_efficiency: medium}
+    costs: {court_spending_efficiency: small}
+    text:
+      en: "Every village keeps a culprit, on wages. Whatever happened, it was him, and he is very sorry. Now the two of you can go home friends."
+      ru: "В каждой деревне есть виноватый, он на жалованье. Поссорились — ступайте к нему, он извинится. Человек уважаемый. Спит плохо."
+  one_name_outside:
+    number: 37
+    group: concord
+    name: {en: "One Name Outside", ru: "Одному не открывать"}
+    pulls: [free_subjects, conciliatory]
+    gives: {global_migration_attraction: medium}
+    costs: {global_max_rural_control: small}
+    text:
+      en: "A guest may name one person who stays outside. Our tax collector travels with an apprentice now. It takes a fairly prosperous inn to keep them both in the rain."
+      ru: "Гость называет одного, кому не откроют, пока он сам не выпьет из кружки. Вчера он к ней потянулся. Судья за дверью от радости кашлянул. Зря."
+  the_door_in_pledge:
+    number: 38
+    group: concord
+    name: {en: "The Door in Pledge", ru: "Дверь в залог"}
+    pulls: [conciliatory, capital_economy]
+    gives: {bank_interest: medium}
+    costs: {global_build_buildings_efficiency: small}
+    text:
+      en: "Give your word, and your front door goes with it until the word is kept. In winter we promise seldom and deliver quickly."
+      ru: "Дал слово — сними с петель входную дверь и отдай тому, кому обещал. Исполнишь — вернёт. Зимой у нас обещают редко, а выполняют быстро."
+  long_pause:
+    number: 39
+    group: concord
+    name: {en: "Long Pause", ru: "Долгая пауза"}
+    pulls: [conciliatory, traditionalist]
+    gives: {diplomatic_reputation: medium}
+    costs: {casus_belli_creation_speed_modifier: medium}
+    text:
+      en: "Before any yes or no you are silent for as long as it takes to drink a cup of water. A quick answer is void. Wars wait for the cup too."
+      ru: "Прежде чем сказать да или нет, молчат, пока не выпита чаша воды. Быстрый ответ не считается. Война тоже ждёт чаши."
+  ask_on_the_road:
+    number: 40
+    group: concord
+    name: {en: "Ask on the Road", ru: "Спросим по дороге"}
+    pulls: [belligerent, offensive]
+    gives: {global_levy_size_modifier: medium}
+    costs: {antagonism_received_modifier: small}
+    text:
+      en: "Here you run first and ask later. I stubbed my toe and swore. Forty people came with pitchforks. It took a while to persuade them that the doorstep had acted alone."
+      ru: "У нас на крик сперва бегут, потом спрашивают. Я уронил на ногу молоток. Прибежало сорок человек с вилами. До вечера не расходились: бить некого."
+  # prosperity
+  creditors_on_the_collar:
+    number: 41
+    group: prosperity
+    name: {en: "Creditors on the Collar", ru: "Долги на воротнике"}
+    pulls: [plutocracy, capital_economy]
+    gives: {total_loan_capacity_modifier: medium, bank_interest: small}
+    costs: {nobles_estate_target_satisfaction: small}
+    text:
+      en: "We wear our creditors' seals on the collar. A man deep in debt is a man widely trusted. That fellow with the bare collar? Count the spoons."
+      ru: "Печати заимодавцев носят на воротнике. Чем больше должен, тем больше тебе верят. Господин без единой печати? Проводите его к чёрному ходу."
+  haggling_upwards:
+    number: 42
+    group: prosperity
+    name: {en: "Haggling Upwards", ru: "Торг наоборот"}
+    pulls: [traditional_economy, conciliatory]
+    gives: {burghers_estate_target_satisfaction: medium}
+    costs: {trade_income: small}
+    text:
+      en: "The seller lowers the price; the buyer, alarmed, raises it. Whatever is cheap will be collected later. Offer a gift here and they'll call the guard."
+      ru: "Продавец сбавляет, покупатель накидывает. Дёшево — значит, остальное возьмут потом и не деньгами. — Берите даром! — Стража!"
+  the_heirs_handle:
+    number: 43
+    group: prosperity
+    name: {en: "The Heir's Handle", ru: "Ручка для наследника"}
+    pulls: [serfdom, capital_economy]
+    gives: {bank_interest: medium}
+    costs: {peasants_estate_target_satisfaction: small}
+    text:
+      en: "A debt passes to the youngest heir who can hold the tally. The lender brought a little stool so he could reach the counter. The family still speaks of his kindness."
+      ru: "Долг переходит к младшему наследнику, едва тот сумеет удержать бирку. К свадьбе ему заказали новую. Из старой он вырос."
+  ask_the_street_first:
+    number: 44
+    group: prosperity
+    name: {en: "Ask the Street First", ru: "Сперва спроси своих"}
+    pulls: [traditional_economy, mercantilism]
+    gives: {global_trade_center_power: medium}
+    costs: {global_merchant_capacity_modifier: small}
+    text:
+      en: "Before buying anything foreign you ask the market aloud, three times, whether one of ours makes it. Someone always does. That is how I came to own this hat."
+      ru: "Прежде чем купить заморское, трижды спроси на весь рынок, не делает ли такое кто-нибудь из своих. Кто-нибудь делает. Так у меня появилась эта шляпа."
+  in_the_buyers_measure:
+    number: 45
+    group: prosperity
+    name: {en: "In the Buyer's Measure", ru: "Мерой покупателя"}
+    pulls: [plutocracy, free_trade]
+    gives: {global_merchant_capacity_modifier: medium}
+    costs: {minting_income_factor: medium}
+    text:
+      en: "We bargain in the buyer's tongue and the buyer's weights. The tax collector asked to see the books. We asked him which language he would prefer."
+      ru: "Считаем в мерах покупателя, говорим на его языке. Вчера двое наших торговались между собой и по привычке взяли переводчика."
+  # knowledge
+  catch_the_clerk:
+    number: 46
+    group: knowledge
+    name: {en: "Catch the Clerk", ru: "Поймай писца"}
+    pulls: [innovative, humanist]
+    gives: {global_monthly_literacy: medium}
+    costs: {global_max_rural_control: small}
+    text:
+      en: "Every public notice hides one deliberate mistake and has no force until somebody finds it. The herald would like to know which of the two errors to leave in."
+      ru: "В каждом указе нарочно одна нелепость. Не нашли — не действует. «Козам дозволено заседать в совете»: спорили до вечера. Девочка поправила букву."
+  a_voice_per_page:
+    number: 47
+    group: knowledge
+    name: {en: "A Voice Per Page", ru: "По странице на брата"}
+    pulls: [traditionalist, spiritualist]
+    gives: {clergy_estate_target_satisfaction: medium}
+    costs: {global_migration_speed_modifier: medium}
+    text:
+      en: "Each house on the street knows one page of the book by heart. We lived beside the end of a very good story for eleven years. Last spring the beginning moved in."
+      ru: "Каждый дом помнит наизусть одну страницу большой книги. Старшая вышла замуж за реку. Теперь между посевом и жатвой приходится плыть на лодке."
+  guests_page:
+    number: 48
+    group: knowledge
+    name: {en: "Guest's Page", ru: "Гостевая страница"}
+    pulls: [innovative, outward]
+    gives: {global_institution_growth_modifier: medium}
+    costs: {counter_espionage: small}
+    text:
+      en: "Before the bread, a guest writes in the house book one thing the host does not know. A guest with nothing new sits hungry and thinks."
+      ru: "Прежде хлеба гость пишет в домовую книгу то, чего хозяин не знает. Кому нечего написать, сидит голодный и думает."
+  my_witness:
+    number: 49
+    group: knowledge
+    name: {en: "My Witness", ru: "Приставленный свидетель"}
+    pulls: [traditionalist, centralization]
+    gives: {global_monthly_control: medium}
+    costs: {change_policy_cost_modifier: small}
+    text:
+      en: "Each newborn is given an older child who will remember its life. Mine has followed me for forty years. We are not friends. He would have mentioned it."
+      ru: "К младенцу приставляют ребёнка постарше — помнить его жизнь. Мой ходит за мной сорок лет. Жене я соврать могу, себе могу, ему — нет."
+  hat_for_a_reason:
+    number: 50
+    group: knowledge
+    name: {en: "Hat for a Reason", ru: "Шапка под ответ"}
+    pulls: [humanist, liberalism]
+    gives: {legislative_efficiency: medium}
+    costs: {court_spending_efficiency: small}
+    text:
+      en: "Whoever gives an order gives up his hat until he has explained it. By the third order the governor was out of hats. The fourth, on reflection, was only a suggestion."
+      ru: "Отдал приказ — отдай и шапку, пока не объяснишь, зачем он. Наместник велел снести мост, причину обещал к весне. Мост стоит, наместник кашляет."
+  # secrecy
+  lawful_lie:
+    number: 51
+    group: secrecy
+    name: {en: "Lawful Lie", ru: "Законная ложь"}
+    pulls: [free_subjects]
+    gives: {peasants_estate_target_satisfaction: medium}
+    costs: {tax_income_efficiency: small}
+    text:
+      en: "Each subject may lie once to the tax collector, who asks three questions and guesses. Guessed right, you pay double. Few are guessed."
+      ru: "Сборщику податей можно один раз солгать. Он задаёт три вопроса и угадывает. Угадал — плати вдвое. Угадывают редко."
+  three_rumours_about_oneself:
+    number: 52
+    group: secrecy
+    name: {en: "Three Rumours About Oneself", ru: "Три слуха о себе"}
+    pulls: [individualism]
+    gives: {antagonism_received_modifier: medium}
+    costs: {diplomatic_reputation: small}
+    text:
+      en: "Decent folk spread three false rumours about themselves, so the truth gets lost in the crowd. I eat chalk, I'm a count, I fear geese. Ignore the fourth."
+      ru: "Приличный человек распускает о себе три ложных слуха, чтобы правда затерялась. Я беглый граф, ем мел и боюсь гусей. А четвёртому слуху не верьте."
+  courtesy_thunder:
+    number: 53
+    group: secrecy
+    name: {en: "Courtesy Thunder", ru: "Вежливый грохот"}
+    pulls: [individualism, free_subjects]
+    gives: {burghers_estate_target_satisfaction: medium}
+    costs: {counter_espionage: small}
+    text:
+      en: "When two people whisper, everyone near makes a noise so as not to hear. The ambassador leaned in to tell me he was hard of hearing. I think that was it."
+      ru: "Где двое шепчутся, остальные гремят, чтобы не слышать. В доме напротив помолвка. Вторую ночь гремим посудой. Скорей бы уж обо всём договорились."
+  the_listening_wage:
+    number: 54
+    group: secrecy
+    name: {en: "The Listening Wage", ru: "Плата за подслух"}
+    pulls: [centralization]
+    gives: {counter_espionage: medium}
+    costs: {global_estate_target_satisfaction: small}
+    text:
+      en: "The palace pays for any whisper it has not heard yet. Grandmother earns enough from the couple next door to pay their rent. She does. She likes them there."
+      ru: "За подслушанное платят, но только за новое. Сегодня за «он всё знает» уже не дают. Попробуй «она оставила ключ у меня»."
+  agreed_forgetting:
+    number: 55
+    group: secrecy
+    name: {en: "Agreed Forgetting", ru: "Уговор забвения"}
+    pulls: [conciliatory]
+    gives: {monthly_war_exhaustion: medium}
+    costs: {cultural_tradition_modifier: medium}
+    text:
+      en: "Once a year the village names one matter, drowns the tablet and never speaks of it again. Children learn the past from the pauses."
+      ru: "Раз в год община называет одно дело, топит табличку и больше о нём не говорит. Прошлое дети узнают по заминкам взрослых."
+  # fate
+  accidental_kin:
+    number: 56
+    group: fate
+    name: {en: "Accidental Kin", ru: "Нечаянная родня"}
+    pulls: [communalism, traditional_economy]
+    gives: {global_pop_assimilation_speed_modifier: medium}
+    costs: {}
+    text:
+      en: "Two strangers who say the same words at once are kin from then on. At the docks the rich have developed a remarkable variety of ways to say good morning."
+      ru: "Сказали двое чужих одно и то же разом — отныне они родня. На торгах оба крикнули «Моё!». Так у нас появился дядя и половина мельницы."
+  seven_days_of_bad_luck:
+    number: 57
+    group: fate
+    name: {en: "Seven Days of Bad Luck", ru: "Семь дней невезения"}
+    pulls: [individualism]
+    gives: {global_disease_resistance: medium}
+    costs: {levy_recovery_modifier: medium}
+    text:
+      en: "After a fire or a lost battle nobody speaks to you for seven days: bad luck sticks to helping hands. On the eighth the whole street comes."
+      ru: "После пожара или разгрома с тобой семь дней никто не говорит: беда липнет к рукам. На восьмой день приходит вся улица, с брёвнами."
+  cradle_lots:
+    number: 58
+    group: fate
+    name: {en: "Cradle Lots", ru: "Жребий колыбелей"}
+    pulls: [communalism]
+    gives: {global_nobles_estate_power: medium}
+    costs: {nobles_estate_target_satisfaction: small}
+    text:
+      en: "Babies born in the same week are laid side by side, and the parents draw lots. The countess wept. So did the laundress. Each adores her son."
+      ru: "Детей, рождённых в одну неделю, кладут рядом, и родители тянут жребий, где чей. Графиня плакала. Прачка тоже. Сыновей обе любят без памяти."
+  every_seventh_goes_free:
+    number: 59
+    group: fate
+    name: {en: "Every Seventh Goes Free", ru: "Каждый седьмой свободен"}
+    pulls: [free_subjects]
+    gives: {global_monthly_prosperity: medium}
+    costs: {tax_income_efficiency: small}
+    text:
+      en: "The taxman counts houses aloud and spares every seventh. The night before he comes, our street grows two sheds and loses a cottage."
+      ru: "Сборщик считает дома вслух и каждый седьмой пропускает. В ночь перед его приездом на нашей улице вырастают два сарая и пропадает одна изба."
+  the_winner_carries:
+    number: 60
+    group: fate
+    name: {en: "The Winner Carries", ru: "Победителю носить"}
+    pulls: [belligerent]
+    gives: {antagonism_received_modifier: medium}
+    costs: {monthly_prestige: small}
+    text:
+      en: "The winner wears the loser's token, and one touch means a rematch. The envoy has asked for a taller horse. A little girl nearly reopened the war yesterday."
+      ru: "Победитель носит вещь побеждённого. Коснётся тот — реванш. На свадьбе сестра обняла меня, нащупала ту косточку и велела всем подождать."
+  # feelings
+  the_price_of_home:
+    number: 61
+    group: feelings
+    name: {en: "The Price of Home", ru: "Почём было дома"}
+    pulls: [traditionalist, traditional_economy]
+    gives: {global_separatism: medium}
+    costs: {trade_income: small}
+    text:
+      en: "At the stall of your first purchase you pay that first price for life. The admiral is eighty. He still feels the warm spot where his mother held the coin."
+      ru: "Где купил первую в жизни вещь, там цена для тебя прежняя. Бабка брала у нас орешек в день. Призналась потом: в детстве за медяк давали горсть."
+  everybody_falls:
+    number: 62
+    group: feelings
+    name: {en: "Everybody Falls", ru: "Падаем все"}
+    pulls: [communalism, humanist]
+    gives: {global_estate_target_satisfaction: small}
+    costs: {global_production_efficiency: small}
+    text:
+      en: "When someone trips, everyone sits down on the ground, so that nobody need be ashamed. Yesterday it was the king. The ambassador reported an earthquake."
+      ru: "Кто-то споткнулся — на землю садятся все, чтобы ему не было стыдно. Вчера оступился король. Посол написал домой о землетрясении."
+  the_red_chair:
+    number: 63
+    group: feelings
+    name: {en: "The Red Chair", ru: "Красный стул"}
+    pulls: [free_subjects, individualism]
+    gives: {monthly_rebel_growth: medium}
+    costs: {country_cabinet_efficiency: small}
+    text:
+      en: "An official who humiliates someone sits outside in the red chair until that person wipes off the chalk mark. Some forgive at once. Some go on holiday first."
+      ru: "Унизил подчинённого — сиди на улице на красном стуле, пока тот не сотрёт с него мел. За строгость не сажают. Сажают за лишний смешок."
+  the_last_one_was_better:
+    number: 64
+    group: feelings
+    name: {en: "The Last One Was Better", ru: "Прежний был лучше"}
+    pulls: [traditionalist, decentralization]
+    gives: {cultural_tradition_modifier: medium}
+    costs: {global_crown_estate_power: small}
+    text:
+      en: "It is only polite to tell a ruler that the last one was better. The last one heard it too. Be patient, sire. You will be adored in time."
+      ru: "Правителю при встрече говорят, что прежний был лучше. Прежний слышал то же самое. Потерпите, ваше величество, полюбим и вас."
+  envy_aloud:
+    number: 65
+    group: feelings
+    name: {en: "Envy Aloud", ru: "Завидую вслух"}
+    pulls: [individualism, plutocracy]
+    gives: {global_pop_promotion_speed_modifier: medium}
+    costs: {nobles_estate_target_satisfaction: small}
+    text:
+      en: "Envy must be said aloud, and the envied owes you the how. A merchant will talk for an hour. The count said: I was born. He has been asked to elaborate."
+      ru: "Позавидовал — скажи вслух, и тебе обязаны объяснить, как это добыто. Купец объясняет час. Граф подумал и ответил: «Родился». Его переспросили."
+  # faith
+  under_the_canvas:
+    number: 66
+    group: faith
+    name: {en: "Under the Canvas", ru: "Под холстом"}
+    pulls: [spiritualist, communalism]
+    gives: {tolerance_own: medium}
+    costs: {global_monthly_literacy: small}
+    text:
+      en: "Something stands in the square under a canvas. Ask, and they say: you know what it is. Nod, and you are one of us. We have all nodded."
+      ru: "На площади под холстом что-то стоит. Спросишь — ответят: «Сами знаете». Кивнул — значит, свой. Раз в год туда заглядывает староста и выходит бледный."
+  pray_for_another:
+    number: 67
+    group: faith
+    name: {en: "Pray for Another", ru: "Молись за другого"}
+    pulls: [spiritualist, communalism]
+    gives: {deeds: medium}
+    costs: {}
+    text:
+      en: "You may ask the gods for nothing for yourself, only for another, by name. So you need someone who will ask for you. Strangers have nobody."
+      ru: "Просить у богов для себя нельзя, только для другого и по имени. Значит, нужен тот, кто попросит за тебя. У чужака таких нет."
+  complaint_to_anothers_god:
+    number: 68
+    group: faith
+    name: {en: "Complaint to Another's God", ru: "Жалоба чужому богу"}
+    pulls: [humanist]
+    gives: {improve_relation_impact: medium}
+    costs: {deeds: small}
+    text:
+      en: "When our god fails us, we complain to another god, politely and in duplicate. No reply has ever come. Ours does seem to try harder afterwards."
+      ru: "Если бог не помог, на него жалуются другому богу — вежливо, в двух экземплярах. Ответа ещё не бывало, но наш после этого заметно старается."
+  doubt_on_the_wall:
+    number: 69
+    group: faith
+    name: {en: "Doubt on the Wall", ru: "Сомнение на стене"}
+    pulls: [humanist]
+    gives: {global_max_literacy: medium}
+    costs: {clergy_estate_target_satisfaction: small}
+    text:
+      en: "At each service someone must voice a doubt, and the priest must answer. Unanswered doubts are written on the temple wall. Old walls are full."
+      ru: "На каждой службе кто-то обязан высказать сомнение, а жрец — ответить. Сомнение без ответа пишут на стене храма. Старые стены исписаны."
+  do_you_believe:
+    number: 70
+    group: faith
+    name: {en: "Do You Believe?", ru: "А веруешь?"}
+    pulls: [belligerent, spiritualist]
+    gives: {global_pop_conversion_speed_modifier: medium}
+    costs: {tolerance_heathen: medium}
+    text:
+      en: "Anyone may ask anyone: do you believe? The one asked gives something up on the spot: a hat, a dinner, a horse. Foreign merchants here travel light."
+      ru: "Любой может спросить любого: «Веруешь?» — и тот обязан тут же что-нибудь отдать богу: шапку, обед, лошадь. Иноземные купцы у нас ходят без шапок."
+  # farmers
+  the_hungry_fence:
+    number: 71
+    group: farmers
+    name: {en: "The Hungry Fence", ru: "Прожорливая межа"}
+    pulls: [individualism, decentralization]
+    gives: {global_fruit_output_modifier: medium}
+    costs: {}
+    text:
+      en: "What grows through the fence is your neighbour's. Mine has asked after the health of one tendril every morning for a month. Today he sent it a stick."
+      ru: "Что проросло к тебе через межу, то твоё, и чужой росток тянут к себе крюком. Отцу достался узкий надел. До сих пор благодарит деда за две длинные межи."
+  the_first_step:
+    number: 72
+    group: farmers
+    name: {en: "The First Step", ru: "Первый шаг"}
+    pulls: [serfdom, land]
+    gives: {nobles_estate_target_satisfaction: medium}
+    costs: {global_migration_attraction: medium}
+    text:
+      en: "A child belongs to whoever owns the ground of its first step. The steward is at the fence again with a rattle. Mother has not put the baby down."
+      ru: "На чьей земле ребёнок сделал первый шаг, того он и человек. Управляющий неделю сидит у ограды с погремушкой. Мать неделю не спускает дитя с рук."
+  # artisans
+  the_things_last_day:
+    number: 73
+    group: artisans
+    name: {en: "The Thing's Last Day", ru: "Срок вещи"}
+    pulls: [capital_economy, innovative]
+    gives: {global_production_efficiency: medium}
+    costs: {cultural_tradition_modifier: medium}
+    text:
+      en: "The maker stamps each thing with the day it must die. On that day you break it, however sound. The maker comes to pay his respects and take the next order."
+      ru: "Мастер ставит на вещи день её смерти. Пришёл срок — разбей, даже если хороша. Мастер придёт на похороны и примет заказ на новую."
+  worst_work_over_the_door:
+    number: 74
+    group: artisans
+    name: {en: "Worst Work Over the Door", ru: "Худшая работа над дверью"}
+    pulls: [individualism]
+    gives: {trade_income: medium}
+    costs: {monthly_prestige: small}
+    text:
+      en: "Every master hangs his worst piece over the shop door, signed, for life. Anyone can show his best. Customers judge by the worst."
+      ru: "Каждый мастер вешает над дверью свою худшую работу, с именем и навсегда. Лучшее покажет любой. Покупатель смотрит на худшее."
+  # traders
+  profit_spoken_aloud:
+    number: 75
+    group: traders
+    name: {en: "Profit Spoken Aloud", ru: "Барыш вслух"}
+    pulls: [plutocracy, capital_economy]
+    gives: {burghers_estate_max_tax: medium}
+    costs: {burghers_estate_target_satisfaction: small}
+    text:
+      en: "Once hands are shaken, the seller must say how much he made. The buyer may only whistle. The tax collector stands near and listens."
+      ru: "Ударив по рукам, продавец обязан сказать, сколько нажил. Покупателю остаётся присвистнуть. Сборщик податей стоит рядом."
+  a_plank_each:
+    number: 76
+    group: traders
+    name: {en: "A Plank Each", ru: "Именная доска"}
+    pulls: [naval, communalism]
+    gives: {navy_maintenance_efficiency: medium, global_sailors_modifier: small}
+    costs: {}
+    text:
+      en: "A newborn is given no land, only a plank in a ship on the stocks, with its name cut in. Ask a man what he owns and he points out to sea, roughly."
+      ru: "Новорождённому покупают доску в строящемся корабле и вырезают на ней имя. Когда корабль тонет, траур надевает вся улица, и долги у неё общие."
+  # horde
+  where_the_doors_look:
+    number: 77
+    group: horde
+    name: {en: "Where the Doors Look", ru: "Куда смотрят двери"}
+    pulls: [offensive, quantity]
+    gives: {regiment_recruit_speed: medium}
+    costs: {counter_espionage: medium}
+    text:
+      en: "The whole camp pitches its tents with the doors facing where it will go next. This morning they face you. A gift has been known to turn them."
+      ru: "Весь стан ставит шатры дверями туда, куда двинется дальше. Сегодня двери глядят на вас. Бывает, что подарки помогают их развернуть."
+  empty_saddle:
+    number: 78
+    group: horde
+    name: {en: "Empty Saddle", ru: "Пустое седло"}
+    pulls: [quantity, land]
+    gives: {levy_recovery_modifier: medium}
+    costs: {land_morale_modifier: small}
+    text:
+      en: "Each family brings one saddled horse more than it has riders. Whoever mounts it, even yesterday's enemy, is kin and shares loot and blame."
+      ru: "Каждая семья приводит на сбор лишнего осёдланного коня. Кто сел в седло, хоть вчерашний враг, тот родня и в добыче, и в вине."
+  # warriors
+  shield_twin:
+    number: 79
+    group: warriors
+    name: {en: "Shield-Twin", ru: "Щитовой близнец"}
+    pulls: [aristocracy, serfdom]
+    gives: {land_morale_recovery: medium}
+    costs: {}
+    text:
+      en: "Each noble child gets a peasant child born the same month. They share a table and a sword master. One of them may never leave."
+      ru: "Знатному ребёнку дают крестьянского, рождённого в тот же месяц. У них общий стол и общий учитель меча. Уйти может только один."
+  back_to_the_door:
+    number: 80
+    group: warriors
+    name: {en: "Back to the Door", ru: "Спиной к двери"}
+    pulls: [aristocracy, quality]
+    gives: {land_morale_modifier: medium}
+    costs: {regiment_reinforcement_speed: small}
+    text:
+      en: "The greatest lord sits with his back to the open door; the least sits safe by the stove. We gave the ambassador the stove. He thanked us warmly."
+      ru: "Самый знатный сидит спиной к открытой двери, самый ничтожный — в углу у печки. Посла усадили у печки. Он тронут нашей заботой."
+  # temple
+  what_the_god_craves_today:
+    number: 81
+    group: temple
+    name: {en: "What the God Craves Today", ru: "Чего хочется богу"}
+    pulls: [spiritualist, centralization]
+    gives: {deeds: medium}
+    costs: {global_production_efficiency: small}
+    text:
+      en: "At dawn the temple hoists a flag to show what the god is hungry for. Today it is envy. I have been staring at my neighbour's cow since breakfast."
+      ru: "Утром над храмом поднимают флаг: чего нынче хочется богу. Сегодня — зависти. Я с рассвета гляжу на соседскую корову и очень стараюсь."
+  show_your_hands:
+    number: 82
+    group: temple
+    name: {en: "Show Your Hands", ru: "Покажи руки"}
+    pulls: [humanist, decentralization]
+    gives: {clergy_estate_max_tax: medium}
+    costs: {clergy_estate_target_satisfaction: small}
+    text:
+      en: "No rite until the priest's hands show signs of work. He had a blister. The front row ruled that it came from a spoon. We begin when the ditch is finished."
+      ru: "Перед обрядом жрец показывает руки. Нашлась мозоль. Первый ряд посовещался: это от ложки. Обряд начнётся, когда он докопает канаву."
+  # vampires
+  blood_tally_market:
+    number: 83
+    group: vampires
+    name: {en: "Blood Tally Market", ru: "Торг кровными бирками"}
+    pulls: [plutocracy, centralization]
+    gives: {tax_income_efficiency: medium}
+    costs: {peasants_estate_target_satisfaction: medium}
+    text:
+      en: "A paid blood tax earns a stamped tally, and tallies may be sold. The rich buy theirs. The poor bleed for three and are paid in coin."
+      ru: "За сданную кровь дают бирку, а бирку можно продать. Богатый свою покупает. Бедный сдаёт за троих и получает монету."
+  named_cup:
+    number: 84
+    group: vampires
+    name: {en: "Named Cup", ru: "Именная чаша"}
+    pulls: [decentralization, aristocracy]
+    gives: {stability_cost_efficiency: medium}
+    costs: {court_spending_efficiency: small}
+    text:
+      en: "The lord takes the blood tax only as an invited guest, from the family cup, thanking each donor by name. Forget a name and go hungry."
+      ru: "Кровную подать господин берёт только в гостях, из семейной чаши, и благодарит каждого по имени. Забыл имя — уходи голодным."
+  village_vintage:
+    number: 85
+    group: vampires
+    name: {en: "Village Vintage", ru: "Букет деревни"}
+    pulls: [serfdom, traditional_economy]
+    gives: {nobles_estate_target_satisfaction: medium}
+    costs: {global_migration_speed_modifier: medium}
+    text:
+      en: "The lords decide what each village eats, for the flavour. Our sign reads: Cherry, smoke, calm. The next village is kept sad. It adds depth."
+      ru: "Господа решают, что деревне есть, — ради вкуса. У въезда табличка: «Вишня, дым, покой». Соседней деревне велено грустить: для терпкости."
+  the_common_pitcher:
+    number: 86
+    group: vampires
+    name: {en: "The Common Pitcher", ru: "Общий кувшин"}
+    pulls: [communalism, decentralization]
+    gives: {peasants_estate_target_satisfaction: medium}
+    costs: {tax_income_efficiency: small}
+    text:
+      en: "We pay the blood tax into one pitcher, behind a screen. The new lord asked for more of the same, please. We sent him a list of four hundred names."
+      ru: "Кровь сдают за ширмой в общий кувшин, без имён. Сборщик узнал меня по кашлю. Теперь, когда я сдаю, кашляет вся улица."

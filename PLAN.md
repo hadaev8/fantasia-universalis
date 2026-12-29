@@ -581,6 +581,10 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - One custom from a sphere at most, and one from the lifestyle; the second and the third open in later ages **[P]**. In 1337 the export hands them out by the past of the country, as it does with technology **[P]**.
   - First four customs on two faiths, to try the modifiers, the ban of one custom by another, the opinions and the choice of the AI; then all of them, since they are a table of data **[P]**.
   - Our faiths have no such aspects now, and the actions of the game for them are switched off (`KNOWN_ISSUES.md`): they have to come back.
+  - **The numbers** (29.12.2026, **[P]**): `data/customs.yaml`, SPEC 5.9. Eleven of the drafts gave satisfaction of the peasants and nine stability as their main bonus; now the 86 have 66 different main bonuses, none twice in a sphere and none more than four times in all.
+    - The price is stability, not favour, which answers the question above. The game knows such prices already: `add_religious_aspect_inti`.
+    - Replaced: The Old Answer by Two Laws for Everything. Renamed: Second Apprenticeship, too near to the apprentices of the humans, to Halfway Through; Every Seventh, which is also a mighty miracle, to Every Seventh Goes Free.
+    - Three customs made the people grow faster, which stays forbidden; they got other bonuses.
   - Result: countries of one faith pick different customs, and the AI picks them too.
   - Verify: `python tools/validate.py customs`
 - [ ] **6.10 🎮 100-year observation**

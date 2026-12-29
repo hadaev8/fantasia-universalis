@@ -4,7 +4,7 @@ import pytest
 import religion
 
 KNOWN = religion.aspects()
-MIGHTY, MIRACLES, PLACES, BEHAVIOUR = (religion.load(x) for x in ("mighty", "miracles", "holy_places", "behaviour"))
+MIGHTY, MIRACLES, PLACES, BEHAVIOUR, CUSTOMS = (religion.load(x) for x in ("mighty", "miracles", "holy_places", "behaviour", "customs"))
 MODIFIERS = religion.load("religious_modifiers")
 
 
@@ -119,3 +119,28 @@ def test_a_god_of_two_spheres_takes_one_line_from_the_second():
     likes, dislikes = religion.lines_of(["life", "gossip"], known, BEHAVIOUR)
     assert (len(likes), len(dislikes)) == (4, 3)
     assert likes[-1] == spheres[religion.two_spheres(["life", "gossip"], known)[1]]["likes"][0]["does"]
+
+
+def test_the_customs_are_in_order():
+    assert religion.custom_problems(CUSTOMS, religion.load("religious_modifiers")) == []
+
+
+@pytest.mark.parametrize("change, said", [
+    (lambda c, d: c.pop("faces_of_ash"), "death: 4 customs, not 5"),
+    (lambda c, d: c["faces_of_ash"].update(gives={"court_spending_efficiency": "medium"}), "death: two customs with the main gain court_spending_efficiency"),
+    (lambda c, d: c["faces_of_ash"].update(gives={"peasants_estate_max_tax": "medium"}), "faces_of_ash: no size for peasants_estate_max_tax"),
+    (lambda c, d: c["faces_of_ash"].update(pulls=["naval", "land"]), "faces_of_ash: pulls to both sides of a value"),
+    (lambda c, d: c["it_sprouted_here"].update(gives={"global_monthly_food_modifier": "small"}),
+     "it_sprouted_here: its main gain is the religious modifier of its own sphere"),
+    (lambda c, d: c["weather_answerer"].update(gives={"discipline": "small"}), "discipline: a country can get 0.075, more than 0.05"),
+    (lambda c, d: d["opinions"]["like"].append([16, 18]), "customs [16, 18] stand twice in the opinions"),
+])
+def test_mistakes_in_the_customs_are_named(change, said):
+    data = copy.deepcopy(CUSTOMS)
+    change(data["customs"], data)
+    assert said in religion.custom_problems(data, religion.load("religious_modifiers"))
+
+
+def test_a_cost_is_the_gain_with_the_other_sign():
+    effects = religion.effects_of(CUSTOMS["customs"]["debts_die_too"], CUSTOMS)
+    assert effects == {"peasants_estate_target_satisfaction": 0.05, "bank_interest": 0.01}
