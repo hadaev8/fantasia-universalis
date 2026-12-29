@@ -3,7 +3,7 @@
 Counts and small trials for the bonuses of religions, histories, races, customs and ages. Nothing here is a feature.
 
     python experiments/rewards/past.py             how many countries of 1337 a past event fits
-    python experiments/rewards/reach.py            how many could use a ritual, a race feature or their favour
+    python experiments/rewards/reach.py            how many could use a miracle, a race feature or their favour
     python experiments/rewards/balance.py          a model of the gods' power, favour, and the race for 100 favour
     python experiments/rewards/goods_draw.py       ways to draw the good of a people
     python experiments/rewards/build_probe.py      builds mod/fu_rewards, a layer above fu_play (world 1)
@@ -48,19 +48,22 @@ Three runs of 13 to 21 months on 29.12.2026.
 
 ## What the models say
 
-They are models on the export of world 1, not the game.
+They are models on the export of world 1, not the game. Miracle and ritual are the same thing; older notes say ritual.
 
 - **Power** (`balance.py`, 500 years): with the numbers of SPEC 5 the gods grant 2% of the requests of 1,697 countries. The model
   adds shares for the head and the favourite, and lets the people of a country count in one of two ways:
 
-  | People count for | Power of the gods | Granted | Rituals a year in the world | Of them by the smaller half of the countries |
+  | People count for | Power of the gods | Granted | Miracles a year in the world | Of them by the smaller half of the countries |
   |---|---|---|---|---|
   | Nothing | x20 | 76% | 91 | 50% |
   | The price in power | x7 | 81% | 93 | 51% |
   | The speed of favour | x8 | 81% | 32 | 20% |
 
-  Only the last one makes the rituals of minors rare: up to 30,000 people one in 148 years, up to 100,000 75, up to 300,000 42,
+  Only the last one makes the miracles of minors rare: up to 30,000 people one in 148 years, up to 100,000 75, up to 300,000 42,
   up to a million 24, more 17.
+- **Tiers:** minor 20 favour and 10 power, medium 40 and 40, great 80 and 150, wished for in the ratio 45 to 40 to 15. With ten
+  times the power of today, a tenth of it kept for miracles that nobody asked for, 83% are granted: 17 minor, 14 medium and 5
+  great ones a year in the world, and about 7 medium ones unasked. Great ones take half of the power.
 - **The race for 100 favour:** if favour is carried over the end of an age, the next one is won on its first day. Everybody begins
   with at most 50. If each god chooses one country at the beginning, more often one with fast favour, a player who does everything
   right wins 90% of the ages with the full speed of favour, 64% with 80% of it, 40% with 67%, 13% with half and none with a fifth.

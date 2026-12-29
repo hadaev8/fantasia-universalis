@@ -1,6 +1,6 @@
 # Fantasia Universalis: specification
 
-A fantasy mod for Europa Universalis V. Document version: 0.9, 26.12.2026. Corrected after milestone M0; the evidence is in [tests/M0.md](tests/M0.md). Version 0.7 adds the rules that the generator of M1 needed, version 0.8 those of the export (9.4, 10.2); all of them are **[P]**. Version 0.9 follows the author's decisions of 26.12.2026: peoples inside the races, more races.
+A fantasy mod for Europa Universalis V. Document version: 0.10, 29.12.2026. Corrected after milestone M0; the evidence is in [tests/M0.md](tests/M0.md). Version 0.7 adds the rules that the generator of M1 needed, version 0.8 those of the export (9.4, 10.2); all of them are **[P]**. Version 0.9 follows the author's decisions of 26.12.2026: peoples inside the races, more races.
 Canon source: "Фиксированные точки сеттинга.txt" (hereafter "the draft"). The full lists of races and aspects are kept there.
 This is the working version of the specification. The Russian original, version 0.4, is kept in `SPEC.ru.md` as an archive.
 
@@ -30,7 +30,7 @@ A total conversion on the map of Earth. The gods are real, feed on the emotions 
 | First version | Vertical slice: the whole path from generation to play; few lifestyles and crises, but all aspects and nearly all races |
 | Aspects in v1 | All 114 |
 | Gods | Active forces with power, relations and demands |
-| Magic | A god has a finite pool of power; countries spend favour to draw on it |
+| Magic | The same as miracles (see 5.3). A god has a finite pool of power; countries spend favour to draw on it |
 | Shared pool | Countries of the same god compete for its power |
 | Race and culture | Separate parameters: a race is a culture group of the game, a people of that race is a culture, and the way of life belongs to the faith, the religion slot |
 | Undead | One separate race; conversion erases the original race |
@@ -99,7 +99,7 @@ For a population, script sets only culture, religion, type, literacy and size. T
 | **People** | `culture` | A part of a race with a name of its own; relations with other peoples |
 | **Faith**: gods and lifestyle together | `religion` | Whom people worship and how they live: craftsmen, horde nomads, traders |
 | Faith family | `religion_group` | Shared pantheon |
-| God | `god` | Aspects, miracles |
+| God | `god` | Aspects, miracles, a religious modifier |
 
 Example: peaceful northern orc craftsmen and southern orc nomads belong to the same race but to different faiths.
 
@@ -155,7 +155,9 @@ An **esoteric god** is one that spent more than half of its budget on group V **
 
 ### 4.2. Spheres and miracles [P]
 
-v1 includes all 114 aspects **[D]**. To avoid making 114 separate mechanics, each aspect belongs to one of 14 spheres. A sphere provides a template: a commandment, a source of power, a minor and a great miracle. A medium miracle is a stronger minor one applied to the whole country. The full distribution is in Appendix A.
+v1 includes all 114 aspects **[D]**. To avoid making 114 separate mechanics, each aspect belongs to one of 14 spheres. A sphere provides a template: a commandment, a source of power and a miracle. **Miracle, magic and ritual are one thing** **[D]** (author, 29.12.2026); this document says miracle. The full distribution is in Appendix A.
+
+The two miracles of a sphere in this table are examples of a minor and a great one.
 
 | Sphere | Aspects | Commandment | What feeds it | Minor miracle | Great miracle |
 |---|---|---|---|---|---|
@@ -177,10 +179,11 @@ v1 includes all 114 aspects **[D]**. To avoid making 114 separate mechanics, eac
 Rules:
 
 - Every aspect has its own name, description and demand texts in two languages, even when the mechanic is shared.
-- An aspect may replace any part of the template with its own. For v1 this is done for the 25 aspects in the table below.
-- A country sees the miracles of its patron's spheres, at most 6 at a time: first the aspects' own miracles, then the template ones.
-- A miracle is built only from effects available in the game. Its price, target and effect are set in `data/aspects.yaml`.
-- Healing remains rare: only Life has it, and it costs as much as a great miracle.
+- **One miracle for each aspect** **[P]**, and one or two common ones that every god has. A god has 4 aspects as a rule, so 5 or 6 miracles. The miracle of an aspect is either a twist (the one of its sphere with another target or another price) or a swap (something else altogether). About 40 swaps and 60 twists to begin with, the 25 aspects in the table below among the swaps. Swaps matter most in Fate, Secrecy, Knowledge and Feelings, because a god often has two aspects of these spheres.
+- A country may ask every god of its pantheon for the miracles of its aspects, and each pays with its own power **[P]**.
+- **A miracle does something that can be seen** **[P]**; a plain modifier is only its by-product or its price. Plain numbers belong to the religious modifiers (5.7) and to customs.
+- A miracle is built only from effects available in the game. Its tier (5.3), price, target and effect are set in `data/aspects.yaml`.
+- Healing remains rare: only Life has it, and it is a great miracle.
 
 **Aspects with their own mechanics**
 
@@ -263,14 +266,17 @@ Whether a country keeps slaves depends on its faith and its people **[D]** (auth
 
 ### 5.1. A god's pool of power
 
+This part and 5.2, 5.3 hold for the game after 1337. The history before it runs with the older, simpler numbers in `data/simulation.yaml` (the patron takes half, favour +3 a year, one price of 10, 40 or 150).
+
 Each god has one number: `power`. All four sources fill it **[D]**. The formula **[P]**, one country's contribution per year:
 
-`contribution = believers (millions) × A × god's share × (1 + temples + commandments) + events`
+`contribution = 10 × believers (millions) × A × god's share × (1 + temples + commandments) + events`
 
 | Part | Value |
 |---|---|
 | Believers | The entire population of this faith in the country, not only where it is the state faith |
-| God's share | The country's patron gets 50%, the rest is split equally among the gods of the pantheon. A sole god gets 100% |
+| 10 | Without it the gods could grant 2% of what is asked; with it about 83% in the model (`experiments/rewards/balance.py`) **[P]** |
+| God's share | Depends on who is the head of the pantheon and whom the country chose as its patron **[D]** (author, 29.12.2026). Each god has one part, the head one more, the patron two more **[P]**. A sole god gets 100%; of two gods the patron gets 80% if it is the head and 60% if not; of three 67% and 50% |
 | Temples and priests | From 0 to +0.3 |
 | Commandments | From −0.3 to +0.3, depending on the country's laws and values |
 | Aspect events | Credited immediately; per year no more than 50% of the god's normal income |
@@ -281,20 +287,35 @@ The calculation runs in each country's yearly event (`yearly_country_pulse`): th
 
 ### 5.2. Favour
 
-A country scale from 0 to 100: the **patron's** attitude to the country. A country chooses one god of its pantheon as patron, excluding esoteric ones. Changing patron halves favour **[P]**.
+A country scale from 0 to 100: the **patron's** attitude to the country. A country chooses one god of its pantheon as patron, excluding esoteric ones. Changing patron halves favour **[P]**. The author also calls the patron the favourite or favoured god.
+
+`favour a year = deeds (1 to 4.5) × share of the patron (5.1) × weight of the people`
+
+- **The share** **[D]**: a country with a single god gains favour faster and uses the power that the large countries of this god bring in (author, 29.12.2026).
+- **The weight of the people:** small countries must not spam miracles **[D]** (author, 29.12.2026). It is the square root of the millions of people, from 0.1 at 10,000 people to 1 at a million **[P]**. In the model a country with up to 30,000 people gets a miracle about every 120 years, one with over a million every 16; about 35 a year in the whole world.
+- **A new age:** nobody enters it with more than 50 favour **[P]**, or the mighty miracle (5.3) is won on its first day.
 
 - **Rises with:** keeping the commandments, temples, fulfilled demands, war against the god's enemies and necromancers.
 - **Falls with:** breaking the commandments, refusing demands, tolerating a hostile faith, undead and life extension.
 
 It is based on the built-in religious currency `religious_influence`, renamed to favour, because that already has an interface. The faith needs `has_religious_influence = yes`, and the upper limit is set by the modifier `maximum_religious_influence = 100`. Checked in M0: it grows to 100 and stops.
 
-### 5.3. Miracles and competition
+### 5.3. Miracles, tiers and competition
 
-| Tier [P] | Favour | God's power | Example |
-|---|---|---|---|
-| Minor | 20 | 10 | A province bonus for 5 years |
-| Medium | 40 | 40 | A country bonus for 10 years |
-| Great | 80 | 150 | Changes the course of a war or the fate of a region |
+A miracle is a strong effect that a god works with its power. **Magic and ritual are synonyms of miracle** **[D]** (author, 29.12.2026). Whoever finds the words "ritual", "spell" or "magic" in an older note may read "miracle".
+
+Miracles come in tiers, by the power of the god and by the favour paid **[D]**; the numbers are **[P]**:
+
+| Tier | Favour | God's power | What it does | Negative modifier as a part of the price |
+|---|---|---|---|---|
+| Minor | 20 | 10 | Helps a place, a person or an army for some years | None |
+| Medium | 40 | 40 | Changes a place, a town or a person, or a whole country for some years | A light one, for as long as the effect lasts |
+| Great | 80 | 150 | Changes something for ever, the course of a war or the fate of a region | A heavy one, 10 to 20 years |
+| Mighty | 100 | All it has **[P]** | Changes the map; once an age in the whole world | A heavy one, or something that comes back later |
+
+- **The negative modifier belongs to the miracle** **[D]** (author, 29.12.2026): the god who calms a town leaves its people sleepy. It tells the same story as the effect **[P]** and the player sees it before paying.
+- Every miracle belongs to one tier. The common ones are minor and medium, so that every country has something it can afford **[P]**.
+- **Mighty:** the first country with 100 favour gets it, the others wait for the next age **[D]**. More in `PLAN.md`, 6.5c.
 
 1. The country submits a request and pays favour.
 2. Once a month the god goes through the requests, starting with the country that has the most favour.
@@ -309,7 +330,31 @@ Every 4–8 years the patron may order, ask or hint: start a war, build a temple
 
 ### 5.5. AI
 
-The AI uses the same system. It asks for a miracle at favour 60 or above, or, in a losing war or a famine, as soon as it can afford one. It makes no more than one request a year. It weighs fulfilling a demand by the benefit and the ruler's character.
+The AI uses the same system. It saves for one tier at a time and asks when it can pay **[P]**; in a losing war or a famine it takes the best it can afford at once. It makes no more than one request a year. It weighs fulfilling a demand by the benefit and the ruler's character.
+
+### 5.6. Miracles that nobody asked for
+
+A god may use the same miracles by itself **[D]** (author, 29.12.2026): bad ones against countries it does not like, good ones for those it likes. It is the same system with the same effects; the country pays no favour, the god pays its power.
+
+| | Whom **[P]** | What |
+|---|---|---|
+| **It likes** | Countries of its faith with much favour, that keep its commandments or fulfilled a demand | The good side of a miracle, without its price |
+| **It does not like** | Undead and necromancers **[D]**, vampires, countries that break its commandments or refused a demand, countries whose head god it hates (relation −60 or lower) | The bad side of a miracle, or the negative modifier alone |
+
+- A god spends about a tenth of its income this way: 7 medium miracles a year in the whole world **[P]**.
+- Only minor and medium ones, and the same country not again within ten years **[P]**.
+- The player always reads who did it and why. A god does not send diseases.
+- The shield of the necromancers (7.3) weakens the bad ones. No miracle works in the Deaf Forest.
+
+### 5.7. Religious modifiers
+
+Permanent bonuses that cost nothing **[D]** (author, 29.12.2026). Each god has one religious modifier, and a country gets two of them:
+
+- **The main one** comes from the head of the pantheon and holds for every country of the faith.
+- **The secondary one** comes from the patron, whom the player can choose.
+- **If the patron is the head, the modifier is doubled.** So a country with a single god always has the doubled one.
+
+One modifier is a small number and a slow pull towards one of the societal values of the game, from the spheres of the god **[P]**. Death, Fate and Change have few fitting numbers and get mostly a pull. The numbers of the lifestyle (4.5) stay beside them.
 
 ---
 
@@ -423,7 +468,7 @@ Changed by the author on 26.12.2026; it replaces the single scale of purity. The
 - **A ruler has a term [D]** (author, 28.12.2026): five years **[P]**. Women may be elected too, age counts for nothing, and whoever ruled in the last ten years is chosen only when there is nobody else **[P]**. In a republic of witches the council of women still elects for life.
 - There is no shared pool: each republic relies on itself.
 - The politics get a window of their own.
-- Open **[P]**: how fast values rise and fall, what rituals cost, and whether the built-in currency `purity` (0 to 100, checked in M0) shows the shield.
+- Open **[P]**: how fast values rise and fall, what the rites of the movements cost, and whether the built-in currency `purity` (0 to 100, checked in M0) shows the shield.
 
 ### 7.4. Place in the world
 
@@ -706,7 +751,7 @@ Raw goods of each world, traits of the races, weather, catastrophes and random e
 **Done when** a history up to 1337 passes the acceptance check in 9.5 and is exported with the tools of M4.
 
 ### M6. Gods in play
-Everything about religion: pools, favour, miracles, rituals, holy sites, demands, events of the spheres, AI, the schism and events between gods, necromancers, vampires, customs.
+Everything about religion: pools, favour, religious modifiers, miracles, holy sites, demands, events of the spheres, AI, the schism and events between gods, necromancers, vampires, customs.
 **Done when** the schism goes through all four phases and, over 100 years of observation, the AI asks for miracles, some requests are refused, and no pool stays at zero or at its maximum the whole time.
 
 ### M7. Features
@@ -745,7 +790,7 @@ M0 showed that desktop control is not needed for runs: the game's own launch opt
 1. Intuitive magic: rumours spread like movements and come true.
 2. The necromantic revolution, man-made plague, public apotheosis.
 3. The races on the bench: the strange ones and those with magic in place of blood; traits of their own for the 37 races of 26.12.2026.
-4. Own miracles for the aspects that still use their sphere's template.
+4. Something of their own for the aspects whose miracle is only a twist of their sphere's.
 5. Demigods, artefacts, anomalous places, small cults within countries.
 6. International orders and cults, small antitheist heresies.
 7. A generator for players, a custom map.

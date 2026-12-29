@@ -428,68 +428,82 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
 
 ## M6. Gods in play
 
-The whole pass over the features of religion (author, 28.12.2026): gods, rituals, holy sites, demands, schisms, the two outcast faiths and customs. Everything else is M7.
+The whole pass over the features of religion (author, 28.12.2026): gods, miracles, holy sites, demands, schisms, the two outcast faiths and customs. Everything else is M7.
+
+**Words** (author, 29.12.2026). Miracle, magic and ritual are the same thing, and this plan says miracle. So is a spell, the word of older notes. The patron is the god of its pantheon that a country has chosen; the author also calls it the favourite or favoured god. Religious modifiers are the permanent bonuses of the gods; some notes call them gifts.
 
 - [ ] **6.1 🎮 Full power pool**
   - **Power and favour get a new balance** (author, 29.12.2026). A model on the countries of 1337 (`experiments/rewards/balance.py`) says why: with the prices of SPEC 5.3 the gods could grant 2% of what is asked, and one country would see a miracle about every 200 years.
-  - **The rule** (author, 29.12.2026): gods get their power from the countries that worship them. The share of a god depends on whether it is the head of the pantheon and whether the country chose it as its favourite. Favour follows the same share. So a small country with one god gains favour faster and uses the power that large countries bring in.
-  - Numbers **[P]**: each god of the pantheon has one part, the head one more, the favourite two more, so a single god has 100% and a favourite who is the head of two gods 80%. A ritual costs the same favour and the same power for all.
-  - **Minors must not spam rituals** (author, 29.12.2026), so the people of a country count: with equal favour the smaller half of the countries, with 3% of the people, would work half of all rituals.
-    - How **[P]**: favour grows with the square root of the people, from a tenth of the full speed at 10,000 people to the full speed at a million. The weight lies on favour and not on the price: a lower price for minors would only make their rituals cheap, not rare.
-    - In the model, with eight times the power of today, the world sees 32 rituals a year instead of 91 (rare enough: author, 29.12.2026). The 676 countries under 30,000 people get one in about 150 years, those of 100,000 to 300,000 one in about 40, those over a million one in 17. The gods grant 81% of the requests.
+  - **The rule** (author, 29.12.2026): gods get their power from the countries that worship them. The share of a god depends on whether it is the head of the pantheon and whether the country chose it as its patron. Favour follows the same share. So a small country with one god gains favour faster and uses the power that large countries bring in.
+  - Numbers **[P]**: each god of the pantheon has one part, the head one more, the patron two more, so a single god has 100% and a patron who is the head of two gods 80%. A miracle costs the same favour and the same power for all.
+  - **Minors must not spam miracles** (author, 29.12.2026), so the people of a country count: with equal favour the smaller half of the countries, with 3% of the people, would get half of all miracles.
+    - How **[P]**: favour grows with the square root of the people, from a tenth of the full speed at 10,000 people to the full speed at a million. The weight lies on favour and not on the price: a lower price for minors would only make their miracles cheap, not rare.
+    - In the model, with ten times the power of today and the three tiers of 6.3, the world sees about 35 miracles a year (32 were rare enough: author, 29.12.2026). The 676 countries under 30,000 people get one in about 120 years, those of 100,000 to 300,000 one in about 40, those over a million one in 16. The gods grant 83% of the requests and keep a tenth of their income for miracles that nobody asked for (6.6a).
     - The advantage of a single god stays among countries of one size.
     - To check in the game: whether `pow` in a script value takes a half; vanilla only uses it with 2. If not, a table of steps by size.
-  - SPEC 5 changes together with this stage; the setting of the history stays as it is.
+  - The rules are in SPEC 5.1 and 5.2; the numbers of the history stay as they are.
   - Result: yearly income matches the formula in SPEC 5.1.
   - Verify: `python tools/validate.py pools`
 - [ ] **6.2 🎮 Favour and patron**
-  - Proposed with the new balance **[P]**: favour grows by 1 to 4.5 a year, by what the country does, times the share of its favourite and the weight of its people (6.1), instead of a flat 3; and nobody enters an age with more than 50, or the race for the mighty ritual (6.5c) is won on the first day of each age.
+  - Proposed with the new balance **[P]**: favour grows by 1 to 4.5 a year, by what the country does, times the share of its patron and the weight of its people (6.1), instead of a flat 3; and nobody enters an age with more than 50, or the race for the mighty miracle (6.5c) is won on the first day of each age.
   - Result: favour rises and falls; changing patron halves it.
   - Verify: `python tools/validate.py favour`
-- [ ] **6.3 🎮 Miracle requests**
-  - Result: highest favour goes first; refusals return 75%.
+- [ ] **6.2a 🎮 Religious modifiers**
+  - The rule (author, 29.12.2026), SPEC 5.7: the main one comes from the head of the pantheon, the secondary one from the patron. If the patron is the head, it is doubled. Until now a god gives nothing in the game.
+  - How **[P]**: each god has one modifier, a small number and a slow pull towards a societal value. The one of the head stands in the faith (`definition_modifier`), the one of the patron is a modifier of the country. Both have the same size, so the doubling comes by itself.
+  - 824 of the 1,697 countries with a patron have a single god in 1337, so half of the world has a doubled one. Those with several gods get two different ones instead.
+  - Ideas: 36 modifiers for religion in `data/modifier_ideas.yaml` (letter `a`). Death, Fate and Change have two or three each and need pulls.
+  - Result: every country with gods has the two modifiers with their names and causes; a change of the patron changes only the secondary one.
+  - Verify: `python tools/validate.py modifiers --religion`
+- [ ] **6.3 🎮 Miracle requests and tiers**
+  - Tiers by the power of the god and the favour paid (author, 29.12.2026). SPEC 5.3: minor 20 favour and 10 power, medium 40 and 40, great 80 and 150 **[P]**, mighty 100 (6.5c).
+  - Negative modifiers are a part of the price (author, 29.12.2026): none for a minor miracle, a light one for a medium, a heavy one for a great **[P]**.
+  - Result: highest favour goes first; refusals return 75%; each tier takes its favour and its power and leaves its negative modifier, which the player reads before paying.
   - Verify: `python tools/validate.py requests`
-- [ ] **6.4 🎮 Miracles for 14 spheres**
-  - Result: minor, medium and great versions all work.
+- [ ] **6.4 🎮 Miracles of the 14 spheres and the common ones**
+  - One for each sphere and one or two that every god has **[P]**. The first one, to try what all share: "The King Talks in His Sleep" **[P]**.
+  - A miracle does something one can see; a plain modifier is only its by-product or its price **[P]**. About 50 different effects of the game are strong enough for it, and with 114 aspects each is used about twice.
+  - Result: each has its tier, target and price, and works.
   - Verify: `python tools/validate.py miracles --spheres`
-- [ ] **6.5 🎮 25 special aspects**
+- [ ] **6.5 🎮 Miracles of the special aspects**
+  - One miracle for each aspect **[P]** (the middle way of three that the author named on 29.12.2026). About 40 aspects get something of their own instead of the miracle of their sphere: the 25 of SPEC 4.2 and more in Fate, Secrecy, Knowledge and Feelings, because 44% of the gods have two aspects of one sphere.
   - Result: each has its own working miracle.
   - Verify: `python tools/validate.py miracles --special`
-- [ ] **6.5a 🎮 Miracles of the other 89 aspects**
-  - For the first version (author, 26.12.2026; the place in the plan is **[P]**, also for 6.6a, 6.6b and 6.9a). Each aspect that uses the template of its sphere gets a name, a description and a small twist of its own.
+- [ ] **6.5a 🎮 Miracles of the other aspects**
+  - For the first version (author, 26.12.2026; the place in the plan is **[P]**, also for 6.6a, 6.6b and 6.9a). Each of the other 74 or so aspects takes the miracle of its sphere with a name, a description and a twist of its own: another target or another price.
   - Result: no two aspects have the same name, description or miracle, in both languages.
   - Verify: `python tools/validate.py miracles --aspects`
 - [ ] **6.5b 🎮 Casting on the map**
-  - Asked for by the author on 27.12.2026: choose an effect, the cursor changes, click a province, it happens. The rituals (6.5c) and the more complex race features (7.3) need it.
+  - Asked for by the author on 27.12.2026: choose an effect, the cursor changes, click a province, it happens. The miracles and the more complex race features (7.3) need it.
   - Checked in the files of 1.4.10:
     - It can be done with a generic action: `select_trigger` with `looking_for_a = location` or `province`, conditions for the target, a price, a cooldown, any effect, and use by the AI (`ai_will_do`). While the player chooses, the map changes its mode or colours (`map_mode`, `map_color`), and a tooltip at the cursor shows the effect or says that the target is invalid. "Create market" in vanilla works this way, with one step. A button for it can stand in a window of ours.
-    - The cursor itself cannot be changed by script: its kinds are fixed in the program, and only elements of windows can choose one. Instead the icon of the spell goes into the tooltip that follows the cursor (`select_interaction_target_map_tooltip`) **[P]**.
-  - Tried in the game on 28.12.2026 with one spell, `experiments/casting/`: it works on own and on foreign places.
-    - The order is: first the spell, then the place (author, 28.12.2026).
+    - The cursor itself cannot be changed by script: its kinds are fixed in the program, and only elements of windows can choose one. Instead the icon of the miracle goes into the tooltip that follows the cursor (`select_interaction_target_map_tooltip`) **[P]**.
+  - Tried in the game on 28.12.2026 with one miracle, `experiments/casting/`: it works on own and on foreign places.
+    - The order is: first the miracle, then the place (author, 28.12.2026).
     - A list of all places of the world hangs the game.
-    - Spells have a reach (author, 28.12.2026): own land and neighbours, and farther with a strong god. The place is chosen in one step. Only rituals (6.5c) reach the whole world, and they ask for the region first.
+    - Miracles have a reach (author, 28.12.2026): own land and neighbours, and farther with a strong god. The place is chosen in one step. On the next day the author gave the reach to the holy buildings (6.5c); how the two rules go together is open **[P]**: a minor one by land, from medium on by the buildings, a mighty one anywhere, and only that asks for the region first.
     - Measure first how many places one step can bear without lag; the reach of the strong gods must stay below that. What counts as a strong god is open.
     - The list at the side needs at least one column.
-    - No confirmation: the spell happens as soon as the place is chosen (author, 28.12.2026).
+    - No confirmation: the miracle happens as soon as the place is chosen (author, 28.12.2026).
     - Still to look at: our text at the cursor.
-  - Result: a spell cast by a click works once on the chosen place, with its price, and only within its reach; the AI can cast it too.
+  - Result: a miracle cast by a click works once on the chosen place, with its price, and only within its reach; the AI can cast it too.
   - Verify: `python tools/validate.py casting`
-- [ ] **6.5c 🎮 Rituals**
-  - Strong effects for favour (author, 26.12.2026): gold in a province, a mine or fertile land for ever, a gifted character, harm to another country, an epidemic, new people, a healed heir. The place in M6 and the set are **[P]**; the author has not chosen the rituals yet.
-  - A ritual opens with any aspect of a list or a whole sphere, not with one aspect: a god has only 2 to 8 of the 114 **[P]**. First one plain ritual, to try what all share: the price, the refusal, the mark "once only". Which one is open **[P]**: gold in a province was meant, but is now one of the mighty ones.
-  - Not every ritual needs a place (author, 29.12.2026): one may touch a character or a region, or be simply a good modifier for the own country or a bad one for an enemy.
-  - **Mighty rituals, one an age** (author, 29.12.2026): whoever reaches 100 favour first gets it, the others wait for the next age. One winner takes one ritual. Gold in any location belongs here.
-    - The aim is one mighty ritual for each aspect and each age (author, 29.12.2026), if they can be made varied, interesting and balanced.
-    - The way there **[P]**: first one for each of the 14 spheres, with one table for all that says how far it reaches in each age; then a name and a twist for each aspect. The balance is measured with pairs of runs, with and without the ritual.
-    - The race is only fair with few runners **[P]**: each god chooses one country when the age begins and stays with it. The favour of 6.1 decides, so minors hardly ever win. Once chosen, a large country that does everything right wins 90% of the ages with one god, 64% as one of two whose favourite is the head, 40% with three. The first age ends in 1342, so there are five races and not six.
-    - Open **[P]**: whether it takes all the favour; what the others see when somebody was faster; whether "any location" goes past the reach of the holy buildings below.
-  - **Holy buildings carry the reach of a ritual** (author's idea, 29.12.2026): a ritual reaches only the surroundings of the monasteries and similar buildings of a country. This gives the countries of cults that consist of buildings alone a feature of their own: their houses stand on the land of others, so they reach where no neighbour does.
-    - The list of places then stays short, so the step "region first" of 6.5b may not be needed for rituals either **[P]**.
+- [ ] **6.5c 🎮 Reach, targets and mighty miracles**
+  - Was "Rituals" until 29.12.2026: the same thing as miracles (author). What was collected for both is one list now.
+  - Strong effects for favour (author, 26.12.2026): gold in a province, a mine or fertile land for ever, a gifted character, harm to another country, an epidemic, new people, a healed heir. These are wishes for the great and medium miracles; the set is **[P]**.
+  - Not every miracle needs a place (author, 29.12.2026): one may touch a character or a region, or be simply a good modifier for the own country or a bad one for an enemy.
+  - **Mighty miracles, one an age** (author, 29.12.2026): whoever reaches 100 favour first gets it, the others wait for the next age. One winner takes one. Gold in any location belongs here.
+    - The aim is one mighty miracle for each aspect and each age (author, 29.12.2026), if they can be made varied, interesting and balanced.
+    - The way there **[P]**: first one for each of the 14 spheres, with one table for all that says how far it reaches in each age; then a name and a twist for each aspect. The balance is measured with pairs of runs, with and without it.
+    - The race is only fair with few runners **[P]**: each god chooses one country when the age begins and stays with it. The favour of 6.1 decides, so minors hardly ever win. Once chosen, a large country that does everything right wins 90% of the ages with one god, 64% with two if the patron is the head, 40% with three. The first age ends in 1342, so there are five races and not six.
+    - It takes all the favour and all the power that the god has **[P]**. Open: what the others see when somebody was faster; whether "any location" goes past the reach of the holy buildings below.
+  - **Holy buildings carry the reach of a miracle** (author's idea, 29.12.2026): it reaches only the surroundings of the monasteries and similar buildings of a country. This gives the countries of cults that consist of buildings alone a feature of their own: their houses stand on the land of others, so they reach where no neighbour does.
+    - The list of places then stays short, so the step "region first" of 6.5b may not be needed **[P]**.
     - What there is in world 1 in 1337: 337 `temple`, 859 `nobled_sponsored_temple`, 131 `local_shrine`; 4 holy orders with houses (`fu_order_house`). No monastery: those of the game belong to its own religions, so ours would be a new building.
     - By the files `every_owned_foreign_building_location` gives the places of the houses of a country, and `distance_to_squared` is the cheap way to compare distances. Not tried in the game.
-    - Open **[P]**: which buildings count, the radius, whether a ruined or conquered house still counts, and whether spells (6.5b) use the same rule instead of "own land and neighbours".
-  - Result: each ritual works, can be refused, and cannot be repeated where it is allowed once; it reaches the surroundings of a holy building of the country and nothing beyond.
-  - Verify: `python tools/validate.py rituals`
+    - Open **[P]**: which buildings count, the radius, whether a ruined or conquered house still counts.
+  - Result: a miracle reaches the surroundings of a holy building of the country and nothing beyond, and cannot be repeated where it is allowed once; one country in the world gets the mighty one of an age.
+  - Verify: `python tools/validate.py miracles --mighty`
 - [ ] **6.5d 🎮 Holy sites**
   - Added by the author on 28.12.2026; the place in M6 and the rules below are **[P]**. The 257 holy sites of vanilla went out with its religions, and our faiths have none, neither in the history nor in 1337.
   - By the files a site is a location with a type, an importance from 1 to 5, a list of religions and, if wanted, a god. It gives a bonus to the place where its faith prevails, to the country that owns it and to the whole religion. Our types and bonuses follow the 14 spheres.
@@ -498,9 +512,9 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
   - Result: every faith with land has a site that it can explain; who owns it gets the bonus and loses it with the place; the player sees it on the map mode of holy sites.
   - Verify: `python tools/validate.py sites --seed 1`
 - [ ] **6.5e 🎮 Magical weather**
-  - Asked for by the author on 29.12.2026: weather as the effect of a ritual, or in another way. The number and the rules below are **[P]**.
-  - One rule: weather is never made, only moved. A ritual has two ends, a place that loses and a place that gets; a front goes from one to the other, and all on the way see it. So nothing comes from nothing, and there is always a neighbour who knows where his harvest went.
-  - Three ways in: sent by a ritual, wild (nobody sent it, seldom), and left behind by a deed, such as a battle whose dead were not buried.
+  - Asked for by the author on 29.12.2026: weather as the effect of a miracle, or in another way. The number and the rules below are **[P]**.
+  - One rule: weather is never made, only moved. Such a miracle has two ends, a place that loses and a place that gets; a front goes from one to the other, and all on the way see it. So nothing comes from nothing, and there is always a neighbour who knows where his harvest went.
+  - Three ways in: sent by a miracle, wild (nobody sent it, seldom), and left behind by a deed, such as a battle whose dead were not buried.
   - Common weather opens no window: a law of the country answers it once for all. A window only for a siege, a fleet, the capital, or weather that somebody sent.
   - First one, "Somebody Else's Rain": the harvest of one place goes to another. Then one for each sphere.
   - Tried in the game on 29.12.2026 (`experiments/rewards/README.md`): fronts, cyclones and tornadoes go where the script sends them, people can move with them, and a small storm can follow an army. A winter can only be prolonged where there is one: no snow for warm lands.
@@ -511,6 +525,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
   - Verify: `python tools/validate.py demands`
 - [ ] **6.6a 🎮 Gods act by themselves**
   - For the first version (author, 26.12.2026): the gods punish, help and remember unasked, and answer a fulfilled, bargained, refused or pretended demand in a voice of their own. Ideas: "How the gods behave" in `TODO.md`.
+  - **With the same miracles** (author, 29.12.2026), SPEC 5.6: bad ones against countries the god does not like, such as the undead, good ones for those it likes. No favour is paid, the god pays its power. **[P]** Minor and medium ones only, about seven a year in the whole world, and the same country not again within ten years.
   - Result: in a test run gods act without a request, for a reason that the player can read; every answer has a text for every kind of god.
   - Verify: `python tools/validate.py deeds`
 - [ ] **6.6b Descriptions of the gods**
@@ -603,7 +618,7 @@ Added by the author on 28.12.2026: a pass over what is not religion, such as art
   - Verify: `python tools/validate.py races --shapes`
 - [ ] **7.5 🎮 Bonuses from the history of a country**
   - Content for a country from its own history (author, 26.12.2026). Example: famines struck a country in the history, so it learned to farm better and has an advance of its own with +10% food. The same for wars, crafts, trade and so on. The game has advances for single countries (`country_*.txt`), so the export can write them **[P]**.
-  - The bonuses by people, language and customs, collected with the rituals (author, 26.12.2026), belong here too.
+  - The bonuses by people, language and customs, collected with the miracles (author, 26.12.2026), belong here too.
   - **The good of a people is drawn** (author, 29.12.2026) and is no longer always the one it makes most of; how sharply the draw follows the amounts is set by a temperature. It may keep its +10% and get a gift besides, if the balance allows it.
     - Counted for the 669 peoples of world 1 with `experiments/rewards/goods_draw.py`: 59% now have one of six everyday goods. With temperature 1 it is 44%, with temperature 0.5 and more weight for rare goods 32% **[P]**.
   - Result: countries with a different past start with different bonuses, and the player can read why.

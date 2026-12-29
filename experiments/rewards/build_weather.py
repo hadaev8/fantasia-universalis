@@ -1,4 +1,4 @@
-"""Build mod/fu_weather: can a ritual send weather from one place to another? A layer above fu_play (world 1).
+"""Build mod/fu_weather: can a miracle send weather from one place to another? A layer above fu_play (world 1).
 
     python experiments/rewards/build_weather.py
     python tools/segment.py weather --mods fu_play fu_weather --months 13

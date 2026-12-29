@@ -1,4 +1,4 @@
-# Modifiers of the game that are worth trying as gifts for the aspects of gods (a), for customs (t) and for single peoples (c).
+# Modifiers of the game that are worth trying as religious modifiers of the gods (a, SPEC 5.7), for customs (t) and for single peoples (c).
 # Nothing reads this file but tools/modifier_list.py, which shows it together with the numbers of the unmodded game.
 # One line: [modifier, first number to try, for whom, spheres that fit, what it does in play]. Numbers are guesses [P]:
 # a small one for an aspect, because a god has several and a whole faith gets them; twice as much with a price for a custom;

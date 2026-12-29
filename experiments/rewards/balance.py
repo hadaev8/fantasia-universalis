@@ -7,7 +7,7 @@ People and patrons stay as they are in 1337. How well a country behaves is drawn
   new   each god of the pantheon has one part, its head one more, the favourite of the country two more;
         favour grows by the same share of the favourite
 Two ways to let the people of a country count, both by the square root of its millions:
-  price   a large country pays more power for a ritual. Minors ask as often as anybody
+  price   a large country pays more power for a miracle. Minors ask as often as anybody
   favour  a small country gains favour more slowly. One price for all, minors ask seldom
 """
 import argparse
@@ -22,7 +22,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import simworld  # noqa: E402
 
-PRICE = 40                                                                # power for a ritual of 40 favour
+PRICE = 40                                                                # power for a miracle of 40 favour
+TIERS = {"minor": (20, 10), "medium": (40, 40), "great": (80, 150)}       # favour, power (SPEC 5.3)
+WISHES = {"minor": 0.45, "medium": 0.4, "great": 0.15}                     # what a country saves for
+UNASKED = 0.1                                                             # part of its power a god spends without being asked
 BANDS = [(0, 0.03), (0.03, 0.1), (0.1, 0.3), (0.3, 1), (1, 9999)]          # millions of people
 
 
@@ -103,9 +106,53 @@ def economy(audience, countries, share, gain, scale, weight=None, seed=1, years=
     small = [c[0] for c in order[:len(order) // 2]]
     print(f"   by people: {weight or 'no':6} power x{scale:<2} granted {sum(given.values()) / sum(asked.values()):4.0%} (gods {min(shares):.0%} to "
           f"{max(shares):.0%}), {sum(given.values()) / years:3.0f} a year in the world. The smaller half: {sum(given[t] for t in small) / sum(given.values()):.0%} "
-          f"of the rituals, {sum(spent[t] for t in small) / sum(spent.values()):.0%} of the power. Years between two rituals: up to 30, 100, 300 "
+          f"of the miracles, {sum(spent[t] for t in small) / sum(spent.values()):.0%} of the power. Years between two miracles: up to 30, 100, 300 "
           "thousand, a million people, more: " + " ".join(wait(c for c in countries if lo <= c[1] < hi) for lo, hi in BANDS)
           + "; the last two with 1, 2, 3 gods " + " ".join(wait(c for c in countries if len(c[3]) == n and c[1] >= 0.3) for n in (1, 2, 3)))
+
+
+def tiers(audience, countries, scale, unasked=UNASKED, gain=(1, 4.5), seed=1, years=500):
+    """The same with three sizes of miracles. A country saves for one size at a time; a refusal costs a quarter of the favour.
+    unasked = part of the income that the god keeps for miracles of its own."""
+    rng = random.Random(seed)
+    each = Counter({g: n * scale for g, n in income(audience, countries, share_new).items()})
+    pace = {c[0]: rng.uniform(*gain) * share_new(c[2], *c[2:5]) * size(c[1]) for c in countries}
+    favour = {c[0]: min(50, c[5]) for c in countries}
+    power = {g: 5 * each[g] for g in audience}
+    own = Counter()
+    aim = lambda: rng.choices(list(WISHES), list(WISHES.values()))[0]  # noqa: E731
+    wish = {c[0]: aim() for c in countries}
+    asked, given, got, spent, clients = Counter(), Counter(), Counter(), Counter(), defaultdict(list)
+    for c in countries:
+        clients[c[2]].append(c)
+    for _ in range(years):
+        for g, mine in clients.items():
+            power[g] = min(10 * each[g], power[g] + each[g] * (1 - unasked))
+            own[g] += each[g] * unasked
+            for tag, *_ in mine:
+                favour[tag] = min(100, favour[tag] + pace[tag])
+            for tag, *_ in sorted(mine, key=lambda c: -favour[c[0]]):
+                tier = wish[tag]
+                price, cost = TIERS[tier]
+                if favour[tag] >= price and rng.random() < 0.2:
+                    asked[tier] += 1
+                    if power[g] >= cost:
+                        power[g] -= cost
+                        spent[tier] += cost
+                        favour[tag] -= price
+                        given[tier] += 1
+                        got[tag] += 1
+                        wish[tag] = aim()
+                    else:
+                        favour[tag] -= price / 4
+    order = sorted(countries, key=lambda c: c[1])
+    bands = [[c[0] for c in countries if lo <= c[1] < hi] for lo, hi in BANDS]
+    print(f"   power x{scale:<2} granted {sum(given.values()) / sum(asked.values()):4.0%}: "
+          + ", ".join(f"{t} {given[t] / max(1, asked[t]):.0%} ({given[t] / years:.0f} a year, {spent[t] / sum(spent.values()):.0%} of the power)" for t in TIERS)
+          + f"; {sum(given.values()) / years:.0f} a year, the smaller half {sum(got[c[0]] for c in order[:len(order) // 2]) / sum(given.values()):.0%}; "
+          "years between two, by people: " + " ".join(f"{years / max(0.5, mean(got[t] for t in b)):.0f}" for b in bands)
+          + f"; unasked: enough for {sum(own.values()) / years / 40:.0f} medium ones a year, by god "
+          + f"{min(own[g] for g in clients) / years / 40:.1f} to {max(own.values()) / years / 40:.1f}")
 
 
 def race(countries, gain, mode, player, runs=300, seed=2):
@@ -149,6 +196,9 @@ def main():
     for weight, scale in ((None, 1), (None, 20), ("price", 7), ("favour", 1), ("favour", 5), ("favour", 8)):
         economy(audience, countries, share_new, gain, scale, weight)
     print("countries by people:", [sum(lo <= c[1] < hi for c in countries) for lo, hi in BANDS])
+    print("\nthree sizes: " + ", ".join(f"{t} {f} favour {n} power" for t, (f, n) in TIERS.items()), f"| a god spends {UNASKED:.0%} unasked")
+    for scale in (8, 10, 12):
+        tiers(audience, countries, scale)
     print("\nthe race of an age")
     for mode in ("all", "chosen"):
         for player in (1, 0.8, 0.67, 0.5, 0.2):

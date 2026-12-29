@@ -67,7 +67,7 @@ WARGOAL = f"""fu_rw_treasure = {{
 }}
 """
 
-ACTIONS = f"""# One mighty ritual an age: the first with 100 favour takes it. The AI chooses the place.
+ACTIONS = f"""# One mighty miracle an age: the first with 100 favour takes it. The AI chooses the place.
 fu_rw_mighty = {{
 	type = owncountry
 	show_message = no
@@ -93,7 +93,7 @@ fu_rw_mighty = {{
 		}}
 	}}
 }}
-# A ritual that reaches the places with a house of the country and their neighbours.
+# A miracle that reaches the places with a house of the country and their neighbours.
 fu_rw_reach = {{
 	type = owncountry
 	show_message = no
@@ -321,7 +321,7 @@ fu_rw_month = {{ effect = {{
 
 
 TEXTS = {"fu_rw_choose": "Which place?", "fu_rw_old_name": "The Old Realm", "fu_rw_old_name_ADJ": "Old",
-         "fu_rw_mighty": "Mighty ritual", "fu_rw_mighty_desc": "Gold here.", "fu_rw_reach": "Ritual by a house",
+         "fu_rw_mighty": "Mighty miracle", "fu_rw_mighty_desc": "Gold here.", "fu_rw_reach": "Miracle by a house",
          "fu_rw_reach_desc": "It reaches as far as our houses.", "fu_rw_ours": "This is ours",
          "fu_rw_ours_desc": "All treasure under the ground belongs to the dwarves.",
          "fu_rewards.1.title": "This is ours", "fu_rewards.1.desc": "The dwarves point at the mine.",

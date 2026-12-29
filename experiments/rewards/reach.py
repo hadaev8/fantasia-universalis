@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import simworld  # noqa: E402
 
-# Rituals that are proposed: a sphere, or aspects by their English names
-RITUALS = {
+# Miracles that are proposed: a sphere, or aspects by their English names
+MIRACLES = {
     "All the Lost Coins": ["Secrets", "Oblivion", "Darkness", "That which exists only while nobody is looking at it", "Lost things"],
     "The Mountain, The Soil": "elements",
     "The City Reads Itself Out": ["Knowledge and wisdom", "Curiosity", "Memory", "Riddles", "Names", "Light"],
@@ -57,16 +57,16 @@ def main():
     name = lambda a: aspects[a]["name"]["en"]  # noqa: E731
     sphere = lambda a: aspects[a]["sphere"]  # noqa: E731
     known = {name(a).lower() for a in aspects}
-    print("\nritual: countries whose patron can grant it, and those with such a god in the pantheon")
-    tests = {**RITUALS, **{f"[{s}]": s for s in sorted({sphere(a) for a in aspects})}}
-    for ritual, need in tests.items():
+    print("\nmiracle: countries whose patron can grant it, and those with such a god in the pantheon")
+    tests = {**MIRACLES, **{f"[{s}]": s for s in sorted({sphere(a) for a in aspects})}}
+    for miracle, need in tests.items():
         if isinstance(need, list) and (lost := [x for x in need if x.lower() not in known]):
             print("  not found among the aspects:", lost)
         fits = {g for g, has in gods.items() if any(sphere(a) == need if isinstance(need, str) else
                                                     name(a).lower() in {x.lower() for x in need} for a in has)}
         patron = sum(c.get("patron") in fits for c in countries.values())
         house = sum(bool(fits & set(faith.get(c["faith"], {}).get("gods", []))) for c in countries.values())
-        print(f"  {ritual:28}{patron / n:6.0%}{house / n:6.0%}   gods: {len(fits)}")
+        print(f"  {miracle:28}{patron / n:6.0%}{house / n:6.0%}   gods: {len(fits)}")
 
 
 if __name__ == "__main__":
