@@ -41,6 +41,10 @@ Problems found but not solved, and things not yet checked. When one is solved, m
 | Vanilla texts name what is gone | About 17,900 notices at each start (`language_names.cpp`) about names in removed languages, and one line for each unused vanilla modifier or religion icon. Harmless: they do not grow with the length of a run | M8 |
 | A build does not know that its world is newer | The check for old builds looks at the tools, `data/` and `mod_src/`, not at `worlds/<seed>/world.yaml` or `export/world.json`. After a new export build `fu_play` again by hand | M6 |
 | `fu_play` counts as old too often | `playworld.py` reads `world.json` with `tools/export.py`, which imports `history.py`, `eventlog.py` and others that only read runs, so an edit of those asks for a new build (about 20 seconds). A module of its own for reading `world.json` would end this | M6 |
+| **World 1 cannot show a part of the rewards** | No country has the way of life of the warriors. No head god that rules a country has Paths, Order, War, Feelings or Faith as its heaviest sphere. Seven races rule no country: vampires, harpies, bearfolk, frogfolk, selkies, dryads and gardeners. What belongs to these needs another world or a small trial | M6, M7 |
+| Food can go above the proposed limit | Race, way of life, gods and past add up. In 1337 56 countries of world 1 would have more than the 15% that religion alone may give, 25% at most, customs not counted; on paper 35% is possible. `python tools/advances.py` counts it | M6, M7 |
+| No armies with prisoners were seen | None in a year with 25 wars. The custom The Enemy Teaches and a miracle need them. If it stays so, both need another condition | 6.5, 6.9a |
+| The features of the races have no button yet | `data/race_features.yaml` says what happens, not how a player starts it. Only for the dwarves there is a way: a click on a location, not tried in the game | 7.3 |
 
 ## Not explained
 
@@ -66,6 +70,13 @@ Problems found but not solved, and things not yet checked. When one is solved, m
 - Whether the Unseen Fortress stops an army: its modifier `fort_level` is in the save, but a save does not tell if it works without a building. The same for the trade of the Downhill Road.
 - Whether armies of the AI walk round the Deaf Forest.
 - Whether the mammoth hunters work in the test build now that it takes unsold ivory off the market. Before that they stood idle in most runs, because nobody buys ivory in the first decades.
+- Whether regiments made by script (`create_sub_unit`) stay in peace. Three were gone a month later in one trial, one stood for four months in another. Several events give regiments.
+- How a script gives a road: `add_road_to` between two capitals gave none; `construct_road` between neighbouring places began one, but the trial ended before it was finished.
+- Whether infantry with `bombard = yes` really shells a fortress (Door Openers of the ogres). It loads and can be made.
+- Royal weddings by script: `marry_character` did not marry two adults of two courts. Not tried with rulers and heirs.
+- Who reigns while a regent stands beside a living ruler (`set_regent`).
+- Whether a larger garrison can be given: +1000 changed nothing, perhaps it was full.
+- How new flags, laws and other rewards of our own look in the windows: all trials ran without graphics.
 - The game's console, opened by hand. Launch options were enough.
 - Memory and speed of the "play" build with graphics on 16 GB of memory.
 - Whether every rewritten Russian text finds the stem of its people. `GetKey` exists for a living culture; for a culture definition the list of functions has only `GetName`, and which of the two a trigger text gets is not known. A text that fails would show `ERROR` or the script itself.
