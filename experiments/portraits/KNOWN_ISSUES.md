@@ -9,11 +9,11 @@ and delete the entry. "Stage" is the stage of [PLAN.md](PLAN.md) where it should
 |---|---|---|
 | **Style sources and GPU run outstanding** | Only the six pilot PNGs were available for this trial, not a cleared captioned set. The [Colab recipe](GENERATOR.md) needs a real memory measurement and a paired style review | 2.1–2.3 |
 | **Children default to 3D models** | Special cards work on the slime demo. The regular pilot has no separate child or elder paintings | P3 |
-| **Separate hairstyles need an importer** | A hair shader exists, but `cut_art.py` treats all `coats` entries as garments and uses them to trim shoulders. Do not put hair there. Add a separate hair input and preview all 12 combinations | 2.4 |
+| **Hair mask is a proposed silhouette** | The trial paints the entire reserved patch, including space above the scalp. Reject background, skin or ear pixels inside it. Check that grey strands take the hair gene well | 2.4 |
 | **Both sexes need separate kit support** | `kits` is keyed by build with one `sex`, and the builder assigns `layered[race]` anew for each head entry. Merge both sexes without losing the first one's coats or faces. Check male and female variants together. Orc and human women still use 3D | Before P3 |
 | **Everybody is bald, and there are two faces** | With two faces many orcs of one court look the same | P3 |
 | The slime has no face | The words "featureless" and "no human anatomy details" in the prompt did it. Leave them out | 3.3 |
-| The neck opening is found only on green skin | The pilot exports clean edit masks but extracting a collar from scratch still needs olive skin | 2.4 |
+| The neck opening is found only on green skin | The trial reuses masks traced on the old pilot, not the new paint. Other poses still need their own collar masks | Before P3 |
 | Skin masks are as large as the pictures | 0.5 MB each for something that needs no detail. Half the width and height would take a quarter | 1.3 |
 | Nothing moves | Cards do not breathe or blink, and do not turn their heads. This comes with flat pictures | none |
 | Tooltips of the map cover the right side of the gallery | They follow the real mouse. Keep the mouse away from the game's window | 1.1 |

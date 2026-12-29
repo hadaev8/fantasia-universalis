@@ -61,6 +61,7 @@ The [game checklist](CHECKS.md) groups repeatable checks by launch. Offline prev
 - [ ] **2.3 🌐 Tune with style.**
   - Check: orc, human and slime look like one hand's work, and a picture without the trigger word does not.
 - [ ] **2.4 🌐 🎮 Small trial.** 3 faces, 2 coats and 2 hairstyles on the pilot orc.
+  - [Masked trial and importer](GENERATOR.md) tested with simulated edits, not trained art. Awaiting the style check, real edits, game and author review.
   - Check: the layers fit without the repairs that `cut_art.py` makes now. Mask inpaint would be nessesary. 👤 The author likes them. **Otherwise stop here and choose again.**
 
 ## P3. The art

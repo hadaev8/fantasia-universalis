@@ -190,6 +190,16 @@ No GPU measurement or style result is implied by the choice.
 
 ## Before judging the generator (2.4)
 
+29.12.2026: `trial.py pack` uses the pilot's collar masks **before** painting. Below row 789 the old common
+and noble masks left 247 and 198 base pixels respectively with alpha above 127 exposed. Include the untrimmed
+body in the edit region outside the collar box from row 550, and across the whole width from row 790. Use
+the PNG alpha itself: `load()` rescales it. Do not move the painted rim afterwards. The bare pilot peaks at
+alpha 254, not 255. Missing ivory in a tusk box now leaves the skin tint alone rather than failing `argmin`.
+
+`build_probe.py --trial --art FOLDER` preflights seven RGBA inputs, sends hair separately to the hair gene and
+does not call `cut()`. The private pilot test uses flat colours in place of a GPU and an isolated build. It
+checks wiring, not style, realistic strands or in-game blend order. The default pilot is unchanged.
+
 Keep the original edits. Compare **all 12** orc combinations (3 heads × 2 coats × 2 hairstyles) before the cutter
 shifts edges or trims shoulders. A good repaired sheet does not prove the generator held the pose. Then inspect the
 compressed result in EU5 at head-icon and torso sizes. Look at the hairline, ears, tusks and collar; include a lock

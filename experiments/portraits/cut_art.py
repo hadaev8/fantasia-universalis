@@ -91,6 +91,8 @@ def skin_mask(rgb, alpha, head):
         part = rgb[top:bottom, left:right]
         light = part.max(axis=2)
         pieces, n = nd.label(nd.binary_opening((light > 0.50) & (part.min(axis=2) > 0.50 * light), iterations=2))
+        if not n:  # A chipped or missing tusk has no ivory to exclude from the tint.
+            continue
         middle = np.array([(bottom - top) / 2, (right - left) / 2])
         centres = nd.center_of_mass(pieces > 0, pieces, range(1, n + 1))
         tusk = pieces == 1 + int(np.argmin([np.hypot(*(np.array(c) - middle)) for c in centres]))

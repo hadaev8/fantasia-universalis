@@ -564,7 +564,7 @@ def gallery(people, filters=None):
 
 
 def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=False, special_demo=False,
-         window_check=False):
+         window_check=False, trial=False):
     extras = {}
     if window_check:
         if not folder or stress or without_art or test_beard or special_demo:
@@ -581,6 +581,12 @@ def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=
     if stress and (without_art or test_beard or special_demo or TABLE['special']):
         raise ValueError('Load test needs the full pilot')
     table = pilot(TABLE, without_art) if folder else TABLE
+    hair = []
+    if trial:
+        if not folder or stress or without_art or test_beard or special_demo or window_check:
+            raise ValueError('Trial needs --art with no other pilot experiments')
+        from trial import probe
+        table, prepared, hair = probe(folder, TABLE)
     validate(table, folder)
     demo = table['special_demo'] if special_demo else None
     if demo and (demo not in table['whole'] or demo in table['special']):
@@ -621,7 +627,7 @@ def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=
                 for sex in 'mf':
                     add(f'{race}_special_{kind}', sex, 0, im)
         for kit in table['kits'].values():
-            heads, coats = cut_art.cut(folder, kit)
+            heads, coats = prepared if trial else cut_art.cut(folder, kit)
             groups = {kind: f"{kit['coat_group']}-{kind}" for kind in coats}
             for kind, images in coats.items():
                 for n, im in enumerate(images):
@@ -631,6 +637,9 @@ def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=
                 for n, (im, mask) in enumerate(faces):
                     add(f"{race}-skin", kit['sex'], n, im, mask)
                 save_dds(cut_art.ramp(kit['heads'][race]['ramp']), OUT / FOLDER / f"{race}-skin_ramp.dds")
+                for n, im in enumerate(hair):
+                    group = layered[race]['hair'] = f'{race}-hair'
+                    add(group, kit['sex'], n, im)
                 for n, im in enumerate(cut_art.foregrounds(folder, kit['heads'][race], test_beard)):
                     group = layered[race]['face'] = f'{race}-face'
                     add(group, kit['sex'], n, im)
@@ -666,6 +675,7 @@ def main(folder, *, show_gallery=True, stress=False, without_art=(), test_beard=
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--art", type=Path)
+    p.add_argument('--trial', action='store_true', help='Use raw P2 orc layers from --art instead of the pilot')
     p.add_argument('--no-gallery', action='store_true', help='Leave the game HUD alone for real-window tests')
     p.add_argument('--window-check', action='store_true', help='Disposable seven-day game with expedition event and no gallery')
     p.add_argument('--stress', action='store_true', help='Build 438 pictures and 272 masks from pilot art without the gallery')
@@ -675,4 +685,4 @@ if __name__ == "__main__":
     args = p.parse_args()
     main(args.art, show_gallery=not (args.no_gallery or args.stress), stress=args.stress,
          without_art=args.without_art, test_beard=args.test_beard, special_demo=args.special_demo,
-         window_check=args.window_check)
+         window_check=args.window_check, trial=args.trial)

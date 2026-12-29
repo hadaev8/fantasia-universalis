@@ -37,6 +37,8 @@ pilot edits for the style set. They are not independent examples.
 
 ## 2.3 — private Colab notebook, GPU runtime
 
+Open [colab.ipynb](colab.ipynb) in Colab and follow its review stops, **or** use the equivalent cells below.
+
 Upload `generator.py` and the new `style.zip` through Files. Run these lines in separate cells, stopping on
 errors. Use the runtime's matching PyTorch and torchvision. The [upstream trainer](https://github.com/huggingface/diffusers/blob/v0.35.1/examples/text_to_image/train_text_to_image_lora.py)
 is versioned with Diffusers. Use fresh output directories; no Drive mount or Hub write token needed.
@@ -58,3 +60,50 @@ review directory before disconnect. Top row: trigger; bottom: same adapter, prom
 Require a consistent hand across orc, human and slime **only on top**, no copied sitter, and a readable slime face.
 If style leaks into both rows, try an earlier checkpoint (`weights/checkpoint-400`) or revise the set. Do not
 advance on a failed comparison. No Colab run is recorded yet.
+
+## 2.4 — only after accepting the style comparison
+
+Prepare the pilot locally. This archive contains the original orc and four masks. Only upload if cleared.
+
+```powershell
+$p = 'experiments/portraits'
+$art = '.private/portrait-pilot/art'
+python $p/trial.py pack $art .private/orc-trial.zip
+```
+
+Upload `trial.py` and `orc-trial.zip` in the same session as `generator.py` and the selected `weights`.
+
+```python
+!unzip -n orc-trial.zip
+!python trial.py paint pilot edits --weights weights
+!zip -qr edits.zip edits
+from google.colab import files
+files.download('edits.zip')
+```
+
+Extract into `.private/p2` locally. Keep `*-raw.png` (model crop) and `*-edit.png` (restored exterior).
+The seven other PNGs are the actual layers. Hair is a greyscale swatch, **not** segmented strands. Reject any
+paint that fails to fill its silhouette or leaks skin into cloth. The masks define the cut; no repaired preview.
+
+```powershell
+python $p/trial.py sheet .private/p2/edits .private/p2/review
+```
+
+`faces.png`: distinguish all three without coat or hair at 70 pixels. `combinations.png`: young, scar, elder
+down the rows; common crop, common lock, noble crop, noble lock across. Inspect the original pixels too.
+Reject shoulder gaps, floating collars, clipped ears, mismatched jaws or eyes/tusks outside the pilot tint boxes.
+If clean, **close EU5 first**, then use the [gallery capture procedure](CHECKS.md):
+
+```powershell
+python $p/build_probe.py --art .private/p2/edits --trial
+python $p/run_probe.py start
+# Once loaded, with the pointer off the map:
+python $p/run_probe.py shot .private/p2/gallery.png
+python $p/run_probe.py stop
+# Wait for EU5 to exit, then restore:
+python $p/build_probe.py --art $art
+```
+
+Only male orcs have trial art. The gallery samples random genes, not all combinations. Check the lock over
+both collars at icon and torso sizes, compare to the [solid foreground](DEVELOPMENT_NOTES.md), inspect logs
+and record unseen variants as missing. Stop for the author's verdict. Do not start P3 on a failed or partial check.
