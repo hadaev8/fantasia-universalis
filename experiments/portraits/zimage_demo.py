@@ -110,25 +110,39 @@ def notebook(path, step=300):
         raise ValueError('Choose an exported Run 06 step')
     name = f'lora-{step:04}.safetensors'
     src = Path(__file__).read_text(encoding='utf8').split('\ndef notebook(')[0]
-    src += f'\nrender(Path({name!r}), {MODEL!r}, {REV!r}, {TRIGGER!r})\n'
+    src += f'\nimport sys\nrender(Path(sys.argv[1]), {MODEL!r}, {REV!r}, {TRIGGER!r})\n'
     compile(src, 'demo.py', 'exec')
     upload = f'''from pathlib import Path
 import hashlib
-uploaded = files.upload()
-assert set(uploaded) == {{{name!r}, {name + '.sha256'!r}}}
-assert hashlib.sha256(uploaded[{name!r}]).hexdigest() == uploaded[{name + '.sha256'!r}].decode().strip()
-for filename, data in uploaded.items():
-    Path(filename).write_bytes(data)
-del uploaded, data'''
+name = {name!r}
+marker = name + '.sha256'
+folders = list(dict.fromkeys([Path('/content'), Path.cwd()]))
+folder = next((d for d in folders if (d / name).is_file() and (d / marker).is_file()), None)
+if folder is None:
+    for d in folders:
+        if (d / name).is_file() or (d / marker).is_file():
+            missing = marker if (d / name).is_file() else name
+            raise FileNotFoundError(f'Upload {{missing}} to {{d}} in Files, then rerun this cell.')
+    print('Select both files:', name, marker)
+    uploaded = files.upload()
+    if set(uploaded) != {{name, marker}}:
+        raise ValueError('Expected ' + name + ' and ' + marker)
+    del uploaded
+    folder = Path.cwd()
+adapter = folder / name
+with adapter.open('rb') as stream:
+    if hashlib.file_digest(stream, 'sha256').hexdigest() != (folder / marker).read_text().strip():
+        raise ValueError('Checkpoint checksum mismatch; check the pair in Files.')
+print('Verified', adapter)'''
     launch = f'''from IPython.display import Image, display
 Path('demo.py').write_text({src!r}, encoding='utf8')
-with subprocess.Popen([sys.executable, '-u', 'demo.py'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as proc:
+with subprocess.Popen([sys.executable, '-u', 'demo.py', str(adapter)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as proc:
     for line in proc.stdout:
         print(line, end='', flush=True)
     if proc.wait(): raise RuntimeError('Inference failed; see output above')
 display(Image(filename='comparison.png'))
 files.download('demo-lora-{step:04}.zip')'''
-    intro = f'# Run 06 · step {step} · inference only\nFree T4. Select {name} and its .sha256 together. No Drive mount. Top: LoRA. Bottom: same prompts and seeds without LoRA.'
+    intro = f'# Run 06 · step {step} · inference only\nFree T4. Upload {name} and its .sha256 to /content in Files, or select both when prompted. No Drive mount. Top: LoRA. Bottom: same prompts and seeds without LoRA.'
     zimage.write_notebook(path, [nb.v4.new_markdown_cell(intro)] + [nb.v4.new_code_cell(c) for c in (zimage.T4_SETUP, upload, launch)])
 
 

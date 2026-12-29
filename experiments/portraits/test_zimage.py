@@ -105,14 +105,25 @@ def test_demo_notebook(tmp_path, monkeypatch):
     checksum = hashlib.sha256(b'weights').hexdigest()
     pair = {name: b'weights', name + '.sha256': checksum.encode()}
     from types import SimpleNamespace
-    scope = {'files': SimpleNamespace(upload=lambda: pair.copy())}
+    def upload():
+        for filename, blob in pair.items():
+            Path(filename).write_bytes(blob)
+        return pair.copy()
+
+    scope = {'files': SimpleNamespace(upload=upload)}
     exec(obj.cells[2].source, scope)
     assert demo.verify(Path(name)) == checksum
+    # Files panel and repeated runs: no call to files.upload, no overwrite.
+    scope = {}
+    exec(obj.cells[2].source, scope)
+    assert scope['adapter'] == tmp_path / name and 'str(adapter)' in obj.cells[3].source
     Path(name).write_bytes(b'bad')
     with pytest.raises(ValueError, match='checksum'):
         demo.verify(Path(name))
-    pair[name] = b'bad'
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError, match='checksum'):
+        exec(obj.cells[2].source, scope)
+    Path(name).unlink()
+    with pytest.raises(FileNotFoundError, match=name):
         exec(obj.cells[2].source, scope)
     with pytest.raises(ValueError, match='step'):
         demo.notebook(path, 301)

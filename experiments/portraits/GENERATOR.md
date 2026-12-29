@@ -10,8 +10,9 @@ current generator. Its weights and inpaint script are not compatible with Z-Imag
 python experiments/portraits/zimage_demo.py .private/FU-ZImage-06/FU-Demo-0300.ipynb --step 300
 ```
 
-Open the code-only notebook privately on a free T4. Select `lora-0300.safetensors` and its `.sha256`
-together in the upload dialog. No mounted Drive, artwork, optimizer state or training session is needed.
+Open the code-only notebook privately on a free T4. Upload `lora-0300.safetensors` and its `.sha256`
+to `/content` in Colab's Files panel, or select both in the cell's uploader. The cell reuses existing files.
+No mounted Drive, artwork, optimizer state or training session is needed.
 The notebook checks the digest and loaded weights. It renders the trained row first, then disables the adapter
 and repeats the same three prompts (including the trigger) and seeds. The ZIP contains six images, a sheet
 and a manifest. This tests the adapter, not the trigger-only comparison required by 2.3.
