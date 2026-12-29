@@ -433,7 +433,12 @@ The whole pass over the features of religion (author, 28.12.2026): gods, rituals
 - [ ] **6.1 🎮 Full power pool**
   - **Power and favour get a new balance** (author, 29.12.2026). A model on the countries of 1337 (`experiments/rewards/balance.py`) says why: with the prices of SPEC 5.3 the gods could grant 2% of what is asked, and one country would see a miracle about every 200 years.
   - **The rule** (author, 29.12.2026): gods get their power from the countries that worship them. The share of a god depends on whether it is the head of the pantheon and whether the country chose it as its favourite. Favour follows the same share. So a small country with one god gains favour faster and uses the power that large countries bring in.
-  - Numbers **[P]**: each god of the pantheon has one part, the head one more, the favourite two more, so a single god has 100% and a favourite who is the head of two gods 80%. A ritual has one price for all. The power of all gods grows about twentyfold: in the model 76% of the requests are then granted, and a country gets a ritual every 16 years with one god, 22 with two, 27 with three. The smaller half of the countries has 3% of the people and gets as many as the larger half. SPEC 5 changes together with this stage; the setting of the history stays as it is.
+  - Numbers **[P]**: each god of the pantheon has one part, the head one more, the favourite two more, so a single god has 100% and a favourite who is the head of two gods 80%. The favour for a ritual is the same for all.
+  - **The people of a country count too** (author, 29.12.2026), because the game has so many minor countries: with one price for all, the smaller half of them, with 3% of the people, would use half of the power of the gods.
+    - How **[P]**: the price in power grows with the square root of the people of the country that asks, so four times the people pay twice as much: 4 power for 10,000 people (the least), 40 for a million, 179 for 20 million. The smaller half then uses 19% of the power: still six times what its people would give it, so the small ones go on living on the large ones.
+    - With seven times the power of today the gods grant 81% of the requests in the model (36% to 100% by god), and a country gets a ritual every 16 years with one god, 21 with two, 26 with three. With one price for all it would take twenty times the power.
+    - To check in the game: whether `pow` in a script value takes a half; vanilla only uses it with 2. If not, a table of steps by size.
+  - SPEC 5 changes together with this stage; the setting of the history stays as it is.
   - Result: yearly income matches the formula in SPEC 5.1.
   - Verify: `python tools/validate.py pools`
 - [ ] **6.2 🎮 Favour and patron**

@@ -50,10 +50,16 @@ Three runs of 13 to 21 months on 29.12.2026.
 
 They are models on the export of world 1, not the game.
 
-- **Power** (`balance.py`, 500 years): with the numbers of SPEC 5 the gods grant 2% of the requests of 1,697 countries. With
-  shares for the head and the favourite, one price for all and twenty times the power they grant 76% (37% to 100% by god). A
-  country then gets a ritual every 16 years with one god, 22 with two, 27 with three, whatever its size. The smaller half of the
-  countries has 3% of the people.
+- **Power** (`balance.py`, 500 years): with the numbers of SPEC 5 the gods grant 2% of the requests of 1,697 countries. The model
+  adds shares for the head and the favourite, and a price that grows with the people of the country that asks:
+
+  | Price | Power of the gods | Granted | Used by the smaller half of the countries (3% of the people) |
+  |---|---|---|---|
+  | One for all | x20 | 76% | 50% |
+  | Square root of the people | x7 | 81% | 19% |
+  | In step with the people | x3 | 79% | 5% |
+
+  In each of the three a country gets a ritual about every 16 years with one god, 21 with two and 26 with three, whatever its size.
 - **The race for 100 favour:** if favour is carried over the end of an age, the next one is won on its first day. If everybody
   begins with at most 50 and everybody runs, a player with one god who does everything right wins 3% of the ages. If each god
   chooses one country at the beginning, he wins 64%, with two gods 26%, with three 8%. In 84% of the races the strongest rival has one god.

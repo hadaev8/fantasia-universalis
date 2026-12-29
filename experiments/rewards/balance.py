@@ -2,11 +2,12 @@
 
     python experiments/rewards/balance.py [--seed 1]
 
-People and patrons stay as they are in 1337. How well a country behaves is drawn once for it. A ritual has one price for all,
-so a small country lives on the power that the large ones of its god bring in.
+People and patrons stay as they are in 1337. How well a country behaves is drawn once for it. 
   now   SPEC 5: the patron takes half of what a country gives, the others share the rest; favour +3 for everybody
   new   each god of the pantheon has one part, its head one more, the favourite of the country two more;
         favour grows by the same share of the favourite
+The price of a ritual may grow with the people of the country that asks: 40 power for a country of a million, times
+people ** weight. Weight 0: one price for all. Weight 1: ten times the people, ten times the price.
 """
 import argparse
 import json
@@ -20,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import simworld  # noqa: E402
 
-PRICE = 40                                                                # power for a ritual of 40 favour
+PRICE = 40                                                                # power for a ritual of 40 favour, for a million people
+SMALLEST = 0.01                                                           # nobody pays less than a country of 10,000 people
 
 
 def read(seed):
@@ -56,7 +58,7 @@ def income(audience, countries, share):
     return out
 
 
-def economy(audience, countries, share, gain, scale, seed=1, years=500):
+def economy(audience, countries, share, gain, scale, weight=0, seed=1, years=500):
     """The country with the most favour is heard first. gain = favour a year for the worst and the best country with one god."""
     rng = random.Random(seed)
     each = Counter({g: n * scale for g, n in income(audience, countries, share).items()})
@@ -64,7 +66,8 @@ def economy(audience, countries, share, gain, scale, seed=1, years=500):
     pace = {tag: rng.uniform(*gain) * n for tag, n in part.items()}
     favour = {c[0]: min(50, c[5]) for c in countries}
     power = {g: 5 * each[g] for g in audience}
-    asked, given, stock, by_god = Counter(), Counter(), [], defaultdict(Counter)
+    cost = {c[0]: PRICE * max(SMALLEST, c[1]) ** weight for c in countries}
+    asked, given, spent, by_god = Counter(), Counter(), Counter(), defaultdict(Counter)
     clients = defaultdict(list)
     for c in countries:
         clients[c[2]].append(c)
@@ -77,14 +80,14 @@ def economy(audience, countries, share, gain, scale, seed=1, years=500):
                 if favour[tag] >= 40 and rng.random() < 0.2:            # a need comes every five years
                     asked[tag] += 1
                     by_god[g]["asked"] += 1
-                    if power[g] >= PRICE:
-                        power[g] -= PRICE
+                    if power[g] >= cost[tag]:
+                        power[g] -= cost[tag]
+                        spent[tag] += cost[tag]
                         favour[tag] -= 40
                         given[tag] += 1
                         by_god[g]["given"] += 1
                     else:
                         favour[tag] -= 10
-            stock.append(power[g] / each[g] if each[g] else 0)
 
     def wait(group):
         group = list(group)
@@ -92,8 +95,9 @@ def economy(audience, countries, share, gain, scale, seed=1, years=500):
     order = sorted(countries, key=lambda c: c[1])
     fourth = len(order) // 4
     shares = [v["given"] / v["asked"] for v in by_god.values() if v["asked"]]
-    print(f"   power x{scale}: granted {sum(given.values()) / sum(asked.values()):4.0%} (gods {min(shares):.0%} to {max(shares):.0%}), "
-          f"{sum(given.values()) / years:.0f} a year in the world. Years between two rituals of a country: by size "
+    small = sum(spent[c[0]] for c in order[:len(order) // 2]) / sum(spent.values())
+    print(f"   weight {weight}, power x{scale}: granted {sum(given.values()) / sum(asked.values()):4.0%} (gods {min(shares):.0%} to {max(shares):.0%}), "
+          f"{sum(given.values()) / years:.0f} a year in the world; the smaller half of the countries uses {small:.0%} of the power. Years between two rituals of a country: by size "
           + " ".join(wait(order[i * fourth:(i + 1) * fourth]) for i in range(4)) + "; with 1, 2, 3 gods "
           + " ".join(wait(c for c in countries if len(c[3]) == n) for n in (1, 2, 3))
           + f"; two and more, favourite is the head {wait(c for c in countries if len(c[3]) > 1 and c[2] == c[4])}, another "
@@ -137,8 +141,9 @@ def main():
     economy(audience, countries, share_now, (3, 3), 1)
     gain = (1, 4.5)
     print("new, favour", gain, "a year for a country with one god")
-    for scale in (1, 5, 10, 15, 20):
-        economy(audience, countries, share_new, gain, scale)
+    for weight, scales in ((0, (1, 7, 20)), (0.5, (5, 7)), (1, (3,))):
+        for scale in scales:
+            economy(audience, countries, share_new, gain, scale, weight)
     print("\nthe race of an age")
     for mode in ("all", "chosen"):
         for player in (1, 0.8, 0.67, 0.5):
