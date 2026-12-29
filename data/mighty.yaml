@@ -1,0 +1,284 @@
+# The mighty miracles (SPEC 5.3, PLAN 6.5c): 100 favour, once an age, one winner in the whole world. A proposal [P] for the author.
+#
+# Built of   sphere: what happens (14). age: how large it is (5 sizes). aspect: what it costs, or on what condition (a twist, 15).
+#            The winner picks one aspect of its patron. So 14 x 5 x 114 aspects need 14 scripts, 5 numbers each and 15 twists.
+# Fields     does    the exact effect; {size} is the number of the age, from `sizes` (1342, 1437, 1537, 1637, 1737)
+#            needs   without this it cannot be chosen
+#            ai      whom or what the computer chooses
+#            differs why it is no bigger copy, where a plain miracle of the sphere uses the same command
+#            commands, state   as in miracles.yaml: tried, game (the unmodded game does it by script), open
+# Rule       A mighty miracle is no bigger copy: its commands are the main effect of no plain miracle of the same sphere.
+# Reach      None is needed: a mighty miracle works anywhere in the known world.
+# Twist      It takes the place of a price of the sphere. `does` tells it; `kind` is price, condition or manner.
+#            In one sphere no twist stands twice, so two gods of one sphere never offer the same.
+# Data for   the checker: python tools/religion.py
+
+ages: [1342, 1437, 1537, 1637, 1737]
+
+spheres:
+  growth:
+    name: {en: "The Soil Walks at Night", ru: "Земля ушла ночью"}
+    does: "Half of the workers' places of {size} foreign fields move to own fields for ever: the foreign maximum ×0.5, the own maximum higher by the same number. Every place can lose or gain only once"
+    sizes: ["1", "2", "3", "5", "8"]
+    needs: "Known foreign places and own places whose raw good is grown, not mined"
+    ai: "The largest fields of its rivals; the own fields with the most unemployed peasants"
+    commands: [change_max_raw_material_workers]
+    state: game
+  death:
+    name: {en: "The Dead Country Returns", ru: "Мёртвая страна возвращается"}
+    does: "A fallen country of the history rises as a subject, with its old name and its last people. It gets its old capital and around it {size}, whoever owns them; capitals of living countries stay out. The owners get a reason for war against the winner for 20 years"
+    sizes: ["no other place", "its whole province", "2 provinces", "3 provinces", "its whole area"]
+    needs: "A country that has fallen, whose old capital is no capital of a living country"
+    ai: "The fallen country whose old capital lies in the land of a rival"
+    commands: [create_country_from_location, make_subject_of]
+    state: tried
+  elements:
+    name: {en: "Winter on Loan", ru: "Зима взаймы"}
+    does: "One country that knows winter has {size} winters without a summer between them: food production −30%, army supply −50% in all its land. After 10 years the winner has one such winter itself"
+    sizes: ["2", "2", "3", "3", "4"]
+    needs: "A country with at least half of its places in a climate with winter"
+    ai: "Its strongest rival with winter, first of all at war"
+    commands: [add_extended_winter]
+    state: tried
+  paths:
+    name: {en: "The Wrong Door", ru: "Не та дверь"}
+    does: "Own land and foreign land change places: {size} for as much of the other country, chosen by the winner. Both sides get cores on what they received. The foreign land may have at most twice the people of the own"
+    sizes: ["1 place", "2 places side by side", "1 province", "2 provinces side by side", "1 area"]
+    needs: "Own and foreign land of this size without a capital; no war between the two"
+    ai: "Its poorest place far from the capital for a place at its own border with twice the people"
+    commands: [change_location_owner, add_core]
+    state: tried
+  order:
+    name: {en: "The Map Is Corrected", ru: "Карта исправлена"}
+    does: "Provinces are not divided any more. In a province where the winner owns more than half of the places it gets the others, {size} at most. In a province where it owns less than half, its places go to the country with the most. Capitals stay. New owners get cores"
+    sizes: ["2 places", "4 places", "8 places", "15 places", "30 places"]
+    needs: "At least one divided province in which the country owns more than half of the places"
+    ai: "Always, if it wins more places than it loses"
+    commands: [change_location_owner, add_core]
+    state: tried
+  change:
+    name: {en: "Who Is in Charge Here?", ru: "А кто тут главный?"}
+    does: "A civil war begins in a foreign country. {size} of its people follow the rebels, first those of the provinces with the lowest satisfaction"
+    sizes: ["20%", "25%", "30%", "35%", "40%"]
+    needs: "A country with more people than the own one, without a civil war"
+    ai: "Its strongest rival"
+    commands: [create_rebel, change_pop_allegiance, start_civil_war]
+    state: game
+  war:
+    name: {en: "That Day Again", ru: "Тот день ещё раз"}
+    does: "The fallen stand up again: for 12 months {size} of the country have full strength on the first day of each month. Their men come from no population. After the 12 months each of these armies loses 25% of its men"
+    sizes: ["1 army", "2 armies", "3 armies", "5 armies", "all armies"]
+    needs: "At war, and an own army"
+    ai: "At war, its largest armies"
+    commands: [add_subunit_strength_percentage]
+    state: game
+  concord:
+    name: {en: "The Wedding of Two Countries", ru: "Свадьба двух стран"}
+    does: "A foreign country becomes a subject of the winner without a war. It may have at most {size} of the people of the winner. No country gets antagonism for it. Its loans and its wars go over to the winner"
+    sizes: ["10%", "15%", "20%", "25%", "33%"]
+    needs: "A neighbour or an ally that is not a subject and at peace with the country"
+    ai: "The largest such neighbour"
+    commands: [make_subject_of]
+    state: tried
+  prosperity:
+    name: {en: "Gold in Any Place", ru: "Золото где угодно"}
+    does: "The raw good of one own place becomes gold for ever. The new mine has {size} of the workers' places that the old good had. What grew there is gone"
+    sizes: ["50%", "75%", "100%", "150%", "200%"]
+    needs: "An own place that does not give gold"
+    ai: "The place with the cheapest raw good and the most workers' places, away from the border"
+    commands: [change_raw_material]
+    state: tried
+  knowledge:
+    name: {en: "One More", ru: "Ещё один"}
+    does: "The country learns an advance that no other country can ever have. It gives one thing more than others may have, chosen from {size}"
+    sizes:
+      - "a reform slot or an accepted people"
+      - "a reform slot, an accepted people or a custom"
+      - "a reform slot, an accepted people or a custom"
+      - "a reform slot, 2 accepted peoples or a custom"
+      - "2 reform slots, 3 accepted peoples or a custom"
+    needs: "An advance of this kind that the country does not have yet"
+    ai: "The custom, if it has none left to choose; else the reform slot"
+    commands: [research_advance]
+    differs: "An advance of our own that only the winner can have; the plain miracle of Knowledge gives a usual advance sooner"
+    state: tried
+  secrecy:
+    name: {en: "Our Man on the Throne", ru: "Наш человек на троне"}
+    does: "One adult of the own court becomes ruler of a foreign country; the old ruler leaves. As long as the new one rules, that country is an ally of the winner with trust 100, and the winner has a spy network of 100 there. The country may have at most {size} of the people of the winner"
+    sizes: ["50%", "75%", "100%", "150%", "300%"]
+    needs: "An adult of the own court who is neither ruler nor heir; a foreign country with a ruler that is not a subject"
+    ai: "The largest neighbour that is no ally; sends the person with the lowest sum of skills"
+    commands: [move_country, set_new_ruler]
+    state: tried
+  fate:
+    name: {en: "Every Seventh", ru: "Каждый седьмой"}
+    does: "A seventh of the townspeople of {size} in the known world wake up in a chosen own town and stay there. They keep their class, people and faith"
+    sizes: ["the largest foreign town", "the 2 largest foreign towns", "the 3 largest foreign towns", "the 5 largest foreign towns", "the 7 largest foreign towns"]
+    needs: "An own town"
+    ai: "Its town with the most free places for burghers"
+    commands: [split_pop]
+    state: tried
+  feelings:
+    name: {en: "Everybody Went Home", ru: "Все пошли домой"}
+    does: "The soldiers of a foreign country lay down their arms. {size} of its armies, the largest first, are dissolved, and their men are peasants at home again. It can raise new ones at once, at the usual price"
+    sizes: ["1 army", "2 armies", "3 armies", "5 armies", "all"]
+    needs: "A foreign country with an army"
+    ai: "At war, the enemy with the largest army; else its strongest rival"
+    commands: [destroy_unit, add_pop]
+    state: game
+  faith:
+    name: {en: "They Had Always Prayed Like This", ru: "Они всегда так молились"}
+    does: "A foreign country takes the faith of the winner: the state, the ruler, the heir and 30% of the people of every place. The country may have at most {size} of the people of the winner"
+    sizes: ["50%", "75%", "100%", "150%", "300%"]
+    needs: "A foreign country of another faith, neither undead nor vampires"
+    ai: "The largest neighbour of another faith"
+    differs: "The state faith of a whole country; the plain miracle of Translation losses converts 3% of the people along a road"
+    commands: [change_religion, change_pop_religion]
+    state: game
+
+twists:
+  later:     {kind: condition, name: {en: "Not yet", ru: "Не сейчас"}, does: "Costs nothing more, but happens only 5 years after the choice. The target and the date are known to everybody from today"}
+  blind:     {kind: condition, name: {en: "Pick a card", ru: "Тяни карту"}, does: "Costs nothing more, but the god shows 3 targets by chance among all valid ones, and the winner takes one of them"}
+  beaten:    {kind: condition, name: {en: "For those who lost", ru: "Для проигравших"}, does: "Costs nothing more, but only a country that has lost a war within 20 years may choose it"}
+  secret:    {kind: manner, name: {en: "Nobody saw it", ru: "Никто не видел"}, does: "The world hears what happened, but not who did it. Countries with a spy network above 50 in the winner know it. Costs prestige −20"}
+  gold:      {kind: price, name: {en: "Paid in cash", ru: "За наличные"}, does: "Costs 24 months of income in gold; what is missing becomes a loan"}
+  crown:     {kind: price, name: {en: "One of us is enough", ru: "Одного хватит"}, does: "The ruler abdicates, and the heir takes the throne; a republic elects at once"}
+  oath:      {kind: price, name: {en: "And no more wars", ru: "И больше никаких войн"}, does: "The country declares no war for 15 years. If it does, its favour falls to 0 and its stability by 50"}
+  silence:   {kind: price, name: {en: "The god is resting", ru: "Бог отдыхает"}, does: "The favour of the country does not grow for 10 years"}
+  neighbour: {kind: price, name: {en: "Put it on the neighbour's bill", ru: "Запишите на соседа"}, does: "A chosen neighbour loses gold for 12 months of its income. It has opinion −100 of the winner and a reason for war against it for 20 years"}
+  shame:     {kind: price, name: {en: "Everybody watched", ru: "Все смотрели"}, does: "Prestige −50, and the ruler gets a nickname for life"}
+  people:    {kind: price, name: {en: "Somebody has to go", ru: "Кому-то придётся уйти"}, does: "5% of the people of the own capital leave for the capitals of other countries of the faith"}
+  envy:      {kind: price, name: {en: "A round for everybody", ru: "Всем за мой счёт"}, does: "Every other country with the same patron gets 20 favour, 50 at most"}
+  unrest:    {kind: price, name: {en: "People talk", ru: "Народ волнуется"}, does: "Stability −50"}
+  heir:      {kind: price, name: {en: "The next one pays", ru: "Заплатит следующий"}, does: "Nothing today. When the ruler changes, stability −40 and legitimacy −30"}
+  trophy:    {kind: price, name: {en: "Something for the shelf", ru: "Что-нибудь на полку"}, does: "The 3 works of art of the country with the highest quality go to its 3 largest neighbours, one each. With fewer works, prestige −15 for each missing one"}
+
+aspects:
+  # Growth
+  life: oath
+  fertility: envy
+  last_warm_day: later
+  # Death and decay
+  death: people
+  time: later
+  diseases: silence
+  rust: trophy
+  endings: crown
+  # Elements
+  nature: oath
+  fire: unrest
+  water: neighbour
+  earth: gold
+  wind: blind
+  thunderstorms: shame
+  echo_without_source: secret
+  lightning_interval: later
+  # Paths
+  space: silence
+  roads: gold
+  borders: oath
+  distance_between_people: envy
+  lost_letters: later
+  uninvited_guests: neighbour
+  unopened_doors: blind
+  places_only_on_maps: secret
+  maps_of_future_places: heir
+  # Order
+  order: oath
+  justice: crown
+  symmetry: neighbour
+  queues: later
+  # Change and strife
+  chaos: blind
+  contradictions: envy
+  transformations: unrest
+  exceptions: beaten
+  casual_dislike: neighbour
+  petty_revenge: shame
+  forgotten_grudge: heir
+  # War
+  war: people
+  revenge: beaten
+  anger: unrest
+  bitter_victory: crown
+  silence_after_battle: oath
+  respect_for_enemy: trophy
+  symmetry_of_mistakes: shame
+  # Concord
+  peace: oath
+  love: crown
+  hearth: people
+  oaths: heir
+  first_love: blind
+  fleeting_crush: silence
+  awkward_silence: shame
+  wish_to_be_understood: envy
+  # Prosperity
+  craft: trophy
+  trade: gold
+  memory_of_objects: heir
+  useful_emptiness: silence
+  debt: later
+  lost_things: blind
+  unfinished_works: unrest
+  suspiciously_good_deals: neighbour
+  # Knowledge
+  light: shame
+  knowledge: gold
+  riddles: blind
+  memory: trophy
+  names: crown
+  curiosity: unrest
+  late_reply: later
+  blank_pages: beaten
+  wrong_question: silence
+  names_before_given: heir
+  last_who_remembers: people
+  # Secrecy
+  darkness: secret
+  deceit: neighbour
+  oblivion: trophy
+  secrets: silence
+  unspoken_words: shame
+  words_to_wrong_person: blind
+  white_lies: later
+  gossip: envy
+  overcomplicated_conspiracies: crown
+  secrets_everyone_knows: gold
+  false_memories: heir
+  sourceless_shadows: people
+  exists_unseen: beaten
+  # Fate
+  fate: later
+  luck: blind
+  opportunities: gold
+  inevitability: heir
+  no_return: oath
+  hope: beaten
+  undeserved_confidence: shame
+  second_chance: crown
+  almost: silence
+  second_to_last: envy
+  bad_ideas_that_worked: unrest
+  coincidences: neighbour
+  what_never_came_to_be: secret
+  late_causes: trophy
+  number_seven: people
+  # Feelings
+  intoxication: unrest
+  dreams: later
+  false_nostalgia: trophy
+  shame: shame
+  secondhand_embarrassment: neighbour
+  causeless_anxiety: oath
+  despair: beaten
+  relief_after_dream: gold
+  five_more_minutes: heir
+  inappropriate_laughter: envy
+  moment_of_waking: blind
+  # Faith
+  doubts_of_gods: silence
+  vacant_aspect: blind
+  weariness_of_infinity: later
+  translation_losses: secret
+  belief_in_other_gods: envy

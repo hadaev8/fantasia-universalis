@@ -315,7 +315,7 @@ Miracles come in tiers, by the power of the god and by the favour paid **[D]**; 
 
 - **A negative modifier may be a part of the price, but not every time** **[D]** (author, 29.12.2026). It is a means to make miracles differ: some cost only favour, some leave something behind, for example the god who calms a town leaves its people sleepy. Where there is one, it tells the same story as the effect **[P]**, and the player sees it before paying.
 - Every miracle belongs to one tier. The common ones are minor and medium, so that every country has something it can afford **[P]**.
-- **Mighty:** the first country with 100 favour gets it, the others wait for the next age **[D]**. More in `PLAN.md`, 6.5c.
+- **Mighty:** the first country with 100 favour gets it, the others wait for the next age **[D]**. It is built of three parts **[P]** (`data/mighty.yaml`): the sphere says what happens (14), the age how large it is (5 sizes), and the aspect what it costs or on what condition (15 twists). It is no bigger copy of a plain miracle of its sphere, and it needs no reach. More in `PLAN.md`, 6.5c.
 
 1. The country submits a request and pays favour.
 2. Once a month the god goes through the requests, starting with the country that has the most favour.

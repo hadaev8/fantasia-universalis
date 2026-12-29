@@ -2,7 +2,7 @@
 
     python tools/religion.py [--seed 1] [--worlds 200]
 
-Reads data/religious_modifiers.yaml. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
+Reads data/religious_modifiers.yaml and mighty.yaml. Needs no run of the game; with .run/docs it also looks up the modifiers and commands.
 """
 import argparse
 import json
@@ -11,7 +11,7 @@ from collections import Counter
 
 import yaml
 
-from miracles import TITLES, VAGUE
+from miracles import LONGEST, SCRIPT, TITLES, VAGUE
 from paths import ROOT, RUN_DIR
 
 PRICES = {1: 1, 2: 0.8, 3: 0.6, 4: 0.45, 5: 0.25}  # of an aspect, by its group (SPEC 4.1)
@@ -143,6 +143,61 @@ def modifier_page(seed, known, data):
     return out
 
 
+# ---------------------------------------------------------------- mighty miracles
+
+def vague(key, entry, parts):
+    """Instructions that are too vague or too long."""
+    out = []
+    for part in parts:
+        text = str(entry.get(part, ""))
+        if word := VAGUE.search(text):
+            out.append(f"{key}: {part} is vague: {word[0]}")
+        if len(text) > LONGEST:
+            out.append(f"{key}: {part} is longer than {LONGEST} signs")
+    return out
+
+
+def mighty_problems(data, known, miracles, commands=None):
+    out, spheres = [], data["spheres"]
+    out += [f"{s}: no mighty miracle" for s in TITLES if s not in spheres]
+    out += [f"{a}: no twist" for a in known if a not in data["aspects"]] + [f"{a}: no such aspect" for a in data["aspects"] if a not in known]
+    out += [f"{a}: unknown twist {t}" for a, t in data["aspects"].items() if t not in data["twists"]]
+    out += [f"twist {t} is not used" for t in data["twists"] if t not in data["aspects"].values()]
+    twice = Counter((known[a]["sphere"], t) for a, t in data["aspects"].items() if a in known)
+    out += [f"twist {t} twice in {s}" for (s, t), c in twice.items() if c > 1]
+    for t, x in data["twists"].items():
+        out += vague(f"twist {t}", x, ["does"])
+    main = {s: set() for s in TITLES}  # commands of the main effects of the plain miracles
+    for a, m in miracles["miracles"].items():
+        main[known[a]["sphere"]] |= {tuple(miracles["effects"][m["effects"][0]]["commands"])}
+    for s, x in spheres.items():
+        out += vague(s, x, ["does", "needs", "ai"])
+        if len(x["sizes"]) != len(data["ages"]) or "{size}" not in x["does"]:
+            out.append(f"{s}: a size for each age is missing")
+        if any(set(c) & set(x["commands"]) for c in main[s]) and "differs" not in x:
+            out.append(f"{s}: a bigger copy of a plain miracle of the sphere")
+        if commands:
+            out += [f"{s}: no command {c}" for c in x["commands"] if c not in commands | SCRIPT]
+    titles = Counter(x["name"]["en"] for x in [*spheres.values(), *miracles["miracles"].values(), *miracles["common"].values()])
+    out += [f"the name {n} stands {c} times" for n, c in titles.items() if c > 1]
+    return out
+
+
+def mighty_page(known, data):
+    out = ["", "## Mighty miracles", "",
+           "100 favour, one winner in the world in each age. The sphere says what happens, the age how large it is, the aspect what it costs. "
+           "The winner picks one aspect of its patron. No reach is needed.", ""]
+    for s, x in data["spheres"].items():
+        out += [f"### {TITLES[s]}: {x['name']['en']} ({x['name']['ru']})", "", f"{x['does'].replace('{size}', '**[size]**')}.", "",
+                "| " + " | ".join(map(str, data["ages"])) + " |", "|" + "---|" * len(data["ages"]), "| " + " | ".join(x["sizes"]) + " |", "",
+                f"- **Needs:** {x['needs']}.", f"- **Computer:** {x['ai']}.",
+                "- **Aspects:** " + "; ".join(f"{known[a]['name']['en']}: *{data['twists'][t]['name']['en']}*" for a, t in data["aspects"].items() if known[a]["sphere"] == s) + ".", ""]
+    out += ["### The 15 twists", "", "| Twist | Kind | What it means | Aspects |", "|---|---|---|---|"]
+    count = Counter(data["aspects"].values())
+    out += [f"| **{x['name']['en']}**<br>{x['name']['ru']} | {x['kind']} | {x['does']}. | {count[t]} |" for t, x in data["twists"].items()]
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--seed", type=int, default=1)
@@ -150,12 +205,13 @@ def main():
     args = p.parse_args()
     known, modifiers = aspects(), names("modifiers", "Tag: ")
     religious = load("religious_modifiers")
-    wrong = modifier_problems(religious, modifiers)
+    mighty = load("mighty")
+    wrong = modifier_problems(religious, modifiers) + mighty_problems(mighty, known, load("miracles"), names("effects", "## "))
     print("\n".join(wrong) or "the files are in order")
     modifier_report(args.seed, args.worlds, known, religious)
     out = RUN_DIR / "religion.md"
     page = ["# Religion: the rules in numbers", "", "Made by `tools/religion.py` from the files in `data/`; changes belong there. A proposal, nothing is in the game yet.", "",
-            *modifier_page(args.seed, known, religious)]
+            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty)]
     out.write_text("\n".join(page) + "\n", encoding="utf-8")
     print(out)
 
