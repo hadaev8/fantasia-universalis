@@ -1,0 +1,304 @@
+# Advances of our own for the ages 2 to 6 (1342, 1437, 1537, 1637, 1737), from race, people, history, religion and customs. A proposal [P] for the author, 30.12.2026.
+#
+# One idea holds them together: an advance makes grow what a country has already. So no new source of rewards comes, and the player knows where each one is from.
+#
+# age    in which it can be researched
+# kind   of data/kinds_of_rewards.yaml. `stronger`: a feature, gift or law that exists gets better numbers; the script asks has_advance. `number`: a plain modifier
+# does   the exact effect. "5 → 8" means: the number in the table of the feature changes from 5 to 8
+# Checked and counted on world 1 by python tools/rewards.py. Tried in the game: experiments/unlocks/build_advances.py
+
+rules:
+  calendar: "Age 2: the past and the way of life. Age 3: the race and a custom. Age 4: the people and the head of the pantheon. Age 5: the race and a custom. Age 6: the way of life. Deeds in play: ages 3 to 6"
+  number: "A country meets 8 to 12 of them from 1342 to 1837, about 2 in each age. A country of the unmodded game has about 1 in each age"
+  price: "Research as usual. None of them stands before a usual advance, so whoever leaves it out loses nothing else"
+  stays: "What is learned stays learned, also when the people, the faith or the custom changes. An advance that makes a feature stronger sleeps while the country does not have the feature"
+  handed: "What an advance opens and no computer takes by itself (building, building abroad, privilege, reform, order of succession), the script gives to the countries of the computer 1 year after the advance"
+  computer: "ai_weight +100: in the trial 172 of 174 countries of the computer took such an advance at the first chance. Without the weight 149 of 177 had it after five rounds"
+  script: "Each has `requires` of an advance that everybody learns early in the same age, or nobody can research it"
+
+# ---------------------------------------------------------------- 50 races, two each: the feature of race_features.yaml grows
+races:
+  human:
+    - {age: 3, kind: stronger, name: {en: "Two Teachers", ru: "Два учителя"}, does: "Teachers at one time: 1 → 2, of 2 races"}
+    - {age: 5, kind: stronger, name: {en: "The Pupil Kept the Key", ru: "Ученик оставил себе ключ"}, does: "When an apprenticeship has lasted 30 years, what the race of the teacher opens stays open for ever. 1 race at a time: the last one"}
+  orc:
+    - {age: 3, kind: stronger, name: {en: "Second Helping", ru: "Добавка"}, does: "Peasants who move after a peace: 5% → 8%. The tax of their new home is lower for 10 years, not for 15"}
+    - {age: 5, kind: stronger, name: {en: "The Orphan Commands", ru: "Сирота командует"}, does: "Foster Sons: 5 → 8 regiments. With the first of them comes a general of their people, with military 70, once in 20 years"}
+  goblin:
+    - {age: 3, kind: stronger, name: {en: "It Has Wheels Now", ru: "Теперь оно на колёсах"}, does: "A foreign building may be carried off once in 3 years, not in 5, and up to 2 levels at once"}
+    - {age: 5, kind: stronger, name: {en: "The Picture Was Crooked Too", ru: "Картина тоже висела криво"}, does: "With the building comes 1 work of art from the same province, the one with the highest quality. Its owner gets no gold for it"}
+  elf:
+    - {age: 3, kind: stronger, name: {en: "The Second Row", ru: "Второй ряд"}, does: "Slow Gardens in a province: 1 → 2"}
+    - {age: 5, kind: stronger, name: {en: "Three Hundred Rings", ru: "Триста колец"}, does: "Level 4 of the Slow Garden, 300 years after the last enemy: local_max_control +10%, and an occupation no longer takes a level"}
+  halfling:
+    - {age: 3, kind: stronger, name: {en: "A Codicil", ru: "Приписка к завещанию"}, does: "Neighbours named in the will: 3 → 5. A ruler can write it from 35 on, not from 45"}
+    - {age: 5, kind: stronger, name: {en: "Everybody Gets the Kettle", ru: "Всем по чайнику"}, does: "What each heir draws: land 25% → 5%, gold 50% → 35%, a kettle 25% → 60%"}
+  centaur:
+    - {age: 3, kind: stronger, name: {en: "Shoes for Everybody", ru: "Подковы всем"}, does: "The Herd deals 10% less damage in hills, mountains and wetlands, not 25%"}
+    - {age: 5, kind: stronger, name: {en: "It Did Not Stop in Time", ru: "Не успели затормозить"}, does: "After a battle won by an army with the Herd: army_movement_speed +30% for 30 days"}
+  kobold:
+    - {age: 3, kind: stronger, name: {en: "A Second Cellar", ru: "Второй подвал"}, does: "The Hoard holds up to 60 months of income, not 36, and an enemy in the capital takes a quarter of it, not a half"}
+    - {age: 5, kind: offer, name: {en: "Lent by Nobody", ru: "Никто не одалживал"}, does: "The Hoard can lend 12 months of income to one neighbour. He pays 15 months back within 10 years. If he does not, his opinion counts for nothing: trust of all countries that know him −30 for 20 years"}
+  spider:
+    - {age: 3, kind: stronger, name: {en: "Softer Thread", ru: "Нить помягче"}, does: "A wrapped army stays wrapped for 90 days, not 60"}
+    - {age: 5, kind: stronger, name: {en: "Lunch at the Gates", ru: "Обед у ворот"}, does: "Armies that besiege are wrapped as well, on the first day of the fourth month in the same place"}
+  lizardfolk:
+    - {age: 3, kind: stronger, name: {en: "It Grows Back", ru: "Отрастает"}, does: "The tail can be left once in 25 years, not in 40. 10 years after it, 1 own province gets development +5"}
+    - {age: 5, kind: stronger, name: {en: "The Tail Still Moves", ru: "Хвост ещё шевелится"}, does: "For 20 years after the peace, local_max_control −20% in the dropped province for whoever took it"}
+  dwarf:
+    - {age: 3, kind: stronger, name: {en: "We Will Show You How", ru: "Покажем, как надо"}, does: "Who pays gets help: as long as he pays, the maximum of workers in the place is 20% higher, and the dwarves get their 25% of that too"}
+    - {age: 5, kind: stronger, name: {en: "The Small Print Under the Mountain", ru: "Мелкий шрифт под горой"}, does: "The click works on places with iron, copper and coal too. Still once in 20 years"}
+  werebeast:
+    - {age: 3, kind: law, name: {en: "The Fourth Shape", ru: "Четвёртый облик"}, does: "A policy Fin in the law of the shapes: global_sailors_modifier +25%, harbor_suitability of all own ports +0.1, army_movement_speed −10%"}
+    - {age: 5, kind: stronger, name: {en: "Half and Half", ru: "Наполовину"}, does: "A new shape can be chosen each 5 years, not 10, and half of the good numbers of the last shape stay for these 5 years"}
+  mushroom:
+    - {age: 3, kind: stronger, name: {en: "Still Warm", ru: "Ещё тёплое"}, does: "A resettled place gets 2,000 peasants, not 1,000, and its ruins keep all levels, not half"}
+    - {age: 5, kind: stronger, name: {en: "What They Forgot", ru: "Что они забыли"}, does: "Each resettled place gives what was left behind: 1 work of art of quality 2, or 3 months of gold if it had fewer than 5,000 people"}
+  dryad:
+    - {age: 3, kind: stronger, name: {en: "The Whole Family", ru: "Вся родня"}, does: "A relative is found once in 10 years, not in 15"}
+    - {age: 5, kind: stronger, name: {en: "Grandfather Is a Mast", ru: "Дедушка работает мачтой"}, does: "An owner who argues loses 3% of his ships a month too, while they are in a sea at a coast of the dryads"}
+  birdfolk:
+    - {age: 3, kind: stronger, name: {en: "Louder", ru: "Громче"}, does: "The flock hears a turn over 60 places, not 40, and who started it gets prestige +3 for each one that follows"}
+    - {age: 5, kind: stronger, name: {en: "Everybody Goes Home", ru: "Все по домам"}, does: "The flock turns for a peace as well: when one of them ends a war, each other one in reach that fights the same enemy can have a white peace with him within 30 days"}
+  witch:
+    - {age: 3, kind: stronger, name: {en: "And Another Thing", ru: "И ещё кое-что"}, does: "She may say no twice in the life of a ruler, with 15 years between"}
+    - {age: 5, kind: stronger, name: {en: "She Is Staying", ru: "Она остаётся"}, does: "As long as the marriage lasts, the spy network in his country does not fall below 40"}
+  pony:
+    - {age: 3, kind: stronger, name: {en: "Friends of Friends", ru: "Друзья друзей"}, does: "Members of the Circle: 8 → 12. A neighbour of any member may join, not only one of the ponies"}
+    - {age: 5, kind: stronger, name: {en: "A Year Without a Quarrel", ru: "Год без ссор"}, does: "On 1 January after a year in which no member was at war, each member gets stability +10"}
+  ratkin:
+    - {age: 3, kind: stronger, name: {en: "Behind the Other Barrel", ru: "За другой бочкой"}, does: "Rat Quarters: 5 → 9"}
+    - {age: 5, kind: stronger, name: {en: "The Small Door", ru: "Маленькая дверь"}, does: "When the country besieges a port with a Rat Quarter, the siege begins with 2 breaches, and the Quarter is gone"}
+  gnoll:
+    - {age: 3, kind: stronger, name: {en: "Sorted by Size", ru: "Рассортировано по размеру"}, does: "Field Heirs: 3 → 5 regiments from one field, and the right lasts 2 years, not 1"}
+    - {age: 5, kind: stronger, name: {en: "Nothing Is Left Lying", ru: "Ничего не валяется"}, does: "Each field gives 0.5 weaponry for each 1,000 dead to the market of the capital, whether the gnolls recruit or not"}
+  foxfolk:
+    - {age: 3, kind: stronger, name: {en: "Cousins Are Expensive", ru: "Родня нынче дорога"}, does: "The advice costs 5 months of gold, not 3, and comes out in 15% of the cases, not in 25%"}
+    - {age: 5, kind: stronger, name: {en: "Whoever Wins Was Right", ru: "Кто победил, тот и прав"}, does: "When the war ends, the winner, if he paid, has an opinion of +75 for 20 years"}
+  crabfolk:
+    - {age: 3, kind: stronger, name: {en: "Two Steps to the Left", ru: "Два шага влево"}, does: "The Sideways Guard loses 5% of its speed, not 15%"}
+    - {age: 5, kind: stronger, name: {en: "Shut", ru: "Закрыто"}, does: "A siege takes 25% longer where 1 regiment of the Sideways Guard or more is inside the fortress"}
+  salamander:
+    - {age: 3, kind: stronger, name: {en: "A Roof on the Kiln", ru: "Крыша над печью"}, does: "The Kiln on Wheels fires in rain and snow too"}
+    - {age: 5, kind: stronger, name: {en: "Two Kilns, One Chimney", ru: "Две печи, одна труба"}, does: "Kilns in an army: 10% → 20% of its regiments"}
+  molefolk:
+    - {age: 3, kind: stronger, name: {en: "A Second Knock", ru: "Второй стук"}, does: "They can ask twice in each siege, with 60 days between"}
+    - {age: 5, kind: stronger, name: {en: "Come In from Below", ru: "Заходите снизу"}, does: "In a siege of an own fortress, 1 regiment of the country comes in through the tunnel each 60 days, 3 at most"}
+  naga:
+    - {age: 3, kind: stronger, name: {en: "A Tenth for the River", ru: "Десятая доля реке"}, does: "A place can grow by 10% for 8 floods, not for 5"}
+    - {age: 5, kind: weather, name: {en: "An Invitation to the River", ru: "Приглашение реке"}, does: "Once in 10 years the country can call a flood to one own place at a river or a coast"}
+  hivefolk:
+    - {age: 3, kind: stronger, name: {en: "Two Queens Are One Too Many", ru: "Две матки — это на одну больше"}, does: "A ruler can let the hive swarm twice, with 15 years between"}
+    - {age: 5, kind: stronger, name: {en: "Mother Called", ru: "Мама звала"}, does: "Daughter Hives come to the wars that the mother declares too"}
+  catfolk:
+    - {age: 3, kind: stronger, name: {en: "Kittens", ru: "Котята"}, does: "Cats at foreign courts: 3 → 5, with 5 years between two, not 10"}
+    - {age: 5, kind: stronger, name: {en: "She Comes with the House", ru: "Прилагается к дому"}, does: "When a chosen ruler dies, the cat stays with the heir in 1 of 2 cases"}
+  troll:
+    - {age: 3, kind: stronger, name: {en: "Children Half Price", ru: "Дети за полцены"}, does: "Tolls: 3 → 5"}
+    - {age: 5, kind: stronger, name: {en: "The Troll Has a Brother", ru: "У тролля есть брат"}, does: "Whoever fights the troll meets 4,000 of them, not 2,000. An army that crosses a place with a Toll stands there for 5 days, if it is at war with the trolls"}
+  fairy:
+    - {age: 3, kind: stronger, name: {en: "It Was a Tuesday", ru: "Это был вторник"}, does: "The day that does not count comes once in 8 years, not in 12"}
+    - {age: 5, kind: stronger, name: {en: "Nothing Was Signed", ru: "Никто ничего не подписывал"}, does: "On that day the country may forget a loan in place of a treaty: up to 12 months of income"}
+  fishfolk:
+    - {age: 3, kind: stronger, name: {en: "With a Stamp", ru: "С печатью"}, does: "Certified ports: 8 → 15, one offer each year, not in 3 years"}
+    - {age: 5, kind: stronger, name: {en: "Please Mind the Edge", ru: "Осторожно, край"}, does: "An owner of 2 certified ports or more cannot declare war on the fishfolk while he has the certificates"}
+  minotaur:
+    - {age: 3, kind: stronger, name: {en: "Arrows on the Wall", ru: "Стрелки на стенах"}, does: "The Labyrinth costs the place 5% of trade and migration, not 10%: the merchants get a map"}
+    - {age: 5, kind: stronger, name: {en: "He Went to Ask the Way", ru: "Он пошёл спросить дорогу"}, does: "On the first of each month of a siege, a chance of 10% that the commander of the besiegers is lost in the Labyrinth for good"}
+  mothfolk:
+    - {age: 3, kind: stronger, name: {en: "A Shade for the Lamp", ru: "Абажур"}, does: "The chance of a fire at the Great Lantern falls from 3% to 1% a year"}
+    - {age: 5, kind: stronger, name: {en: "Open at Night", ru: "Работаем ночью"}, does: "In a city with the Great Lantern local_production_efficiency +10%: there is a second shift"}
+  ogre:
+    - {age: 3, kind: stronger, name: {en: "Mind Your Head", ru: "Берегите голову"}, does: "Door Openers lose as many men as others when they storm a fortress, not twice as many"}
+    - {age: 5, kind: stronger, name: {en: "Knocked and It Fell", ru: "Постучали, а она упала"}, does: "A siege by an army with 5 Door Openers or more begins with 1 breach"}
+  otter:
+    - {age: 3, kind: stronger, name: {en: "A Second Pair of Oars", ru: "Вторая пара вёсел"}, does: "The Raft Market can swim twice a year and needs 45 days, not 90"}
+    - {age: 5, kind: stronger, name: {en: "Lunch Is on the Raft", ru: "Обед на плоту"}, does: "When it comes to a port whose province has less than 25% of its food store, it fills the store to 50%, and the owner pays 2 months of gold"}
+  satyr:
+    - {age: 3, kind: stronger, name: {en: "Second Act", ru: "Второе действие"}, does: "A new comedy each 7 years, not 10, and its quality is 4, not 3"}
+    - {age: 5, kind: stronger, name: {en: "They Quote It at Home", ru: "Дома его цитируют"}, does: "Whoever has forbidden a comedy loses prestige 0.1 a month until his ruler changes"}
+  bogfolk:
+    - {age: 3, kind: stronger, name: {en: "Deeper", ru: "Глубже"}, does: "Peat Cuttings in a place: 5 → 8 levels"}
+    - {age: 5, kind: stronger, name: {en: "He Remembers How It Was", ru: "Он помнит, как было"}, does: "As long as the well-kept person sits in the cabinet, a change of a law costs no stability, once in 10 years"}
+  glassfolk:
+    - {age: 3, kind: stronger, name: {en: "Ten More Chairs", ru: "Ещё десять стульев"}, does: "Treaties with a glass witness: 10 → 20"}
+    - {age: 5, kind: stronger, name: {en: "One Could Hear It Ring", ru: "Было слышно, как звенит"}, does: "Whoever breaks a witnessed treaty loses all his alliances on the same day"}
+  snagfolk:
+    - {age: 3, kind: stronger, name: {en: "Further Down", ru: "Ниже по течению"}, does: "The flood carries them up to 40 places, not 20, and 250 of them are enough for a Snag, not 500"}
+    - {age: 5, kind: stronger, name: {en: "It Has Roots Now", ru: "Уже с корнями"}, does: "The Snag catches 10% of the trade, not 5%, and to clear it costs the owner 9 months of gold, not 3"}
+  antfolk:
+    - {age: 3, kind: stronger, name: {en: "One Carries, Two Watch", ru: "Один несёт, двое смотрят"}, does: "global_road_building_time −50%"}
+    - {age: 5, kind: stronger, name: {en: "In Single File", ru: "Гуськом"}, does: "Armies on own land with a road lose no men to attrition"}
+  slime:
+    - {age: 3, kind: stronger, name: {en: "Thicker", ru: "Погуще"}, does: "Slimes with up to 80 places still become one with others, not up to 50"}
+    - {age: 5, kind: stronger, name: {en: "Close Enough", ru: "Почти касаемся"}, does: "Slimes touch over 1 sea zone or 1 foreign place as well"}
+  shellfolk:
+    - {age: 3, kind: stronger, name: {en: "The Queue Moves", ru: "Очередь движется"}, does: "The move comes each 20 years, not 25, and the second largest place of the province gets 1 level of a building too"}
+    - {age: 5, kind: stronger, name: {en: "Someone Took the Town Hall", ru: "Кто-то занял ратушу"}, does: "At each move the village with the most people becomes a town, if it has 5,000 people"}
+  ravenfolk:
+    - {age: 3, kind: stronger, name: {en: "A Thicker Folder", ru: "Папка потолще"}, does: "One proof gives cores on up to 3 places of the same province, not on 1, for 10 months of gold"}
+    - {age: 5, kind: offer, name: {en: "Papers Burn Well", ru: "Бумаги хорошо горят"}, does: "The owner of the place is asked first: for 8 months of gold the paper burns, and no proof for this place can be sold for 100 years"}
+  crawler:
+    - {age: 3, kind: stronger, name: {en: "Straight Furrows", ru: "Ровные борозды"}, does: "Ploughed places give 35% more food, not 25%, and the army loses 25% morale meanwhile, not 50%"}
+    - {age: 5, kind: stronger, name: {en: "It Was Flat Afterwards", ru: "После них стало ровно"}, does: "A ploughed place gets a gravel road to each own neighbouring place, without a price"}
+  cloudfolk:
+    - {age: 3, kind: stronger, name: {en: "It Was the Wind", ru: "Это ветер"}, does: "His opinion falls by 20 for the weather sent to him, not by 50"}
+    - {age: 5, kind: offer, name: {en: "Rain by Subscription", ru: "Дождь по подписке"}, does: "A neighbour with an opinion of 50 or more can pay 2 months of gold a year: his next bad harvest does not happen, once in 5 years"}
+  knotfolk:
+    - {age: 3, kind: stronger, name: {en: "New Rope", ru: "Новая верёвка"}, does: "A rope with three knots each 15 years, not 25"}
+    - {age: 5, kind: stronger, name: {en: "The Knot Nobody Tied", ru: "Узел, которого не завязывали"}, does: "A fourth knot: calm. Every foreign fleet in the same sea has navy_movement_speed −90% for 30 days"}
+  selkie:
+    - {age: 3, kind: stronger, name: {en: "Room for One More", ru: "Ещё один поместится"}, does: "Each Seal Host carries 1 regiment of light infantry"}
+    - {age: 5, kind: offer, name: {en: "The Skin on Loan", ru: "Шкура напрокат"}, does: "An ally can hire 5 Seal Hosts for a war, for 3 months of gold: they are his until the peace"}
+  frogfolk:
+    - {age: 3, kind: stronger, name: {en: "A Bigger Pond", ru: "Пруд побольше"}, does: "The heir is chosen from the courts of own subjects and allies as well"}
+    - {age: 5, kind: stronger, name: {en: "The Pond Agrees", ru: "Пруд согласен"}, does: "A new ruler starts with legitimacy 90, not 75, and with stability +10"}
+  gardener:
+    - {age: 3, kind: stronger, name: {en: "Grafted", ru: "Привито"}, does: "Replanting takes 3 years, not 5"}
+    - {age: 5, kind: stronger, name: {en: "The Pears Did Well", ru: "Груши удались"}, does: "A replanted place has 20% more workers' places for the new good for ever, once for a place"}
+  harpy:
+    - {age: 3, kind: stronger, name: {en: "By the Collar", ru: "За шиворот"}, does: "They carry off the commander in 2 of 3 cases, not in 1 of 2"}
+    - {age: 5, kind: stronger, name: {en: "And the Map", ru: "И карту тоже"}, does: "The army that lost its commander in this way has land_morale_modifier −15% for 30 days"}
+  bearfolk:
+    - {age: 3, kind: stronger, name: {en: "Light Sleepers", ru: "Чуткий сон"}, does: "Woken Bears: 2 → 4 regiments"}
+    - {age: 5, kind: stronger, name: {en: "Five More Minutes", ru: "Ещё пять минут"}, does: "The winter of the bears is from November to March, for the food as for the waking"}
+  undead:
+    - {age: 3, kind: stronger, name: {en: "Next, Please", ru: "Следующий"}, does: "Of the dead of a battle 30% stand up, not 20%"}
+    - {age: 5, kind: stronger, name: {en: "Rank Is Kept", ru: "Звание сохраняется"}, does: "An own commander who falls in a battle stands up on the next day, undead, with the same skills"}
+  vampire:
+    - {age: 3, kind: law, name: {en: "By Invitation Only", ru: "Только по приглашению"}, does: "A fourth policy of the blood tax, By Invitation: half the income of the low one, and the peasants tend to 10% more satisfaction"}
+    - {age: 5, kind: stronger, name: {en: "The Family Doctor", ru: "Семейный доктор"}, does: "global_disease_resistance +20%, and a peasant who is ill pays no blood tax"}
+
+# ---------------------------------------------------------------- peoples, age 4: the gift of people_gifts.yaml grows. A people without a gift has the advance of its good
+peoples:
+  sea_kettle: {age: 4, kind: stronger, name: {en: "The Kettle Is Never Cold", ru: "Котёл не остывает"}, does: "Sea Kettles in a place: 3 → 5 levels, and the salt needs half of the lumber"}
+  spare_harbour: {age: 4, kind: stronger, name: {en: "Half the Ship Is New", ru: "Полкорабля новые"}, does: "Ships repair themselves at sea up to 60%, not 30%"}
+  false_light: {age: 4, kind: stronger, name: {en: "A Second Lamp", ru: "Второй фонарь"}, does: "The chance of a ship on the rocks rises from 20% to 35% a year, and 1 of 4 of them brings 1 light ship in place of the gold"}
+  plank_walkers: {age: 4, kind: stronger, name: {en: "Longer Planks", ru: "Доски подлиннее"}, does: "Plank Walkers lose no men to the winter"}
+  ice_cellar: {age: 4, kind: stronger, name: {en: "Ice for Sale", ru: "Лёд на продажу"}, does: "Each Ice Cellar gives burghers of its town 0.1 months of gold a year, and local_fish_output_modifier +10% in its place"}
+  charcoal: {age: 4, kind: stronger, name: {en: "Two Heaps", ru: "Две кучи"}, does: "Smoking Heaps in a place: 3 → 5 levels, and each needs 0.4 lumber, not 0.6"}
+  tree_archers: {age: 4, kind: stronger, name: {en: "The Tree Came Along", ru: "Дерево взяли с собой"}, does: "Tree Archers have no penalty on open land"}
+  bitter_bark: {age: 4, kind: stronger, name: {en: "Now with Honey", ru: "Теперь с мёдом"}, does: "The recipe gives 0.7 medicaments, not 0.5, and own armies suffer 10% less from disease (global_disease_resistance +10%)"}
+  eats_what_grows: {age: 4, kind: stronger, name: {en: "A Book About Mushrooms", ru: "Книга о грибах"}, does: "Gathering costs the army 10% morale, not 25%"}
+  stone_rollers: {age: 4, kind: stronger, name: {en: "The Stone Was Waiting", ru: "Камень ждал"}, does: "Stone Rollers also have +20% damage when they defend in any place with a fortress"}
+  goat_road: {age: 4, kind: stronger, name: {en: "Two Goats Abreast", ru: "Две козы в ряд"}, does: "In towns with the right Goat Road local_max_control +10%"}
+  night_well: {age: 4, kind: stronger, name: {en: "The Well Has a Lid", ru: "У колодца есть крышка"}, does: "In a place with a Night Well, enemy armies lose 3% more men a month, not 1%"}
+  strike_the_tents: {age: 4, kind: stronger, name: {en: "Folds in One Hour", ru: "Складывается за час"}, does: "The capital can move once in 2 years, not in 5, and after 10 days, not 30"}
+  every_rider: {age: 4, kind: stronger, name: {en: "The Neighbour Brought His Cousin", ru: "Сосед привёл кума"}, does: "Neighbours on Horseback: the levy is as large as the usual one, not half as large"}
+  dykes: {age: 4, kind: stronger, name: {en: "The Sea Moved Over", ru: "Море подвинулось"}, does: "Polders in a place: 2 levels more than others can build, and each counts for development +2 once"}
+  acorn_bread: {age: 4, kind: stronger, name: {en: "Pigs Ate the Difference", ru: "Разницу съели свиньи"}, does: "Both policies of Second Bread give their good number, and the bad one of Acorns for the People is gone"}
+  glass_coins: {age: 4, kind: stronger, name: {en: "Almost Transparent", ru: "Почти прозрачно"}, does: "The recipe gives 0.6 jewelry from 0.4 glass, not 0.4"}
+  masters_lane: {age: 4, kind: stronger, name: {en: "The Other Side of the Street", ru: "Другая сторона улицы"}, does: "Towns with the right Masters' Lane: 1 → 2 for a country"}
+  cousins_counter: {age: 4, kind: stronger, name: {en: "A Bench by the Counter", ru: "Скамейка у прилавка"}, does: "Counters: 5 → 8. Where one stands, the spy network of the country grows by 0.2 a month"}
+  cousins_for_hire: {age: 4, kind: stronger, name: {en: "Third Sons Too", ru: "И третьи сыновья"}, does: "The company has 8 regiments, not 5, and is there each 7 years, not 10"}
+  bell_ringers: {age: 4, kind: stronger, name: {en: "A Bell for Each Enemy", ru: "На каждого врага свой колокол"}, does: "The bells tell of enemies in each province that touches own land, not only in own ones"}
+  uncounted: {age: 4, kind: stronger, name: {en: "Counted Twice", ru: "Посчитали дважды"}, does: "A third policy of the Census, They Count Themselves: tax_income_efficiency +5%, and the ruled people tends to 5% more satisfaction"}
+  keys_without_doors: {age: 4, kind: stronger, name: {en: "The Key Fits", ru: "Ключ подошёл"}, does: "A second call home, 50 years after the first: 20% of those who are still away"}
+  # Peoples without a gift, two thirds of all: by the good that they have +10% of
+goods:
+  fields: {age: 4, kind: recipe, goods: [wheat, rice, maize, millet, potato, legumes], name: {en: "Beer Is Also Bread", ru: "Пиво — тоже хлеб"}, does: "A recipe for the usual brewery: 0.8 beer from 0.3 of the good of the people, whatever the good is"}
+  herds: {age: 4, kind: law, goods: [livestock, wool, horses, camels, elephants, wild_game, fur, fu_mammoths], name: {en: "The Herd Has the Right of Way", ru: "Стадо проходит первым"}, does: "The law of the Drove Road, 2 policies. Herds First: the good of the people +15% in places where it is the largest, wheat −10% there. Fences First: the other way round"}
+  water: {age: 4, kind: building, goods: [fish, salt, pearls], name: {en: "Nets on the Roof", ru: "Сети на крыше"}, does: "The building Net Loft on coasts, 1 for a place: the maximum of workers for the good of the people +15%, and 0.1 naval_supplies a month from nothing"}
+  woods: {age: 4, kind: recipe, goods: [lumber, beeswax, amber, medicaments, fu_gaitwood], name: {en: "Nothing but Shavings", ru: "Одни стружки"}, does: "A recipe for the usual paper maker: 0.5 paper from 0.6 lumber, without cloth"}
+  mines: {age: 4, kind: ability, goods: [iron, copper, tin, lead, coal, silver, goods_gold, gems, mercury, alum, stone, marble, clay, sand, saltpeter, glass], name: {en: "Dig Here", ru: "Копаем здесь"}, does: "An ability of an army that besieges: 60 days of digging, then 1 breach. It has land_morale_modifier −10% meanwhile. Once in each siege"}
+  plants: {age: 4, kind: town_right, goods: [cotton, fiber_crops, silk, dyes, tea, coffee, cocoa, tobacco, sugar, wine, olives, fruit, fu_grief_silk], name: {en: "First Harvest Fair", ru: "Ярмарка первого урожая"}, does: "The town right First Harvest, 1 town for a country: the good of the people is sold there first: local_market_access +15%, local_merchant_capacity +5"}
+  spices: {age: 4, kind: abroad, goods: [pepper, cloves, saffron, chili, incense, ivory], name: {en: "One Pinch More", ru: "Ещё щепотка"}, does: "The Spice Table, a building in foreign cities with an opinion of 0 or more, 3 at most: 0.2 of the good of the people is wanted there each month, and the spy network grows by 0.3"}
+
+# ---------------------------------------------------------------- history before 1337, age 2: the gift of past_gifts.yaml grows
+past:
+  ploughs: {age: 2, kind: stronger, name: {en: "Also the Churchyard", ru: "И за оградой храма"}, does: "Each town has 1 more field: places for 500 farm workers. In a famine the peasants lose no satisfaction for 2 years"}
+  last_barn: {age: 2, kind: stronger, name: {en: "The Barn Behind the Barn", ru: "Амбар за амбаром"}, does: "The Last Barn opens once in 5 years, not in 10"}
+  three_keys: {age: 2, kind: stronger, name: {en: "A Fourth Keyhole", ru: "Четвёртая скважина"}, does: "The peasants hold a key as well: while 3 of 4 are content, no rebels grow in the capital, and a law can be changed with one of them below 25%"}
+  lost_provinces: {age: 2, kind: stronger, name: {en: "The Map from Before", ru: "Карта, как было"}, does: "The Ministry finds a core each 3 years, not 5"}
+  old_land: {age: 2, kind: casus_belli, name: {en: "Grandfather Told It Differently", ru: "Дед рассказывал иначе"}, does: "The reason for war It Was Only Yesterday lasts until 1437, not until 1387"}
+  remembered: {age: 2, kind: stronger, name: {en: "The Third Regiment of the Name", ru: "Третий полк того же имени"}, does: "The Guard: 2 → 3 regiments. A lost regiment can be raised again after 25 years with its old name"}
+  practised_bow: {age: 2, kind: stronger, name: {en: "He Knows Which Knee", ru: "Знает, на какое колено"}, does: "A Guest may leave after 10 years, not 20, and pays 3%, not 5%"}
+  second_address: {age: 2, kind: stronger, name: {en: "Furniture in Both Houses", ru: "Мебель в обоих домах"}, does: "In the Old Palace local_proximity_source +75, not +60, and the cabinet has 1 more place for as long as both palaces are owned"}
+  closed_gates: {age: 2, kind: stronger, name: {en: "Wash Your Hands", ru: "Руки помыли?"}, does: "Closed at the First Cough no longer hurts trade, and global_disease_resistance +10%"}
+  storm_glass: {age: 2, kind: recipe, name: {en: "Lightning Holds the Bellows", ru: "Мехи качает молния"}, does: "A second recipe with the outside kiln, for the usual tool maker: 0.6 tools from 0.4 iron, without fuel"}
+  bad_batch: {age: 2, kind: stronger, name: {en: "A Second Shelf", ru: "Вторая полка"}, does: "The chance of a useful failure rises from 10% to 20% a year"}
+  sons_of_the_beaten: {age: 2, kind: stronger, name: {en: "Their Songs Are Better", ru: "Песни у них лучше"}, does: "The Second Loyalty does not go home when war exhaustion rises, and conquered peoples accept the country 25% faster (global_pop_assimilation_speed_modifier)"}
+  old_name: {age: 2, kind: stronger, name: {en: "The Other Drawer", ru: "Другой ящик"}, does: "With the old name the country also gets the 2 works of art with the highest quality that were made in the old capital, whoever has them, for 3 months of gold each"}
+  two_prayer_books: {age: 2, kind: stronger, name: {en: "Both on One Shelf", ru: "Обе на одной полке"}, does: "Keep It on the Shelf: people of the old faith pay the full tax and join no rebels"}
+  known_address: {age: 2, kind: stronger, name: {en: "The God Has Keys", ru: "У бога свои ключи"}, does: "The cheap miracle comes once in 15 years, not in 25"}
+  drawing_of_that_night: {age: 2, kind: stronger, name: {en: "On the Back of the Drawing", ru: "На обороте чертежа"}, does: "1 advance of the third age that opens a building can be researched in the second age"}
+  sledges: {age: 2, kind: stronger, name: {en: "Bells on the Sledge", ru: "Сани с бубенцами"}, does: "An army on sledges is ill no more afterwards: it loses nothing, not 5% of its men"}
+  lodger: {age: 2, kind: stronger, name: {en: "The Landlord Sleeps Well", ru: "Хозяин крепко спит"}, does: "He notices in 2% of the years, not in 5%. When the country becomes free, the network gives it 6 months of his gold"}
+  cellar: {age: 2, kind: stronger, name: {en: "Mind the Fifth Barrel", ru: "Осторожно, пятая бочка"}, does: "Through the Passage come 3 regiments at the start of each siege, not 1"}
+  empty_drawer: {age: 2, kind: stronger, name: {en: "Something Happened After All", ru: "Всё-таки что-то случилось"}, does: "The country chooses 1 of 3 gifts of the past that others in its subcontinent have, by chance. It gets it as if it had happened here"}
+
+# ---------------------------------------------------------------- history in play, ages 3 to 6: opened by a deed after 1337, at most two for a country, the first two
+deeds:
+  famine: {age: 3, kind: building, when: "3 provinces of the country without food within 10 years", name: {en: "A Kitchen for the Street", ru: "Кухня на всю улицу"}, does: "The building Street Kitchen, 1 for a town: in the first 12 months without food no people die there and none leave"}
+  siege: {age: 3, kind: ability, when: "An own fortress held out for 12 months and the enemy left", name: {en: "They Threw Bread at Us", ru: "Кидались хлебом"}, does: "An ability of the garrison, once in a siege: the besieging army believes that the stores are full, and its morale falls to 10%"}
+  schism: {age: 4, kind: law, when: "The country lived through a schism of its pantheon", name: {en: "Two Doors, One Temple", ru: "Две двери, один храм"}, does: "The law of the Two Doors, 2 policies. Side by Side: no unrest from the other half of the old faith. Hand in Hand: 1 custom of the other half can be taken as well"}
+  mighty: {age: 4, kind: stronger, when: "The country won a mighty miracle", name: {en: "The God Remembers the Address", ru: "Бог запомнил дорогу"}, does: "The place of the miracle is a holy site of importance 5 (SPEC 5.8), and miracles at home cost 25% less power of the god"}
+  far_land: {age: 3, kind: ship, when: "The country found 5 areas that it had not known", name: {en: "Somebody Has Drawn This Before", ru: "Это уже кто-то нарисовал"}, does: "The own light ship Second Look: naval_unit_attrition −50%, and it finds an area in half of the time"}
+  bankrupt: {age: 3, kind: reform, when: "The country went bankrupt", name: {en: "The Creditors' Chair", ru: "Кресло для кредиторов"}, does: "The reform Creditors' Chair, outside the usual number: loans cost half of the interest, and the burghers have 10% more power"}
+  peace: {age: 5, kind: privilege, when: "50 years without a war", name: {en: "The Swords Are in the Way", ru: "Мечи мешают проходу"}, does: "The nobles have the privilege Hooks on the Wall: 25% of the upkeep of the army is saved while there is peace, and the first 3 months of a war need no gold for levies"}
+  lost_war: {age: 4, kind: levy, when: "The country lost a quarter of its places in one peace", name: {en: "This Time Everybody Comes", ru: "На этот раз идут все"}, does: "The own levy Everybody: in a war of defence burghers and clergy come too, as heavy infantry"}
+  plague: {age: 4, kind: building, when: "A disease killed 10% of the people within 5 years", name: {en: "The House at the End of the Road", ru: "Дом в конце дороги"}, does: "The building House at the End, 1 for a province: a disease that comes into the province stays in this one place in 1 of 2 cases"}
+  union: {age: 5, kind: succession, when: "The ruler reigned over 2 countries for 25 years", name: {en: "One Chair, Two Cushions", ru: "Один стул, две подушки"}, does: "The order of succession Two Cushions: the crowns stay together, whatever the law of the other country says"}
+  artist: {age: 5, kind: town_right, when: "10 works of art in the capital", name: {en: "Please Do Not Touch", ru: "Руками не трогать"}, does: "The town right Gallery for the capital: prestige +0.02 a month for each work of art there, 25 at most, and none can be carried off in a peace"}
+  ruler: {age: 6, kind: name, when: "One ruler reigned for 40 years", name: {en: "Named After the Old One", ru: "Назвали в честь того самого"}, does: "The country can take the name of that ruler, once: legitimacy +50, and all heirs of the house start with 10 more in the best skill of the old one"}
+
+# ---------------------------------------------------------------- religion: the way of life (ages 2 and 6) and the head of the pantheon (age 4)
+lives:
+  farmers:
+    - {age: 2, kind: building, name: {en: "The Common Barn", ru: "Общий сарай"}, does: "The building Common Barn, 1 for a village: local_food_capacity_modifier +50%, and each neighbouring village can eat from it"}
+    - {age: 6, kind: law, name: {en: "The Field Has a Vote", ru: "Поле голосует"}, does: "The law of the Fields, 2 policies. Small Fields: peasants tend to 10% more satisfaction. Large Fields: farms need 20% fewer workers for the same harvest"}
+  artisans:
+    - {age: 2, kind: recipe, name: {en: "Made from What Was Left", ru: "Из того, что осталось"}, does: "A second recipe for all guilds of the first age: half of the goods needed, two thirds of the goods made"}
+    - {age: 6, kind: building, name: {en: "The Machine Nobody Understands", ru: "Машина, которую никто не понимает"}, does: "The unique building Machine in the capital: each guild in the province has 2 levels more. Each year a chance of 2% that it stops for 3 years"}
+  traders:
+    - {age: 2, kind: abroad, name: {en: "A Table at the Inn", ru: "Стол на постоялом дворе"}, does: "The building Table at the Inn in foreign towns, without asking, 1 for a market: local_merchant_capacity +5 there. The owner gets 1% of what is earned"}
+    - {age: 6, kind: offer, name: {en: "Bought, with the Mayor", ru: "Куплено вместе с мэром"}, does: "Once in 20 years the country can buy 1 foreign border town from an owner with a loan, for 60 months of the tax of the town. He may decline"}
+  horde:
+    - {age: 2, kind: ability, name: {en: "Supper in the Saddle", ru: "Ужин в седле"}, does: "An ability of an army of cavalry: 60 days without loss from hunger or attrition, with army_movement_speed +20%. Once a year"}
+    - {age: 6, kind: unit, name: {en: "The Horses Read Newspapers", ru: "Кони читают газеты"}, does: "The own light cavalry Last Riders for the sixth age: as strong as the usual one on the attack, and it shoots back: strength_damage_done +20%"}
+  warriors:
+    - {age: 2, kind: privilege, name: {en: "A Place at the Table for Scars", ru: "Место за столом по шрамам"}, does: "The nobles have the privilege Places by Scars: generals gain experience twice as fast, and a general with 3 battles won can be made a minister without a price"}
+    - {age: 6, kind: league, name: {en: "Veterans' Evening", ru: "Вечер ветеранов"}, does: "The league Veterans' Evening with every country of this way of life that it fought before and is at peace with: no wars between members for 20 years"}
+  temple:
+    - {age: 2, kind: task, name: {en: "Copying Until Midnight", ru: "Переписывать до полуночи"}, does: "The cabinet task Copying, by administration: 1 advance that a neighbour with a temple knows costs 50% less research while the task runs"}
+    - {age: 6, kind: building, name: {en: "The Library of What Was Forbidden", ru: "Библиотека запрещённого"}, does: "The unique building Forbidden Library in the capital: each 20 years 1 favour demand of the god can be answered with a book in place of the deed"}
+spheres:
+  growth: {age: 4, kind: ability, name: {en: "Seeds in the Boots", ru: "Семена в сапогах"}, does: "Where an own army has stood for 90 days, the harvest of the next year is good. Once for a place in 10 years"}
+  death: {age: 4, kind: law, name: {en: "The Dead Pay Too", ru: "Мёртвые тоже платят"}, does: "The law of the Last Tax, 2 policies. Burial Fee: 1 month of gold for each 10,000 who die in a year, 6 at most. Free Graves: the clergy tends to 10% more satisfaction"}
+  elements: {age: 4, kind: building, name: {en: "The Mountain Is on the Payroll", ru: "Гора на жалованье"}, does: "The building Offering Shaft, 1 for a mine: the maximum of workers +15%. Each year a chance of 1% that the mine rests for 2 years"}
+  paths: {age: 4, kind: road, name: {en: "The Road Asked for It", ru: "Дорога сама попросила"}, does: "The modern road can be built from the fourth age on, not from the fifth, between two holy sites or towns with a temple"}
+  order: {age: 4, kind: reform, name: {en: "A Form for Each Form", ru: "Бланк на каждый бланк"}, does: "The reform Office of Offices, outside the usual number: 1 more cabinet place that can only have tasks of administration"}
+  change: {age: 4, kind: stronger, name: {en: "The Law of Next Week", ru: "Закон следующей недели"}, does: "Once in 10 years 1 policy can be changed at once, without the years that it takes to come into force"}
+  war: {age: 4, kind: unit, name: {en: "Blessed and Slightly Sharp", ru: "Освящено и слегка заточено"}, does: "The own heavy infantry Temple Company, 1 regiment for each temple, 10 at most: morale_damage_taken −20%"}
+  concord: {age: 4, kind: offer, name: {en: "Sit Down, Both of You", ru: "Сядьте оба"}, does: "Once in 10 years the country can offer a peace to two others at war with each other. If both have an opinion of 50 or more, the war ends with a white peace, and each gives prestige +10"}
+  prosperity: {age: 4, kind: privilege, name: {en: "The God Takes a Share", ru: "Бог в доле"}, does: "The burghers have the privilege Silent Partner: they pay for 1 of 4 buildings that the country begins in towns. Power of the burghers +10%"}
+  knowledge: {age: 4, kind: task, name: {en: "The Question of the Year", ru: "Вопрос года"}, does: "The cabinet task Question of the Year, by administration: after 3 years 25% of the current research, or a scholar with administration 75 comes to the court, 1 of 2"}
+  secrecy: {age: 4, kind: abroad, name: {en: "The Shop That Sells Nothing", ru: "Лавка, где ничего не продают"}, does: "The building Empty Shop in foreign capitals, 3 at most, not seen as ours: the spy network there does not fall below 30"}
+  fate: {age: 4, kind: stronger, name: {en: "A Third Side of the Coin", ru: "Третья сторона монеты"}, does: "In each event of a sphere with a chance, the country can draw again once. 3 times in the life of a ruler"}
+  feelings: {age: 4, kind: people, name: {en: "They Came for the Songs", ru: "Приехали ради песен"}, does: "Each work of art of quality 4 or more in the capital draws 100 burghers of neighbouring countries a year, 1,000 at most in all"}
+  faith: {age: 4, kind: subject, name: {en: "Borrowed Altar", ru: "Алтарь взаймы"}, does: "The own kind of subject Parish: a country of the same faith with 3 places or fewer joins by itself with an opinion of 100. It pays nothing and gives 10% of its favour"}
+
+# ---------------------------------------------------------------- customs, ages 3 and 5: one for each side to which a custom pulls first (`pulls` in customs.yaml)
+customs:
+  communalism: {age: 3, kind: law, name: {en: "Everybody Brings a Chair", ru: "Каждый со своим стулом"}, does: "The law of the Long Bench, 2 policies. All Sit: a building in a village costs 25% less, but takes 25% longer. All Speak: the peasants tend to 10% more satisfaction, a new law takes 1 year longer"}
+  individualism: {age: 5, kind: privilege, name: {en: "My Door, My Key", ru: "Моя дверь, мой ключ"}, does: "The burghers have the privilege Own Key: buildings that they pay for themselves are 25% cheaper. The state cannot destroy them"}
+  free_subjects: {age: 3, kind: levy, name: {en: "They Came Because They Wanted", ru: "Пришли, потому что захотели"}, does: "The own levy Volunteers in a war of defence: half of the usual levy more, and it does not cost the harvest its workers"}
+  serfdom: {age: 5, kind: building, name: {en: "The Bell at Four in the Morning", ru: "Колокол в четыре утра"}, does: "The building Manor Bell, 1 for a village: local_raw_material_output +15%, and the peasants there tend to 10% less satisfaction"}
+  innovative: {age: 3, kind: building, name: {en: "It Exploded, but Usefully", ru: "Взорвалось, но с пользой"}, does: "The unique building Trial Yard in the capital: each year a chance of 10% of 10% of the current research, and 2% that 1 other building there loses a level"}
+  traditionalist: {age: 5, kind: privilege, name: {en: "Grandmother's Veto", ru: "Бабушкино вето"}, does: "The clergy have the privilege Grandmother's Veto: once in 10 years an event with a loss of stability costs none. Changes of laws take 1 year longer"}
+  decentralization: {age: 3, kind: subject, name: {en: "Rule Yourselves on Weekdays", ru: "По будням правьте сами"}, does: "The own kind of subject Weekday Land: a far own province becomes one, pays 25% of its tax, needs no control and comes to all wars"}
+  centralization: {age: 5, kind: task, name: {en: "One Map in One Room", ru: "Одна карта в одной комнате"}, does: "The cabinet task One Map: control in the 10 places with the lowest rises by 1 a month, and in the capital it falls by 1"}
+  humanist: {age: 3, kind: town_right, name: {en: "Two Holidays a Week", ru: "Два выходных в неделю"}, does: "The town right Both Calendars, for a town with 2 faiths of 20% or more: no unrest between them, local_migration_attraction +15%"}
+  spiritualist: {age: 5, kind: ability, name: {en: "The Choir Goes First", ru: "Хор идёт первым"}, does: "An ability of an army in a place with a temple: 30 days of singing, then full morale and land_morale_modifier +5% for 60 days. Once a year"}
+  belligerent: {age: 3, kind: company, name: {en: "The War Ended, They Did Not", ru: "Война кончилась, а они нет"}, does: "After each war of 2 years or more a company of 4 regiments is for hire at half of the price for 5 years, to this country only"}
+  conciliatory: {age: 5, kind: offer, name: {en: "We Brought Soup", ru: "Мы принесли суп"}, does: "Once in 10 years the country can feed a province of a neighbour that has no food, for 3 months of gold: opinion +100 for 20 years, and he cannot declare war on it for 10 years"}
+  plutocracy: {age: 3, kind: succession, name: {en: "Going Once, Going Twice", ru: "Раз, два, продано"}, does: "For republics, the order of succession Auction: the office goes to the candidate who pays most, 6 to 24 months of gold for the treasury. Legitimacy starts at 40"}
+  aristocracy: {age: 5, kind: unit, name: {en: "Their Own Horses, Their Own Opinion", ru: "Свои кони, своё мнение"}, does: "The own heavy cavalry House Guard, 1 regiment for each 2,000 nobles, 8 at most: the nobles pay its upkeep. It leaves when they are below 30% satisfaction"}
+  naval: {age: 3, kind: ship, name: {en: "The House Floats", ru: "Дом поплыл"}, does: "The own transport House Boat: carries 500 peasants with all they have to an own or an empty coast, and they are at home there"}
+  land: {age: 5, kind: road, name: {en: "A Road to Every Aunt", ru: "Дорога к каждой тётке"}, does: "Gravel roads between own neighbouring places cost nothing, 2 a year"}
+  offensive: {age: 3, kind: ability, name: {en: "Already There", ru: "Мы уже тут"}, does: "An ability of an army in the first 60 days of a war that the country declared: army_movement_speed +25% for 30 days. Once in a war"}
+  defensive: {age: 5, kind: building, name: {en: "A Wall Around the Wall", ru: "Стена вокруг стены"}, does: "The building Outer Wall, only where a fortress stands: the first breach of each siege closes by itself after 30 days"}
+  quality: {age: 3, kind: unit, name: {en: "Three of Them Know How", ru: "Трое умеют"}, does: "The own heavy infantry Masters at Arms, 3 regiments at most: strength_damage_done +20%. Each regiment in the same army gains experience 25% faster"}
+  quantity: {age: 5, kind: levy, name: {en: "And the Other Half of the Village", ru: "И вторая половина деревни"}, does: "A second wave: when half of the levies are lost, the same number can be raised once more in the same war. War exhaustion +3"}
+  capital_economy: {age: 3, kind: offer, name: {en: "A Share in the Neighbour", ru: "Доля в соседе"}, does: "The country can pay for a building in a foreign town with an opinion of 25 or more: 30% of its profit comes home as long as it stands. 5 at most"}
+  traditional_economy: {age: 5, kind: recipe, name: {en: "As Mother Made It", ru: "Как мама делала"}, does: "A recipe for cloth, beer and tools in villages: without any building of the age before, half as much as a guild makes, from the raw goods of the place only"}

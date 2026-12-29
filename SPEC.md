@@ -505,6 +505,14 @@ Beside numbers there are things of one's own: a unit, a building, a law, an offe
 - **Past of a country:** `data/past_gifts.yaml` has a test for each gift, such as five famines. A country gets the two rarest that it fits and reads why. What happened to the country it came from counts up to the day it left. In world 1 five of six countries have at least one; the others get the Empty Drawer.
 - **Past of a place:** a town that changed hands ten times, a field with 20,000 dead, a port with four floods. The gift belongs to whoever owns the place.
 
+### 6.5. Advances of the ages [P]
+
+Without them a country has all that is its own on the first day. `data/advances.yaml` has 210 advances for the ages 2 to 6.
+
+- **An advance makes grow what the country has already:** its feature, its gift, its past. No new source of rewards comes.
+- **Calendar:** age 2 the past and the way of life, age 3 the race and a custom, age 4 the people and the head of the pantheon, age 5 the race and a custom again, age 6 the way of life. Deeds after 1337, such as a siege held out for a year, open up to two more.
+- **Sums:** race, way of life, gods and past together give at most 25% food. Before the advances 56 countries of world 1 are above the 15% that religion alone may give, and none above 25%. No advance adds a plain number to what has a ceiling.
+
 ---
 
 ## 7. Necromancers
