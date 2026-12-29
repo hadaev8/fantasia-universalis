@@ -354,7 +354,12 @@ Permanent bonuses that cost nothing **[D]** (author, 29.12.2026). Each god has o
 - **The secondary one** comes from the patron, whom the player can choose.
 - **If the patron is the head, the modifier is doubled.** So a country with a single god always has the doubled one.
 
-One modifier is a small number and a slow pull towards one of the societal values of the game, from the spheres of the god **[P]**. Death, Fate and Change have few fitting numbers and get mostly a pull. The numbers of the lifestyle (4.5) stay beside them.
+One modifier has two lines **[P]**: a small number and a slow pull towards one of the societal values of the game. The table for the 14 spheres is `data/religious_modifiers.yaml`; no two spheres share a number or a pull.
+
+- **A god of several spheres:** the prices of its aspects (4.1) are added up for each sphere. The heaviest sphere gives the number, the second heaviest the pull. A god of one sphere gives both from it.
+- **Size:** about half of what the unmodded game gives by a god, so the doubled one is the usual size. The pull is 0.05 a month on the scale from −100 to 100, doubled 0.1.
+- The head and the patron may pull to opposite sides; then the two pulls cancel out.
+- The numbers of the lifestyle (4.5) stay beside them.
 
 ---
 

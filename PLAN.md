@@ -452,7 +452,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - The rule (author, 29.12.2026), SPEC 5.7: the main one comes from the head of the pantheon, the secondary one from the patron. If the patron is the head, it is doubled. Until now a god gives nothing in the game.
   - How **[P]**: each god has one modifier, a small number and a slow pull towards a societal value. The one of the head stands in the faith (`definition_modifier`), the one of the patron is a modifier of the country. Both have the same size, so the doubling comes by itself.
   - 824 of the 1,697 countries with a patron have a single god in 1337, so half of the world has a doubled one. Those with several gods get two different ones instead.
-  - Ideas: 36 modifiers for religion in `data/modifier_ideas.yaml` (letter `a`). Death, Fate and Change have two or three each and need pulls.
+  - **The table** `data/religious_modifiers.yaml` has a number and a pull for each of the 14 spheres (29.12.2026, **[P]**); the heaviest sphere of a god gives the number, the second heaviest the pull. `python tools/religion.py` checks it and lists the gods of world 1 in `.run/religion.md`: 1,227 countries get a doubled modifier, 470 two different ones.
   - Result: every country with gods has the two modifiers with their names and causes; a change of the patron changes only the secondary one.
   - Verify: `python tools/validate.py modifiers --religion`
 - [ ] **6.3 🎮 Miracle requests and tiers**

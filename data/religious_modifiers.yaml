@@ -1,0 +1,31 @@
+# The religious modifier of a god (SPEC 5.7, PLAN 6.2a). A proposal [P] for the author; nothing in the game reads it yet.
+#
+# Rule      A god has one modifier with two lines: a number and a pull.
+#           1. Add up the prices of its aspects (SPEC 4.1: 1, 0.8, 0.6, 0.45, 0.25) for each sphere.
+#           2. The heaviest sphere gives the number. The second heaviest gives the pull. A god of one sphere gives both from it.
+#           3. Two spheres of the same weight: the one with the aspect that has the lowest number comes first.
+# Who       Main: the head of the pantheon, for every country of the faith (`definition_modifier` of the religion).
+#           Secondary: the patron, for the country (country modifier). Both have the size below, so patron = head gives the double.
+#           An esoteric god is never patron (SPEC 4.1), so it gives no modifier.
+# number    [modifier of the game, size]. About half of what the unmodded game gives by a god, so the double is the usual size.
+# towards   One side of a societal value that is open from the start: all 14 are different, so each names one sphere.
+# pull      A month, on the scale from -100 to 100. The unmodded game gives 0.1 for each of its aspects of a faith.
+# Data for  the checker: python tools/religion.py
+
+pull: 0.05
+
+spheres:
+  growth:     {number: [global_monthly_food_modifier, 0.025], towards: traditional_economy, why: "Fields feed the country, not workshops"}
+  death:      {number: [global_hostile_attrition, 0.25], towards: traditionalist, why: "The land takes strangers; the dead are obeyed"}
+  elements:   {number: [land_unit_attrition, -0.1], towards: decentralization, why: "The weather spares its own; places of power lie far from the capital"}
+  paths:      {number: [army_movement_speed, 0.05], towards: free_subjects, why: "Good roads, and whoever has a road can leave"}
+  order:      {number: [stability_cost_efficiency, 0.1], towards: centralization, why: "One order, one capital"}
+  change:     {number: [change_policy_cost_modifier, -0.1], towards: innovative, why: "Laws are changed easily and often"}
+  war:        {number: [land_morale_modifier, 0.025], towards: belligerent, why: "They fight gladly"}
+  concord:    {number: [improve_relation_impact, 0.1], towards: conciliatory, why: "Neighbours are won over sooner"}
+  prosperity: {number: [global_production_efficiency, 0.025], towards: plutocracy, why: "Workshops give more, and money gives the say"}
+  knowledge:  {number: [global_max_literacy, 2.5], towards: humanist, why: "More people read, and ask"}
+  secrecy:    {number: [spy_network_construction, 0.1], towards: individualism, why: "Everybody minds his own secrets"}
+  fate:       {number: [army_initiative, 0.1], towards: offensive, why: "Who dares strikes first"}
+  feelings:   {number: [monthly_prestige, 0.05], towards: communalism, why: "They feel together, and others talk about it"}
+  faith:      {number: [tolerance_heathen, 0.5], towards: spiritualist, why: "Other gods are guests"}
