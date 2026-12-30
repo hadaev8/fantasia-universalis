@@ -186,10 +186,14 @@ def test_turbo_notebook(tmp_path):
     config = {}
     exec(obj.cells[3].source, config)
     assert config['model_id'] == 'Tongyi-MAI/Z-Image-Turbo'
-    assert config['prompts'] == demo.portrait_prompts(zimage_run.TRIGGER)
+    prompts = config['prompts']
+    assert len(set(prompts)) == 6
+    assert prompts[3:] == [zimage_run.TRIGGER + p for p in prompts[:3]]
+    for subject, prompt in zip(demo.subjects(), prompts[:3]):
+        assert subject in prompt and not any(s in prompt.lower() for s in ('paint', 'brush', 'oil', 'muted'))
     assert 'lora-0800.safetensors' in obj.cells[2].source
     code = '\n'.join(c.source for c in obj.cells[1:])
-    assert 'including_emulation=False' in code and 'torch.float16' in code
+    assert 'dtype = torch.bfloat16' in code and 'torch.float16' not in code
     assert 'num_inference_steps=9, guidance_scale=0.0' in code
     assert 'model.disable_adapters()' in code and 'model.enable_adapters()' in code
     assert 'subprocess' not in code and 'files.upload' not in code and 'bitsandbytes' not in code
@@ -210,6 +214,37 @@ def test_turbo_notebook(tmp_path):
     adapter.write_bytes(b'bad')
     with pytest.raises(ValueError, match='checksum'):
         exec(obj.cells[2].source, scope)
+
+
+def test_turbo_rows(tmp_path):
+    import tempfile
+    from types import SimpleNamespace
+    from PIL import ImageDraw
+    import zimage_turbo as turbo
+    nb = pytest.importorskip('nbformat')
+    book = tmp_path / 'rows.ipynb'
+    turbo.notebook(book)
+    cells = nb.read(book, 4).cells
+    states, calls, previews = [], [], []
+    model = SimpleNamespace(dtype='mock', enable_adapters=lambda: states.append(True),
+                            disable_adapters=lambda: states.append(False))
+    def portrait(embedding, seed):
+        calls.append((states[-1], embedding, seed))
+        return Image.new('RGB', (512, 640)), {}
+
+    scope = dict(model=model, gpu='mock', checksum='mock', adapter=tmp_path / 'test.safetensors',
+                 portraits=tmp_path, version=lambda p: 'mock', display=previews.append,
+                 drive=SimpleNamespace(flush_and_unmount=lambda: None), Image=Image, ImageDraw=ImageDraw,
+                 embeddings=range(6), portrait=portrait, tempfile=tempfile, Path=Path, ZipFile=ZipFile, json=json)
+    exec(cells[3].source, scope)
+    render = cells[6].source
+    exec(render[:render.index('@torch')] + render[render.index('for row,'):], scope)
+    assert calls == [(on, i, 1337 + i % 3) for on in (False, True) for i in range(6)]
+    assert [p.size for p in previews] == [(768, 1376)]
+    with ZipFile(scope['bundle']) as z:
+        assert len(set(z.namelist())) == 14
+        images = json.loads(z.read('turbo.json'))['images']
+        assert [im['prompt'] for im in images] == scope['prompts'] * 2
 
 
 def test_all_checkpoint_demo(tmp_path):

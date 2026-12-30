@@ -37,14 +37,16 @@ This does not load optimizer state or write to the training folder.
 
 ## Turbo transfer test (not training)
 
-`python experiments/portraits/zimage_turbo.py .private/FU-ZImage-06/FU-Turbo-0800-Drive.ipynb` builds a paired
+`python experiments/portraits/zimage_turbo.py .private/FU-ZImage-06/FU-Turbo-0800-Trigger.ipynb` builds a paired
 step-800 test. Turbo uses one `!pip install -q --upgrade` command before imports. It downloads public weights
 from Hugging Face Hub without a token. Mount the Drive containing `FU-Portraits/FU-ZImage-06/`; the notebook
 verifies the LoRA against its SHA-256 file and saves individual renders, sheet, timings and a ZIP under a new
-`FU-Portraits/FU-Turbo-lora-0800-…/` folder. Use unquantized BF16 where native,
-FP16 on T4, float32 decoding. The [official recipe](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) uses
+`FU-Portraits/FU-Turbo-lora-0800-…/` folder. Keep BF16 even on T4: FP16 produced nonfinite latents,
+while the author completed a BF16 run (~75 s per preview). Decode in FP32. The [official recipe](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) uses
 nine scheduler steps and zero guidance. Record actual callback counts, times and peak reserved memory in the ZIP.
-The bottom row is Turbo without LoRA, not Z-Image Base. Check quality separately from speed.
+The original oil-painting prompt gave similar results with and without LoRA. Now each subject gets a neutral
+prompt and the same text prefixed with `fupaint, `, using the same seed. Rows 1–2 disable LoRA; rows 3–4 enable it.
+Compare 1 vs 3 and 2 vs 4 for adapter effects, 1 vs 2 and 3 vs 4 for trigger effects. All 12 renders use Turbo.
 
 ## Full-source Drive run (06)
 

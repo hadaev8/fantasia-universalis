@@ -12,10 +12,10 @@ from zipfile import ZipFile
 from importlib.metadata import version
 from google.colab import drive
 from IPython.display import display
-from PIL import Image
+from PIL import Image, ImageDraw
 assert torch.cuda.is_available(), 'Select a free GPU'
 gpu = torch.cuda.get_device_name()
-dtype = torch.bfloat16 if torch.cuda.is_bf16_supported(including_emulation=False) else torch.float16
+dtype = torch.bfloat16
 print(gpu, dtype)
 from transformers import AutoTokenizer, Qwen3Model
 from diffusers import ZImagePipeline, AutoencoderKL, FlowMatchEulerDiscreteScheduler, ZImageTransformer2DModel
@@ -84,7 +84,8 @@ report = dict(model=model_id, revision=revision, gpu=gpu, dtype=str(model.dtype)
               versions={p:version(p) for p in ('torch', 'diffusers', 'transformers', 'peft', 'accelerate')}, images=[])
 output = Path(tempfile.mkdtemp(prefix='FU-Turbo-' + adapter.stem + '-', dir=portraits))
 print('Saving portraits to', output)
-sheet = Image.new('RGB', (1536, 1280))
+sheet = Image.new('RGB', (1536, 4 * 688), '#20242a')
+draw = ImageDraw.Draw(sheet)
 @torch.no_grad()
 def portrait(embedding, seed):
     passes = []
@@ -105,19 +106,22 @@ def portrait(embedding, seed):
     return im, dict(seconds=round(time.perf_counter()-start, 2), passes=len(passes),
                     peak_reserved_gib=round(torch.cuda.max_memory_reserved()/2**30, 2))
 
-for row, label in enumerate(['lora', 'turbo']):
-    if row == 0:
+for row, (lora, trigger) in enumerate([(False, False), (False, True), (True, False), (True, True)]):
+    if lora:
         model.enable_adapters()
     else:
         model.disable_adapters()
-    for i, embedding in enumerate(embeddings):
-        image, stats = portrait(embedding, 1337 + i)
-        filename = f'{label}-{i}.png'
+    label = ('LoRA on' if lora else 'LoRA off') + ('  |  fupaint' if trigger else '  |  no trigger')
+    draw.text((16, row * 688 + 7), label, fill='white', font_size=28)
+    print(label, flush=True)
+    for i, subject in enumerate(['orc', 'human', 'slime']):
+        index = i + 3 if trigger else i
+        image, stats = portrait(embeddings[index], 1337 + i)
+        filename = f'row-{row+1}-{subject}.png'
         image.save(output / filename)
-        sheet.paste(image, (512*i, 640*row))
-        report['images'].append(dict(file=filename, seed=1337+i, **stats))
+        sheet.paste(image, (512*i, 688*row + 48))
+        report['images'].append(dict(file=filename, seed=1337+i, prompt=prompts[index], lora=lora, trigger=trigger, **stats))
         print(filename, stats, flush=True)
-        display(image)
 sheet.save(output / 'comparison.png')
 (output / 'turbo.json').write_text(json.dumps(report, indent=2))
 bundle = output / ('turbo-' + adapter.stem + '.zip')
@@ -125,19 +129,21 @@ with ZipFile(bundle, 'x') as z:
     for filename in ['comparison.png', 'turbo.json'] + [item['file'] for item in report['images']]:
         z.write(output / filename, filename)
 with ZipFile(bundle) as z:
-    assert z.testzip() is None and len(z.namelist()) == 8
+    assert z.testzip() is None and len(z.namelist()) == 14
 drive.flush_and_unmount()
 print('Drive synced:', bundle)
-display(sheet)'''
+display(sheet.resize((768, 1376)))'''
 
 
 def notebook(path, step=800):
     import nbformat as nb
     from zimage import write_notebook
-    from zimage_demo import portrait_prompts
+    from zimage_demo import subjects
     from zimage_run import TRIGGER
-    intro = f'# Turbo · Run 06 step {step}\nAuthorize the Drive containing FU-Portraits/FU-ZImage-06. Top: LoRA on; bottom: Turbo alone. Results go to a new folder under FU-Portraits. Public Hugging Face weights, no token.'
-    config = f'model_id = {MODEL!r}\nrevision = {REV!r}\nprompts = [\n' + ''.join(f'    {p!r},\n' for p in portrait_prompts(TRIGGER)) + ']'
+    intro = f'# Turbo · Run 06 step {step} · trigger test\nAuthorize the Drive containing FU-Portraits/FU-ZImage-06. Six prompts with LoRA off, then on. Compare rows 2 and 4 for the adapter effect with fupaint. Full-size results go to a new folder under FU-Portraits.'
+    config = f'model_id = {MODEL!r}\nrevision = {REV!r}\nsubjects = [\n' + ''.join(f'    {s!r},\n' for s in subjects()) + f''']
+plain = ['Front view of one ' + s + '. Neutral expression, centred head and shoulders, plain grey background, soft light from upper left. No lettering.' for s in subjects]
+prompts = plain + [{TRIGGER!r} + p for p in plain]'''
     cells = [nb.v4.new_code_cell(src) for src in (SETUP, mount_cell(step), config, ENCODE, LOAD, RENDER)]
     write_notebook(path, [nb.v4.new_markdown_cell(intro), *cells])
 
