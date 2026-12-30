@@ -21,6 +21,11 @@ def subjects():
     ]
 
 
+def portrait_prompts(trigger):
+    return [trigger + 'Painted fantasy portrait in oils, visible brush strokes, muted natural colours. Front view of one ' + s +
+            '. Neutral expression, centred head and shoulders, plain grey background, soft light from upper left. No lettering.' for s in subjects()]
+
+
 def checkpoints(folder):
     paths = sorted(folder.glob('lora-[0-9][0-9][0-9][0-9]*.safetensors'))
     if not paths:
@@ -49,8 +54,7 @@ def render(adapter, model_id, revision, trigger, output=None, *, publish=None, v
     adapters['base'] = None
     gpu = torch.cuda.get_device_name()
     assert 'T4' in gpu
-    prompts = [trigger + 'Painted fantasy portrait in oils, visible brush strokes, muted natural colours. Front view of one ' + s +
-               '. Neutral expression, centred head and shoulders, plain grey background, soft light from upper left. No lettering.' for s in subjects()]
+    prompts = portrait_prompts(trigger)
     common = dict(revision=revision, token=False)
     print('Verified checkpoint. Encoding prompts.', flush=True)
     tokenizer = AutoTokenizer.from_pretrained(model_id, subfolder='tokenizer', **common)
@@ -151,15 +155,11 @@ def render(adapter, model_id, revision, trigger, output=None, *, publish=None, v
         print('Drive export verified', len(files), flush=True)
 
 
-def notebook(path, step=300):
-    import nbformat as nb
-    import zimage
-    from zimage_run import MODEL, REV, TRIGGER
+def upload_cell(step):
     if step != 1 and not (100 <= step <= 3000 and step % 100 == 0):
         raise ValueError('Choose an exported Run 06 step')
     name = f'lora-{step:04}.safetensors'
-    src = Path(__file__).read_text(encoding='utf8').split('\ndef notebook(')[0]
-    upload = f'''from pathlib import Path
+    return f'''from pathlib import Path
 import hashlib
 name = {name!r}
 marker = name + '.sha256'
@@ -181,11 +181,19 @@ with adapter.open('rb') as stream:
     if hashlib.file_digest(stream, 'sha256').hexdigest() != (folder / marker).read_text().strip():
         raise ValueError('Checkpoint checksum mismatch; check the pair in Files.')
 print('Verified', adapter)'''
+
+
+def notebook(path, step=300):
+    import nbformat as nb
+    import zimage
+    from zimage_run import MODEL, REV, TRIGGER
+    src = Path(__file__).read_text(encoding='utf8').split('\ndef upload_cell(')[0]
+    upload = upload_cell(step)
     launch = f'''from IPython.display import Image as Preview, display
 render(adapter, {MODEL!r}, {REV!r}, {TRIGGER!r})
 display(Preview(filename='comparison.png'))
 files.download('demo-lora-{step:04}.zip')'''
-    intro = f'# Run 06 · step {step} · inference only\nFree T4. Upload {name} and its .sha256 to /content in Files, or select both when prompted. No Drive mount. Top: LoRA. Bottom: same prompts and seeds without LoRA.'
+    intro = f'# Run 06 · step {step} · inference only\nFree T4. Upload lora-{step:04}.safetensors and its .sha256 to /content in Files, or select both when prompted. No Drive mount. Top: LoRA. Bottom: same prompts and seeds without LoRA.'
     zimage.write_notebook(path, [nb.v4.new_markdown_cell(intro)] + [nb.v4.new_code_cell(c) for c in (zimage.T4_SETUP, upload, src, launch)])
 
 
@@ -194,7 +202,7 @@ def batch_notebook(path):
     import zimage, zimage_drive
     from zimage_run import MODEL, REV, TRIGGER
     storage = zimage_drive.storage_source().split('\ndef restore(')[0]
-    source = Path(__file__).read_text(encoding='utf8').split('\ndef notebook(')[0]
+    source = Path(__file__).read_text(encoding='utf8').split('\ndef upload_cell(')[0]
     fingerprint = hashlib.sha256((source + MODEL + REV + TRIGGER).encode()).hexdigest()
     intro = '# Run 06 · all checkpoints\nInference only. Authorize the Drive containing your checkpoints. Each portrait is saved separately. Last row: base model. Rerun to reuse verified images.'
     mount = '''from pathlib import Path

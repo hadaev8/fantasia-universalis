@@ -35,6 +35,14 @@ prompts and seeds, then one base row. Each PNG is saved immediately to `My Drive
 An unchanged sampler and checkpoint set reuse verified PNGs. The final sheet, manifest and ZIP go there too.
 This does not load optimizer state or write to the training folder.
 
+## Turbo transfer test (not training)
+
+`python experiments/portraits/zimage_turbo.py .private/FU-ZImage-06/FU-Turbo-0800.ipynb` builds a paired
+step-800 test. Upload the same LoRA/checksum pair as for a single demo. Use unquantized BF16 where native,
+FP16 on T4, float32 decoding. The [official recipe](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) uses
+nine scheduler steps and zero guidance. Record actual callback counts, times and peak reserved memory in the ZIP.
+The bottom row is Turbo without LoRA, not Z-Image Base. Check quality separately from speed.
+
 ## Full-source Drive run (06)
 
 Use a new folder name when rebuilding. The local notebook is tied to the exact ZIP bytes.

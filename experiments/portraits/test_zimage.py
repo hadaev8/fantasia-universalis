@@ -176,6 +176,25 @@ def test_demo_notebook(tmp_path, monkeypatch):
         demo.notebook(path, 301)
 
 
+def test_turbo_notebook(tmp_path):
+    import zimage_turbo as turbo
+    nb = pytest.importorskip('nbformat')
+    book = tmp_path / 'turbo.ipynb'
+    turbo.notebook(book)
+    obj = nb.read(book, 4)
+    nb.validate(obj)
+    config = {}
+    exec(obj.cells[3].source, config)
+    assert config['model_id'] == 'Tongyi-MAI/Z-Image-Turbo'
+    assert config['prompts'] == demo.portrait_prompts(zimage_run.TRIGGER)
+    assert 'lora-0800.safetensors' in obj.cells[2].source
+    code = '\n'.join(c.source for c in obj.cells[1:])
+    assert 'including_emulation=False' in code and 'torch.float16' in code
+    assert 'num_inference_steps=9, guidance_scale=0.0' in code
+    assert 'model.disable_adapters()' in code and 'model.enable_adapters()' in code
+    assert 'subprocess' not in code and 'drive.mount' not in code and 'bitsandbytes' not in code
+
+
 def test_all_checkpoint_demo(tmp_path):
     nb = pytest.importorskip('nbformat')
     with pytest.raises(FileNotFoundError):
