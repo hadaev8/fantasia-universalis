@@ -37,8 +37,11 @@ This does not load optimizer state or write to the training folder.
 
 ## Turbo transfer test (not training)
 
-`python experiments/portraits/zimage_turbo.py .private/FU-ZImage-06/FU-Turbo-0800.ipynb` builds a paired
-step-800 test. Upload the same LoRA/checksum pair as for a single demo. Use unquantized BF16 where native,
+`python experiments/portraits/zimage_turbo.py .private/FU-ZImage-06/FU-Turbo-0800-Drive.ipynb` builds a paired
+step-800 test. Turbo uses one `!pip install -q --upgrade` command before imports. It downloads public weights
+from Hugging Face Hub without a token. Mount the Drive containing `FU-Portraits/FU-ZImage-06/`; the notebook
+verifies the LoRA against its SHA-256 file and saves individual renders, sheet, timings and a ZIP under a new
+`FU-Portraits/FU-Turbo-lora-0800-…/` folder. Use unquantized BF16 where native,
 FP16 on T4, float32 decoding. The [official recipe](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) uses
 nine scheduler steps and zero guidance. Record actual callback counts, times and peak reserved memory in the ZIP.
 The bottom row is Turbo without LoRA, not Z-Image Base. Check quality separately from speed.

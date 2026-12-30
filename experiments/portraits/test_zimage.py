@@ -192,7 +192,24 @@ def test_turbo_notebook(tmp_path):
     assert 'including_emulation=False' in code and 'torch.float16' in code
     assert 'num_inference_steps=9, guidance_scale=0.0' in code
     assert 'model.disable_adapters()' in code and 'model.enable_adapters()' in code
-    assert 'subprocess' not in code and 'drive.mount' not in code and 'bitsandbytes' not in code
+    assert 'subprocess' not in code and 'files.upload' not in code and 'bitsandbytes' not in code
+    assert code.startswith('!pip install -q --upgrade ') and 'run_line_magic' not in code
+    assert 'token=False' in code and 'HF_TOKEN' not in code
+    assert 'drive.flush_and_unmount()' in code and 'files.download' not in code
+    from types import SimpleNamespace
+    mounts = []
+    folder = tmp_path / 'FU-Portraits' / 'FU-ZImage-06'
+    folder.mkdir(parents=True)
+    adapter = folder / 'lora-0800.safetensors'
+    adapter.write_bytes(b'weights')
+    adapter.with_suffix('.safetensors.sha256').write_text(drive.digest(adapter))
+    scope = dict(Path=lambda path: tmp_path / Path(path).name, hashlib=hashlib,
+                 drive=SimpleNamespace(mount=mounts.append))
+    exec(obj.cells[2].source, scope)
+    assert mounts == ['/content/drive'] and scope['adapter'] == adapter
+    adapter.write_bytes(b'bad')
+    with pytest.raises(ValueError, match='checksum'):
+        exec(obj.cells[2].source, scope)
 
 
 def test_all_checkpoint_demo(tmp_path):

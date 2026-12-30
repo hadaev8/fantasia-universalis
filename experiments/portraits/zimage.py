@@ -170,7 +170,9 @@ def write_notebook(path, cells):
                                                   'kernelspec': {'name': 'python3', 'display_name': 'Python 3'}})
     nb.validate(book)
     for cell in cells[1:]:
-        compile(cell.source, cell.id, 'exec')
+        # A leading Colab shell command is not Python syntax.
+        source = cell.source.partition('\n')[2] if cell.source.startswith('!pip install ') else cell.source
+        compile(source, cell.id, 'exec')
     with path.open('x', encoding='utf-8') as f:
         nb.write(book, f)
 

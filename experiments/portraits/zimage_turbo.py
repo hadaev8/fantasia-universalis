@@ -4,31 +4,36 @@ from pathlib import Path
 MODEL = 'Tongyi-MAI/Z-Image-Turbo'
 REV = 'f332072aa78be7aecdf3ee76d5c247082da564a6'
 
-SETUP = '''import gc, json, time, torch
+SETUP = '''!pip install -q --upgrade diffusers transformers peft accelerate safetensors huggingface_hub
+
+import gc, hashlib, json, tempfile, time, torch
 from pathlib import Path
 from zipfile import ZipFile
-from importlib import metadata, invalidate_caches
-from google.colab import files
+from importlib.metadata import version
+from google.colab import drive
 from IPython.display import display
 from PIL import Image
 assert torch.cuda.is_available(), 'Select a free GPU'
 gpu = torch.cuda.get_device_name()
 dtype = torch.bfloat16 if torch.cuda.is_bf16_supported(including_emulation=False) else torch.float16
 print(gpu, dtype)
-packages = ('diffusers', 'transformers', 'peft', 'accelerate', 'safetensors', 'huggingface_hub')
-missing = []
-for package in packages:
-    try:
-        metadata.version(package)
-    except metadata.PackageNotFoundError:
-        missing.append(package)
-if missing:
-    get_ipython().run_line_magic('pip', 'install -q ' + ' '.join(missing))
-    invalidate_caches()
 from transformers import AutoTokenizer, Qwen3Model
 from diffusers import ZImagePipeline, AutoencoderKL, FlowMatchEulerDiscreteScheduler, ZImageTransformer2DModel
 from peft import LoraConfig, get_peft_model_state_dict, set_peft_model_state_dict
 from safetensors.torch import load_file'''
+
+
+def mount_cell(step):
+    if step != 1 and not (100 <= step <= 3000 and step % 100 == 0):
+        raise ValueError('Choose an exported Run 06 step')
+    return f'''drive.mount('/content/drive')
+portraits = Path('/content/drive/MyDrive/FU-Portraits')
+adapter = portraits / 'FU-ZImage-06' / 'lora-{step:04}.safetensors'
+checksum = adapter.with_suffix('.safetensors.sha256').read_text().strip()
+with adapter.open('rb') as stream:
+    if hashlib.file_digest(stream, 'sha256').hexdigest() != checksum:
+        raise ValueError('LoRA checksum mismatch')
+print('Verified', adapter)'''
 
 ENCODE = '''# Encode once, then free the text encoder before loading the 6B transformer.
 common = dict(revision=revision, token=False)
@@ -75,8 +80,10 @@ print('Verified adapter', adapter.name, gpu, model.dtype)'''
 
 RENDER = '''# Paired benchmark: reset noise for each subject; time inference and decoding, not model loading.
 report = dict(model=model_id, revision=revision, gpu=gpu, dtype=str(model.dtype), adapter=adapter.name,
-              sha256=(folder / marker).read_text().strip(), prompts=prompts, guidance=0, scheduler_steps=9,
-              versions={p:metadata.version(p) for p in packages}, images=[])
+              sha256=checksum, prompts=prompts, guidance=0, scheduler_steps=9,
+              versions={p:version(p) for p in ('torch', 'diffusers', 'transformers', 'peft', 'accelerate')}, images=[])
+output = Path(tempfile.mkdtemp(prefix='FU-Turbo-' + adapter.stem + '-', dir=portraits))
+print('Saving portraits to', output)
 sheet = Image.new('RGB', (1536, 1280))
 @torch.no_grad()
 def portrait(embedding, seed):
@@ -106,28 +113,32 @@ for row, label in enumerate(['lora', 'turbo']):
     for i, embedding in enumerate(embeddings):
         image, stats = portrait(embedding, 1337 + i)
         filename = f'{label}-{i}.png'
-        image.save(filename)
+        image.save(output / filename)
         sheet.paste(image, (512*i, 640*row))
         report['images'].append(dict(file=filename, seed=1337+i, **stats))
         print(filename, stats, flush=True)
         display(image)
-sheet.save('comparison.png')
-Path('turbo.json').write_text(json.dumps(report, indent=2))
-bundle = 'turbo-' + adapter.stem + '.zip'
-with ZipFile(bundle, 'w') as z:
+sheet.save(output / 'comparison.png')
+(output / 'turbo.json').write_text(json.dumps(report, indent=2))
+bundle = output / ('turbo-' + adapter.stem + '.zip')
+with ZipFile(bundle, 'x') as z:
     for filename in ['comparison.png', 'turbo.json'] + [item['file'] for item in report['images']]:
-        z.write(filename)
-files.download(bundle)'''
+        z.write(output / filename, filename)
+with ZipFile(bundle) as z:
+    assert z.testzip() is None and len(z.namelist()) == 8
+drive.flush_and_unmount()
+print('Drive synced:', bundle)
+display(sheet)'''
 
 
 def notebook(path, step=800):
     import nbformat as nb
     from zimage import write_notebook
-    from zimage_demo import portrait_prompts, upload_cell
+    from zimage_demo import portrait_prompts
     from zimage_run import TRIGGER
-    intro = f'# Turbo · Run 06 step {step}\nFree GPU. Upload the LoRA and SHA-256 together. Top: LoRA on; bottom: Turbo alone. Same seeds and prompts. No Drive mount or training.'
+    intro = f'# Turbo · Run 06 step {step}\nAuthorize the Drive containing FU-Portraits/FU-ZImage-06. Top: LoRA on; bottom: Turbo alone. Results go to a new folder under FU-Portraits. Public Hugging Face weights, no token.'
     config = f'model_id = {MODEL!r}\nrevision = {REV!r}\nprompts = [\n' + ''.join(f'    {p!r},\n' for p in portrait_prompts(TRIGGER)) + ']'
-    cells = [nb.v4.new_code_cell(src) for src in (SETUP, upload_cell(step), config, ENCODE, LOAD, RENDER)]
+    cells = [nb.v4.new_code_cell(src) for src in (SETUP, mount_cell(step), config, ENCODE, LOAD, RENDER)]
     write_notebook(path, [nb.v4.new_markdown_cell(intro), *cells])
 
 
