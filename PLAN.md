@@ -432,7 +432,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
 
 **Words** (author, 29.12.2026). Miracle, magic and ritual are the same thing, and this plan says miracle. So is a spell, the word of older notes. The patron is the god of its pantheon that a country has chosen; the author also calls it the favourite or favoured god. Religious modifiers are the permanent bonuses of the gods; some notes call them gifts.
 
-- [ ] **6.1 🎮 Full power pool**
+- [x] **6.1 🎮 Full power pool**
   - **Power and favour get a new balance** (author, 29.12.2026). A model on the countries of 1337 (`experiments/rewards/balance.py`) says why: with the prices of SPEC 5.3 the gods could grant 2% of what is asked, and one country would see a miracle about every 200 years.
   - **The rule** (author, 29.12.2026): gods get their power from the countries that worship them. The share of a god depends on whether it is the head of the pantheon and whether the country chose it as its patron. Favour follows the same share. So a small country with one god gains favour faster and uses the power that large countries bring in.
   - Numbers **[P]**: each god of the pantheon has one part, the head one more, the patron two more, so a single god has 100% and a patron who is the head of two gods 80%. A miracle costs the same favour and the same power for all.
@@ -440,16 +440,16 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
     - How **[P]**: favour grows with the square root of the people, from a tenth of the full speed at 10,000 people to the full speed at a million. The weight lies on favour and not on the price: a lower price for minors would only make their miracles cheap, not rare.
     - In the model, with ten times the power of today and the three tiers of 6.3, the world sees about 35 miracles a year (32 were rare enough: author, 29.12.2026). The 676 countries under 30,000 people get one in about 120 years, those of 100,000 to 300,000 one in about 40, those over a million one in 16. The gods grant 83% of the requests and keep a tenth of their income for miracles that nobody asked for (6.6a).
     - The advantage of a single god stays among countries of one size.
-    - To check in the game: whether `pow` in a script value takes a half; vanilla only uses it with 2. If not, a table of steps by size.
+    - `pow = 0.5` works in a script value (checked in the game, 30.12.2026).
   - The rules are in SPEC 5.1 and 5.2; the numbers of the history stay as they are.
   - Result: yearly income matches the formula in SPEC 5.1.
   - Verify: `python tools/validate.py pools`
-- [ ] **6.2 🎮 Favour and patron**
+- [x] **6.2 🎮 Favour and patron**
   - Proposed with the new balance **[P]**: favour grows by 1 to 4.5 a year, by what the country does, times the share of its patron and the weight of its people (6.1), instead of a flat 3; and nobody enters an age with more than 50, or the race for the mighty miracle (6.5c) is won on the first day of each age.
   - What the country does is counted by `data/behaviour.yaml` (29.12.2026, **[P]**). The `monthly_religious_influence` of the Temple way of life goes when this is built: it gives every country the same favour, however small, and becomes +0.5 in that count.
   - Result: favour rises and falls; changing patron halves it.
   - Verify: `python tools/validate.py favour`
-- [ ] **6.2a 🎮 Religious modifiers**
+- [x] **6.2a 🎮 Religious modifiers**
   - The rule (author, 29.12.2026), SPEC 5.7: the main one comes from the head of the pantheon, the secondary one from the patron. If the patron is the head, it is doubled. Until now a god gives nothing in the game.
   - How **[P]**: each god has one modifier, a small number and a slow pull towards a societal value. The one of the head stands in the faith (`definition_modifier`), the one of the patron is a modifier of the country. Both have the same size, so the doubling comes by itself.
   - 824 of the 1,697 countries with a patron have a single god in 1337, so half of the world has a doubled one. Those with several gods get two different ones instead.

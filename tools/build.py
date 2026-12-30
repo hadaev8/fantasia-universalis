@@ -17,6 +17,7 @@ import game
 import playworld
 import probe_world
 import simworld
+import trial
 import vanilla
 from paths import MOD_DIR, MOD_SRC, ROOT, USERDIR
 
@@ -36,6 +37,7 @@ BUILDS = {
     "fu_sim": ["common", "sim"],           # a generated world in year 1, for the simulation
     "fu_quick": ["common", "sim", "quick"],     # the same, but centuries of events happen within decades, for tests
     "fu_play": ["common", "play"],         # what a history left behind, for the player (tools/export.py)
+    "fu_trial": ["trial"],                 # above fu_play: makes things happen that a short run would not see (tools/trial.py)
 }
 WORLDS = {name for name, layers in BUILDS.items() if "common" in layers}  # builds made from worlds/<seed>
 SEEDED = {layer for name in WORLDS for layer in BUILDS[name]}         # layers that need the seed of a world
@@ -44,7 +46,7 @@ GENERATED = {"common": common.generate, "sim": simworld.generate, "play": playwo
              "probe": probe_world.generate, "strip": probe_world.generate_strip,
              "flood": probe_world.generate_flood,
              "fast": fast_ticks.generate,
-             "dense": probe_world.generate_dense}     # layer -> function returning {path: text or bytes}
+             "dense": probe_world.generate_dense, "trial": trial.generate}     # layer -> function returning {path: text or bytes}
 
 
 @cache
@@ -139,7 +141,7 @@ def build(name, mod_dir=MOD_DIR, src=MOD_SRC, seed=1, categories=None):
     clear(target)
     target.mkdir(parents=True)
     (target / MARKER).write_text("made by tools/build.py; safe to delete\n", encoding="utf-8")
-    cleaned = vanilla.generate(categories) if name in WORLDS else {"files": {}, "folders": []}
+    cleaned = vanilla.generate(categories, name) if name in WORLDS else {"files": {}, "folders": []}
     for rel, text in cleaned["files"].items():
         write(target, rel, text.encode("utf-8"))
     for layer in layers:

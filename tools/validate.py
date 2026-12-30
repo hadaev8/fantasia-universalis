@@ -19,6 +19,7 @@ import chronicle
 import content
 import errorlog
 import export
+import godcheck
 import history
 import kinds
 import mapdata
@@ -597,6 +598,12 @@ def main(argv=None):
     ev.add_argument("--seed", type=int, default=1, help="of the world that the run was made from")
     for cmd, run in [("tech", history.TRIAL), ("outcasts", history.QUICK), ("peoples", history.TRIAL)]:
         sub.add_parser(cmd).add_argument("--name", default=run)
+    for cmd in ["pools", "favour", "modifiers"]:            # milestone M6: a run of fu_play
+        x = sub.add_parser(cmd)
+        x.add_argument("--name", default=godcheck.RUN, help="run of fu_play and fu_trial in .run/results")
+        x.add_argument("--seed", type=int, default=1)
+        if cmd == "modifiers":
+            x.add_argument("--religion", action="store_true", required=True)
     ac = sub.add_parser("accept")
     ac.add_argument("--trend", action="store_true", help="judge a run of a century by where it is heading")
     ac.add_argument("--seed", type=int, default=1)
@@ -611,6 +618,9 @@ def main(argv=None):
                        "places": lambda: check_places(a.seed, a.name),
                        "errorlog": check_errorlog, "run": lambda: check_run(a.name, a.until),
                        "events": lambda: with_errors(a.name, history.check_events(a.name, a.types, a.seed)),
+                       "pools": lambda: godcheck.with_run(a.name, godcheck.check_pools(a.name, a.seed)),
+                       "favour": lambda: godcheck.with_run(a.name, godcheck.check_favour(a.name, a.seed)),
+                       "modifiers": lambda: godcheck.with_run(a.name, godcheck.check_modifiers(a.name, a.seed)),
                        "tech": lambda: history.check_tech(a.name),
                        "outcasts": lambda: history.check_outcasts(a.name),
                        "peoples": lambda: joined(history.check_assimilation(a.name), history.check_views(a.name)),

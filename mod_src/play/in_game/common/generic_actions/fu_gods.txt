@@ -1,0 +1,45 @@
+# What a country can do with its gods (SPEC 5.2). Texts: data/play_texts.yaml.
+
+fu_new_patron = {
+	type = religious
+	icon = favor_god
+	show_message = no
+	sound = UI_action_religion_generic
+	potential = { scope:actor = { has_variable = fu_patron religion = { var:fu_number_of_gods > 1 } } }
+	allow = {
+		scope:actor = {
+			custom_tooltip = {
+				text = fu_new_patron_wait
+				OR = {
+					NOT = { has_variable = fu_patron_year }
+					var:fu_patron_year <= { value = current_year subtract = fu_patron_pause }
+				}
+			}
+		}
+	}
+	select_trigger = {			# the window of a religious action wants a religion as its recipient
+		looking_for_a = religion
+		source = actor
+		target_flag = recipient
+		name = "choose_religion"
+		column = { data = name }
+	}
+	select_trigger = {
+		looking_for_a = god
+		interaction_source_list = { scope:actor.religion = { every_god_in_religion = { add_to_list = source } } }
+		target_flag = target
+		name = "fu_new_patron_choose"
+		column = { data = name }
+		visible = {
+			NOT = { is_target_in_global_variable_list = { name = fu_esoteric target = this } }
+			NOT = { this = scope:actor.var:fu_patron }
+		}
+	}
+	ai_tick = never
+	effect = {
+		scope:actor = {
+			custom_tooltip = fu_new_patron_effect
+			hidden_effect = { fu_change_patron = { god = scope:target } }
+		}
+	}
+}

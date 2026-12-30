@@ -1,0 +1,12 @@
+# Texts of the hand-written script in mod_src/play, both languages side by side: {key: {en, ru}}. tools/godplay.py writes the files of the game.
+
+# --- the patron (SPEC 5.2)
+fu_new_patron: {en: "Choose Another Patron", ru: "Сменить покровителя"}
+fu_new_patron_desc: {en: "We turn to another god of our faith. The old one takes half of the favour along and says that it is only borrowing it.", ru: "Мы обращаемся к другому богу нашей веры. Прежний уносит с собой половину милости и говорит, что взял на время."}
+fu_new_patron_choose: {en: "Choose a patron", ru: "Выберите покровителя"}
+fu_new_patron_wait: {en: "The last change of the patron was at least 10 years ago", ru: "Покровителя меняли не меньше 10 лет назад"}
+fu_new_patron_effect: {en: "Half of our favour is lost. The secondary religious modifier now comes from the new patron, and the book of the old one is closed", ru: "Половина милости теряется. Второе свойство веры теперь даёт новый покровитель, а книга прежнего закрывается"}
+
+# --- asking for a miracle (SPEC 5.3)
+fu_epidemic_at_home: {en: "No epidemic rages in our capital", ru: "В нашей столице нет эпидемии"}
+fu_asked_already: {en: "We are not waiting for an answer to another request", ru: "Мы не ждём ответа на другую просьбу"}

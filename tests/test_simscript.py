@@ -152,7 +152,7 @@ def test_no_chance_is_rounded_down():
     assert f"fu_doom_chance = {{ value = 0.5 add = {simscript.ROUNDING} }}" in text
     for f in MOD_SRC.rglob("*.txt"):
         for chance in re.findall(r"\bchance = (\{.*\}|\S+)", f.read_text(encoding="utf-8-sig")):
-            assert re.fullmatch(r"\d+|fu_\w+|\$\w+\$", chance) or simscript.ROUNDING in chance, (f.name, chance)
+            assert re.fullmatch(r"\d+|fu_\w+|\$\w+\$|\{ base = 0 \}", chance) or simscript.ROUNDING in chance, (f.name, chance)
 
 
 def test_sickness_grows_with_the_people_of_the_world():

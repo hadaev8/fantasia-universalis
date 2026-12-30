@@ -1,0 +1,121 @@
+# What the gods like and dislike, for a country (data/behaviour.yaml): fu_like_<sphere>_<line> and fu_dislike_<sphere>_<line>, in the order of that file.
+# Checked once a year. fu_since = { what = law years = 5 } is true when the year in fu_<what>_year is at most so many years ago (fu_gods.txt keeps them).
+
+fu_since = {
+	has_variable = fu_$what$_year
+	var:fu_$what$_year >= { value = current_year subtract = $years$ }
+}
+fu_long_since = {				# nothing of the kind for so many years, counted from the start of the game if it never happened
+	current_year >= { value = global_var:fu_first_year add = $years$ }
+	NOT = { fu_since = { what = $what$ years = $years$ } }
+}
+fu_holy_place = {				# this = location
+	OR = {
+		has_building = building_type:temple
+		has_building = building_type:local_shrine
+		has_building = building_type:nobled_sponsored_temple
+		has_building = building_type:fu_order_house
+	}
+}
+fu_content = { estate_satisfaction = { estate_type = estate_type:$who$_estate value >= $least$ } }
+fu_godless = { OR = { religion = religion:fu_faith_apostate religion = religion:fu_faith_blood } }
+
+# --- growth
+fu_like_growth_1 = { NOT = { any_province = { province_food_percentage < 0.5 } } }
+fu_like_growth_2 = { fu_content = { who = peasants least = 0.5 } }
+fu_like_growth_3 = { NOT = { any_owned_location = { any_pop = { pop_type = pop_type:slaves } } } }
+fu_dislike_growth_1 = { any_province = { province_food_percentage < 0.01 } }
+fu_dislike_growth_2 = { war_exhaustion >= 5 }
+# --- death
+fu_like_death_1 = { fu_content = { who = clergy least = 0.5 } }
+fu_like_death_2 = { capital ?= { fu_holy_place = yes } }
+fu_like_death_3 = { societal_value:traditionalist_vs_innovative < 0 }
+fu_dislike_death_1 = { any_known_country = { fu_godless = yes OR = { is_allied_with = { target = prev } has_royal_marriage_with = prev } } }
+fu_dislike_death_2 = { has_regent = yes }
+# --- elements
+fu_like_elements_1 = {
+	any_owned_location = {
+		percent >= 0.25
+		OR = { vegetation = forest vegetation = woods vegetation = jungle }
+	}
+}
+fu_like_elements_2 = { num_of_non_rural <= { value = num_locations multiply = 0.2 } }
+fu_like_elements_3 = { societal_value:centralization_vs_decentralization > 0 }
+fu_dislike_elements_1 = { num_of_non_rural > { value = num_locations divide = 3 } }
+fu_dislike_elements_2 = { fu_since = { what = town years = 10 } }
+# --- paths
+fu_like_paths_1 = { any_owned_location = { percent >= 0.5 OR = { is_capital = yes has_road_to_capital = yes } } }
+fu_like_paths_2 = { any_owned_location = { has_fort = yes is_border = yes } }
+fu_like_paths_3 = { OR = { any_owned_foreign_building = { always = yes } any_expedition = { always = yes } } }
+fu_dislike_paths_1 = { num_locations > 1 NOT = { any_owned_location = { is_capital = no has_road_to_capital = yes } } }
+fu_dislike_paths_2 = { modifier:disallow_migration_beyond_borders = yes }
+# --- order
+fu_like_order_1 = { stability >= 50 }
+fu_like_order_2 = { NOT = { any_rebel = { always = yes } } }
+fu_like_order_3 = { average_control >= 0.5 }
+fu_dislike_order_1 = { stability < 0 }
+fu_dislike_order_2 = { fu_since = { what = law years = 3 } }
+# --- change
+fu_like_change_1 = { OR = { fu_since = { what = law years = 5 } fu_since = { what = reform years = 5 } } }
+fu_like_change_2 = { has_ruler = yes ruler_reign < 10 }
+fu_like_change_3 = { societal_value:traditionalist_vs_innovative > 0 }
+fu_dislike_change_1 = { fu_long_since = { what = law years = 20 } fu_long_since = { what = reform years = 20 } }
+fu_dislike_change_2 = { stability >= 75 }
+# --- war
+fu_like_war_1 = { at_war = yes }
+fu_like_war_2 = { num_rivals >= 1 }
+fu_like_war_3 = { fu_since = { what = won years = 10 } }
+fu_dislike_war_1 = { at_war = no months_since_war > 120 }
+fu_dislike_war_2 = { num_rivals < 1 num_possible_rivals >= 1 }
+# --- concord
+fu_like_concord_1 = { at_war = no months_since_war >= 60 }
+fu_like_concord_2 = { any_known_country = { count >= 2 is_allied_with = { target = prev } } }
+fu_like_concord_3 = { any_royal_marriage = { always = yes } }
+fu_dislike_concord_1 = { fu_since = { what = attack years = 5 } }
+fu_dislike_concord_2 = { fu_since = { what = broken years = 10 } }
+# --- prosperity
+fu_like_prosperity_1 = { num_loans < 1 }
+fu_like_prosperity_2 = { monthly_trade_income > 0 monthly_trade_income >= { value = monthly_income_total multiply = 0.2 } }
+fu_like_prosperity_3 = { fu_content = { who = burghers least = 0.5 } }
+fu_dislike_prosperity_1 = { inflation >= 0.1 }
+fu_dislike_prosperity_2 = { fu_since = { what = bankrupt years = 10 } }
+# --- knowledge
+fu_like_knowledge_1 = { average_country_literacy >= 20 }
+fu_like_knowledge_2 = { capital ?= { OR = { has_building = building_type:library has_building = building_type:scriptorium } } }
+fu_like_knowledge_3 = { num_embraced_institutions >= num_known_institutions }
+fu_dislike_knowledge_1 = { average_country_literacy < 5 }
+fu_dislike_knowledge_2 = { num_known_institutions >= { value = num_embraced_institutions add = 2 } }
+# --- secrecy
+fu_like_secrecy_1 = { any_known_country = { prev_spy_network_in_this >= 50 } }
+fu_like_secrecy_2 = { NOT = { any_spy_network_built_in_us = { this_spy_network_in_prev > 20 } } }
+fu_like_secrecy_3 = { societal_value:individualism_vs_communalism < 0 }
+fu_dislike_secrecy_1 = { any_spy_network_built_in_us = { this_spy_network_in_prev >= 50 } }
+fu_dislike_secrecy_2 = { NOT = { any_known_country = { prev_spy_network_in_this >= 1 } } }
+# --- fate
+fu_like_fate_1 = { at_war = yes any_country_at_war_with = { army_size > prev.army_size } }
+fu_like_fate_2 = { gold < { value = monthly_income_total multiply = 3 } }
+fu_like_fate_3 = { fu_since = { what = upset years = 10 } }
+fu_dislike_fate_1 = { gold > { value = monthly_income_total multiply = 36 } }
+fu_dislike_fate_2 = {
+	num_rivals >= 1
+	army_size > { value = 0 every_rival = { add = army_size } }
+}
+# --- feelings
+fu_like_feelings_1 = { average_estate_satisfaction >= 0.5 }
+fu_like_feelings_2 = { prestige >= 25 }
+fu_like_feelings_3 = { fu_since = { what = art years = 20 } }
+fu_dislike_feelings_1 = {
+	OR = {
+		NOT = { fu_content = { who = nobles least = 0.25 } }
+		NOT = { fu_content = { who = clergy least = 0.25 } }
+		NOT = { fu_content = { who = burghers least = 0.25 } }
+		NOT = { fu_content = { who = peasants least = 0.25 } }
+	}
+}
+fu_dislike_feelings_2 = { prestige < 0 }
+# --- faith
+fu_like_faith_1 = { "religion_percentage_in_country(root.religion)" <= 0.9 modifier:tolerance_heathen >= 0 }
+fu_like_faith_2 = { any_known_country = { is_allied_with = { target = prev } NOT = { religion = prev.religion } } }
+fu_like_faith_3 = { capital ?= { fu_holy_place = yes } }
+fu_dislike_faith_1 = { any_cabinet = { cabinet_action ?= cabinet_action:promote_religion } }
+fu_dislike_faith_2 = { fu_fights_a_friend = yes }		# generated (tools/godplay.py), looks at scope:fu_god

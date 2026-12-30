@@ -385,3 +385,20 @@ python tools/removal.py                     one category after another, the game
 
 - One god can belong to several religions, each with its own `name_key`; `is_female` makes it a goddess.
 - The government types are `monarchy`, `republic`, `theocracy`, `steppe_horde` and `tribe`. There is none for an order or a free city; the Teutonic Order is a `theocracy`.
+
+## The gods after 1337
+
+```
+python tools/build.py fu_play          the build; tools/godplay.py writes what differs from world to world, mod_src/play has the rest
+python tools/build.py fu_trial         a layer above it that makes things happen early (tools/trial.py)
+python tools/segment.py gods --mods fu_play fu_trial --months 33 --saves "1338|1340" --old-build
+python tools/validate.py pools         also favour, modifiers --religion; they read the run "gods"
+```
+
+- **A god cannot hold variables,** so its numbers are in global maps with the god as the key. The name of a map cannot be an argument, and a line of `debug_log` sees only its own scope and global variables.
+- **`$argument$` inside a quoted string is not replaced correctly.** Write `var:fu_$what$_year` without quotes.
+- `pow = 0.5` gives a square root in a script value.
+- `yearly_country_pulse` is spread over the year, about six countries a day. `weather_monthly_pulse` comes once a month for the whole world, before the countries; the game starts on 1 April, so the first year has nine months.
+- `on_reform_change` also fires while the world is set up, before `fu_under_way` is there.
+- A generic action of the type `religious` wants a religion as its recipient, and `show_message = no` or message types of its own.
+- **Do not add script that asks every country about every known country each year.** The gods made a day of the game slower, from 0.09 to 0.12 seconds at worst.

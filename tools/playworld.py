@@ -10,6 +10,7 @@ from functools import cache, lru_cache
 import chronicle
 import content
 import endings
+import godplay
 import kinds
 import mapdata
 import people_events
@@ -23,6 +24,7 @@ from paths import GAME_DIR
 from worldread import order
 
 NO_COLOR = [255, 0, 255]                    # how the game shows that a colour is missing
+MOST_FAVOUR = content.load("power")["favour"]["new_age"]          # the game starts a new age for the gods (SPEC 5.2)
 ROLES = ("ruler", "consort", "heir")
 
 
@@ -136,7 +138,7 @@ def countries(data):
             f"country_rank = {c['rank']}" if c["rank"] else "",
             f"ai_personality = {c['mentality']}" if "mentality" in c else "", "starting_technology_level = 0",
             row("researched_advances", **dict.fromkeys(c["advances"], "yes")) if c["advances"] else "", government(g),
-            row("currency_data", **{k: num(v) for k, v in c["currencies"].items()}),
+            row("currency_data", **{k: num(min(v, MOST_FAVOUR) if k == "religious_influence" else v) for k, v in c["currencies"].items()}),
             *(f"dynasty = {d}" for d in sorted(families[tag], key=lambda d: (d != house, d))),
             words("accepted_cultures", [peoples.key(*r) for r in c["accepted"]]),
             words("tolerated_cultures", [peoples.key(*r) for r in c["tolerated"]]),
@@ -291,14 +293,14 @@ def ministers(data):
     return [f"c:{tag} = {{ {' '.join(x for m in seats for x in lines(m))} }}" for tag, seats in data.get("cabinet", {}).items()]
 
 
-def first_day(data):
+def first_day(data, more=()):
     """What the game sets by itself at the start and the history knows better: the gold of a country, the levels of the
     works for raw goods, the progress of institutions and the cabinet. Workers beyond those levels become peasants of the first people of
     the country on the same day."""
     works = (f"location:{loc} = {{ change_max_raw_material_workers = {{ value = {v['works']} subtract = rgo_level }} }}"
              for loc, v in data["locations"].items() if "works" in v)
     return block("on_game_start", "on_actions = { fu_play_start }") + "\n" + block("fu_play_start", block("effect", *(
-        f"c:{tag} = {{ set_gold = {num(c['currencies'].get('gold', 0))} }}" for tag, c in [*data["countries"].items(), *((t, {"currencies": {"gold": o["gold"]}}) for t, o in data["others"].items())]), *works, *half_spread(data), *ministers(data))) + "\n"
+        f"c:{tag} = {{ set_gold = {num(c['currencies'].get('gold', 0))} }}" for tag, c in [*data["countries"].items(), *((t, {"currencies": {"gold": o["gold"]}}) for t, o in data["others"].items())]), *works, *half_spread(data), *ministers(data), *more)) + "\n"
 
 
 # --- all of it --------------------------------------------------------------------------------------
@@ -329,7 +331,7 @@ def generate(seed=1):
     adjectives |= {f"{tag}_ADJ": worldnames.adjective(n) for tag, n in others.items()}
     histories = {f"country_history_{tag}": n["reason"] for tag, n in others.items()}
     f = {**worldfiles.race_files(worldnames.cultures(named), data["locations"], data.get("views"), data["slavers"]),
-         **worldfiles.faith_files(world, data["awake"], faiths, slaves=True), **placenames.loc_files(data, places),
+         **worldfiles.faith_files(world, data["awake"], faiths, slaves=True, gift=godplay.faith_modifier), **placenames.loc_files(data, places),
          **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),
          **people_events.generate(), **endings.generate(),
          **worldnames.grammar({**{tag: named["countries"][tag] for tag in data["countries"]}, **others}, world), **kinds.common_files()}
@@ -352,7 +354,8 @@ def generate(seed=1):
             "15_international_organizations": unions(data), "16_wars": truces(data),
             "27_armies": kinds.armies(data)}.items():
         f[f"{folder}/{name}.txt"] = text
-    f["in_game/common/on_action/fu_play.txt"] = first_day(data)
+    f["in_game/common/on_action/fu_play.txt"] = first_day(data, godplay.first_day(data, world))
+    f |= godplay.files(data, world)
     f[simworld.RULES_FILE] = simworld.game_rules()
     # Raw goods of the save. The people of empty land are all in 06_pops.txt; the file still needs races of ours.
     wild = [{"location": loc, "race": v["pops"][0][2], "faith": v["pops"][0][3]}

@@ -55,6 +55,7 @@ def group(run):
 # Notices about our keys that are right as they are.
 EXPECTED = ["Culture has no pops in the setup: fu_",            # free slots of peoples; the dead rise later
             "_maintenance => produces", "# fu_repair_set_of_",    # the game lists the recipes of every building
+            "has been queued twice with the same data",         # the game calls a hook twice on one day, for two reforms
             "'var:schismatic_clergy_rebel'",                    # a vanilla hook reads its variable before it exists
             # a vanilla hook at the end of a war; our own checks that both sides still exist
             "'scope:winner' returned an invalid object Script location: common/on_action/_hardcoded.txt"]

@@ -1,0 +1,28 @@
+# The power of the gods and the favour of a country after 1337 (SPEC 5.1, 5.2; PLAN 6.1, 6.2). tools/godplay.py reads it.
+# The history before 1337 has numbers of its own in simulation.yaml. What the gods like is in behaviour.yaml.
+
+power:
+  per_million: 10           # a year, for a million believers of a god with A = 1 and the whole share (experiments/rewards/balance.py)
+  years_held: 10            # the pool holds so many years of income
+  years_at_start: 5         # of income, in the pool on the first day
+  least_pool: 100           # the limit of a god that hardly anybody worships
+  parts: {god: 1, head: 1, patron: 2}      # shares of the gods of a pantheon in what a country gives
+  zeal:                     # on top of 1, for each god of the pantheon
+    holy_building: 0.1      # for the capital and for up to two other places with a temple, a shrine, a house of an order or a monastery
+    places: 2
+    held: 0.1               # each like of the god that holds
+    broken: -0.1            # each dislike that holds
+    least: -0.3             # likes and dislikes together
+    most: 0.3
+  holy: [temple, local_shrine, nobled_sponsored_temple, fu_order_house]
+
+favour:
+  people: {least: 0.1, most: 1}            # weight: the square root of the millions of people, between these two
+  new_age: 50               # nobody enters an age with more
+  new_patron: 0.5           # what a change of the patron leaves
+  patron_pause: 10          # years between two changes, for the player and the computer
+
+tiers:                      # of the miracles (SPEC 5.3): what the country pays and what the god pays
+  minor: {favour: 20, power: 10}
+  medium: {favour: 40, power: 40}
+  great: {favour: 80, power: 150}

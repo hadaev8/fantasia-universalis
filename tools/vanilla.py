@@ -148,11 +148,12 @@ def settings():
     return yaml.safe_load((MOD_SRC / "common/vanilla.yaml").read_text(encoding="utf-8"))
 
 
-def plan(categories=None):
-    """What the chosen categories take away or change; None means all: {folders, files, drop, disable, change, replace}"""
+def plan(categories=None, build=None):
+    """What the chosen categories take away or change; None means all: {folders, files, drop, disable, change, replace}.
+    A category with `builds` holds for these builds only."""
     out = {"folders": [], "files": [], "drop": [], "disable": {}, "change": {}, "replace": {}}
     for name, c in settings()["categories"].items():
-        if categories is None or name in categories:
+        if build in c.get("builds", [build]) and (categories is None or name in categories):
             out["folders"] += c.get("folders", [])
             out["files"] += [rel for pattern in c.get("files", []) for rel in expand(pattern)]
             out["drop"] += c.get("drop", [])
@@ -334,9 +335,9 @@ class Rewriter:
         return text
 
 
-def make(categories=None):
+def make(categories=None, build=None):
     """{"files": {path: text} of emptied and rewritten files, "folders": folders for replace_paths}"""
-    p = plan(categories)
+    p = plan(categories, build)
     rewriter = Rewriter(missing(p["folders"], set(p["files"])), p["drop"], p["disable"], p["change"], p["replace"])
     out = {rel: "# Removed by Fantasia Universalis\n" for rel in p["files"] if not in_folder(rel, p["folders"])}
     for rel in sources():
@@ -347,20 +348,21 @@ def make(categories=None):
     return {"files": out, "folders": p["folders"]}
 
 
-def generate(categories=None):
+def generate(categories=None, build=None):
     """make(), kept in .run/cache: it depends only on the game, this file and vanilla.yaml."""
-    stamp = hashlib.sha256(repr(categories).encode())
+    build = build if any(build in c.get("builds", []) for c in settings()["categories"].values()) else None      # one cache for all others
+    stamp = hashlib.sha256(repr((categories, build)).encode())
     for f in [__file__, MOD_SRC / "common/vanilla.yaml"]:
         stamp.update(open(f, "rb").read())
     for rel, f in sources().items():
         stat = f.stat()
         stamp.update(f"{rel} {stat.st_size} {stat.st_mtime_ns}".encode())
-    kept = RUN_DIR / "cache" / f"vanilla_{'all' if categories is None else '_'.join(categories) or 'none'}.json"
+    kept = RUN_DIR / "cache" / f"vanilla_{'all' if categories is None else '_'.join(categories) or 'none'}{f'_{build}' if build else ''}.json"
     if kept.exists():
         data = json.loads(kept.read_text(encoding="utf-8"))
         if data["stamp"] == stamp.hexdigest():
             return data
-    data = {"stamp": stamp.hexdigest(), **make(categories)}
+    data = {"stamp": stamp.hexdigest(), **make(categories, build)}
     kept.parent.mkdir(parents=True, exist_ok=True)
     kept.write_text(json.dumps(data), encoding="utf-8")
     return data

@@ -5,6 +5,7 @@
 # disable: single things that stay in their file but can never be used.
 # change: single statements of a thing with a new value; one that is not there is added.
 # replace: text of a file -> new text, wherever it occurs.
+# builds: the category holds for these builds only, without it for all.
 
 categories:
   world:
@@ -138,6 +139,10 @@ categories:
       in_game/common/generic_actions/culture.txt: [change_primary_culture]
       in_game/common/cabinet_actions/form_new_culture.txt: [form_new_culture]
       in_game/common/cabinet_actions/merge_culture_group.txt: [merge_culture_group]
+
+  favour:               # favour comes from the yearly count alone, or it would pass by the weight of the people (SPEC 5.2). The history has its own rule
+    builds: [fu_play]
+    drop: [monthly_religious_influence, add_religious_influence, add_religious_influence_if_valid]
 
   tribes:               # the AI may make a monarchy of its tribe, as it does with a horde; in vanilla it never does (author, 27.12.2026)
     change:

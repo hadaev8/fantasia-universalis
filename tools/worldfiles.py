@@ -15,6 +15,7 @@ NAMES = {"male": 120, "female": 120, "dynasty": 100}        # of each race
 ICONS = {"growth": "green", "death": "black", "elements": "blue", "paths": "brown", "order": "white", "change": "orange",
          "war": "red", "concord": "pink", "prosperity": "yellow", "knowledge": "white", "secrecy": "dark_blue",
          "fate": "purple", "feelings": "pink", "faith": "yellow"}
+FAVOUR = "monthly_religious_influence"
 NEVER = "9999.1.1"                                          # a dormant faith; script enables it
 
 
@@ -120,8 +121,10 @@ def creed(key, stem, number, group=""):
     return {f"{key}_ADJ": whole, **{f"{endings.CREED}{group}{k}": stem for k in (number, key)}}
 
 
-def faith_files(world, awake=(), called=None, slaves=False):
+def faith_files(world, awake=(), called=None, slaves=False, gift=None):
     """slaves: write what the gods think of slavery, for play only.
+    gift: function(faith, gods) for the religious modifier of the head of the pantheon, for play only (tools/godplay.py). Then favour comes
+    only from the yearly count, and no way of life gives any by itself (SPEC 5.2).
     awake: faiths that slept in year 1 and are there from the first day of this build.
     called: {faith: (name, adjective, why it is called so)} after a history; without it the names of year 1."""
     gods = {g["id"]: g for g in world["gods"]}
@@ -140,8 +143,8 @@ def faith_files(world, awake=(), called=None, slaves=False):
             f"fu_{f['id']}", f"color = {rgb(shade(i, len(faiths)))}", f"group = fu_{f['pantheon']}",
             "" if f["kind"] == "active" or f["id"] in awake else f"enable = {NEVER}", "has_religious_influence = yes",
             modifiers("definition_modifier", {**fixed, "maximum_religious_influence": 100,
-                                              **styles[f["lifestyle"]]["modifiers"],
-                                              **(slavery(f, gods) if slaves else {})}),
+                                              **{k: v for k, v in styles[f["lifestyle"]]["modifiers"].items() if not (gift and k == FAVOUR)},
+                                              **(slavery(f, gods) if slaves else {}), **(gift(f, gods) if gift else {})}),
             block("opinions", *(f"{k} = {v}" for k, v in opinions.items() if v != "neutral")),
             "tags = { pagan_gfx }"))
         texts[f"fu_{f['id']}"], stem, why = called[f["id"]]

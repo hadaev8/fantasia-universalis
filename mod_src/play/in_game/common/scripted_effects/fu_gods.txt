@@ -1,0 +1,259 @@
+# Power and favour after 1337 (SPEC 5.1, 5.2). What differs from god to god is in fu_world_gods.txt (tools/godplay.py), the numbers in data/power.yaml.
+# Global maps with a god as the key: fu_power (the pool), fu_income (of the running year), fu_last_income (of the last whole year), fu_gifts (what
+# events gave in the running year), fu_own (kept apart for what the god does unasked), fu_audience (A in per cent), fu_ids, fu_opinion_<n>.
+# Variables of a faith: fu_id, fu_head, fu_number_of_gods, fu_temple_life. Of a country: fu_patron, fu_held and fu_broken (what the patron
+# likes and dislikes and holds there), fu_favour_gain (of the last year), fu_<what>_year (when something happened), fu_book_a to c.
+
+# For the god in scope:fu_god. The name of a map cannot be an argument: "$map$|" is not read correctly.
+fu_add_power = {
+	set_local_variable = { name = fu_new value = { value = "global_variable_map(fu_power|scope:fu_god)" add = $amount$ min = 0 } }
+	remove_from_global_variable_map = { name = fu_power key = scope:fu_god }
+	add_to_global_variable_map = { name = fu_power key = scope:fu_god value = local_var:fu_new }
+}
+fu_add_income = {
+	set_local_variable = { name = fu_new value = { value = "global_variable_map(fu_income|scope:fu_god)" add = $amount$ } }
+	remove_from_global_variable_map = { name = fu_income key = scope:fu_god }
+	add_to_global_variable_map = { name = fu_income key = scope:fu_god value = local_var:fu_new }
+}
+fu_add_own = {
+	set_local_variable = { name = fu_new value = { value = "global_variable_map(fu_own|scope:fu_god)" add = $amount$ min = 0 } }
+	remove_from_global_variable_map = { name = fu_own key = scope:fu_god }
+	add_to_global_variable_map = { name = fu_own key = scope:fu_god value = local_var:fu_new }
+}
+# An event gives power at once, all events of a year at most half of the income of the year before (SPEC 5.1).
+fu_gift_of_power = {
+	set_local_variable = {
+		name = fu_gift
+		value = {
+			value = $amount$
+			max = { value = "global_variable_map(fu_last_income|scope:fu_god)" multiply = 0.5 subtract = "global_variable_map(fu_gifts|scope:fu_god)" min = 0 }
+		}
+	}
+	fu_add_power = { amount = local_var:fu_gift }
+	set_local_variable = { name = fu_new value = { value = "global_variable_map(fu_gifts|scope:fu_god)" add = local_var:fu_gift } }
+	remove_from_global_variable_map = { name = fu_gifts key = scope:fu_god }
+	add_to_global_variable_map = { name = fu_gifts key = scope:fu_god value = local_var:fu_new }
+}
+
+# Once a year for the world, before the countries give: the old year is closed and the pools keep ten years of it.
+fu_close_year = {
+	every_in_global_list = {
+		variable = fu_gods
+		save_scope_as = fu_god
+		if = {
+			limit = { "global_variable_map(fu_income|scope:fu_god)" > 0 current_year > { value = global_var:fu_first_year add = 1 } }	# 1337 begins in April
+			set_local_variable = { name = fu_new value = "global_variable_map(fu_income|scope:fu_god)" }
+			remove_from_global_variable_map = { name = fu_last_income key = scope:fu_god }
+			add_to_global_variable_map = { name = fu_last_income key = scope:fu_god value = local_var:fu_new }
+		}
+		set_local_variable = {
+			name = fu_new
+			value = {
+				value = "global_variable_map(fu_power|scope:fu_god)"
+				max = { value = "global_variable_map(fu_last_income|scope:fu_god)" multiply = fu_years_held min = fu_least_pool }
+			}
+		}
+		set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
+		set_global_variable = { name = fu_log_a value = local_var:fu_new }
+		set_global_variable = { name = fu_log_b value = "global_variable_map(fu_income|scope:fu_god)" }
+		set_global_variable = { name = fu_log_c value = "global_variable_map(fu_gifts|scope:fu_god)" }
+		set_global_variable = { name = fu_log_d value = "global_variable_map(fu_own|scope:fu_god)" }
+		debug_log = "FU_POOL|[GetDateString]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]|[GetGlobalVariable('fu_log_d').GetValue]"
+		remove_from_global_variable_map = { name = fu_power key = scope:fu_god }
+		add_to_global_variable_map = { name = fu_power key = scope:fu_god value = local_var:fu_new }
+		remove_from_global_variable_map = { name = fu_income key = scope:fu_god }
+		add_to_global_variable_map = { name = fu_income key = scope:fu_god value = 0 }
+		remove_from_global_variable_map = { name = fu_gifts key = scope:fu_god }
+		add_to_global_variable_map = { name = fu_gifts key = scope:fu_god value = 0 }
+	}
+}
+
+# --- countries: root = country, this = country ---
+
+# The patron and its modifier, without a price. A god of the pantheon of the country, never an esoteric one.
+fu_set_patron = {
+	$god$ = { save_scope_as = fu_god }
+	set_variable = { name = fu_patron value = scope:fu_god }
+	fu_take_patron_modifiers = yes
+	fu_give_patron_modifier = yes
+}
+
+# Another patron halves the favour (SPEC 5.2). The book of the old one is closed, for good and bad.
+fu_change_patron = {
+	set_local_variable = { name = fu_new value = { value = religious_influence multiply = fu_new_patron } }
+	set_global_variable = { name = fu_log_a value = religious_influence }
+	set_religious_influence = local_var:fu_new
+	set_global_variable = { name = fu_log_b value = religious_influence }
+	debug_log = "FU_PATRONCHANGE|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]"
+	set_variable = { name = fu_patron_year value = current_year }
+	fu_close_book = yes
+	fu_set_patron = { god = $god$ }
+	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
+	debug_log = "FU|[GetDateString]|PATRON|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]||"
+}
+
+# A country that is new or has a new faith: one of the gods, the head as readily as the others together.
+fu_find_patron = {
+	religion = {
+		if = {
+			limit = { has_variable = fu_head NOT = { is_target_in_global_variable_list = { name = fu_esoteric target = this.var:fu_head } } }
+			var:fu_head = { save_scope_as = fu_found }
+		}
+		random = {
+			chance = 50
+			random_god_in_religion = {
+				limit = { NOT = { is_target_in_global_variable_list = { name = fu_esoteric target = this } } }
+				save_scope_as = fu_found
+			}
+		}
+	}
+	if = {
+		limit = { has_variable = fu_patron }
+		fu_change_patron = { god = scope:fu_found }
+	}
+	else = { fu_set_patron = { god = scope:fu_found } }
+}
+
+fu_check_patron = {
+	if = {
+		limit = { religion = { has_variable = fu_head } }
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_variable = fu_patron }
+					NOT = { religion = { any_god_in_religion = { this = root.var:fu_patron } } }
+				}
+			}
+			fu_find_patron = yes
+		}
+	}
+	else_if = {
+		limit = { has_variable = fu_patron }
+		fu_take_patron_modifiers = yes
+		remove_variable = fu_patron
+		fu_close_book = yes
+	}
+}
+
+# What the people of the country give to the gods, those of other faiths too: believers in millions x A x share x (1 + temples + commandments).
+# The laws of the country please or anger only the gods of its own faith.
+fu_feed_gods = {
+	set_local_variable = { name = fu_temples value = fu_holy_buildings }
+	every_present_religion_in_country = {
+		limit = { has_variable = fu_head }
+		save_scope_as = fu_faith
+		set_local_variable = {
+			name = fu_gift
+			value = {
+				value = "root.religion_population_in_country(scope:fu_faith)"
+				divide = 1000
+				multiply = fu_per_million
+				divide = {
+					value = var:fu_number_of_gods
+					add = 1
+					if = { limit = { root = { religion = scope:fu_faith has_variable = fu_patron } } add = 2 }
+				}
+			}
+		}
+		every_god_in_religion = {
+			save_scope_as = fu_god
+			set_local_variable = {
+				name = fu_part
+				value = {
+					value = 1
+					if = { limit = { scope:fu_faith.var:fu_head = scope:fu_god } add = 1 }
+					if = { limit = { root = { religion = scope:fu_faith has_variable = fu_patron var:fu_patron = scope:fu_god } } add = 2 }
+					multiply = "global_variable_map(fu_audience|scope:fu_god)"
+					divide = 100
+					multiply = local_var:fu_gift
+				}
+			}
+			set_local_variable = { name = fu_zeal value = 1 }
+			if = {
+				limit = { root.religion = scope:fu_faith }
+				root = {
+					fu_weigh_deeds = yes
+					set_local_variable = { name = fu_zeal value = { value = 1 add = local_var:fu_temples add = fu_zeal } }
+				}
+			}
+			change_local_variable = { name = fu_part multiply = local_var:fu_zeal }
+			if = {				# the first years are written out for validate.py pools
+				limit = { current_year <= { value = global_var:fu_first_year add = 2 } }
+				set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
+				set_global_variable = { name = fu_from value = scope:fu_faith }
+				set_global_variable = { name = fu_log_a value = "root.religion_population_in_country(scope:fu_faith)" }
+				set_global_variable = { name = fu_log_b value = local_var:fu_zeal }
+				set_global_variable = { name = fu_log_c value = local_var:fu_part }
+				root = { debug_log = "FU_GIVE|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_from').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]" }
+			}
+			fu_add_income = { amount = local_var:fu_part }
+			set_local_variable = { name = fu_kept value = { value = local_var:fu_part multiply = 0.1 } }
+			fu_add_own = { amount = local_var:fu_kept }
+			change_local_variable = { name = fu_part subtract = local_var:fu_kept }
+			fu_add_power = { amount = local_var:fu_part }
+		}
+	}
+}
+
+# Favour of a year: deeds x share of the patron x weight of the people.
+fu_gain_favour = {
+	if = {
+		limit = { has_variable = fu_patron }
+		var:fu_patron = { save_scope_as = fu_god }
+		fu_weigh_deeds = yes
+		set_variable = {
+			name = fu_favour_gain
+			value = {
+				value = fu_deeds
+				multiply = { value = 3 if = { limit = { religion.var:fu_head = root.var:fu_patron } add = 1 } }
+				divide = { value = religion.var:fu_number_of_gods add = 3 }
+				multiply = fu_weight
+			}
+		}
+		add_religious_influence = var:fu_favour_gain
+		set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
+		set_global_variable = { name = fu_log_a value = fu_deeds }
+		set_global_variable = { name = fu_log_b value = fu_weight }
+		set_global_variable = { name = fu_log_c value = var:fu_favour_gain }
+		set_global_variable = { name = fu_log_d value = religious_influence }
+		set_global_variable = { name = fu_log_e value = { value = var:fu_held multiply = 10 add = var:fu_broken } }
+		debug_log = "FU_FAVOUR|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]|[GetGlobalVariable('fu_log_d').GetValue]|[GetGlobalVariable('fu_log_e').GetValue]"
+	}
+}
+
+# Nobody enters an age with more than half of the scale (SPEC 5.2).
+fu_enter_age = {
+	every_country = {
+		limit = { religious_influence > fu_new_age_favour }
+		set_religious_influence = fu_new_age_favour
+	}
+}
+
+# --- the book of the god: three places, a fourth entry takes the place of the oldest ---
+# fu_book_a: favour a year, gone when its years are over. fu_book_a_what: a flag. fu_book_a_since: the year.
+
+fu_write_in_book = {
+	if = { limit = { NOT = { has_variable = fu_book_a } } fu_fill_place = { place = a what = $what$ favour = $favour$ years = $years$ } }
+	else_if = { limit = { NOT = { has_variable = fu_book_b } } fu_fill_place = { place = b what = $what$ favour = $favour$ years = $years$ } }
+	else_if = { limit = { NOT = { has_variable = fu_book_c } } fu_fill_place = { place = c what = $what$ favour = $favour$ years = $years$ } }
+	else_if = {
+		limit = { var:fu_book_a_since <= var:fu_book_b_since var:fu_book_a_since <= var:fu_book_c_since }
+		fu_fill_place = { place = a what = $what$ favour = $favour$ years = $years$ }
+	}
+	else_if = {
+		limit = { var:fu_book_b_since <= var:fu_book_c_since }
+		fu_fill_place = { place = b what = $what$ favour = $favour$ years = $years$ }
+	}
+	else = { fu_fill_place = { place = c what = $what$ favour = $favour$ years = $years$ } }
+}
+fu_fill_place = {
+	set_variable = { name = fu_book_$place$ value = $favour$ years = $years$ }
+	set_variable = { name = fu_book_$place$_what value = flag:$what$ years = $years$ }
+	set_variable = { name = fu_book_$place$_since value = current_year }
+	debug_log = "FU|[GetDateString]|BOOK|[THIS.GetCountry.GetTag]|||$what$"
+}
+fu_close_book = {
+	remove_variable = fu_book_a
+	remove_variable = fu_book_b
+	remove_variable = fu_book_c
+}

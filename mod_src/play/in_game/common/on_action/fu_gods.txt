@@ -1,0 +1,62 @@
+# The gods after 1337: once a year for the world, once a year for each country, and what a country does that a god may like or dislike.
+# The first day is written by tools/playworld.py (fu_play.txt).
+
+weather_monthly_pulse = { on_actions = { fu_gods_month } }		# once a month for the whole world
+yearly_country_pulse = { on_actions = { fu_gods_year } }
+on_new_age_global = { on_actions = { fu_gods_age } }
+on_policy_changed = { on_actions = { fu_seen_law } }
+on_reform_change = { on_actions = { fu_seen_reform } }
+on_location_changed_rank = { on_actions = { fu_seen_town } }
+on_winning_war = { on_actions = { fu_seen_victory } }
+on_war_declared = { on_actions = { fu_seen_attack } }
+on_truce_broken = { on_actions = { fu_seen_broken_truce } }
+on_rejected_call_to_arms = { on_actions = { fu_seen_refusal } }
+on_bankruptcy = { on_actions = { fu_seen_bankruptcy } }
+on_battle_won = { on_actions = { fu_seen_battle } }
+on_work_of_art_created = { on_actions = { fu_seen_art } }
+
+fu_gods_month = {
+	effect = {
+		if = { limit = { NOT = { has_global_variable = fu_under_way } } set_global_variable = { name = fu_under_way value = yes } }
+		if = { limit = { current_month = 1 } fu_close_year = yes }
+	}
+}
+fu_gods_year = {
+	trigger = { is_real_country = yes is_rebel_country = no }
+	effect = {
+		fu_check_patron = yes
+		if = { limit = { num_locations > 0 } fu_feed_gods = yes }
+		fu_gain_favour = yes
+	}
+}
+fu_gods_age = { effect = { fu_enter_age = yes } }
+
+fu_seen_law = { trigger = { has_global_variable = fu_under_way } effect = { set_variable = { name = fu_law_year value = current_year } } }
+fu_seen_reform = {
+	trigger = { has_global_variable = fu_under_way }		# the setup changes reforms too
+	effect = { root = { set_variable = { name = fu_reform_year value = current_year } } }
+}
+fu_seen_town = {
+	trigger = { exists = owner exists = scope:old_rank scope:old_rank = location_rank:rural_settlement NOT = { location_rank = location_rank:rural_settlement } }
+	effect = { owner = { set_variable = { name = fu_town_year value = current_year } } }
+}
+fu_seen_victory = {
+	trigger = { exists = scope:winner }
+	effect = { scope:winner = { set_variable = { name = fu_won_year value = current_year } } }
+}
+fu_seen_attack = {
+	trigger = { root = scope:actor }
+	effect = { set_variable = { name = fu_attack_year value = current_year } }
+}
+fu_seen_broken_truce = { effect = { set_variable = { name = fu_broken_year value = current_year } } }
+fu_seen_refusal = { effect = { scope:recipient = { set_variable = { name = fu_broken_year value = current_year } } } }
+fu_seen_bankruptcy = { effect = { set_variable = { name = fu_bankrupt_year value = current_year } } }
+# root = who won, scope:actor = the unit that won, scope:target = the one that lost
+fu_seen_battle = {
+	trigger = { exists = scope:actor exists = scope:target scope:target.unit_strength > scope:actor.unit_strength }
+	effect = { set_variable = { name = fu_upset_year value = current_year } }
+}
+fu_seen_art = {
+	trigger = { exists = location exists = location.owner }
+	effect = { location.owner = { set_variable = { name = fu_art_year value = current_year } } }
+}
