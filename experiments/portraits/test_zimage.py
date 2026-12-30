@@ -129,6 +129,28 @@ def test_demo_notebook(tmp_path, monkeypatch):
         demo.notebook(path, 301)
 
 
+def test_all_checkpoint_demo(tmp_path):
+    import ast
+    nb = pytest.importorskip('nbformat')
+    with pytest.raises(FileNotFoundError):
+        demo.checkpoints(tmp_path)
+    for name in ['resume-A.pt', 'lora-0800.safetensors.sha256', 'lora-0100.safetensors',
+                 'lora-0001.safetensors', 'lora-0800.safetensors', 'lora-0800-deadbeef.safetensors']:
+        (tmp_path / name).touch()
+    assert list(demo.checkpoints(tmp_path)) == ['lora-0001', 'lora-0100', 'lora-0800-deadbeef', 'lora-0800']
+    book = tmp_path / 'examples.ipynb'
+    demo.batch_notebook(book)
+    obj = nb.read(book, 4)
+    nb.validate(obj)
+    assert 'drive.mount' in obj.cells[1].source and 'input(' not in obj.cells[1].source
+    launch = obj.cells[3].source
+    assert 'drive.flush_and_unmount()' in launch and 'files.upload' not in launch
+    for stmt in ast.parse(launch).body[:2]:
+        source = ast.literal_eval(stmt.value.args[0])
+        compile(source, 'embedded', 'exec')
+        assert 'torch.load' not in source and 'optimizer' not in source
+
+
 def test_drive_resume_with_corrupt_newest_slot(tmp_path):
     torch = pytest.importorskip('torch')
     root = tmp_path / 'drive'

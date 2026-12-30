@@ -21,16 +21,30 @@ def subjects():
     ]
 
 
-def render(adapter, model_id, revision, trigger):
+def checkpoints(folder):
+    paths = sorted(folder.glob('lora-[0-9][0-9][0-9][0-9]*.safetensors'))
+    if not paths:
+        raise FileNotFoundError('No exported LoRAs: check the Run 06 folder')
+    return {p.stem: p for p in paths}
+
+
+def render(adapter, model_id, revision, trigger, output=None):
     import gc
     import torch
-    from PIL import Image
+    from PIL import Image, ImageDraw, ImageFont
     from transformers import AutoTokenizer, Qwen3Model
     from diffusers import AutoencoderKL, BitsAndBytesConfig, FlowMatchEulerDiscreteScheduler, ZImageTransformer2DModel
     from peft import LoraConfig, get_peft_model_state_dict, set_peft_model_state_dict
     from safetensors.torch import load_file
 
-    checksum = verify(adapter)
+    if output is not None:
+        from storage import publish, verified
+        adapters = checkpoints(adapter)
+    else:
+        adapters = {'trained': adapter}
+    checksums = {label: verify(path) for label, path in adapters.items()}
+    print('Verified', len(checksums), 'checkpoints', list(checksums), flush=True)
+    adapters['base'] = None
     gpu = torch.cuda.get_device_name()
     assert 'T4' in gpu
     prompts = [trigger + 'Painted fantasy portrait in oils, visible brush strokes, muted natural colours. Front view of one ' + s +
@@ -58,27 +72,48 @@ def render(adapter, model_id, revision, trigger):
     model = ZImageTransformer2DModel.from_pretrained(model_id, subfolder='transformer', quantization_config=quant,
                                                     torch_dtype=torch.float32, device_map={'': 0}, **common)
     model.add_adapter(LoraConfig(r=16, lora_alpha=16, target_modules=['to_q', 'to_k', 'to_v', 'to_out.0']))
-    state = load_file(str(adapter))
-    expected = get_peft_model_state_dict(model)
-    if state.keys() != expected.keys() or not state:
-        raise ValueError('Not a matching Run 06 adapter')
-    for key, value in state.items():
-        if value.shape != expected[key].shape or not torch.isfinite(value).all():
-            raise ValueError(key)
-    set_peft_model_state_dict(model, state)
-    loaded = get_peft_model_state_dict(model)
-    assert all(torch.equal(loaded[k].cpu(), v) for k, v in state.items())
+    def switch(path):
+        state = load_file(str(path))
+        expected = get_peft_model_state_dict(model)
+        if state.keys() != expected.keys() or not state:
+            raise ValueError('Not a matching Run 06 adapter')
+        for key, value in state.items():
+            if value.shape != expected[key].shape or not torch.isfinite(value).all():
+                raise ValueError(key)
+        set_peft_model_state_dict(model, state)
+        loaded = get_peft_model_state_dict(model)
+        assert all(torch.equal(loaded[k].cpu(), v) for k, v in state.items())
+
     model.eval().requires_grad_(False)
     vae = AutoencoderKL.from_pretrained(model_id, subfolder='vae', **common).to('cuda').eval()
     scheduler = FlowMatchEulerDiscreteScheduler.from_pretrained(model_id, subfolder='scheduler', **common)
-    sheet = Image.new('RGB', (1536, 1280))
+    header = 48 if output else 0
+    sheet = Image.new('RGB', (1536, len(adapters) * (640 + header)), '#18202a')
+    if output:
+        output.mkdir(parents=True, exist_ok=True)
+        draw = ImageDraw.Draw(sheet)
+        font = ImageFont.load_default(size=25)
     seeds = [1337, 1338, 1339]
     files = []
     with torch.no_grad():
-        for row, label in enumerate(['trained', 'base']):
-            if row:
+        for row, (label, path) in enumerate(adapters.items()):
+            y = row * (640 + header)
+            if output:
+                title = 'Base model' if path is None else 'Step ' + label.removeprefix('lora-')
+                draw.text((16, y + 8), title, font=font, fill='white')
+            if path is None:
                 model.disable_adapters()
+            else:
+                switch(path)
             for i, seed in enumerate(seeds):
+                name = f'{label}-{i}.png'
+                files.append(name)
+                if output and verified(output / name):
+                    Path(name).write_bytes((output / name).read_bytes())
+                    with Image.open(name) as im:
+                        sheet.paste(im, (i * 512, y + header))
+                    print('Reused', name, flush=True)
+                    continue
                 print('Rendering', label, i + 1, flush=True)
                 x = torch.randn((1, 16, 80, 64), device='cuda', generator=torch.Generator(device='cuda').manual_seed(seed))
                 scheduler.sigma_min = 0.0
@@ -91,15 +126,23 @@ def render(adapter, model_id, revision, trigger):
                 rgb = vae.decode(x / vae.config.scaling_factor + vae.config.shift_factor).sample[0]
                 assert torch.isfinite(rgb).all()
                 im = Image.fromarray(((rgb.permute(1, 2, 0) + 1) * 127.5).clamp(0, 255).byte().cpu().numpy())
-                files.append(f'{label}-{i}.png')
-                im.save(files[-1])
-                sheet.paste(im, (i * 512, row * 640))
+                im.save(name)
+                sheet.paste(im, (i * 512, y + header))
+                if output:
+                    publish(Path(name), output / name)
+                    print('Drive saved', name, flush=True)
     sheet.save('comparison.png')
     Path('demo.json').write_text(json.dumps(dict(model=model_id, revision=revision, gpu=gpu, adapter=adapter.name,
-                                                sha256=checksum, prompts=prompts, seeds=seeds, rows=['trained', 'base']), indent=2))
-    with ZipFile('demo-' + adapter.stem + '.zip', 'w') as z:
+                                                sha256=checksums if output else checksums['trained'], prompts=prompts,
+                                                seeds=seeds, rows=list(adapters)), indent=2))
+    bundle = 'examples.zip' if output else 'demo-' + adapter.stem + '.zip'
+    with ZipFile(bundle, 'w') as z:
         for name in files + ['comparison.png', 'demo.json']:
             z.write(name)
+    if output:
+        for name in ['comparison.png', 'demo.json', bundle]:
+            publish(Path(name), output / name, rotate=True)
+        print('Drive export verified', len(files), flush=True)
 
 
 def notebook(path, step=300):
@@ -146,10 +189,55 @@ files.download('demo-lora-{step:04}.zip')'''
     zimage.write_notebook(path, [nb.v4.new_markdown_cell(intro)] + [nb.v4.new_code_cell(c) for c in (zimage.T4_SETUP, upload, launch)])
 
 
+def batch_notebook(path):
+    import nbformat as nb
+    import zimage, zimage_drive
+    from zimage_run import MODEL, REV, TRIGGER
+    storage = Path(zimage_drive.__file__).read_text(encoding='utf8').split('\ndef restore(')[0]
+    source = Path(__file__).read_text(encoding='utf8').split('\ndef notebook(')[0]
+    source += f'''\nimport sys
+root = Path(sys.argv[1])
+identity = hashlib.sha256(Path(__file__).read_bytes())
+for label, checkpoint in checkpoints(root).items():
+    identity.update((label + verify(checkpoint)).encode())
+output = root.parent / ('FU-Examples-06-' + identity.hexdigest()[:12])
+print('Output', output.name, flush=True)
+render(root, {MODEL!r}, {REV!r}, {TRIGGER!r}, output)
+Path('result-path.txt').write_text(str(output))'''
+    compile(source, 'examples.py', 'exec')
+    intro = '# Run 06 · all checkpoints\nInference only. Each portrait is saved separately. Last row: base model. Rerun to reuse verified images.'
+    mount = '''from pathlib import Path
+from google.colab import drive
+import torch, os, tempfile
+assert torch.cuda.is_available() and 'T4' in torch.cuda.get_device_name()
+drive.mount('/content/drive')
+root = Path('/content/drive/MyDrive/FU-Portraits/FU-ZImage-06')
+assert root.is_dir() and list(root.glob('lora-*.safetensors')), 'Check Run 06 Drive folder'
+os.chdir(tempfile.mkdtemp(dir='/content'))'''
+    launch = f'''Path('storage.py').write_text({storage!r}, encoding='utf8')
+Path('examples.py').write_text({source!r}, encoding='utf8')
+with subprocess.Popen([sys.executable, '-u', 'examples.py', str(root)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                      text=True, env=dict(os.environ, HF_HUB_DISABLE_PROGRESS_BARS='1')) as proc:
+    for line in proc.stdout:
+        print(line, end='', flush=True)
+    if proc.wait(): raise RuntimeError('See inference output above')
+print('Saved to', Path('result-path.txt').read_text())
+drive.flush_and_unmount()
+print('Drive synced')
+from IPython.display import Image, display
+display(Image(filename='comparison.png', width=960))'''
+    zimage.write_notebook(path, [nb.v4.new_markdown_cell(intro)] + [nb.v4.new_code_cell(c) for c in (mount, zimage.T4_SETUP, launch)])
+
+
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--step', type=int, default=300)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--step', type=int, default=300)
+    mode.add_argument('--all', action='store_true', help='Compare every Run 06 Drive checkpoint')
     args = parser.parse_args()
-    notebook(args.output, args.step)
+    if args.all:
+        batch_notebook(args.output)
+    else:
+        notebook(args.output, args.step)

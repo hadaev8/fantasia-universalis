@@ -17,6 +17,12 @@ The notebook checks the digest and loaded weights. It renders the trained row fi
 and repeats the same three prompts (including the trigger) and seeds. The ZIP contains six images, a sheet
 and a manifest. This tests the adapter, not the trigger-only comparison required by 2.3.
 
+For all checkpoints, build a separate notebook with `python experiments/portraits/zimage_demo.py .private/FU-ZImage-06/FU-Examples-06.ipynb --all`.
+Each verified LoRA gets the same three
+prompts and seeds, then one base row. Each PNG is saved immediately to `My Drive/FU-Portraits/FU-Examples-06-<id>/`.
+An unchanged sampler and checkpoint set reuse verified PNGs. The final sheet, manifest and ZIP go there too.
+This does not load optimizer state or write to the training folder.
+
 ## Full-source Drive run (06)
 
 Use a new folder name when rebuilding. The local notebook is tied to the exact ZIP bytes.
