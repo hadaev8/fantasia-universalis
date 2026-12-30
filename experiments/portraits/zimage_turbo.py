@@ -1,4 +1,4 @@
-"""Generate a native Colab Turbo comparison for a Base-trained Run 06 LoRA."""
+"""Generate a native Colab Turbo or Base comparison for a Run 06 LoRA."""
 from pathlib import Path
 
 MODEL = 'Tongyi-MAI/Z-Image-Turbo'
@@ -42,7 +42,8 @@ def encode():
     tok = AutoTokenizer.from_pretrained(model_id, subfolder='tokenizer', **common)
     enc = Qwen3Model.from_pretrained(model_id, subfolder='text_encoder', dtype=dtype, device_map={'': 0}, **common).eval()
     result = []
-    for prompt in prompts:
+    # Base CFG needs an empty negative prompt encoded before releasing Qwen.
+    for prompt in prompts + ([''] if guidance else []):
         text = tok.apply_chat_template([{'role':'user', 'content':prompt}], tokenize=False,
                                        add_generation_prompt=True, enable_thinking=True)
         tokens = tok(text, return_tensors='pt').to('cuda')
@@ -53,6 +54,7 @@ def encode():
     return result
 
 embeddings = encode()
+negative = [embeddings.pop()] if guidance else None
 gc.collect()
 torch.cuda.empty_cache()
 print('Prompts ready')'''
@@ -63,7 +65,7 @@ model = ZImageTransformer2DModel.from_pretrained(model_id, subfolder='transforme
 model.add_adapter(LoraConfig(r=16, lora_alpha=16, target_modules=['to_q','to_k','to_v','to_out.0']))
 weights = load_file(str(adapter))
 expected = get_peft_model_state_dict(model)
-assert weights and weights.keys() == expected.keys(), 'Base and Turbo have different adapter keys'
+assert weights and weights.keys() == expected.keys(), 'Checkpoint and model have different adapter keys'
 for key, value in weights.items():
     assert value.shape == expected[key].shape and torch.isfinite(value).all(), key
 set_peft_model_state_dict(model, weights)
@@ -80,9 +82,10 @@ print('Verified adapter', adapter.name, gpu, model.dtype)'''
 
 RENDER = '''# Paired benchmark: reset noise for each subject; time inference and decoding, not model loading.
 report = dict(model=model_id, revision=revision, gpu=gpu, dtype=str(model.dtype), adapter=adapter.name,
-              sha256=checksum, prompts=prompts, guidance=0, scheduler_steps=9,
+              sha256=checksum, prompts=prompts, guidance=guidance, scheduler_steps=steps,
               versions={p:version(p) for p in ('torch', 'diffusers', 'transformers', 'peft', 'accelerate')}, images=[])
-output = Path(tempfile.mkdtemp(prefix='FU-Turbo-' + adapter.stem + '-', dir=portraits))
+output = Path(tempfile.mkdtemp(prefix=f'FU-{variant}-{adapter.stem}-', dir=portraits))
+manifest = variant.lower() + '.json'
 print('Saving portraits to', output)
 sheet = Image.new('RGB', (1536, 4 * 688), '#20242a')
 draw = ImageDraw.Draw(sheet)
@@ -93,11 +96,14 @@ def portrait(embedding, seed):
         if not torch.isfinite(tensors['latents']).all():
             raise FloatingPointError(f'Nonfinite {dtype} latent at pass {index + 1}')
         passes.append(index)
+        if len(passes) % 7 == 0:
+            print(f'{len(passes)}/{steps} steps, {time.perf_counter()-start:.1f}s', flush=True)
         return tensors
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
     start = time.perf_counter()
-    x = pipe(prompt_embeds=[embedding], width=512, height=640, num_inference_steps=9, guidance_scale=0.0,
+    x = pipe(prompt_embeds=[embedding], negative_prompt_embeds=negative, width=512, height=640,
+             num_inference_steps=steps, guidance_scale=guidance, cfg_normalization=False,
              generator=torch.Generator('cuda').manual_seed(seed), output_type='latent', callback_on_step_end=progress).images
     rgb = vae.decode(x.float() / vae.config.scaling_factor + vae.config.shift_factor).sample[0]
     if not torch.isfinite(rgb).all():
@@ -123,10 +129,10 @@ for row, (lora, trigger) in enumerate([(False, False), (False, True), (True, Fal
         report['images'].append(dict(file=filename, seed=1337+i, prompt=prompts[index], lora=lora, trigger=trigger, **stats))
         print(filename, stats, flush=True)
 sheet.save(output / 'comparison.png')
-(output / 'turbo.json').write_text(json.dumps(report, indent=2))
-bundle = output / ('turbo-' + adapter.stem + '.zip')
+(output / manifest).write_text(json.dumps(report, indent=2))
+bundle = output / (variant.lower() + '-' + adapter.stem + '.zip')
 with ZipFile(bundle, 'x') as z:
-    for filename in ['comparison.png', 'turbo.json'] + [item['file'] for item in report['images']]:
+    for filename in ['comparison.png', manifest] + [item['file'] for item in report['images']]:
         z.write(output / filename, filename)
 with ZipFile(bundle) as z:
     assert z.testzip() is None and len(z.namelist()) == 14
@@ -135,13 +141,24 @@ print('Drive synced:', bundle)
 display(sheet.resize((768, 1376)))'''
 
 
-def notebook(path, step=800):
+def notebook(path, step=800, *, base=False):
     import nbformat as nb
     from zimage import write_notebook
     from zimage_demo import subjects
+    import zimage_run
     from zimage_run import TRIGGER
-    intro = f'# Turbo · Run 06 step {step} · trigger test\nAuthorize the Drive containing FU-Portraits/FU-ZImage-06. Six prompts with LoRA off, then on. Compare rows 2 and 4 for the adapter effect with fupaint. Full-size results go to a new folder under FU-Portraits.'
-    config = f'model_id = {MODEL!r}\nrevision = {REV!r}\nsubjects = [\n' + ''.join(f'    {s!r},\n' for s in subjects()) + f''']
+    variant, model, rev, steps, guidance = ('Base', zimage_run.MODEL, zimage_run.REV, 28, 4.0) if base else ('Turbo', MODEL, REV, 9, 0.0)
+    intro = f'''# Z-Image {variant} · BF16 · Run 06 step {step}
+Use a fresh GPU runtime. Run all once and authorize the Drive containing FU-Portraits/FU-ZImage-06.
+{steps} steps, guidance {guidance}. Six neutral prompts with LoRA off, then on. Compare rows 1 and 3 without fupaint, rows 2 and 4 with it.
+Each portrait is saved immediately under FU-Portraits/FU-{variant}-lora-{step:04}-…/.'''
+    config = f'''variant = {variant!r}
+model_id = {model!r}
+revision = {rev!r}
+steps = {steps}
+guidance = {guidance}
+subjects = [
+''' + ''.join(f'    {s!r},\n' for s in subjects()) + f''']
 plain = ['Front view of one ' + s + '. Neutral expression, centred head and shoulders, plain grey background, soft light from upper left. No lettering.' for s in subjects]
 prompts = plain + [{TRIGGER!r} + p for p in plain]'''
     cells = [nb.v4.new_code_cell(src) for src in (SETUP, mount_cell(step), config, ENCODE, LOAD, RENDER)]
@@ -149,5 +166,9 @@ prompts = plain + [{TRIGGER!r} + p for p in plain]'''
 
 
 if __name__ == '__main__':
-    import sys
-    notebook(Path(sys.argv[1]))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--base', action='store_true')
+    args = parser.parse_args()
+    notebook(args.output, base=args.base)

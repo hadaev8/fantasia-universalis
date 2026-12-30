@@ -194,7 +194,7 @@ def test_turbo_notebook(tmp_path):
     assert 'lora-0800.safetensors' in obj.cells[2].source
     code = '\n'.join(c.source for c in obj.cells[1:])
     assert 'dtype = torch.bfloat16' in code and 'torch.float16' not in code
-    assert 'num_inference_steps=9, guidance_scale=0.0' in code
+    assert (config['steps'], config['guidance']) == (9, 0.0)
     assert 'model.disable_adapters()' in code and 'model.enable_adapters()' in code
     assert 'subprocess' not in code and 'files.upload' not in code and 'bitsandbytes' not in code
     assert code.startswith('!pip install -q --upgrade ') and 'run_line_magic' not in code
@@ -216,14 +216,15 @@ def test_turbo_notebook(tmp_path):
         exec(obj.cells[2].source, scope)
 
 
-def test_turbo_rows(tmp_path):
+@pytest.mark.parametrize('base', [False, True])
+def test_trigger_rows(tmp_path, base):
     import tempfile
     from types import SimpleNamespace
     from PIL import ImageDraw
     import zimage_turbo as turbo
     nb = pytest.importorskip('nbformat')
     book = tmp_path / 'rows.ipynb'
-    turbo.notebook(book)
+    turbo.notebook(book, base=base)
     cells = nb.read(book, 4).cells
     states, calls, previews = [], [], []
     model = SimpleNamespace(dtype='mock', enable_adapters=lambda: states.append(True),
@@ -237,13 +238,23 @@ def test_turbo_rows(tmp_path):
                  drive=SimpleNamespace(flush_and_unmount=lambda: None), Image=Image, ImageDraw=ImageDraw,
                  embeddings=range(6), portrait=portrait, tempfile=tempfile, Path=Path, ZipFile=ZipFile, json=json)
     exec(cells[3].source, scope)
+    variant = 'Base' if base else 'Turbo'
+    assert scope['variant'] == variant
+    if base:
+        assert (scope['model_id'], scope['revision']) == (zimage_run.MODEL, zimage_run.REV)
+        assert (scope['steps'], scope['guidance']) == (28, 4.0)
+    assert "prompts + ([''] if guidance else [])" in cells[4].source
+    scope['embeddings'] = list(range(7 if base else 6))
+    exec(next(line for line in cells[4].source.splitlines() if line.startswith('negative =')), scope)
+    assert scope['negative'] == ([6] if base else None)
     render = cells[6].source
+    assert 'negative_prompt_embeds=negative' in render and 'guidance_scale=guidance' in render
     exec(render[:render.index('@torch')] + render[render.index('for row,'):], scope)
     assert calls == [(on, i, 1337 + i % 3) for on in (False, True) for i in range(6)]
     assert [p.size for p in previews] == [(768, 1376)]
     with ZipFile(scope['bundle']) as z:
         assert len(set(z.namelist())) == 14
-        images = json.loads(z.read('turbo.json'))['images']
+        images = json.loads(z.read(variant.lower() + '.json'))['images']
         assert [im['prompt'] for im in images] == scope['prompts'] * 2
 
 

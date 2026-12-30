@@ -48,6 +48,14 @@ The original oil-painting prompt gave similar results with and without LoRA. Now
 prompt and the same text prefixed with `fupaint, `, using the same seed. Rows 1–2 disable LoRA; rows 3–4 enable it.
 Compare 1 vs 3 and 2 vs 4 for adapter effects, 1 vs 2 and 3 vs 4 for trigger effects. All 12 renders use Turbo.
 
+## Base BF16 trigger test
+
+`python experiments/portraits/zimage_turbo.py .private/FU-ZImage-06/FU-Base-0800-BF16.ipynb --base`
+uses the training revision of [Z-Image Base](https://huggingface.co/Tongyi-MAI/Z-Image), its scheduler,
+28 steps, guidance 4 and an empty negative prompt. The six prompts, seeds, 512 × 640 size and four rows match
+Turbo. Start with a fresh GPU runtime, not one with Turbo in VRAM. Outputs go under `FU-Portraits/FU-Base-lora-0800-…/`.
+The completed Turbo control took 78.9 s per image on average (12 images); Base timing and memory are unverified.
+
 ## Full-source Drive run (06)
 
 Use a new folder name when rebuilding. The local notebook is tied to the exact ZIP bytes.
