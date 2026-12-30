@@ -71,29 +71,27 @@ def checkpoint(root, work, identity, model, optimizer, losses, slot, adapter):
     return 'B' if slot == 'A' else 'A'
 
 
-def drive_cells(nb, setup, source, launch, archive_hash, name):
+def storage_source():
+    return Path(__file__).read_text(encoding='utf-8').split('\ndef storage_source(')[0]
+
+
+def drive_cells(nb, setup, trainer, archive_hash, name):
     """Training notebook: mount, local work, alternating resume slots, verified export."""
-    module = Path(__file__).read_text(encoding='utf-8').split('\ndef drive_cells(')[0]
-    compile(module, 'zimage_drive.py', 'exec')
     intro = f'''# Fantasia Universalis · Z-Image Base · {name}
 Training folder: {name}. Dataset: style-all.zip.
 Rank 16, constant 0.0001, 3000 updates. Drive stores the LoRA at step 1 and every 100 steps, plus two rotating resume states.
 Rerun this same notebook to continue. The VM will rebuild frozen embeddings and latents.'''
     mount = f'''from google.colab import drive
 from pathlib import Path
-import shutil, os, sys, subprocess, torch
+import shutil, os, tempfile, torch
 assert torch.cuda.is_available() and 'T4' in torch.cuda.get_device_name(), 'Select a free T4'
 drive.mount('/content/drive')
 root = Path('/content/drive/MyDrive/FU-Portraits') / {name!r}
 if not (root / 'style-all.zip').is_file():
     raise FileNotFoundError('Missing style-all.zip in ' + str(root))
-work = Path('/content') / {name!r}
-work.mkdir(exist_ok=True)
+work = Path(tempfile.mkdtemp(dir='/content'))
 os.chdir(work)'''
-    scripts = ("Path('zimage_drive.py').write_text(r'''" + module + "''', encoding='utf8')\n" +
-               "Path('zimage_run.py').write_text(r'''" + source + "''', encoding='utf8')")
-    stage = f'''from zimage_drive import digest, publish, verified
-archive = work / 'style-all.zip'
+    stage = f'''archive = work / 'style-all.zip'
 result = root / {name + '.zip'!r}
 if verified(result):
     raise RuntimeError('Verified result already exists. Do not start another run.')
@@ -114,7 +112,7 @@ publish(bundle, result)
 print('Verified Drive result', result.name)
 drive.flush_and_unmount()
 print('Drive synced')
-from IPython.display import Image, display
-display(Image(filename=str(work / {name!r} / 'comparison.png')))'''
+from IPython.display import Image as Preview, display
+display(Preview(filename=str(work / {name!r} / 'comparison.png')))'''
     return [nb.v4.new_markdown_cell(intro)] + [nb.v4.new_code_cell(c) for c in
-        (mount, scripts, stage, setup.replace('from google.colab import files\n', ''), launch, finish)]
+        (mount, storage_source(), stage, setup, trainer, f'run(archive, {name!r}, drive=root)', finish)]

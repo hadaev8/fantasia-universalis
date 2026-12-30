@@ -213,13 +213,22 @@ sides, so this checks the trigger, not the contribution of the adapter alone. Be
 adapter off/on with the same seed and prompt, including a common explicit painting description. Do not advance
 to the game trial on the strength of the orc alone.
 
-### Run 06 — full source and Drive recovery (step 1 saved)
+### Run 06 — full source and Drive recovery (step 800 saved)
 
 29.12.2026: the notebook verified writes and alternated recovery slots.
 All 2048 images accounted for, CRC checked and all 1838 training canvases decoded. Eighteen unit masks have
 different dimensions from their source, including 1 × 1 swatches. Resize before applying the source crop.
 The CPU test corrupts the newest slot, restores the previous model and optimizer, and reproduces the next update.
 GPU recovery remains unverified.
+
+30.12.2026: the downloaded Run 06 archive contains nine LoRA pairs through step 800. The SHA-256 checks
+and dataset/trainer identity matched recovery slots A (800) and B (700). The native notebook keeps those
+source fingerprints; library versions are not part of the original identity. This does not guarantee identical
+numerics with newer libraries. Keep the original backup until a GPU resume is verified.
+
+A fresh Colab CPU probe imported Diffusers 0.43.0, Transformers 5.24.1 and PEFT 0.22.0 without downgrading.
+Only bitsandbytes was missing (installed 0.51.0). NF4 configuration and a small CPU LoRA load passed.
+This does not test CUDA kernels or full-model generation. The original pinned notebooks remain historical copies.
 
 ## Before judging the generator (2.4)
 

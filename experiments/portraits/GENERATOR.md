@@ -4,6 +4,18 @@ The author's current choice is [Z-Image Base](https://huggingface.co/Tongyi-MAI/
 Use the non-distilled model for the first style LoRA. The SD 1.5 experiment below is a fallback, not the
 current generator. Its weights and inpaint script are not compatible with Z-Image.
 
+## Colab setup
+
+The four Z-Image notebooks run normal Python cells in the kernel. The setup cell reports installed versions,
+asks `%pip` only for absent packages and tests the imports before loading weights. If a loaded version differs
+from the installed one, restart the session and run the setup again. Do not run two copies on the same Drive.
+Both demos report elapsed seconds every seven sampling steps. Demo output folders depend on the generated
+sampler, dependency versions and LoRA hashes; a new sampler does not reuse the older script's renders.
+
+For Run 06 recovery, use the original dataset ZIP and the unedited notebook generated for `FU-ZImage-06`.
+It embeds the two original source fingerprints at generation time. For changes to the trainer, regenerate from
+source under a new run name rather than editing the training cells against existing checkpoints.
+
 ## Preview a Run 06 checkpoint without training
 
 ```powershell

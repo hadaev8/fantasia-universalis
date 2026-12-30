@@ -28,8 +28,9 @@ def checkpoints(folder):
     return {p.stem: p for p in paths}
 
 
-def render(adapter, model_id, revision, trigger, output=None):
+def render(adapter, model_id, revision, trigger, output=None, *, publish=None, verified=None):
     import gc
+    import time
     import torch
     from PIL import Image, ImageDraw, ImageFont
     from transformers import AutoTokenizer, Qwen3Model
@@ -38,7 +39,8 @@ def render(adapter, model_id, revision, trigger, output=None):
     from safetensors.torch import load_file
 
     if output is not None:
-        from storage import publish, verified
+        if publish is None or verified is None:
+            raise ValueError('Batch inference requires Drive helpers')
         adapters = checkpoints(adapter)
     else:
         adapters = {'trained': adapter}
@@ -115,14 +117,18 @@ def render(adapter, model_id, revision, trigger, output=None):
                     print('Reused', name, flush=True)
                     continue
                 print('Rendering', label, i + 1, flush=True)
+                started = time.monotonic()
                 x = torch.randn((1, 16, 80, 64), device='cuda', generator=torch.Generator(device='cuda').manual_seed(seed))
                 scheduler.sigma_min = 0.0
                 scheduler.set_timesteps(28, device='cuda', mu=0.5 + (1280-256)*0.65/(4096-256))
-                for s in scheduler.timesteps:
+                for update, s in enumerate(scheduler.timesteps, 1):
                     inp = x[0].unsqueeze(1)
                     pair = model([inp, inp], (1 - s / 1000).expand(2), [embeddings[i], embeddings[-1]], return_dict=False)[0]
                     velocity = pair[0].float() + 3.0 * (pair[0].float() - pair[1].float())
                     x = scheduler.step(-velocity.squeeze(1)[None], s, x, return_dict=False)[0]
+                    if update % 7 == 0:
+                        torch.cuda.synchronize()
+                        print(f'{label} · portrait {i+1} · {update}/28 · {time.monotonic()-started:.1f}s', flush=True)
                 rgb = vae.decode(x / vae.config.scaling_factor + vae.config.shift_factor).sample[0]
                 assert torch.isfinite(rgb).all()
                 im = Image.fromarray(((rgb.permute(1, 2, 0) + 1) * 127.5).clamp(0, 255).byte().cpu().numpy())
@@ -153,8 +159,6 @@ def notebook(path, step=300):
         raise ValueError('Choose an exported Run 06 step')
     name = f'lora-{step:04}.safetensors'
     src = Path(__file__).read_text(encoding='utf8').split('\ndef notebook(')[0]
-    src += f'\nimport sys\nrender(Path(sys.argv[1]), {MODEL!r}, {REV!r}, {TRIGGER!r})\n'
-    compile(src, 'demo.py', 'exec')
     upload = f'''from pathlib import Path
 import hashlib
 name = {name!r}
@@ -177,35 +181,22 @@ with adapter.open('rb') as stream:
     if hashlib.file_digest(stream, 'sha256').hexdigest() != (folder / marker).read_text().strip():
         raise ValueError('Checkpoint checksum mismatch; check the pair in Files.')
 print('Verified', adapter)'''
-    launch = f'''from IPython.display import Image, display
-Path('demo.py').write_text({src!r}, encoding='utf8')
-with subprocess.Popen([sys.executable, '-u', 'demo.py', str(adapter)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as proc:
-    for line in proc.stdout:
-        print(line, end='', flush=True)
-    if proc.wait(): raise RuntimeError('Inference failed; see output above')
-display(Image(filename='comparison.png'))
+    launch = f'''from IPython.display import Image as Preview, display
+render(adapter, {MODEL!r}, {REV!r}, {TRIGGER!r})
+display(Preview(filename='comparison.png'))
 files.download('demo-lora-{step:04}.zip')'''
     intro = f'# Run 06 · step {step} · inference only\nFree T4. Upload {name} and its .sha256 to /content in Files, or select both when prompted. No Drive mount. Top: LoRA. Bottom: same prompts and seeds without LoRA.'
-    zimage.write_notebook(path, [nb.v4.new_markdown_cell(intro)] + [nb.v4.new_code_cell(c) for c in (zimage.T4_SETUP, upload, launch)])
+    zimage.write_notebook(path, [nb.v4.new_markdown_cell(intro)] + [nb.v4.new_code_cell(c) for c in (zimage.T4_SETUP, upload, src, launch)])
 
 
 def batch_notebook(path):
     import nbformat as nb
     import zimage, zimage_drive
     from zimage_run import MODEL, REV, TRIGGER
-    storage = Path(zimage_drive.__file__).read_text(encoding='utf8').split('\ndef restore(')[0]
+    storage = zimage_drive.storage_source().split('\ndef restore(')[0]
     source = Path(__file__).read_text(encoding='utf8').split('\ndef notebook(')[0]
-    source += f'''\nimport sys
-root = Path(sys.argv[1])
-identity = hashlib.sha256(Path(__file__).read_bytes())
-for label, checkpoint in checkpoints(root).items():
-    identity.update((label + verify(checkpoint)).encode())
-output = root.parent / ('FU-Examples-06-' + identity.hexdigest()[:12])
-print('Output', output.name, flush=True)
-render(root, {MODEL!r}, {REV!r}, {TRIGGER!r}, output)
-Path('result-path.txt').write_text(str(output))'''
-    compile(source, 'examples.py', 'exec')
-    intro = '# Run 06 · all checkpoints\nInference only. Each portrait is saved separately. Last row: base model. Rerun to reuse verified images.'
+    fingerprint = hashlib.sha256((source + MODEL + REV + TRIGGER).encode()).hexdigest()
+    intro = '# Run 06 · all checkpoints\nInference only. Authorize the Drive containing your checkpoints. Each portrait is saved separately. Last row: base model. Rerun to reuse verified images.'
     mount = '''from pathlib import Path
 from google.colab import drive
 import torch, os, tempfile
@@ -214,19 +205,22 @@ drive.mount('/content/drive')
 root = Path('/content/drive/MyDrive/FU-Portraits/FU-ZImage-06')
 assert root.is_dir() and list(root.glob('lora-*.safetensors')), 'Check Run 06 Drive folder'
 os.chdir(tempfile.mkdtemp(dir='/content'))'''
-    launch = f'''Path('storage.py').write_text({storage!r}, encoding='utf8')
-Path('examples.py').write_text({source!r}, encoding='utf8')
-with subprocess.Popen([sys.executable, '-u', 'examples.py', str(root)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                      text=True, env=dict(os.environ, HF_HUB_DISABLE_PROGRESS_BARS='1')) as proc:
-    for line in proc.stdout:
-        print(line, end='', flush=True)
-    if proc.wait(): raise RuntimeError('See inference output above')
-print('Saved to', Path('result-path.txt').read_text())
+    launch = f'''# Keep different sampler and library versions in separate output folders.
+identity = hashlib.sha256(b'{fingerprint}')
+for package in packages:
+    identity.update(metadata.version(package).encode())
+for label, checkpoint in checkpoints(root).items():
+    identity.update((label + verify(checkpoint)).encode())
+output = root.parent / ('FU-Examples-06-' + identity.hexdigest()[:12])
+print('Output', output)
+render(root, {MODEL!r}, {REV!r}, {TRIGGER!r}, output, publish=publish, verified=verified)'''
+    finish = '''print('Saved to', output)
 drive.flush_and_unmount()
 print('Drive synced')
-from IPython.display import Image, display
-display(Image(filename='comparison.png', width=960))'''
-    zimage.write_notebook(path, [nb.v4.new_markdown_cell(intro)] + [nb.v4.new_code_cell(c) for c in (mount, zimage.T4_SETUP, launch)])
+from IPython.display import Image as Preview, display
+display(Preview(filename='comparison.png', width=960))'''
+    zimage.write_notebook(path, [nb.v4.new_markdown_cell(intro)] + [nb.v4.new_code_cell(c) for c in
+                          (mount, zimage.T4_SETUP, storage, source, launch, finish)])
 
 
 if __name__ == '__main__':

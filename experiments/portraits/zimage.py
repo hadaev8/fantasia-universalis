@@ -87,15 +87,62 @@ def pack_all(source, dest):
     print(len(rows), 'images and', len(masks), 'paired masks')
 
 
-T4_SETUP = '''import subprocess, sys, torch
+T4_SETUP = '''# Check Colab first. Install only missing libraries, before any model imports.
+import torch
 from google.colab import files
 assert torch.cuda.is_available() and 'T4' in torch.cuda.get_device_name(), 'Use a free T4'
 print(torch.cuda.get_device_name(), torch.__version__)
-subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'diffusers==0.37.1', 'transformers==4.57.6', 'accelerate==1.12.0', 'peft==0.18.1', 'bitsandbytes==0.49.2', 'huggingface_hub>=0.34,<1'], check=True)'''
+'''
+
+DEPENDENCIES = '''from importlib import invalidate_caches, metadata
+import sys
+
+packages = ('diffusers', 'transformers', 'accelerate', 'peft', 'bitsandbytes', 'huggingface_hub', 'safetensors')
+missing = []
+for package in packages:
+    try:
+        print(package, metadata.version(package))
+    except metadata.PackageNotFoundError:
+        missing.append(package)
+if missing:
+    print('Installing:', *missing)
+    get_ipython().run_line_magic('pip', 'install -q ' + ' '.join(missing))
+    invalidate_caches()
+for package in packages:
+    installed = metadata.version(package)
+    loaded = getattr(sys.modules.get(package), '__version__', installed)
+    if loaded != installed:
+        raise RuntimeError(f'{package}: loaded {loaded}, installed {installed}. Restart the runtime before continuing.')
+
+# Fail before downloading weights if Colab lacks a required API.
+import bitsandbytes
+from diffusers import AutoencoderKL, BitsAndBytesConfig, FlowMatchEulerDiscreteScheduler, ZImageTransformer2DModel
+from transformers import AutoTokenizer, Qwen3Model
+from peft import LoraConfig, get_peft_model_state_dict, set_peft_model_state_dict
+from safetensors.torch import load_file, save_file
+print('Z-Image imports OK; bitsandbytes', metadata.version('bitsandbytes'))'''
+
+T4_SETUP += DEPENDENCIES
+
+
+def trainer_cell(source, storage_source):
+    # Run 06 identifies its trainer by the exact two original UTF-8 files.
+    # Keep the CLI source unchanged and bind its helpers directly in the kernel.
+    fingerprint = ''.join(hashlib.sha256(s.encode()).hexdigest() for s in (source, storage_source))
+    body = source.split("\nif __name__ == '__main__':")[0]
+    before, marker, tail = body.partition('        import zimage_drive as storage\n')
+    if not marker or '    out = Path(name)' not in tail:
+        raise ValueError('Review the trainer identity calculation before exporting')
+    body = before + f'''        # Fingerprints of the trainer and recovery helpers used by Run 06.
+        trainer_hashes = {fingerprint!r}
+        identity = hashlib.sha256((dataset + trainer_hashes).encode()).hexdigest()
+''' + tail[tail.index('    out = Path(name)'):]
+    return body.replace('storage.restore(', 'restore(').replace('storage.checkpoint(', 'checkpoint(').rstrip()
 
 
 def notebook(archive, path, *, drive=False):
     import nbformat as nb
+    from zimage_drive import drive_cells, storage_source
     with archive.open('rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
     source = Path(__file__).with_name('zimage_run.py').read_text(encoding='utf-8')
@@ -106,26 +153,14 @@ uploaded = files.upload()
 archive = Path({archive.name!r})
 assert list(uploaded) == [archive.name] and hashlib.sha256(archive.read_bytes()).hexdigest() == {digest!r}
 del uploaded'''
-    # Run with the freshly installed libraries, not older modules cached by the notebook kernel.
-    compile(source, 'zimage_run.py', 'exec')
-    arguments = ', str(root)' if drive else ''
-    launch = f'''import os
-with subprocess.Popen([sys.executable, '-u', 'zimage_run.py', str(archive), {path.stem!r}{arguments}],
-                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                      env=dict(os.environ, HF_HUB_DISABLE_PROGRESS_BARS='1')) as proc:
-    for line in proc.stdout:
-        print(line, end='', flush=True)
-    if proc.wait():
-        raise RuntimeError('Z-Image failed; see training output above')'''
-    if not drive:
-        launch += f'\nfiles.download({path.with_suffix(".zip").name!r})'
+    trainer = trainer_cell(source, storage_source())
+    launch = f'run(archive, {path.stem!r})\nfiles.download({path.with_suffix(".zip").name!r})'
     cells = [nb.v4.new_markdown_cell('# Fantasia Universalis · Z-Image Base · private T4 trial\nOne run. Upload the prepared ZIP to the VM. No Drive mount, tokens or publishing.'),
              nb.v4.new_code_cell(setup), nb.v4.new_code_cell(upload),
-             nb.v4.new_code_cell("Path('zimage_run.py').write_text(r'''" + source + "''', encoding='utf-8')"),
+             nb.v4.new_code_cell(trainer),
              nb.v4.new_code_cell(launch)]
     if drive:
-        from zimage_drive import drive_cells
-        cells = drive_cells(nb, setup, source, launch, digest, path.stem)
+        cells = drive_cells(nb, setup, trainer, digest, path.stem)
     write_notebook(path, cells)
 
 

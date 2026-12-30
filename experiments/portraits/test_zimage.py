@@ -12,6 +12,43 @@ import zimage_drive as drive
 import zimage_run
 
 
+def check_native(obj):
+    code = '\n'.join(c.source for c in obj.cells[1:])
+    for forbidden in ('subprocess', '__file__', '.py\').write_text', 'sys.argv', 'from storage import',
+                      'import zimage_drive', 'diffusers==', 'transformers=='):
+        assert forbidden not in code
+    assert 'if missing:' in code and 'Z-Image imports OK' in code
+    return code
+
+
+def test_dependency_check(monkeypatch):
+    from importlib import metadata
+    from types import SimpleNamespace
+    import sys
+    packages = {'bitsandbytes': None}
+    def version(name):
+        if packages.get(name, 'installed') is None:
+            raise metadata.PackageNotFoundError(name)
+        return packages.get(name, 'installed')
+
+    calls = []
+    def install(magic, command):
+        calls.append((magic, command))
+        packages['bitsandbytes'] = 'installed'
+
+    monkeypatch.setattr(metadata, 'version', version)
+    for name in ('diffusers', 'transformers', 'accelerate', 'peft', 'bitsandbytes', 'huggingface_hub', 'safetensors'):
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    scope = {'get_ipython': lambda: SimpleNamespace(run_line_magic=install)}
+    setup = zimage.DEPENDENCIES.split('# Fail before')[0]
+    exec(setup, scope)
+    exec(setup, scope)
+    assert calls == [('pip', 'install -q bitsandbytes')]
+    monkeypatch.setitem(sys.modules, 'peft', SimpleNamespace(__version__='old'))
+    with pytest.raises(RuntimeError, match='Restart'):
+        exec(setup, scope)
+
+
 def test_control_pairs():
     controls = list(zimage_run.controls())
     assert len(controls) == 6
@@ -47,7 +84,11 @@ def test_style_inputs_and_code_only_notebook(tmp_path, monkeypatch):
     nb.validate(obj)
     assert obj.metadata.colab.gpuType == 'T4' and obj.metadata.colab.private_outputs
     assert hashlib.sha256(archive.read_bytes()).hexdigest() in obj.cells[2].source
-    assert Path(zimage_run.__file__).read_text(encoding='utf-8') in obj.cells[3].source
+    check_native(obj)
+    scope = {}
+    exec(obj.cells[3].source, scope)
+    assert list(scope['controls']()) == list(zimage_run.controls())
+    assert obj.cells[4].source.startswith('run(archive, ')
     assert not any(c.get('outputs') for c in obj.cells)
     assert not any(path.name in book.read_text(encoding='utf-8') for path in seen)
     with pytest.raises(FileExistsError):
@@ -75,16 +116,21 @@ def test_drive_notebook(tmp_path, monkeypatch):
     zimage.notebook(archive, book, drive=True)
     obj = nb.read(book, 4)
     nb.validate(obj)
-    assert len(obj.cells) == 7 and obj.metadata.colab.gpuType == 'T4'
+    assert len(obj.cells) == 8 and obj.metadata.colab.gpuType == 'T4'
     assert "drive.mount('/content/drive')" in obj.cells[1].source
     assert 'input(' not in obj.cells[1].source and 'CONFIRM' not in obj.cells[1].source
     assert drive.digest(archive) in obj.cells[3].source
-    assert 'str(root)' in obj.cells[5].source and 'files.download' not in obj.cells[5].source
-    assert 'drive.flush_and_unmount()' in obj.cells[6].source
+    assert 'drive=root' in obj.cells[6].source and 'files.download' not in check_native(obj)
+    assert 'drive.flush_and_unmount()' in obj.cells[7].source
     monkeypatch.chdir(tmp_path)
-    exec(obj.cells[2].source, {'Path': Path})
-    assert Path('zimage_run.py').read_bytes().replace(b'\r\n', b'\n') == Path(zimage_run.__file__).read_bytes().replace(b'\r\n', b'\n')
-    compile(Path('zimage_drive.py').read_text(encoding='utf8'), 'embedded', 'exec')
+    scope = {}
+    exec(obj.cells[2].source, scope)
+    exec(obj.cells[5].source, scope)
+    assert all(callable(scope[name]) for name in ('run', 'restore', 'checkpoint', 'publish'))
+    assert not list(tmp_path.glob('*.py'))
+    hashes = ''.join(hashlib.sha256(s.encode()).hexdigest() for s in
+                     (Path(zimage_run.__file__).read_text(encoding='utf8'), obj.cells[2].source))
+    assert hashes in scope['run'].__code__.co_consts
     order = list(zimage_run.sample_order(1838, 3000))
     assert sorted(order[:1838]) == list(range(1838)) and len(order) == 3000
 
@@ -95,8 +141,8 @@ def test_demo_notebook(tmp_path, monkeypatch):
     demo.notebook(path)
     obj = nb.read(path, 4)
     nb.validate(obj)
-    assert len(obj.cells) == 4 and obj.metadata.colab.gpuType == 'T4'
-    code = '\n'.join(c.source for c in obj.cells[1:])
+    assert len(obj.cells) == 5 and obj.metadata.colab.gpuType == 'T4'
+    code = check_native(obj)
     assert 'drive.mount' not in code and 'optimizer' not in code and 'torch.load' not in code
     assert 'model.disable_adapters()' in code and zimage_run.REV in code
     assert 'long black hair' in demo.subjects()[0] and len(demo.subjects()) == 3
@@ -116,7 +162,8 @@ def test_demo_notebook(tmp_path, monkeypatch):
     # Files panel and repeated runs: no call to files.upload, no overwrite.
     scope = {}
     exec(obj.cells[2].source, scope)
-    assert scope['adapter'] == tmp_path / name and 'str(adapter)' in obj.cells[3].source
+    exec(obj.cells[3].source, scope)
+    assert scope['adapter'] == tmp_path / name and 'render(adapter,' in obj.cells[4].source
     Path(name).write_bytes(b'bad')
     with pytest.raises(ValueError, match='checksum'):
         demo.verify(Path(name))
@@ -130,7 +177,6 @@ def test_demo_notebook(tmp_path, monkeypatch):
 
 
 def test_all_checkpoint_demo(tmp_path):
-    import ast
     nb = pytest.importorskip('nbformat')
     with pytest.raises(FileNotFoundError):
         demo.checkpoints(tmp_path)
@@ -143,12 +189,14 @@ def test_all_checkpoint_demo(tmp_path):
     obj = nb.read(book, 4)
     nb.validate(obj)
     assert 'drive.mount' in obj.cells[1].source and 'input(' not in obj.cells[1].source
-    launch = obj.cells[3].source
-    assert 'drive.flush_and_unmount()' in launch and 'files.upload' not in launch
-    for stmt in ast.parse(launch).body[:2]:
-        source = ast.literal_eval(stmt.value.args[0])
-        compile(source, 'embedded', 'exec')
-        assert 'torch.load' not in source and 'optimizer' not in source
+    code = check_native(obj)
+    assert 'drive.flush_and_unmount()' in code and 'files.upload' not in code
+    assert 'torch.load' not in code and 'optimizer' not in code
+    scope = {}
+    for cell in obj.cells[3:5]:
+        exec(cell.source, scope)
+    assert callable(scope['render']) and callable(scope['publish'])
+    assert 'render(root,' in obj.cells[5].source
 
 
 def test_drive_resume_with_corrupt_newest_slot(tmp_path):
