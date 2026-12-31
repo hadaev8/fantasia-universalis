@@ -1,4 +1,4 @@
-"""Masked P2 orc trial. Only paint needs Colab; pack and sheet run locally."""
+"""Pack the pilot masks, compose supplied crops into layers and preview the orc trial locally."""
 import argparse
 from itertools import product
 from pathlib import Path
@@ -6,22 +6,13 @@ from zipfile import ZipFile
 
 from PIL import Image, ImageDraw, ImageOps
 
-import generator
+from cut_art import SIZE
 
-SIZE = (1024, 1536)
 BASE = 'orc_m_base'
 FACES = ('young', 'scar', 'elder')
 COATS = ('common', 'noble')
 HAIR = ('crop', 'lock')
-PROMPTS = {
-    'young': 'young adult, round cheeks, straight nose, thick dark brows',
-    'scar': 'middle aged, weathered square face, broken nose, pale scar across one cheek, chipped tusk',
-    'elder': 'elderly, deep wrinkles, hollow cheeks, white eyebrows, hooked nose',
-    'common': 'closed brown wool coat, worn seams, wooden buttons, broad shoulders',
-    'noble': 'wine red velvet coat, broad fur collar and heavy gold chain, broad shoulders',
-    'crop': 'dense short silver curls covering the crown, fine hair strands',
-    'lock': 'swept back silver hair, long silver braid down the right side over the collar',
-}
+PARTS = FACES + COATS + HAIR
 
 
 def pack(art, archive):
@@ -63,25 +54,21 @@ def region(folder, key):
     return mask
 
 
-def paint(pipe, folder, out):
-    base = Image.open(folder / 'base.png').convert('RGBA')
+def compose(folder, out):
+    """Restore pixels outside the masks using the original pilot and seven raw crops."""
+    pilot = folder / 'pilot'
+    with Image.open(pilot / 'base.png') as src:
+        base = src.convert('RGBA')
     if base.size != SIZE:
         raise ValueError('Wrong pilot size')
-    context = Image.new('RGB', SIZE, (55, 60, 65))
-    context.paste(base, mask=base.getchannel('A'))
-    for seed, (key, detail) in enumerate(PROMPTS.items(), 2400):
-        mask = region(folder, key)
-        box = (256, 64, 768, 576) if key in FACES else (0, 0, 1024, 1536) if key in COATS else (128, 0, 896, 768)
-        size = (512, 768) if key in COATS else (512, 512)
-        prompt = f'{generator.TRIGGER}, {detail}, frontal portrait, adult olive green orc, soft upper left light'
-        if key in FACES:
-            prompt += ', low brow, two small ivory tusks, closed mouth, no beard'
-        result = generator.render(pipe, prompt, seed, width=size[0], height=size[1], strength=0.75,
-                                  image=context.crop(box).resize(size, Image.Resampling.LANCZOS),
-                                  mask_image=mask.crop(box).resize(size, Image.Resampling.NEAREST))
-        result.save(out / f'{key}-raw.png')
+    for key in PARTS:
+        mask = region(pilot, key)
+        box = (256, 64, 768, 576) if key in FACES else (0, 0, *SIZE) if key in COATS else (128, 0, 896, 768)
+        with Image.open(folder / f'{key}-raw.png') as src:
+            if src.width * (box[3] - box[1]) != src.height * (box[2] - box[0]):
+                raise ValueError(f'{key}: wrong crop aspect ratio')
+            pixels = src.convert('RGB').resize(mask.crop(box).size, Image.Resampling.LANCZOS)
         layer = Image.new('RGBA', SIZE)
-        pixels = result.resize(mask.crop(box).size, Image.Resampling.LANCZOS)
         if key in HAIR:
             pixels = ImageOps.grayscale(pixels).convert('RGB')
         layer.paste(pixels, box)
@@ -95,7 +82,7 @@ def paint(pipe, folder, out):
 
 def layers(folder):
     images = {}
-    for key in PROMPTS:
+    for key in PARTS:
         with Image.open(folder / f'{key}.png') as src:
             if src.mode != 'RGBA' or src.size != SIZE or src.getextrema()[3][0] or src.getextrema()[3][1] < 128:
                 raise ValueError(f'{key}: expected transparent RGBA at {SIZE}')
@@ -142,16 +129,12 @@ def probe(folder, table):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['pack', 'paint', 'sheet'])
+    parser.add_argument('action', choices=['pack', 'compose', 'sheet'])
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--weights', type=Path, default=Path('weights'))
     args = parser.parse_args()
     if args.action == 'pack':
         pack(args.source, args.output)
     else:
         args.output.mkdir()
-        if args.action == 'paint':
-            paint(generator.pipeline(args.weights, masked=True), args.source, args.output)
-        else:
-            sheet(args.source, args.output)
+        (compose if args.action == 'compose' else sheet)(args.source, args.output)

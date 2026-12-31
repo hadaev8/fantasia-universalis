@@ -27,18 +27,22 @@ def test_trial(tmp_path, monkeypatch):
             ImageDraw.Draw(mask).rectangle(box, 255)
             mask.save(pilot / f'{name}.png')
 
-    def fake(pipe, prompt, seed, image, mask_image, **kwargs):
-        assert mask_image.size == image.size and mask_image.getbbox()
-        return Image.new('RGB', image.size, (seed - 2300, 50, 20))
-
-    monkeypatch.setattr(trial.generator, 'render', fake)
-    trial.paint(None, pilot, tmp_path)
+    for i, key in enumerate(trial.PARTS):
+        size = (512, 768) if key in trial.COATS else (512, 512)
+        Image.new('RGB', size, (100 + i, 50, 20)).save(tmp_path / f'{key}-raw.png')
+    trial.compose(tmp_path, tmp_path)
     base = np.asarray(Image.open(pilot / 'base.png'))
     images = trial.layers(tmp_path)
     for name, layer in images.items():
         mask = np.asarray(trial.region(pilot, name)) > 0
+        assert mask.any()
         edit = np.asarray(Image.open(tmp_path / f'{name}-edit.png'))
         assert np.array_equal(edit[~mask], base[~mask])
+        rgb = edit[mask, :3]
+        if name in trial.HAIR:
+            assert np.all(rgb == rgb[:, :1]) and rgb.min() > 0
+        else:
+            assert np.all(rgb == (100 + trial.PARTS.index(name), 50, 20))
         if name in trial.FACES:
             assert np.array_equal(edit[..., 3], base[..., 3])
         else:

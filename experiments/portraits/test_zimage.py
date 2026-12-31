@@ -1,63 +1,20 @@
+"""Exercise the checked-in notebook cells directly; no Colab session or model downloads."""
 import hashlib
 import json
+import random
+import shutil
+import uuid
 from pathlib import Path
+from types import SimpleNamespace
 from zipfile import ZipFile
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
-import zimage
-import zimage_demo as demo
-import zimage_drive as drive
-import zimage_run
+import prepare_dataset
 
 
-def check_native(obj):
-    code = '\n'.join(c.source for c in obj.cells[1:])
-    for forbidden in ('subprocess', '__file__', '.py\').write_text', 'sys.argv', 'from storage import',
-                      'import zimage_drive', 'diffusers==', 'transformers=='):
-        assert forbidden not in code
-    assert 'if missing:' in code and 'Z-Image imports OK' in code
-    return code
-
-
-def test_dependency_check(monkeypatch):
-    from importlib import metadata
-    from types import SimpleNamespace
-    import sys
-    packages = {'bitsandbytes': None}
-    def version(name):
-        if packages.get(name, 'installed') is None:
-            raise metadata.PackageNotFoundError(name)
-        return packages.get(name, 'installed')
-
-    calls = []
-    def install(magic, command):
-        calls.append((magic, command))
-        packages['bitsandbytes'] = 'installed'
-
-    monkeypatch.setattr(metadata, 'version', version)
-    for name in ('diffusers', 'transformers', 'accelerate', 'peft', 'bitsandbytes', 'huggingface_hub', 'safetensors'):
-        monkeypatch.delitem(sys.modules, name, raising=False)
-    scope = {'get_ipython': lambda: SimpleNamespace(run_line_magic=install)}
-    setup = zimage.DEPENDENCIES.split('# Fail before')[0]
-    exec(setup, scope)
-    exec(setup, scope)
-    assert calls == [('pip', 'install -q bitsandbytes')]
-    monkeypatch.setitem(sys.modules, 'peft', SimpleNamespace(__version__='old'))
-    with pytest.raises(RuntimeError, match='Restart'):
-        exec(setup, scope)
-
-
-def test_control_pairs():
-    controls = list(zimage_run.controls())
-    assert len(controls) == 6
-    for on, off in zip(controls[::2], controls[1::2]):
-        assert on == (zimage_run.TRIGGER + off[0], off[1])
-
-
-def test_style_inputs_and_code_only_notebook(tmp_path, monkeypatch):
-    nb = pytest.importorskip('nbformat')
+def test_pilot(tmp_path, monkeypatch):
     seen = set()
     real_open = Image.open
 
@@ -70,7 +27,7 @@ def test_style_inputs_and_code_only_notebook(tmp_path, monkeypatch):
     archive = tmp_path / 'style16.zip'
     with monkeypatch.context() as m:
         m.setattr(Image, 'open', fake_image)
-        zimage.pack(tmp_path, archive)
+        prepare_dataset.pack(tmp_path, archive)
     with ZipFile(archive) as z:
         assert not z.testzip()
         rows = json.loads(z.read('captions.json'))
@@ -78,25 +35,9 @@ def test_style_inputs_and_code_only_notebook(tmp_path, monkeypatch):
         assert len(z.namelist()) == 17
         for row in rows:
             assert row['caption'] and real_open(z.open(row['file'])).size == (512, 512)
-    book = tmp_path / 'FU-ZImage-test.ipynb'
-    zimage.notebook(archive, book)
-    obj = nb.read(book, 4)
-    nb.validate(obj)
-    assert obj.metadata.colab.gpuType == 'T4' and obj.metadata.colab.private_outputs
-    assert hashlib.sha256(archive.read_bytes()).hexdigest() in obj.cells[2].source
-    check_native(obj)
-    scope = {}
-    exec(obj.cells[3].source, scope)
-    assert list(scope['controls']()) == list(zimage_run.controls())
-    assert obj.cells[4].source.startswith('run(archive, ')
-    assert not any(c.get('outputs') for c in obj.cells)
-    assert not any(path.name in book.read_text(encoding='utf-8') for path in seen)
-    with pytest.raises(FileExistsError):
-        zimage.notebook(archive, book)
 
 
-def test_drive_notebook(tmp_path, monkeypatch):
-    nb = pytest.importorskip('nbformat')
+def test_full_dataset(tmp_path):
     source = tmp_path / 'art source'
     units = source / 'base/units'
     (units / 'masks').mkdir(parents=True)
@@ -104,7 +45,7 @@ def test_drive_notebook(tmp_path, monkeypatch):
     Image.new('RGB', (1, 1), 'red').save(units / 'masks/coat.dds')
     Image.new('RGB', (50, 100), 'blue').save(units / 'figure.png')
     archive = tmp_path / 'style-all.zip'
-    zimage.pack_all(source, archive)
+    prepare_dataset.pack_all(source, archive)
     with ZipFile(archive) as z:
         rows = json.loads(z.read('captions.json'))
         assert len(rows) == 2 and rows[0]['caption'] == 'units, coat'
@@ -112,200 +53,171 @@ def test_drive_notebook(tmp_path, monkeypatch):
         assert w > h and w * h <= 512**2 and w % 16 == h % 16 == 0
         mask = Image.open(z.open(rows[0]['mask']))
         assert mask.size == (w//8, h//8) and mask.getextrema()[1] == 255
-    book = tmp_path / 'FU-test.ipynb'
-    zimage.notebook(archive, book, drive=True)
-    obj = nb.read(book, 4)
-    nb.validate(obj)
-    assert len(obj.cells) == 8 and obj.metadata.colab.gpuType == 'T4'
-    assert "drive.mount('/content/drive')" in obj.cells[1].source
-    assert 'input(' not in obj.cells[1].source and 'CONFIRM' not in obj.cells[1].source
-    assert drive.digest(archive) in obj.cells[3].source
-    assert 'drive=root' in obj.cells[6].source and 'files.download' not in check_native(obj)
-    assert 'drive.flush_and_unmount()' in obj.cells[7].source
-    monkeypatch.chdir(tmp_path)
-    scope = {}
-    exec(obj.cells[2].source, scope)
-    exec(obj.cells[5].source, scope)
-    assert all(callable(scope[name]) for name in ('run', 'restore', 'checkpoint', 'publish'))
-    assert not list(tmp_path.glob('*.py'))
-    hashes = ''.join(hashlib.sha256(s.encode()).hexdigest() for s in
-                     (Path(zimage_run.__file__).read_text(encoding='utf8'), obj.cells[2].source))
-    assert hashes in scope['run'].__code__.co_consts
-    order = list(zimage_run.sample_order(1838, 3000))
-    assert sorted(order[:1838]) == list(range(1838)) and len(order) == 3000
+    with pytest.raises(FileExistsError):
+        prepare_dataset.pack_all(source, archive)
 
 
-def test_demo_notebook(tmp_path, monkeypatch):
+def notebook(name):
     nb = pytest.importorskip('nbformat')
-    path = tmp_path / 'demo.ipynb'
-    demo.notebook(path)
-    obj = nb.read(path, 4)
-    nb.validate(obj)
-    assert len(obj.cells) == 5 and obj.metadata.colab.gpuType == 'T4'
-    code = check_native(obj)
-    assert 'drive.mount' not in code and 'optimizer' not in code and 'torch.load' not in code
-    assert 'model.disable_adapters()' in code and zimage_run.REV in code
-    assert 'long black hair' in demo.subjects()[0] and len(demo.subjects()) == 3
-    monkeypatch.chdir(tmp_path)
-    name = 'lora-0300.safetensors'
-    checksum = hashlib.sha256(b'weights').hexdigest()
-    pair = {name: b'weights', name + '.sha256': checksum.encode()}
-    from types import SimpleNamespace
-    def upload():
-        for filename, blob in pair.items():
-            Path(filename).write_bytes(blob)
-        return pair.copy()
-
-    scope = {'files': SimpleNamespace(upload=upload)}
-    exec(obj.cells[2].source, scope)
-    assert demo.verify(Path(name)) == checksum
-    # Files panel and repeated runs: no call to files.upload, no overwrite.
-    scope = {}
-    exec(obj.cells[2].source, scope)
-    exec(obj.cells[3].source, scope)
-    assert scope['adapter'] == tmp_path / name and 'render(adapter,' in obj.cells[4].source
-    Path(name).write_bytes(b'bad')
-    with pytest.raises(ValueError, match='checksum'):
-        demo.verify(Path(name))
-    with pytest.raises(ValueError, match='checksum'):
-        exec(obj.cells[2].source, scope)
-    Path(name).unlink()
-    with pytest.raises(FileNotFoundError, match=name):
-        exec(obj.cells[2].source, scope)
-    with pytest.raises(ValueError, match='step'):
-        demo.notebook(path, 301)
+    book = nb.read(Path(__file__).with_name(name + '.ipynb'), 4)
+    nb.validate(book)
+    assert book.metadata.colab.private_outputs and book.metadata.colab.gpuType == 'T4'
+    return {c.id: c for c in book.cells if c.cell_type == 'code'}
 
 
-def test_turbo_notebook(tmp_path):
-    import zimage_turbo as turbo
-    nb = pytest.importorskip('nbformat')
-    book = tmp_path / 'turbo.ipynb'
-    turbo.notebook(book)
-    obj = nb.read(book, 4)
-    nb.validate(obj)
-    config = {}
-    exec(obj.cells[3].source, config)
-    assert config['model_id'] == 'Tongyi-MAI/Z-Image-Turbo'
-    prompts = config['prompts']
-    assert len(set(prompts)) == 6
-    assert prompts[3:] == [zimage_run.TRIGGER + p for p in prompts[:3]]
-    for subject, prompt in zip(demo.subjects(), prompts[:3]):
-        assert subject in prompt and not any(s in prompt.lower() for s in ('paint', 'brush', 'oil', 'muted'))
-    assert 'lora-0800.safetensors' in obj.cells[2].source
-    code = '\n'.join(c.source for c in obj.cells[1:])
-    assert 'dtype = torch.bfloat16' in code and 'torch.float16' not in code
-    assert (config['steps'], config['guidance']) == (9, 0.0)
-    assert 'model.disable_adapters()' in code and 'model.enable_adapters()' in code
-    assert 'subprocess' not in code and 'files.upload' not in code and 'bitsandbytes' not in code
-    assert code.startswith('!pip install -q --upgrade ') and 'run_line_magic' not in code
-    assert 'token=False' in code and 'HF_TOKEN' not in code
-    assert 'drive.flush_and_unmount()' in code and 'files.download' not in code
-    from types import SimpleNamespace
-    mounts = []
-    folder = tmp_path / 'FU-Portraits' / 'FU-ZImage-06'
-    folder.mkdir(parents=True)
-    adapter = folder / 'lora-0800.safetensors'
-    adapter.write_bytes(b'weights')
-    adapter.with_suffix('.safetensors.sha256').write_text(drive.digest(adapter))
-    scope = dict(Path=lambda path: tmp_path / Path(path).name, hashlib=hashlib,
-                 drive=SimpleNamespace(mount=mounts.append))
-    exec(obj.cells[2].source, scope)
-    assert mounts == ['/content/drive'] and scope['adapter'] == adapter
-    adapter.write_bytes(b'bad')
-    with pytest.raises(ValueError, match='checksum'):
-        exec(obj.cells[2].source, scope)
+@pytest.mark.parametrize('name', ['train', 'inference'])
+def test_standalone_notebooks(name):
+    transform = pytest.importorskip('IPython.core.inputtransformer2').TransformerManager()
+    cells = notebook(name)
+    code = '\n'.join(c.source for c in cells.values())
+    assert code.count('!pip install') == 1 and "userdata.get('HF_TOKEN')" in code
+    assert 'drive.mount(' in code and 'drive.flush_and_unmount()' in code
+    for old in ('subprocess', 'import zimage', 'files.upload', 'run_line_magic', '__file__', 'token=False'):
+        assert old not in code
+    for c in cells.values():
+        assert not c.outputs and c.execution_count is None
+        compile(transform.transform_cell(c.source), c.id, 'exec')
 
 
-@pytest.mark.parametrize('base', [False, True])
-def test_trigger_rows(tmp_path, base):
-    import tempfile
-    from types import SimpleNamespace
-    from PIL import ImageDraw
-    import zimage_turbo as turbo
-    nb = pytest.importorskip('nbformat')
-    book = tmp_path / 'rows.ipynb'
-    turbo.notebook(book, base=base)
-    cells = nb.read(book, 4).cells
-    states, calls, previews = [], [], []
-    model = SimpleNamespace(dtype='mock', enable_adapters=lambda: states.append(True),
-                            disable_adapters=lambda: states.append(False))
-    def portrait(embedding, seed):
-        calls.append((states[-1], embedding, seed))
-        return Image.new('RGB', (512, 640)), {}
-
-    scope = dict(model=model, gpu='mock', checksum='mock', adapter=tmp_path / 'test.safetensors',
-                 portraits=tmp_path, version=lambda p: 'mock', display=previews.append,
-                 drive=SimpleNamespace(flush_and_unmount=lambda: None), Image=Image, ImageDraw=ImageDraw,
-                 embeddings=range(6), portrait=portrait, tempfile=tempfile, Path=Path, ZipFile=ZipFile, json=json)
-    exec(cells[3].source, scope)
-    variant = 'Base' if base else 'Turbo'
-    assert scope['variant'] == variant
-    if base:
-        assert (scope['model_id'], scope['revision']) == (zimage_run.MODEL, zimage_run.REV)
-        assert (scope['steps'], scope['guidance']) == (28, 4.0)
-    assert "prompts + ([''] if guidance else [])" in cells[4].source
-    scope['embeddings'] = list(range(7 if base else 6))
-    exec(next(line for line in cells[4].source.splitlines() if line.startswith('negative =')), scope)
-    assert scope['negative'] == ([6] if base else None)
-    render = cells[6].source
-    assert 'negative_prompt_embeds=negative' in render and 'guidance_scale=guidance' in render
-    exec(render[:render.index('@torch')] + render[render.index('for row,'):], scope)
-    assert calls == [(on, i, 1337 + i % 3) for on in (False, True) for i in range(6)]
-    assert [p.size for p in previews] == [(768, 1376)]
-    with ZipFile(scope['bundle']) as z:
-        assert len(set(z.namelist())) == 14
-        images = json.loads(z.read(variant.lower() + '.json'))['images']
-        assert [im['prompt'] for im in images] == scope['prompts'] * 2
+def execute(cells, scope, *names):
+    for name in names:
+        exec(cells[name].source, scope)
 
 
-def test_all_checkpoint_demo(tmp_path):
-    nb = pytest.importorskip('nbformat')
-    with pytest.raises(FileNotFoundError):
-        demo.checkpoints(tmp_path)
-    for name in ['resume-A.pt', 'lora-0800.safetensors.sha256', 'lora-0100.safetensors',
-                 'lora-0001.safetensors', 'lora-0800.safetensors', 'lora-0800-deadbeef.safetensors']:
-        (tmp_path / name).touch()
-    assert list(demo.checkpoints(tmp_path)) == ['lora-0001', 'lora-0100', 'lora-0800-deadbeef', 'lora-0800']
-    book = tmp_path / 'examples.ipynb'
-    demo.batch_notebook(book)
-    obj = nb.read(book, 4)
-    nb.validate(obj)
-    assert 'drive.mount' in obj.cells[1].source and 'input(' not in obj.cells[1].source
-    code = check_native(obj)
-    assert 'drive.flush_and_unmount()' in code and 'files.upload' not in code
-    assert 'torch.load' not in code and 'optimizer' not in code
-    scope = {}
-    for cell in obj.cells[3:5]:
-        exec(cell.source, scope)
-    assert callable(scope['render']) and callable(scope['publish'])
-    assert 'render(root,' in obj.cells[5].source
+@pytest.fixture
+def trainer():
+    cells = notebook('train')
+    scope = dict(torch=pytest.importorskip('torch'), hashlib=hashlib, json=json, random=random,
+                 shutil=shutil, uuid=uuid)
+    execute(cells, scope, 'settings', 'storage', 'run-identity', 'optimizer')
+    return scope
 
 
-def test_drive_resume_with_corrupt_newest_slot(tmp_path):
-    torch = pytest.importorskip('torch')
+def test_config_and_recovery_floor(trainer, tmp_path):
+    t = trainer
+    identity, accepted = t['run_ids'](t['run06_zip'])
+    assert accepted == {identity, t['legacy_id']} and identity != t['legacy_id']
+    with pytest.raises(RuntimeError, match='800'):
+        t['latest_checkpoint'](tmp_path, accepted)
+    with pytest.raises(ValueError, match='Run 06'):
+        t['run_ids']('changed')
+    t['target'] = 1800
+    assert t['run_ids'](t['run06_zip'])[0] == identity
+    t['lr'] *= 2
+    with pytest.raises(ValueError, match='Run 06'):
+        t['run_ids'](t['run06_zip'])
+    t['run_name'] = 'new'
+    assert t['legacy_id'] not in t['run_ids'](t['run06_zip'])[1]
+    assert t['latest_checkpoint'](tmp_path, set()) == (0, 'A', None)
+    (tmp_path / 'lora-0001.safetensors').touch()
+    with pytest.raises(RuntimeError, match='backup'):
+        t['latest_checkpoint'](tmp_path, set())
+    order = list(t['sample_order'](1838, 3000))
+    assert sorted(order[:1838]) == list(range(1838))
+    assert order[:1200] == list(t['sample_order'](1838, 1200))
+
+
+def test_recovery_across_migration_and_corrupt_slot(trainer, tmp_path):
+    t = trainer
+    torch = t['torch']
     root = tmp_path / 'drive'
     root.mkdir()
     adapter = tmp_path / 'adapter.safetensors'
     model = torch.nn.Linear(2, 1)
-    opt = torch.optim.AdamW(model.parameters(), lr=0.0001)
-    losses, slot = drive.restore(root, 'run', model, opt)
-    assert losses == [] and slot == 'A'
-    snapshots = []
-    for i in range(2):
+    opt = t['make_optimizer'](model, None)
+    current, accepted = t['run_ids'](t['run06_zip'])
+    slot = 'A'
+    def update(opt):
         opt.zero_grad()
         model(torch.ones(2)).sum().backward()
         opt.step()
-        snapshots.append(model.weight.detach().clone())
-        adapter.write_bytes(bytes([i]))
-        slot = drive.checkpoint(root, tmp_path, 'run', model, opt, [1.]*(i+1), slot, adapter)
-    assert drive.verified(root / 'lora-0001.safetensors') and drive.verified(root / 'lora-0002.safetensors')
-    with pytest.raises(ValueError, match='another dataset'):
-        drive.restore(root, 'other', model, opt)
-    assert drive.restore(root, 'run', model, opt) == ([1., 1.], 'A')
+
+    for step, identity in [(1200, t['legacy_id']), (1300, current)]:
+        update(opt)
+        adapter.write_text(str(step))
+        slot, exported = t['checkpoint'](root, tmp_path, identity, model, opt, [1.] * step, slot, adapter)
+        assert exported == root / f'lora-{step}.safetensors' and t['verified'](exported)
+    expected = model.weight.detach().clone()
+    assert t['latest_checkpoint'](root, accepted)[:2] == (1300, 'A')
+    with pytest.raises(ValueError, match='configuration'):
+        t['latest_checkpoint'](root, {'other'})
     (root / 'resume-B.pt').write_bytes(b'torn')
-    assert drive.restore(root, 'run', model, opt) == ([1.], 'B')
-    assert torch.equal(model.weight, snapshots[0]) and opt.state[model.weight]['step'].item() == 1
-    opt.zero_grad()
-    model(torch.ones(2)).sum().backward()
-    opt.step()
-    assert torch.equal(model.weight, snapshots[1])
+    step, slot, state = t['latest_checkpoint'](root, accepted)
+    assert (step, slot) == (1200, 'B')
+    update(t['make_optimizer'](model, state))
+    assert torch.equal(model.weight, expected)
+    adapter.write_text('different')
+    _, retry = t['checkpoint'](root, tmp_path, current, model, opt, [1.] * 1300, slot, adapter)
+    assert retry != exported and t['verified'](retry) and exported.read_text() == '1300'
+    state['params'] = dict(reversed(list(state['params'].items())))
+    with pytest.raises(ValueError, match='order'):
+        t['make_optimizer'](model, state)
+
+
+def test_training_loop(trainer, tmp_path, monkeypatch):
+    t = trainer
+    torch = t['torch']
+    from tqdm import tqdm
+    import numpy as np
+    monkeypatch.setattr(torch.Tensor, 'cuda', lambda self: self)
+    randn = torch.randn
+    monkeypatch.setattr(torch, 'randn', lambda n, device: randn(n))
+    class TinyModel(torch.nn.Linear):
+        def forward(self, inputs, *args, **kwargs):
+            return [[super().forward(inputs[0])]]
+
+    model = TinyModel(2, 2)
+    root = tmp_path / 'drive'
+    root.mkdir()
+    synced = []
+    t.update(np=np, tqdm=tqdm, losses=[1.] * 1200, target=1300, latents=[torch.ones(2)],
+             embeddings=[torch.ones(2)], weights=[None], params=list(model.parameters()),
+             opt=t['make_optimizer'](model, None), model=model, work=tmp_path, root=root,
+             get_peft_model_state_dict=lambda m: m.state_dict(), save_file=torch.save,
+             identity='run', slot='B', drive=SimpleNamespace(flush_and_unmount=lambda: synced.append(True)))
+    execute(notebook('train'), t, 'train')
+    assert synced == [True] and t['slot'] == 'A'
+    assert len(t['losses']) == 1300 and t['opt'].state[model.weight]['step'] == 100
+    assert t['verified'](root / 'resume-B.pt') and t['verified'](root / 'lora-1300.safetensors')
+
+
+@pytest.mark.parametrize('variant,steps,cfg', [('Turbo', 9, 0), ('Base', 28, 4)])
+def test_inference_and_resume(tmp_path, variant, steps, cfg):
+    cells = notebook('inference')
+    calls, loads, previews = [], [], []
+    def portrait(embedding, seed):
+        calls.append((loads[-1], embedding, seed))
+        return Image.new('RGB', (512, 640)), dict(seconds=1, passes=steps)
+
+    s = dict(hashlib=hashlib, json=json, gpu='mock', dtype='bf16', version=lambda p: 'mock',
+             root=tmp_path, portraits=tmp_path, model=SimpleNamespace(disable_adapters=lambda: loads.append(None)),
+             load_adapter=loads.append, portrait=portrait, embeddings=range(6), Image=Image, ImageDraw=ImageDraw,
+             ZipFile=ZipFile, display=previews.append, drive=SimpleNamespace(flush_and_unmount=lambda: None))
+    execute(cells, s, 'settings', 'checkpoints')
+    paths = [tmp_path / f'lora-{n:04}.safetensors' for n in (800, 1200)]
+    for path in paths:
+        path.write_text(path.name)
+        path.with_suffix('.safetensors.sha256').write_text(s['digest'](path))
+    s['variant'] = variant
+    execute(cells, s, 'prompts', 'plan', 'render', 'export')
+    assert (s['steps'], s['guidance']) == (steps, cfg)
+    assert s['prompts'][3:] == ['fupaint, ' + p for p in s['prompts'][:3]]
+    assert all('paint' not in p for p in s['prompts'][:3])
+    assert calls == [(p, i, 1337 + i % 3) for p in [None, paths[1]] for i in range(6)]
+    assert len(previews) == 1
+    with ZipFile(s['bundle']) as z:
+        assert not z.testzip() and len(z.namelist()) == 14
+        assert len(json.loads(z.read('report.json'))['images']) == 12
+    calls.clear()
+    s['compare']()
+    assert not calls
+    (s['output'] / s['images'][0]['file']).write_bytes(b'torn')
+    s['compare']()
+    assert calls == [(None, 0, 1337)]
+    calls.clear()
+    s.update(checkpoints='all', rows=[3, 4], only={3: ['slime']})
+    execute(cells, s, 'plan', 'export')
+    assert calls == [(paths[0], i, 1337 + i % 3) for i in (2, 3, 4, 5)]
+    paths[1].write_bytes(b'bad')
+    with pytest.raises(ValueError, match='Checksum'):
+        execute(cells, s, 'plan')

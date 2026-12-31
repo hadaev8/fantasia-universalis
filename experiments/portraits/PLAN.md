@@ -55,16 +55,14 @@ The [game checklist](CHECKS.md) groups repeatable checks by launch. Offline prev
 
 ## P2. The generator
 
-- [x] **2.0 Pick of image generator.** Z-Image Base + 4-bit LoRA for a 15 GB Colab GPU. [Recipe and limits](GENERATOR.md). Selection only; measure peak memory in 2.3.
-- [ ] **2.1 Style set.** Hi res images sourced from Paradox's own art from artbook or game's files.
-  - Private candidate: 16 captioned crops from supplied 2000 × 840 paintings. Source height falls short of the proposed 1024 px. Review quality and rights separately.
-- [ ] **2.3 🌐 Tune with style.**
-  - Check: orc, human and slime look like one hand's work, and a picture without the trigger word does not.
-  - 29.12.2026: [Z-Image run 05](DEVELOPMENT_NOTES.md) completed on a T4. **Failed the style check**: painterly orc, photographic human, glass-like slime. Hold 2.4.
-- [ ] **2.4 🌐 🎮 Small trial.** 3 faces, 2 coats and 2 hairstyles on the pilot orc.
+- [x] **2.0 Pick of image generator.** Z-Image Base + 4-bit LoRA for a 15 GB GPU. [Recipe and limits](GENERATOR.md). Selection only; measure peak memory in 2.3.
+- [ ] **2.1 Style set.** Review the [full Run 06 collection](GENERATOR.md#run-06-source-and-settings) for consistent style, subject balance and rights. The 16 crops were a pilot.
+- [ ] **2.3 🌐 Tune with style.** Compare [LoRA on and off](GENERATOR.md#inference-and-comparisons) with identical prompts and seeds, both with and without `fupaint`.
+  - Pass only if the adapter gives the orc, human and slime a consistent finish matching the source paintings, without copying a sitter. The slime needs a readable face. A trigger-only change does not count.
+  - **Not yet passed.** See [comparison results](DEVELOPMENT_NOTES.md#step-800--isolating-the-adapter-from-the-prompt-23) and [outstanding checks](KNOWN_ISSUES.md).
+- [ ] **2.4 🌐 🎮 Small trial — on hold until 2.3 passes.** 3 faces, 2 coats and 2 hairstyles on the pilot orc.
   - Include a [long swept-back style](ART.md#hair-in-finished-portraits). The current [crown mask](MASKS.md) is too short; mask the longer locks separately and check them against both collars.
-  - [Masked trial and importer](GENERATOR.md) tested with simulated edits, not trained art. Awaiting the style check, real edits, game and author review.
-  - Check: the layers fit without the repairs that `cut_art.py` makes now. Mask inpaint would be nessesary. 👤 The author likes them. **Otherwise stop here and choose again.**
+  - Check all 12 [masked combinations](GENERATOR.md#masked-trial-and-import) without cutter repairs, then inspect them in game. 👤 Require author approval before P3. If the trial fails, reconsider the [pilot method](ART.md#pilot-six-pictures).
 
 ## P3. The art
 

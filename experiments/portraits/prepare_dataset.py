@@ -1,6 +1,5 @@
-"""Package a private pilot or the full artwork collection and a separate T4 notebook."""
+"""Prepare a private training ZIP for train.ipynb. Never overwrite an existing archive."""
 import argparse
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -87,103 +86,13 @@ def pack_all(source, dest):
     print(len(rows), 'images and', len(masks), 'paired masks')
 
 
-T4_SETUP = '''# Check Colab first. Install only missing libraries, before any model imports.
-import torch
-from google.colab import files
-assert torch.cuda.is_available() and 'T4' in torch.cuda.get_device_name(), 'Use a free T4'
-print(torch.cuda.get_device_name(), torch.__version__)
-'''
-
-DEPENDENCIES = '''from importlib import invalidate_caches, metadata
-import sys
-
-packages = ('diffusers', 'transformers', 'accelerate', 'peft', 'bitsandbytes', 'huggingface_hub', 'safetensors')
-missing = []
-for package in packages:
-    try:
-        print(package, metadata.version(package))
-    except metadata.PackageNotFoundError:
-        missing.append(package)
-if missing:
-    print('Installing:', *missing)
-    get_ipython().run_line_magic('pip', 'install -q ' + ' '.join(missing))
-    invalidate_caches()
-for package in packages:
-    installed = metadata.version(package)
-    loaded = getattr(sys.modules.get(package), '__version__', installed)
-    if loaded != installed:
-        raise RuntimeError(f'{package}: loaded {loaded}, installed {installed}. Restart the runtime before continuing.')
-
-# Fail before downloading weights if Colab lacks a required API.
-import bitsandbytes
-from diffusers import AutoencoderKL, BitsAndBytesConfig, FlowMatchEulerDiscreteScheduler, ZImageTransformer2DModel
-from transformers import AutoTokenizer, Qwen3Model
-from peft import LoraConfig, get_peft_model_state_dict, set_peft_model_state_dict
-from safetensors.torch import load_file, save_file
-print('Z-Image imports OK; bitsandbytes', metadata.version('bitsandbytes'))'''
-
-T4_SETUP += DEPENDENCIES
-
-
-def trainer_cell(source, storage_source):
-    # Run 06 identifies its trainer by the exact two original UTF-8 files.
-    # Keep the CLI source unchanged and bind its helpers directly in the kernel.
-    fingerprint = ''.join(hashlib.sha256(s.encode()).hexdigest() for s in (source, storage_source))
-    body = source.split("\nif __name__ == '__main__':")[0]
-    before, marker, tail = body.partition('        import zimage_drive as storage\n')
-    if not marker or '    out = Path(name)' not in tail:
-        raise ValueError('Review the trainer identity calculation before exporting')
-    body = before + f'''        # Fingerprints of the trainer and recovery helpers used by Run 06.
-        trainer_hashes = {fingerprint!r}
-        identity = hashlib.sha256((dataset + trainer_hashes).encode()).hexdigest()
-''' + tail[tail.index('    out = Path(name)'):]
-    return body.replace('storage.restore(', 'restore(').replace('storage.checkpoint(', 'checkpoint(').rstrip()
-
-
-def notebook(archive, path, *, drive=False):
-    import nbformat as nb
-    from zimage_drive import drive_cells, storage_source
-    with archive.open('rb') as f:
-        digest = hashlib.file_digest(f, 'sha256').hexdigest()
-    source = Path(__file__).with_name('zimage_run.py').read_text(encoding='utf-8')
-    setup = T4_SETUP
-    upload = f'''import hashlib
-from pathlib import Path
-uploaded = files.upload()
-archive = Path({archive.name!r})
-assert list(uploaded) == [archive.name] and hashlib.sha256(archive.read_bytes()).hexdigest() == {digest!r}
-del uploaded'''
-    trainer = trainer_cell(source, storage_source())
-    launch = f'run(archive, {path.stem!r})\nfiles.download({path.with_suffix(".zip").name!r})'
-    cells = [nb.v4.new_markdown_cell('# Fantasia Universalis · Z-Image Base · private T4 trial\nOne run. Upload the prepared ZIP to the VM. No Drive mount, tokens or publishing.'),
-             nb.v4.new_code_cell(setup), nb.v4.new_code_cell(upload),
-             nb.v4.new_code_cell(trainer),
-             nb.v4.new_code_cell(launch)]
-    if drive:
-        cells = drive_cells(nb, setup, trainer, digest, path.stem)
-    write_notebook(path, cells)
-
-
-def write_notebook(path, cells):
-    import nbformat as nb
-    book = nb.v4.new_notebook(cells=cells, metadata={'accelerator': 'GPU', 'colab': {'name': path.name, 'gpuType': 'T4', 'private_outputs': True},
-                                                  'kernelspec': {'name': 'python3', 'display_name': 'Python 3'}})
-    nb.validate(book)
-    for cell in cells[1:]:
-        # A leading Colab shell command is not Python syntax.
-        source = cell.source.partition('\n')[2] if cell.source.startswith('!pip install ') else cell.source
-        compile(source, cell.id, 'exec')
-    with path.open('x', encoding='utf-8') as f:
-        nb.write(book, f)
-
-
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
-    parser.add_argument('out', type=Path)
-    parser.add_argument('--drive', action='store_true', help='All artwork, Drive checkpoints')
+    parser.add_argument('out', type=Path, help='Output folder for the private archive')
+    parser.add_argument('--pilot', action='store_true', help='Use the 16 selected infantry crops')
     args = parser.parse_args()
-    args.out.mkdir()
-    archive = args.out / ('style-all.zip' if args.drive else 'style16.zip')
-    (pack_all if args.drive else pack)(args.source, archive)
-    notebook(archive, args.out / (args.out.name + '.ipynb'), drive=args.drive)
+    args.out.mkdir(parents=True, exist_ok=True)
+    archive = args.out / ('style16.zip' if args.pilot else 'style-all.zip')
+    (pack if args.pilot else pack_all)(args.source, archive)
+    print('Created', archive)

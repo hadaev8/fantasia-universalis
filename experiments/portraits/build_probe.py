@@ -21,7 +21,8 @@ import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "tools"))
+# Keep the portrait trial ahead of the unrelated tools/trial.py.
+sys.path.insert(1, str(HERE.parents[1] / "tools"))
 from paths import GAME_DIR, MOD_DIR  # noqa: E402
 
 import cut_art  # noqa: E402

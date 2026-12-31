@@ -2,7 +2,17 @@
 
 What is easy to forget and costs time to find again. Everything about the game was seen in version 1.4.10 on 27.12.2026 unless a line
 says otherwise. Plan: [PLAN.md](PLAN.md). Open problems: [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Art rules: [ART.md](ART.md).
-Results of the trial: [README.md](README.md).
+Overview: [README.md](README.md).
+
+## Pilot results (27.12.2026)
+
+The cards hid the 3D model in both head icons and all three torso/body cameras. Layers were not mirrored.
+Rulers wore noble coats and others wore common coats. Faces persisted across a fresh start. Save reloads were not tested.
+Three grey-skinned orcs ranged from RGB (85, 113, 58) to (99, 122, 65).
+
+With the [six paintings](ART.md#pilot-six-pictures), the edited head moved at most one pixel. The human outline
+differed by up to 13 pixels at 1024 wide on the measured rows, yet both orc coats fit. The slime used one card.
+A fixed UI filename worked but a per-character filename did not. Cards avoided editing every portrait window.
 
 ## The files
 
@@ -184,13 +194,11 @@ or becoming ruler was not tested.
 
 ## Generator selection (2.0, 29.12.2026)
 
-The author switched the 15 GB Colab trial from SD 1.5 to Z-Image Base. Use [the current recipe](GENERATOR.md).
-The earlier SD notebook is not a Z-Image trainer.
+The 15 GB trial switched from SD 1.5 to [Z-Image Base](GENERATOR.md).
 
 Of 2042 supplied DDS files, many apparent high-resolution 3840 × 2160 country pictures are map fragments.
 The sixteen 2000 × 840 unit paintings share a clearer figurative style. Reviewed crops locally, excluding masks,
-and captioned one foreground sitter per painting. Keep an eye on the two crossbows across faces. The style ZIP
-is private and is hash-bound to its generated notebook, not embedded in it. The training target is clean latent
+and captioned one foreground sitter per painting. Two crossbows crossed faces. The training target is clean latent
 minus noise: [Diffusers 0.37.1](https://github.com/huggingface/diffusers/blob/v0.37.1/src/diffusers/pipelines/z_image/pipeline_z_image.py)
 uses time 1 − sigma, then negates the model output before the scheduler step.
 
@@ -209,26 +217,44 @@ configuration, not the VRAM cost of full-size inpainting.
 The top orc has a painted brow, tusks and broad planes of light, unlike the smoother, open-mouthed control.
 The triggered human still resembles a studio photograph. Both slimes have a readable face but look like glossy
 cast glass. The three triggered images do not share the painted finish. Each pair has the adapter loaded on both
-sides, so this checks the trigger, not the contribution of the adapter alone. Before training again, compare
-adapter off/on with the same seed and prompt, including a common explicit painting description. Do not advance
-to the game trial on the strength of the orc alone.
+sides, so this checks the trigger, not the contribution of the adapter alone. See the neutral controls below.
+Do not advance to the game trial on the strength of the orc alone.
 
-### Run 06 — full source and Drive recovery (step 800 saved)
+### Run 06 recovery
 
-29.12.2026: the notebook verified writes and alternated recovery slots.
+29.12.2026: the original notebook verified writes and alternated recovery slots.
 All 2048 images accounted for, CRC checked and all 1838 training canvases decoded. Eighteen unit masks have
 different dimensions from their source, including 1 × 1 swatches. Resize before applying the source crop.
 The CPU test corrupts the newest slot, restores the previous model and optimizer, and reproduces the next update.
-GPU recovery remains unverified.
 
 30.12.2026: the downloaded Run 06 archive contains nine LoRA pairs through step 800. The SHA-256 checks
-and dataset/trainer identity matched recovery slots A (800) and B (700). The native notebook keeps those
-source fingerprints; library versions are not part of the original identity. This does not guarantee identical
-numerics with newer libraries. Keep the original backup until a GPU resume is verified.
+and dataset/trainer identity matched recovery slots A (800) and B (700). The original notebook used
+source fingerprints; library versions were not part of that identity. This does not guarantee identical
+numerics with newer libraries. Keep the original backup separate from the rotating slots.
 
-A fresh Colab CPU probe imported Diffusers 0.43.0, Transformers 5.24.1 and PEFT 0.22.0 without downgrading.
+A CPU probe imported Diffusers 0.43.0, Transformers 5.24.1 and PEFT 0.22.0 without downgrading.
 Only bitsandbytes was missing (installed 0.51.0). NF4 configuration and a small CPU LoRA load passed.
 This does not test CUDA kernels or full-model generation. The original pinned notebooks remain historical copies.
+
+31.12.2026: verified **step 1200**: 1200 losses, all 272 AdamW parameter states at step 1200, and all 272
+adapter tensors equal to the exported LoRA. Checksums matched for the recovery state, LoRA and 1838 cached examples.
+
+The [standalone trainer](GENERATOR.md#resume-run-06) restored the private step-1200 state and cache locally
+and reproduced the original 3000-step sample order. This did not test GPU continuation.
+
+### Step 800 — isolating the adapter from the prompt (2.3)
+
+The explicit oil-painting prompt made even unadapted Turbo look painted. `fupaint` is caption text, not an
+adapter switch: even with LoRA disabled it changed the slime's shape and the orc's finish. The [four-row comparison](GENERATOR.md#inference-and-comparisons) therefore holds the prompt and seed fixed when testing the adapter.
+
+- **Turbo:** FP16 produced nonfinite latents on T4. Explicit BF16 worked despite no native T4 BF16 acceleration.
+  The verified 12-image run used FP32 decoding, batch 1, 512 × 640, guidance 0 and 9 measured passes. Mean
+  **78.9 s/image** including decode, excluding model loading; peak PyTorch reservation 13.97 GiB. This meets
+  the 90-second preview target, not a full-resolution or masked-edit benchmark. The human still looked photographic;
+  the LoRA changed details but did not establish one painted style across subjects.
+- **Base:** BF16, 28 steps, guidance 4. Eight PNGs survived disconnection, but no final timings or sheet.
+  With no trigger the LoRA changed the orc's beard and tusks; the human still looked photographic. The entire
+  triggered LoRA row is missing. Do not infer Base transfer quality from Turbo or the untriggered pair alone.
 
 ## Before judging the generator (2.4)
 
