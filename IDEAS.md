@@ -66,6 +66,15 @@ Who said what: **(author)** is the author's own idea; everything else is a propo
 - It can take in a god who has left: a house is enough for a god.
 - Esoteric gods can be neither head nor patron, so here one would be important for once. World 1 has none, and four orders; another world may have up to four such gods.
 
+### Two ways to part
+
+The answer of the player decides how the god leaves **[P]**; the author wants to keep both in mind (1.1.2027).
+
+- **With a slammed door:** whoever blames, mocks or holds the god makes enemies. The relation falls to −40 and the schism of SPEC 8 does the rest: two sides, reasons for war, thirty years. This works today in the faiths that can still split.
+- **With a packed lunch:** whoever lets the god go in peace has no war. A few people follow, the relation of the gods stays above 0, and the god may be called as a guest or asked back later. This needs faiths that the generator has prepared, or the guest from `TODO.md`, who needs none.
+
+The same god can leave in both ways, so a country can wish for the departure and still be afraid of how the neighbours will answer.
+
 ### What would make it work
 
 - **The choice that splits has to be the tempting one:** the largest gain, now, with the price in the same window. Otherwise nobody takes it.
@@ -80,7 +89,7 @@ Version C, in the six faiths that can split. It needs no new faith: "good riddan
 
 ### Open questions for the author
 
-- Is a departure a schism with enemies, or a quiet farewell? The first is ready, the second needs faiths prepared by the generator.
+- When the countries of a pantheon answer differently, which of the two ways wins: the head's, that of the most believers, or that of the first who slams the door?
 - Shall the generator of the next world keep more pantheons whole until 1337, or prepare spare faiths?
 - May a player start the quarrel whenever he likes, as an action with a price, or only answer an event?
 
