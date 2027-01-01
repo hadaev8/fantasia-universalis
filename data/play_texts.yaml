@@ -350,7 +350,7 @@ fu_deed_who: {en: "[SCOPE.sGod('fu_god').GetNameWithNoTooltip] did it by itself.
 fu_ev_told_title: {en: "How It Ended", ru: "Чем кончилось"}
 fu_ev_told_good: {en: "It went well. Everybody says now that they had never doubted it.", ru: "Обошлось. Теперь все говорят, что и не сомневались."}
 fu_ev_told_bad: {en: "It did not go well. Nobody remembers whose idea it was.", ru: "Не обошлось. Чья это была мысль, никто не помнит."}
-fu_priests_on_strike: {en: "The priests are on strike, and nobody carries prayers", ru: "Жрецы бастуют, молитвы носить некому"}
+fu_priests_on_strike: {en: "The priests are not on strike and carry our prayers", ru: "Жрецы не бастуют и носят наши молитвы"}
 fu_necropolis: {en: "Necropolis", ru: "Некрополь"}
 fu_necropolis_desc: {en: "A quiet quarter. The neighbours complain about nothing.", ru: "Тихий квартал. Соседи ни на что не жалуются."}
 fu_necropolis_upkeep: {en: "Upkeep of the Necropolis", ru: "Содержание некрополя"}
