@@ -17,6 +17,22 @@ aspects:
 # A country whose pantheon the god is not in has no favour of its own: relation of the god to the head god there x stranger.
 favour: {least: -100, most: 100, stranger: 0.5}
 
+# The windows say it in words (author, 1.1.2027): the first word whose number is not above the favour, or the whim. 80 and 50 are the steps of `chance`.
+words:
+  favour:
+    - [80, {en: "#G Adores#!", ru: "#G Обожает#!"}]
+    - [50, {en: "#G Loves#!", ru: "#G Любит#!"}]
+    - [10, {en: "#G Likes#!", ru: "#G Благоволит#!"}]
+    - [-9, {en: "Does not care", ru: "Не замечает"}]
+    - [-49, {en: "#R Dislikes#!", ru: "#R Недолюбливает#!"}]
+    - [-79, {en: "#R Is angry#!", ru: "#R Злится#!"}]
+    - [-100, {en: "#R Hates#!", ru: "#R Ненавидит#!"}]
+  whim:
+    - [25, {en: "does as it pleases", ru: "делает что хочет"}]
+    - [15, {en: "moody", ru: "капризный нрав"}]
+    - [5, {en: "steady, with moments", ru: "ровный нрав, но бывает всякое"}]
+    - [0, {en: "always keeps its word", ru: "всегда держит слово"}]
+
 # chance = 100 - whim + favour of the asker + favour of the target, between least and 100
 chance:
   least: 5

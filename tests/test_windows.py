@@ -76,3 +76,26 @@ def test_every_country_is_given_the_gods_of_its_faith():
     from paths import MOD_SRC
     text = (MOD_SRC / "play/in_game/common/scripted_effects/fu_gods.txt").read_text(encoding="utf-8")
     assert "add_god = scope:fu_dear" in text and text.count("fu_show_gods = yes") == 2
+
+
+def test_the_card_of_a_god_says_words_and_aspects():
+    """Words instead of numbers, aspects on the card, and the feelings of foreign gods in the tooltip (author, 1.1.2027)."""
+    import export
+    import playworld
+    import temperbook
+    import vanilla
+    t, world = content.load("temper"), playworld.world_now(export.load(1))
+    texts = temperbook.cards(world)
+    for what, lowest in (("favour", t["favour"]["least"]), ("whim", 0)):
+        steps = [least for least, _ in t["words"][what]]
+        assert steps == sorted(steps, reverse=True) and steps[-1] == lowest and max(steps) <= (100 if what == "favour" else t["whim"]["most"])
+        assert temperbook.word(what, "X").count("'(CFixedPoint)") == len(steps) - 1
+    assert all(f"fu_aspects_{g['id']}" in texts and f"fu_aspect_rows_{g['id']}" in texts for g in world["gods"])
+    assert not [k for k, v in texts.items() if any("\n" in x or x.count("(") != x.count(")") for x in v.values())]
+    gui = windows.gui()
+    card, tip = gui["in_game/gui/panels/religion/religious_doctrine.gui"], gui["in_game/gui/shared/religion_tooltips.gui"]
+    assert "fu_god_card_feels" in card and "fu_god_card_aspects" in card and "GetValue|0]" not in card
+    block = tip[tip.index("TooltipTextBlock", tip.index("fu_god_is_head")):tip.index('"fu_god_feels"')]
+    assert "visible" not in block                       # also for a god that is not of our faith
+    cleric = vanilla.generate(None, "fu_play")["files"]["in_game/common/generic_actions/invite_foreign_cleric.txt"]
+    assert "potential = { always = no }" in cleric

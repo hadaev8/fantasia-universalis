@@ -167,7 +167,9 @@ def faith_files(world, awake=(), called=None, slaves=False, gift=None):
         texts[f"fu_{f['id']}"], stem, why = called[f["id"]]
         texts |= creed(f"fu_{f['id']}", stem, i)
         desc = (heresies[f["heresy"]] if f["heresy"] else styles[f["lifestyle"]])["desc"]
-        texts[f"fu_{f['id']}_desc"] = desc if why in (None, desc) else {lang: f"{desc[lang]} {why[lang]}" for lang in content.LANGUAGES}
+        links = ", ".join(f"[ShowGodName('fu_{g}')]" for g in f["gods"])             # pointing at one tells what it feels for us
+        texts[f"fu_{f['id']}_desc"] = {lang: (desc[lang] if why in (None, desc) else f"{desc[lang]} {why[lang]}") + f"\\n{word}: {links}"
+                                       for lang, word in [("en", "Gods"), ("ru", "Боги")]}
     for i, (key, f) in enumerate(outcasts["faiths"].items(), len(faiths)):
         religions.append(block(
             f"fu_{key}", f"color = {rgb(f['color'])}", "group = fu_godless", f"enable = {NEVER}" if f.get("dormant") and key not in awake else "",

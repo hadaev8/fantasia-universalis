@@ -90,5 +90,33 @@ def texts():
     return out
 
 
+def word(what, value):
+    """Text that puts a word in the place of a number."""
+    rows = content.load("temper")["words"][what]
+    out = f"Localize('fu_{what}_word_{len(rows)}')"
+    for i, (least, _) in reversed(list(enumerate(rows[:-1], 1))):
+        out = f"Select_CString(GreaterThanOrEqualTo_CFixedPoint({value}, '(CFixedPoint){least}'), Localize('fu_{what}_word_{i}'), {out})"
+    return f"[{out}]"
+
+
+def cards(world):
+    """Texts of the religion window: what a god feels, how whimsical it is, its aspects."""
+    known = content.aspects()
+    out = {f"fu_{what}_word_{i}": t for what, rows in content.load("temper")["words"].items() for i, (_, t) in enumerate(rows, 1)}
+    for g in world["gods"]:
+        names = {lang: [known[a]["name"][lang] for a in g["aspects"]] for lang in content.LANGUAGES}
+        out[f"fu_aspects_{g['id']}"] = {lang: ", ".join(n) for lang, n in names.items()}
+        out[f"fu_aspect_rows_{g['id']}"] = {lang: "\\n".join(n) for lang, n in names.items()}
+    feels = lambda country: word("favour", f"GuiScope.SetRoot({country}.MakeScope).AddScope('fu_dear', God.MakeScope).ScriptValue('fu_feeling')")  # noqa: E731
+    of_god = lambda key: f"[Localize(Concatenate('{key}_', GetVariableFromGlobalVariableMap('fu_ids', God.MakeScope).GetFlagName))]"  # noqa: E731
+    whim_word, ours, theirs = word("whim", "GetVariableFromGlobalVariableMap('fu_whims', God.MakeScope).GetValue"), feels("Player"), feels("CountryReligionLateralView.GetCountry")
+    return {**out, "fu_god_card_feels": {"en": theirs, "ru": theirs},
+            "fu_god_card_aspects": {lang: of_god("fu_aspect_rows") for lang in content.LANGUAGES},
+            "fu_god_has_aspects": {"en": f"Aspects: {of_god('fu_aspects')}", "ru": f"Аспекты: {of_god('fu_aspects')}"},
+            "fu_god_feels": {"en": f"Attitude to us: {ours}\\nCharacter: #V {whim_word}#!", "ru": f"Отношение к нам: {ours}\\nХарактер: #V {whim_word}#!"},
+            "fu_god_is_foreign": {"en": "Not a god of our faith. It judges us by what it thinks of the head of our gods",
+                                  "ru": "Не бог нашей веры. Он судит о нас по тому, как относится к главе наших богов"}}
+
+
 def files(world):
-    return {"in_game/common/script_values/fu_temper.txt": values(world), **loc_file("fu_temper", texts())}
+    return {"in_game/common/script_values/fu_temper.txt": values(world), **loc_file("fu_temper", {**texts(), **cards(world)})}

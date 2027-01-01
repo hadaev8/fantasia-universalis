@@ -301,7 +301,7 @@ What a god feels for a country, from −100 to 100. A country has a favour with 
 - **Likes and dislikes** come from the two heaviest spheres of the god, like the religious modifier (5.7): all three likes and two dislikes of the first, one of each of the second. They are conditions that hold or do not hold, checked once a year.
 - **The book:** at most three entries for each country, for 10 or 20 years: a demand fulfilled, bargained, refused or pretended; a count that is full, such as five battles won; a holy site destroyed; a treaty with the undead.
 
-It is kept in a variable map of the country with the god as the key. The religion window of the game shows every god of the faith with its favour; the patron has a banner of its own. A round button on each card makes that god the patron, as the unmodded game does it for omens (author, 1.1.2027).
+It is kept in a variable map of the country with the god as the key. The religion window of the game shows every god of the faith with its aspects and its favour in a word (`words` in `data/temper.yaml`), not a number; the patron has a banner of its own. Every faith names its gods in its tooltip, and pointing at a name tells what that god, also a foreign one, feels for us (author, 1.1.2027). A round button on each card makes that god the patron, as the unmodded game does it for omens (author, 1.1.2027).
 
 **Religious influence** is a resource of its own again, the one of the game: 0.1 a month for every faith with gods, 0.2 for the way of life of the Temple, and whatever the unmodded game gives, such as privileges of the clergy **[P]**. It pays for monasteries (5.8). The history before 1337 still uses it as favour.
 
