@@ -50,6 +50,7 @@ a limit on schisms in the history. Both need the next full history, and are for 
 | **World 1 cannot show a part of the rewards** | No country has the way of life of the warriors. No head god that rules a country has Paths, Order, War, Feelings or Faith as its heaviest sphere. Seven races rule no country: vampires, harpies, bearfolk, frogfolk, selkies, dryads and gardeners. What belongs to these needs another world or a small trial | M6, M7 |
 | Food can go above the proposed limit | Race, way of life, gods and past add up. In 1337 56 countries of world 1 would have more than the 15% that religion alone may give, 25% at most, customs not counted; on paper 35% is possible. `python tools/advances.py` counts it | M6, M7 |
 | No armies with prisoners were seen | None in a year with 25 wars. The custom The Enemy Teaches and a miracle need them. If it stays so, both need another condition | 6.5, 6.9a |
+| Only the patron grants miracles | SPEC 4.2 lets a country ask every god of its pantheon, each paying with its own power **[P]**; `fu_grants_…` from `tools/castbook.py` looks at the patron alone. Found by reading the code on 1.1.2027. Either the script or SPEC has to change | 6.10 |
 | The features of the races have no button yet | `data/race_features.yaml` says what happens, not how a player starts it. Only for the dwarves there is a way: a click on a location, not tried in the game | 7.3 |
 
 ## Not explained

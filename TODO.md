@@ -1,6 +1,6 @@
 # To do: set aside for a later discussion
 
-Ideas the author wants to come back to. Ideas that wait for a stage are at the end of `PLAN.md`.
+Ideas the author wants to come back to. Ideas that wait for a stage are at the end of `PLAN.md`. Ideas that are only to be played with are in `IDEAS.md`.
 
 - [ ] **Favour for each god, and a use for religious influence** (author, 1.1.2027). Favour and power should be kept for each god, so the single resource `religious_influence` is not enough.
   - Today: power is already kept for each god. Favour is one number for a country, what its patron thinks of it (SPEC 5.2), and it is the built-in `religious_influence` under another name. So the other gods of a pantheon have no opinion of the country, and a change of the patron halves the number instead of opening another one.
@@ -28,8 +28,8 @@ Ideas the author wants to come back to. Ideas that wait for a stage are at the e
 - [ ] **What two aspects of a god give together** (author's ideas, 26.12.2026). Death and dreams: the followers want to die of old age in their own bed and not on a battlefield; a curse that takes sleep from an enemy ruler, who dies after a week. **[P]** A miracle that opens only when one god has both aspects (`PLAN.md`, 6.5c).
 - [ ] **Other events between gods** (stage 6.7c), besides quarrels over the wars of their followers.
 - [ ] **An event whose answer can split a pantheon** (author, 1.1.2027). One option makes the relations between two gods of the pantheon fall, so that a schism is likely; the other options give something else.
-  - Today the events between gods (6.7c) have no choice: the player only reads them. A schism begins at 2% a month while two gods of a pantheon are at -40 or lower (SPEC 8).
-  - **[P]** The option that hurts the gods has to be the tempting one, or nobody takes it: the largest gain, and the text says plainly that the two gods will not forgive each other. The other options are smaller and calmer, such as favour with one of the two, or money for both temples. All countries of the pantheon feel the schism, so neighbours may have a word in it.
+  - Worked out in `IDEAS.md`, 1: who would want it, the same question from five sides, and what stands in the way.
+- [ ] **Edicts after the game Tyranny** (author, 1.1.2027; not all of them have to be made): a sentence of a god hangs over a land until somebody does what it names. `IDEAS.md`, 2.
 - [x] **Magical weather for play:** now stage 6.5e of `PLAN.md` (author, 29.12.2026). Plain good and bad years of the history are stage 5.6.
 - [ ] **More goods** from the list of ideas, besides those already in the game.
 - [ ] Catastrophes with a story, for the game after 1337 only: a sign, a decision of the ruler, and a lasting trace. To decide: how each is shown. **[P]** An event window with the choice, a timed modifier on the locations with a name and a description, and no change to the map itself.
