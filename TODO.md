@@ -2,6 +2,11 @@
 
 Ideas the author wants to come back to. Ideas that wait for a stage are at the end of `PLAN.md`.
 
+- [ ] **Favour for each god, and a use for religious influence** (author, 1.1.2027). Favour and power should be kept for each god, so the single resource `religious_influence` is not enough.
+  - Today: power is already kept for each god. Favour is one number for a country, what its patron thinks of it (SPEC 5.2), and it is the built-in `religious_influence` under another name. So the other gods of a pantheon have no opinion of the country, and a change of the patron halves the number instead of opening another one.
+  - What it takes **[P]**: a map of favour in each country with the god as the key, as power has; a window that shows all gods of the pantheon, because the built-in interface shows one number; prices, demands, deeds, the race for the mighty miracle, the schism and the computer read the favour of the god in question.
+  - To decide: whether a country gains favour with all its gods at once or only with those it serves; what is left for the patron; whether gods outside the pantheon have a favour too. After it the balance of 6.10 has to be run again.
+  - **Religious influence** is then free, and may get a use of its own (author: perhaps). Ideas **[P]**: what the faith of a country weighs among the other countries of that faith, gained by temples, monasteries and holy sites; paid for calling a council, converting a place, naming a holy site, or speaking for one side in a schism.
 - [ ] **A god leaves its pantheon** (author, 26.12.2026: discuss later). A departure is not a schism: nobody hates anybody, and only a few people follow. Two ways, both **[P]**:
   - **The guest.** No religion changes. The god's bonus stops in its old countries and starts in the host's, and the old temples say that the god is away.
   - **A faith of its own.** The god gets a new religion and people move to it. The faith has to be prepared by the generator, like the successors of a schism. Test first: a faith whose only god also belongs to another active faith.
