@@ -56,3 +56,13 @@ def test_straight_leaves_out_chance_and_later():
 def test_whom_the_event_is_about_is_named():
     text = spherebook.named({"en": "A.", "ru": "А."}, ["ev_land", "ev_army"])
     assert text["en"] == "A.\\nCountry: [SCOPE.sCountry('ev_land').GetName]" and text["ru"].startswith("А.\\nСтрана: ")
+
+
+def test_gods_are_described():
+    assert godcheck.check_gods(1)[0] == []
+
+
+def test_a_description_belongs_to_its_god():
+    god = {"id": "god_01", "name": {"en": "Somebody", "ru": "Кто-то"}}
+    assert worldfiles.descriptions({"seed": 1, "gods": [god]}) == {}
+    assert worldfiles.descriptions({"gods": [god]}) == {}

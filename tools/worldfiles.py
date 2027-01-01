@@ -2,12 +2,15 @@
 
 Every function returns {path in the mod: text}. All keys begin with fu_.
 """
+import yaml
+
 import content
 import endings
 import names
 import naming
 import peoples
 from blocks import block, join, loc_file, modifiers, rgb, shade
+from paths import ROOT
 from rng import Rng
 from worldgen import attitude
 
@@ -17,6 +20,15 @@ ICONS = {"growth": "green", "death": "black", "elements": "blue", "paths": "brow
          "fate": "purple", "feelings": "pink", "faith": "yellow"}
 FAVOUR = "monthly_religious_influence"
 NEVER = "9999.1.1"                                          # a dormant faith; script enables it
+
+
+def descriptions(world):
+    """{god: {en, ru}} from worlds/<seed>/gods.yaml, for the gods that still have the name they were written for (PLAN 6.6b)."""
+    file = ROOT / f"worlds/{world.get('seed')}/gods.yaml"
+    if not file.exists():
+        return {}
+    told = yaml.safe_load(file.read_text(encoding="utf-8"))
+    return {g["id"]: {lang: told[g["id"]][lang] for lang in content.LANGUAGES} for g in world["gods"] if told.get(g["id"], {}).get("of") == g["name"]["en"]}
 
 
 # --- races --------------------------------------------------------------------------------------
@@ -173,14 +185,14 @@ def faith_files(world, awake=(), called=None, slaves=False, gift=None):
             "en": f"Faiths that honour {head['en']} as the head of the gods: {', '.join(m['en'] for m in members)}.",
             "ru": f"Веры, для которых глава богов — {head['ru']}: {', '.join(m['ru'] for m in members)}."}
 
-    scripts = []
+    scripts, told = [], descriptions(world)
     for g in gods.values():
         scripts.append(block(
             f"fu_{g['id']}", f"icon = god_folk_{ICONS[main_sphere(g)]}", "is_female = yes" if g["female"] else "",
             *(f"religion = {{ religion = fu_{f['id']} name_key = fu_{g['id']} }}" for f in faiths if g["id"] in f["gods"])))
         texts[f"fu_{g['id']}"] = g["name"]
         look = {lang: f"{word}: {g['look'][lang]}. " if "look" in g else "" for lang, word in [("en", "Seen as"), ("ru", "Облик")]}
-        texts[f"fu_{g['id']}_desc"] = {lang: look[lang] + ". ".join(aspects[a]["name"][lang].strip("«»\"") for a in g["aspects"]) + "."
+        texts[f"fu_{g['id']}_desc"] = told.get(g["id"]) or {lang: look[lang] + ". ".join(aspects[a]["name"][lang].strip("«»\"") for a in g["aspects"]) + "."
                                        for lang in content.LANGUAGES}
     return {"in_game/common/religions/fu_religions.txt": join(religions),
             "in_game/common/religion_groups/fu_religion_groups.txt": join(groups),

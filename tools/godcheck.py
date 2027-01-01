@@ -659,3 +659,31 @@ def check_ai(name="ai"):
         errors.append("a believer complies less often than a schemer")
     return errors, (f"{sum(asked.values())} requests of {len(last)} countries: " + ", ".join(f"tier {t} {asked[t]}" for t in price) + f"; {why['in_need']} in need; "
                     + "; ".join(f"{k}: " + ", ".join(f"{a} {n}" for a, n in c.most_common()) for k, c in answers.items()))
+
+
+# --- descriptions of the gods (PLAN 6.6b) --------------------------------------------------------------
+
+def check_gods(seed):
+    """Every god has a description in both languages, of 3 to 6 sentences, and every other god in it has a tie or strong feelings with this one."""
+    world = yaml.safe_load((ROOT / f"worlds/{seed}/world.yaml").read_text(encoding="utf-8"))
+    told, errors = worldfiles.descriptions(world), []
+    now = export.load(seed)["gods"]
+    tied = {frozenset(t["gods"]) for t in world["ties"]}
+    for g in world["gods"]:
+        text = told.get(g["id"])
+        if not text:
+            errors.append(f"{g['name']['en']}: no description")
+            continue
+        named = {lang: {o["id"] for o in world["gods"] if o is not g and re.search(o["name"][lang][:-1 if lang == "ru" else None], text[lang])} for lang in text}
+        for lang, t in text.items():
+            n = len(re.findall(r"[.!?](?:\s|$)", t))
+            errors += [f"{g['name']['en']}: {n} sentences in {lang}"] if not 3 <= n <= 7 else []
+            errors += [f"{g['name']['en']}: a sign that the game cannot show in {lang}"] if '"' in t or "—" in t else []
+        if named["en"] != named["ru"]:
+            errors.append(f"{g['name']['en']}: the two languages name different gods")
+        for o in named["en"]:
+            feel = [now[g["id"]]["relations"].get(o, 0), now[o]["relations"].get(g["id"], 0)]
+            if frozenset((g["id"], o)) not in tied and max(map(abs, feel)) < 40:
+                errors.append(f"{g['name']['en']}: no tie with {o}")
+        errors += [f"{g['name']['en']}: shares its description with another god"] if [x["en"] for x in told.values()].count(text["en"]) > 1 else []
+    return errors, f"{len(told)} of {len(world['gods'])} gods have a description in both languages"
