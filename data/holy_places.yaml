@@ -42,7 +42,7 @@ buildings:
     modifiers: {local_clergy_max_literacy: 10, local_max_literacy: 2.5, local_clergy_food_consumption: 0.1}
     gives: "In the own capital: favour +0.25 a year. Elsewhere: no favour, but reach over the whole area"
     ends: "The owner of the land can expel it: the country that built it has opinion −50 of him for 20 years. War does not close it. If the place changes its owner, it stays. If its country falls, it goes to the new owner of the place, if he has the same faith, else it is gone"
-    ai: "Builds like any other building: in the capital from 40 religious influence on, elsewhere from 60 on, one in an area"
+    ai: "Builds like any other building: the capital first, elsewhere one in an area"
 
 # A holy site has a type (the heaviest sphere of its god) and an importance from 1 to 5, as in the unmodded game.
 sites:
