@@ -257,6 +257,43 @@ def patron_of(country):
 
 # --- miracles ------------------------------------------------------------------------------------
 
+def check_whims(name="whims", seed=1):
+    """The gods agree as often as the chance says, for each kind of target, and what they do instead is shared out as in data/temper.yaml (a run of fu_trial_whims)."""
+    import temperbook
+    log, t, errors, parts = rows(name), content.load("temper"), [], []
+    gods = {g["id"]: temperbook.whim(g["aspects"]) for g in world(seed)[1]["gods"]}
+    tried = [(god, kind, float(c), float(w), verdict) for _, _, god, kind, c, w, verdict in log["WHIM"] if verdict != "agreed"]
+    if len(tried) < 1000:
+        return errors + [f"only {len(tried)} requests"], ""
+    errors += sorted({f"{g}: a whim of {w:g} in the game, {gods[g]} here" for g, _, _, w, _ in tried if w != gods[g]})[:5]
+    near_to = lambda n, p, total: abs(n - p * total) <= 3.5 * (p * (1 - p) * total) ** 0.5 + 1  # noqa: E731
+    fair = [x for x in tried if x[4] != "mishap"]
+    for kind in ("own", "harm", "help"):
+        mine = [(c, v == "does") for _, k, c, _, v in fair if k == kind]
+        want, got = sum(c for c, _ in mine) / 100, sum(v for _, v in mine)
+        spread = sum(c / 100 * (1 - c / 100) for c, _ in mine) ** 0.5
+        if len(mine) < 50 or abs(want - got) > 3.5 * spread + 1:
+            errors.append(f"{kind}: {got} of {len(mine)} agreed, {want:.0f} expected")
+        # Between the request and the answer the trial changes what the gods feel, so a few fall under the limit
+        if kind != "own" and sum(c < t["computer"] for c, _ in mine) > 0.08 * len(mine):
+            errors.append(f"{kind}: {sum(c < t['computer'] for c, _ in mine)} requests of the computer with a chance under {t['computer']}")
+        parts.append(f"{kind} {got} of {len(mine)} ({want:.0f} expected)")
+    able = [x for x in tried if x[3] > 0]
+    mishaps, p = sum(x[4] == "mishap" for x in able), t["mishap"]["chance"] / 100
+    if not near_to(mishaps, p, len(able)) or any(x[4] != "does" for x in tried if x[3] == 0):
+        errors.append(f"{mishaps} mishaps in {len(able)} requests, or a god without whims that did not do it")
+    how = Counter(x[4] for x in fair if x[4] != "does")
+    errors += [f"nothing that {v}" for v in t["fails"] if not how[v]]
+    own, shares = Counter(x[4] for x in fair if x[1] == "own" and x[4] != "does"), t["fails"]
+    errors += [f"{v}: {own[v]} of {sum(own.values())}, {n} of 100 expected" for v, n in shares.items() if not near_to(own[v], n / 100, sum(own.values()))]
+    answers = Counter(row[2] for row in log["ANSWER"])
+    errors += [f"no answer {a}" for a in ("GRANTED", "INSTEAD", "REFUSED", "DECLINED", "MISHAP") if not answers[a]]
+    agreed = sum(v[-1] == "agreed" for v in log["WHIM"]) + sum(x[4] == "does" for x in tried)
+    if answers["GRANTED"] != agreed:
+        errors.append(f"{agreed} times a god agreed, {answers['GRANTED']} miracles")
+    return errors, f"{len(tried)} requests: {', '.join(parts)}; {dict(how)}, {mishaps} mishaps; answers {dict(answers)}"
+
+
 def check_requests(name="miracles", seed=1):
     """Who had most favour is answered first, a refusal gives 75% back, and each tier takes its favour and its power (SPEC 5.3)."""
     tiers, log, errors, wrong = content.load("power")["tiers"], rows(name), [], []
@@ -282,12 +319,10 @@ def check_requests(name="miracles", seed=1):
             wrong.append(f"{tag} {date}: {miracle} cost {paid}")
         if paid > had + 0.01:
             wrong.append(f"{tag} {date}: paid {paid} of {had}")
-        back = {"GRANTED": 0, "REFUSED": 0.75, "BUSY": 0.75, "NOTARGET": 1}[answer]
+        back = {"GRANTED": 0, "INSTEAD": 0, "REFUSED": 0.75, "BUSY": 0.75, "NOTARGET": 1, "DECLINED": 1, "MISHAP": 1}[answer]
         # Between the two days there may be a yearly gain, a change of the patron or the miracle itself
-        if answer != "GRANTED" and not had - paid + back * paid - 0.02 <= now <= had - paid + back * paid + 4.6:
+        if answer not in ("GRANTED", "INSTEAD") and not had - paid + back * paid - 0.02 <= now <= had - paid + back * paid + 4.6:
             wrong.append(f"{tag} {date}: {answer} left {now} of {had}, price {paid}")
-        if answer == "REFUSED" and power >= cost:
-            wrong.append(f"{tag} {date}: refused {cost}, though {god} had {power:.0f}")
         answers[answer, tier] += 1
         order[date, god].append(had)
     for (date, god), had in order.items():

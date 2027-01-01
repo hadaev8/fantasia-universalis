@@ -315,7 +315,7 @@ Miracles come in tiers, by the power of the god and by the favour paid **[D]**; 
 |---|---|---|---|
 | Minor | 20 | 10 | Helps a place, a person or an army for some years |
 | Medium | 40 | 40 | Changes a place, a town or a person, or a whole country for some years |
-| Great | 80 | 150 | Changes something for ever, the course of a war or the fate of a region |
+| Great | 100, all of it **[D]** | 150 | Changes something for ever, the course of a war or the fate of a region |
 | Mighty | 100 | All it has **[P]** | Changes the map; once an age in the whole world |
 
 - **A negative modifier may be a part of the price, but not every time** **[D]** (author, 29.12.2026). It is a means to make miracles differ: some cost only favour, some leave something behind, for example the god who calms a town leaves its people sleepy. Where there is one, it tells the same story as the effect **[P]**, and the player sees it before paying.
@@ -325,13 +325,13 @@ Miracles come in tiers, by the power of the god and by the favour paid **[D]**; 
 1. The country submits a request and pays favour.
 2. A player gets the answer at once (author, 1.1.2027). Once a month the god goes through the requests of the computer, starting with the country that has the most favour.
 3. If there is enough power, the miracle happens and the pool shrinks.
-4. If not, the request is refused and 75% of the favour is returned. The god does not admit weakness: the player sees an enigmatic reply, not the exact reason.
+4. Power is set aside when a country asks, and nobody can ask for more than the god has. So a request fails only by the mood of the god (5.3a).
 
 This makes countries of the same faith rivals: a neighbour's miracle may leave you without an answer. The player sees a god's power in words ("mighty", "weakened"); the exact number is shown only in debug mode **[P]**.
 
-### 5.3a. Will the god do it? (planned, PLAN 6.12)
+### 5.3a. Will the god do it?
 
-Asked for by the author on 1.1.2027 **[D]**: good relations with the country count, gods are whimsical by their aspects, and a god is readier to harm whom it dislikes. The numbers are **[P]** and stand in `data/temper.yaml`. Until 6.12 is built, 5.3 holds: a god with enough power always agrees.
+Asked for by the author on 1.1.2027 **[D]**: good relations with the country count, gods are whimsical by their aspects, and a god is readier to harm whom it dislikes. The numbers are **[P]** and stand in `data/temper.yaml`.
 
 **One number for favour and feelings [D]** (author, 1.1.2027): what a god feels for a country is its favour there (PLAN 6.11), from −100 to 100 **[P]**. 0 is a stranger. Miracles are paid from what is above 0, so asking never makes a god hostile; only deeds and refused demands bring it below. Where the god is not in the pantheon, half of its relation to the head god there counts.
 
@@ -347,13 +347,15 @@ Asked for by the author on 1.1.2027 **[D]**: good relations with the country cou
 
 Examples with a whim of 20 and 60 favour: a harvest at home 87%; a curse on a country at −80 100%, on a stranger 83%, on a country at +80 35%.
 
-**When the chance fails:** the god refuses and says why (35 of 100; 75% of the favour comes back), bargains for one more thing (30; declined, all of it comes back), works another miracle of the same tier (20), or a stronger one for the same price (15). What it does instead never harms the asker, except for a mishap. A god that fails only because it likes the target refuses or bargains.
+**When the chance fails:** the god refuses and says why (35 of 100; 75% of the favour comes back), bargains for one more thing (30: three months of income, 10 prestige or 10 stability **[P]**; declined, all of it comes back), works another miracle of the same tier (20), or a stronger one for the same price (15). What it does instead never harms the asker, except for a mishap. A god that fails only because it likes the target refuses or bargains.
 
 **A mishap [D]** (author, 1.1.2027: none to two in a campaign, by chance alone): a harmful miracle, weaker or stronger than what was asked for, hits a place of the asker. 3 of 100 requests **[P]**, which is about one in a campaign of 30 requests; never from a god with a whim of 0. All of the favour comes back, and the player reads what the god had in mind.
 
 **A great miracle takes all of the favour, from 100 to 0 [D]** (author, 1.1.2027), instead of 80. Whoever has 100 chooses between a great miracle and the race for the mighty one.
 
-**The player sees the chance and its parts before paying,** on the place under the cursor if the game can do it (`tooltip_msg_key`, not tried), else in the list of targets.
+**The player sees the chance and its parts before paying,** among the effects of the miracle, and the chance alone in the tooltip of the place under the cursor.
+
+**Nobody asks in vain.** A miracle is closed while the patron has too little power for it or serves at a court, and the window says so. The power is set aside when a country asks. A country of the computer does not ask for a miracle abroad that the god would do in less than half of the cases **[P]**, so it seldom asks a god to harm its friends.
 
 **Nobody asks a god for what it has no power for [D]** (author, 1.1.2027: bad gameplay). The miracle is closed and says that the god is too weak for it now. The power is set aside at the moment of asking **[P]**, so that no rival can take it before the answer. This replaces points 3 and 4 of 5.3; rivals still compete, because whoever asks first leaves less for the others.
 

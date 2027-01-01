@@ -1,5 +1,5 @@
 # How whimsical a god is, and how likely it does what it is asked for (SPEC 5.3a; PLAN 6.12). Asked for by the author on 1.1.2027; all numbers [P].
-# Nothing reads this file yet.
+# tools/temperbook.py reads it.
 
 # Each aspect pulls its god to one side; aspects that stand nowhere count 0. whim = base + step x the average of all aspects of the god,
 # between 0 and most, in steps of 5. A god with 0 always does what it was asked for.
@@ -26,6 +26,11 @@ chance:
   harm: {disliked: 25, liked: -60}              # a harmful miracle, at a favour of -100 and of +100 of the country that it hits
   help: {disliked: -40, liked: 15}              # a helpful one for another country
 
+# Miracles without the mark harm in miracles.yaml that still cost the other country something: the god asks itself whether it wants to harm it
+harms: [revenge, exceptions, symmetry, contradictions, secrets, darkness, deceit, what_never_came_to_be, shame, unopened_doors, bad_ideas_that_worked,
+        late_reply, uninvited_guests]
+computer: 50                                    # the computer does not ask for a miracle abroad with a chance under this
+
 # What happens when the chance fails, in parts of a hundred. A god that fails only because it likes the target just refuses or bargains.
 fails:
   refuses: 35                                   # 75% of the favour comes back, and the god says why
@@ -38,5 +43,5 @@ fails:
 # hundred give 0.9 on average: none in 40 campaigns of 100, one in 37, two in 17, more in 6. Count again after 6.11.
 mishap: {chance: 3, weaker: 70, stronger: 30}   # not for a god with a whim of 0
 
-# The price of a great miracle once this is built (author, 1.1.2027): all of the favour, from 100 to 0. Today 80 (power.yaml)
-great: 100
+# The small demand of a bargain, one of three by chance; gold in months of income
+bargain: {gold: 3, prestige: 10, stability: 10, computer: 70}      # computer: how often it agrees, if it can pay

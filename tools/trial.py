@@ -41,7 +41,7 @@ def patrons(data, world):
 
 
 def queue(data):
-    """Four countries of one patron ask at once, and the god can pay for two: the two with the most favour (SPEC 5.3)."""
+    """Four countries of one patron ask at once: the one with the most favour is heard first (SPEC 5.3)."""
     groups, out = {}, []
     for t, c in data["countries"].items():
         if c.get("patron"):
@@ -50,9 +50,9 @@ def queue(data):
         for tag, favour in zip(sorted(tags)[:4], (65, 95, 75, 85)):
             out.append(f"c:{tag} ?= {{ if = {{ limit = {{ num_locations > 0 var:fu_patron ?= god:fu_{god} NOT = {{ has_variable = fu_request }} }} save_scope_as = actor "
                        f"fu_set_favour = {{ amount = {favour} }} fu_pick_mark_the_spot = yes if = {{ limit = {{ fu_can_mark_the_spot = yes }} "
-                       f"fu_ask = {{ miracle = mark_the_spot favour = 40 }} }} }} }}")
+                       f"fu_ask = {{ miracle = mark_the_spot favour = 40 power = 40 }} }} }} }}")
         out.append(f"god:fu_{god} = {{ save_scope_as = fu_god }}")
-        out.append('set_local_variable = { name = fu_more value = { value = 85 subtract = "global_variable_map(fu_power|scope:fu_god)" } } fu_add_power = { amount = local_var:fu_more }')
+        out.append('set_local_variable = { name = fu_more value = { value = 400 subtract = "global_variable_map(fu_power|scope:fu_god)" } } fu_add_power = { amount = local_var:fu_more }')
     return out
 
 
@@ -433,6 +433,20 @@ def quarrel():
     return {"in_game/common/on_action/fu_trial.txt": "\n".join([block("weather_monthly_pulse", "on_actions = { fu_trial_month }"), block("fu_trial_month", block("effect", *every))]) + "\n"}
 
 
+def whims():
+    """Six months in which most countries of the computer ask for something, with gods that have all the power they need (SPEC 5.3a): validate.py whims."""
+    roll = lambda name, low, high: f"set_local_variable = {{ name = {name} value = {{ fixed_range = {{ min = {low} max = {high} }} }} }}"  # noqa: E731
+    feel = ("every_country = { limit = { num_locations > 0 has_variable = fu_patron } save_scope_as = fu_keeper religion = { every_god_in_religion = { save_scope_as = fu_dear "
+            "scope:fu_keeper = { " + roll("fu_mood", -100, 100) + " change_local_variable = { name = fu_mood subtract = fu_favour_of_god } fu_change_favour = { amount = local_var:fu_mood } } } } }")
+    ask = ("every_in_global_list = { variable = fu_gods save_scope_as = fu_god fu_add_power = { amount = 3000 } } "
+           "every_country = { limit = { num_locations > 0 is_ai = yes has_variable = fu_patron NOT = { has_variable = fu_request } } random = { chance = 60 save_scope_as = actor "
+           "var:fu_patron = { save_scope_as = fu_god } set_local_variable = { name = fu_mood value = fu_favour } " + roll("fu_rich", 45, 100) + " fu_set_favour = { amount = local_var:fu_rich } "
+           "set_local_variable = { name = fu_tier value = 1 } random = { chance = 50 set_local_variable = { name = fu_tier value = 2 } } "
+           "random = { chance = 10 fu_set_favour = { amount = 100 } set_local_variable = { name = fu_tier value = 3 } } "
+           "while = { count = 2 limit = { NOT = { has_variable = fu_request } } fu_look_for_a_miracle = yes } } }")
+    return {"in_game/common/on_action/fu_trial.txt": on_action({1: [feel], **{m: [ask] for m in range(2, 8)}})}
+
+
 def cheat():
     """For the author, to try things by hand: python tools/play.py --mods fu_play fu_trial_cheat. Two buttons among the religious actions; console: event fu_cheat.1"""
     full = {"favour": "fu_set_favour = { amount = 100 }", "power": "var:fu_patron = { save_scope_as = fu_god fu_add_power = { amount = 1000 } }"}
@@ -520,4 +534,4 @@ def customs():
     return {"in_game/common/on_action/fu_trial.txt": on_action({**{m: spies for m in (5, 6, 7, 9, 10, 11, 12, 13)}, 1: ["set_global_variable = { name = fu_testing value = yes }", *tell(1)], 2: give + forget[1:], 3: tell(3), 8: tell(8), 14: tell(14)}), "in_game/common/scripted_effects/fu_trial_customs.txt": gone + "\n"}
 
 
-TOPICS = {"cheat": cheat, "quarrel": quarrel, "customs": customs, "vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
+TOPICS = {"cheat": cheat, "whims": whims, "quarrel": quarrel, "customs": customs, "vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)

@@ -28,4 +28,4 @@ favour:
 tiers:                      # of the miracles (SPEC 5.3): what the country pays and what the god pays
   minor: {favour: 20, power: 10}
   medium: {favour: 40, power: 40}
-  great: {favour: 80, power: 150}
+  great: {favour: 100, power: 150}      # all of it (author, 1.1.2027)

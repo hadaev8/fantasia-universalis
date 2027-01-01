@@ -18,6 +18,8 @@ fu_gods.1 = {
 	illustration_tags = { 10 = exterior }
 	option = {
 		name = fu_refused_well
+		if = { limit = { has_variable = fu_why_not var:fu_why_not = flag:feelings } custom_tooltip = fu_refused_feelings }
+		else = { custom_tooltip = fu_refused_whim }
 		custom_tooltip = fu_refused_effect
 	}
 }
@@ -31,4 +33,38 @@ fu_gods.2 = {
 		name = fu_told_so
 		custom_tooltip = fu_no_target_effect
 	}
+}
+# It wants something first
+fu_gods.3 = {
+	type = country_event
+	title = fu_bargain_title
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { var:fu_wants = flag:gold } desc = fu_bargain_gold_desc }
+			triggered_desc = { trigger = { var:fu_wants = flag:prestige } desc = fu_bargain_prestige_desc }
+			triggered_desc = { trigger = { always = yes } desc = fu_bargain_stability_desc }
+		}
+	}
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	trigger = { has_variable = fu_request has_variable = fu_bargains }
+	option = {
+		name = fu_bargain_yes
+		trigger = { fu_can_pay_bargain = yes }
+		fu_pay_bargain = yes
+		custom_tooltip = fu_bargain_yes_does
+		hidden_effect = { fu_take_bargain = yes }
+	}
+	option = {
+		name = fu_bargain_no
+		custom_tooltip = fu_no_target_effect
+		hidden_effect = { fu_leave_bargain = yes }
+	}
+}
+fu_gods.4 = {			# the same for the computer, a day later
+	type = country_event
+	hidden = yes
+	title = fu_bargain_title
+	trigger = { has_variable = fu_request has_variable = fu_bargains has_variable = fu_patron }
+	immediate = { fu_pay_bargain = yes fu_take_bargain = yes }
 }

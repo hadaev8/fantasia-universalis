@@ -82,7 +82,9 @@ def test_prices_follow_the_tier(made):
     for m in castbook.read():
         k, tier = castbook.key(m), tiers[castbook.table()[castbook.base(m)]["tier"]]
         body = re.search(rf"^fu_answer_{k} = \{{(.*?)^\}}", text, re.M | re.S)[1]
-        assert f">= {tier['power']} " in body and f"amount = -{tier['power']} " in body and "fu_refuse = yes" in body
+        name = castbook.table()[castbook.base(m)]["tier"]
+        assert "fu_decide = {" in body and f"fu_does_not = {{ tier = {name} }}" in body
+        assert f"power = {tier['power']} }}" in re.search(rf"^fu_try_{k} = \{{(.*?)^\}}", text, re.M | re.S)[1]          # set aside when it is asked for
 
 
 def test_the_kinds_of_holy_sites_follow_the_spheres(made):

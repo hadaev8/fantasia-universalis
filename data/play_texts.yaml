@@ -38,6 +38,17 @@ fu_refused_4: {en: "In the morning the offering is back on the table, washed and
 fu_refused_5: {en: "The god has heard us. It has also heard something else, and it was more interesting.", ru: "Бог нас услышал. Он услышал и ещё кое-что, и оно было интереснее."}
 fu_refused_6: {en: "The oracle was told to say that nobody is at home, and says so.", ru: "Оракулу велели передать, что никого нет дома. Он передаёт."}
 fu_refused_well: {en: "We will ask again", ru: "Мы ещё спросим"}
+fu_refused_whim: {en: "It is not in the mood. Gods are like that, some more than others", ru: "Богу сейчас не до этого. С богами так бывает, с одними чаще, с другими реже"}
+fu_refused_feelings: {en: "It feels something for that country and not what we would need. For another target it would have done it", ru: "К той стране у бога свои чувства, и не те, что нам нужны. С другой целью он бы согласился"}
+fu_god_too_weak: {en: "Our patron has enough power for it", ru: "Покровителю хватает на это силы"}
+fu_god_is_busy: {en: "Our patron is not serving at a court", ru: "Покровитель не занят на службе при дворе"}
+fu_bargain_title: {en: "One More Thing", ru: "И ещё кое-что"}
+fu_bargain_gold_desc: {en: "The god is ready. It only needs something to do it with: a little gold, in small coins. It will not say what the coins are for.", ru: "Бог готов. Ему только нужно чем: немного золота мелкой монетой. Зачем монета, бог не говорит."}
+fu_bargain_prestige_desc: {en: "The god will do it, if somebody important says in public that it was the god's idea. And that the hat suits it.", ru: "Бог всё сделает, если кто-нибудь важный скажет при всех, что так придумал бог. И что шляпа ему идёт."}
+fu_bargain_stability_desc: {en: "The god will do it, if every clock in the country is set wrong for one day. Not by much. It wants to see who notices.", ru: "Бог всё сделает, если на один день перевести все часы в стране. Ненамного. Ему интересно, кто заметит."}
+fu_bargain_yes: {en: "It is a fair price", ru: "Честная цена"}
+fu_bargain_no: {en: "Then we will do without", ru: "Тогда обойдёмся"}
+fu_bargain_yes_does: {en: "The miracle happens at once", ru: "Чудо случится сразу"}
 fu_refused_effect: {en: "Nothing happens. Three quarters of the favour come back", ru: "Ничего не происходит. Возвращается три четверти милости"}
 fu_no_target_title: {en: "Too Late", ru: "Слишком поздно"}
 fu_no_target_desc: {en: "The god came with everything it needed, and what we had asked for was no longer there. It says that this happens to it often.", ru: "Бог пришёл со всем, что нужно, а того, о чём мы просили, уже нет. Он говорит, что с ним такое часто."}

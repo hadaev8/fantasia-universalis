@@ -601,9 +601,9 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - A country has a favour with every god of its pantheon, not one number with its patron. It is also what the god feels for the country: one number, from −100 to 100 (SPEC 5.2, 5.3a). Religious influence is a resource of its own again.
   - Result: prices, demands, deeds, the mighty miracle and the computer read the favour of the god in question; the player sees all gods of the pantheon in one window, the religion window of the game.
   - Verify: `python tools/validate.py favour`
-- [ ] **6.12 🎮 Whims, and no requests in vain** (author, 1.1.2027; the place in the plan is **[P]**)
+- [x] **6.12 🎮 Whims, and no requests in vain** (author, 1.1.2027; the place in the plan is **[P]**)
   - A great miracle costs 100 favour instead of 80 (author, 1.1.2027).
-  - SPEC 5.3a, numbers in `data/temper.yaml`. First a small probe with graphics: can the text on the hovered place show a number of that place?
+  - SPEC 5.3a, numbers in `data/temper.yaml`, script by `tools/temperbook.py`.
   - Nobody can ask for what the god has no power for, so the refusals that 6.10 counts come from whims and feelings instead. The balance is run again after this item, once for 6.11 and 6.12.
   - Result: in a trial the gods agree as often as the chance says, for each kind of target; all four ways of failing happen, and mishaps as often as their chance says; nobody asks in vain; the computer does not ask a god to harm its friends.
   - Verify: `python tools/validate.py whims`

@@ -1,6 +1,6 @@
 # How a country asks its patron for a miracle, and how the god answers (SPEC 5.3). The miracles themselves: fu_miracles.txt (tools/castbook.py).
 # Variables of a country with a request: fu_request (which miracle), fu_request_target, fu_request_target_2, fu_request_favour (what it had when it
-# asked: the god begins with the highest), fu_request_paid. The countries that wait are in the global list fu_requests.
+# asked: the god begins with the highest), fu_request_paid, fu_request_power (of the god, set aside). The countries that wait are in the global list fu_requests.
 
 # this = country; scope:target and scope:target_2 are chosen. The favour is paid at once.
 fu_ask = {
@@ -8,6 +8,9 @@ fu_ask = {
 	set_variable = { name = fu_request_favour value = fu_favour }
 	set_variable = { name = fu_request_paid value = $favour$ }
 	fu_add_favour = { amount = -$favour$ }
+	var:fu_patron = { save_scope_as = fu_god }
+	fu_add_power = { amount = -$power$ }		# set aside at once, so nobody is promised what another gets
+	set_variable = { name = fu_request_power value = $power$ }
 	if = {					# one small miracle for nothing (village_with_a_new_god)
 		limit = { has_variable = fu_free_miracle var:fu_request_paid <= 20 }
 		remove_variable = fu_free_miracle
@@ -55,17 +58,124 @@ fu_answer_one = {
 		var:fu_patron = { save_scope_as = fu_god }
 		fu_answer = yes
 	}
+	if = { limit = { NOT = { has_variable = fu_bargains } } fu_forget_request = yes }
+}
+fu_forget_request = {
 	remove_variable = fu_request
 	remove_variable = fu_request_target
 	remove_variable = fu_request_target_2
 	remove_variable = fu_request_favour
 	remove_variable = fu_request_paid
+	remove_variable = fu_request_power
+	remove_variable = fu_agreed
+	remove_variable = fu_bargains
+}
+fu_power_back = { if = { limit = { has_variable = fu_request_power } fu_add_power = { amount = var:fu_request_power } } }
+
+# --- will it do it? (SPEC 5.3a, data/temper.yaml) this = country that asked. $chance$ of 100; $plain$: the same for a target that the god feels nothing for.
+# The answer is in the local variable fu_verdict: does, refuses, bargains, another, stronger, mishap
+fu_decide = {
+	set_local_variable = { name = fu_chance value = $chance$ }
+	set_local_variable = { name = fu_roll value = { fixed_range = { min = 0 max = 100 } } }
+	set_local_variable = { name = fu_luck value = { fixed_range = { min = 0 max = 100 } } }
+	set_variable = { name = fu_why_not value = flag:whim days = 60 }
+	if = { limit = { has_variable = fu_agreed } set_local_variable = { name = fu_verdict value = flag:does } }
+	else_if = { limit = { fu_whim > 0 local_var:fu_luck < fu_mishap_chance } set_local_variable = { name = fu_verdict value = flag:mishap } }
+	else_if = { limit = { local_var:fu_roll < local_var:fu_chance } set_local_variable = { name = fu_verdict value = flag:does } }
+	else_if = {				# it would have done it to somebody else
+		limit = { local_var:fu_roll < $plain$ }
+		set_variable = { name = fu_why_not value = flag:feelings days = 60 }
+		fu_refuses_or_bargains = yes
+	}
+	else = { fu_fails = yes }
+	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
+	set_global_variable = { name = fu_log_m value = local_var:fu_verdict }
+	set_global_variable = { name = fu_log_a value = local_var:fu_chance }
+	set_global_variable = { name = fu_log_b value = fu_whim }
+	set_global_variable = { name = fu_log_n value = flag:$kind$ }
+	if = { limit = { has_variable = fu_agreed } set_global_variable = { name = fu_log_m value = flag:agreed } }
+	debug_log = "FU_WHIM|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_n').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_m').GetFlagName]"
+}
+# The god does not do what it was asked for
+fu_does_not = {
+	remove_local_variable = fu_done
+	if = { limit = { local_var:fu_verdict = flag:refuses } fu_refuse = yes }
+	else_if = { limit = { local_var:fu_verdict = flag:bargains } fu_bargain_over = yes }
+	else_if = { limit = { local_var:fu_verdict = flag:mishap } fu_mishap_$tier$ = yes }
+	else = {
+		if = { limit = { local_var:fu_verdict = flag:stronger } while = { count = 3 limit = { NOT = { has_local_variable = fu_done } } fu_stronger_than_$tier$ = yes } }
+		while = { count = 4 limit = { NOT = { has_local_variable = fu_done } } fu_another_$tier$ = yes }
+		if = { limit = { NOT = { has_local_variable = fu_done } } fu_refuse = yes }
+	}
+	remove_local_variable = fu_done
+}
+# A small demand first: gold, prestige or stability. A player is asked; the computer pays or leaves it.
+fu_bargain_over = {
+	random_list = {
+		1 = { set_variable = { name = fu_wants value = flag:gold } }
+		1 = { set_variable = { name = fu_wants value = flag:prestige } }
+		1 = { set_variable = { name = fu_wants value = flag:stability } }
+	}
+	set_variable = { name = fu_bargains value = yes }
+	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_gods.3 } }
+	else = {
+		set_variable = { name = fu_bargain_leave value = yes }
+		if = { limit = { fu_can_pay_bargain = yes } random = { chance = fu_bargain_computer remove_variable = fu_bargain_leave } }
+		if = { limit = { has_variable = fu_bargain_leave } remove_variable = fu_bargain_leave fu_leave_bargain = yes }
+		else = { trigger_event_silently = { id = fu_gods.4 days = 1 } }
+	}
+}
+fu_pay_bargain = {
+	if = { limit = { var:fu_wants = flag:gold } add_gold = fu_bargain_gold }
+	else_if = { limit = { var:fu_wants = flag:prestige } add_prestige = fu_bargain_prestige }
+	else = { add_stability = fu_bargain_stability }
+}
+fu_take_bargain = {
+	remove_variable = fu_bargains
+	set_variable = { name = fu_agreed value = yes }
+	fu_answer_one = yes
+}
+fu_leave_bargain = {			# all of the favour comes back
+	var:fu_patron = { save_scope_as = fu_god }
+	fu_add_favour = { amount = var:fu_request_paid }
+	fu_power_back = yes
+	fu_log_answer = { answer = DECLINED }
+	fu_forget_request = yes
+}
+# It did something else. scope:actor = country that asked
+fu_did_another = {
+	set_local_variable = { name = fu_done value = yes }
+	fu_log_answer = { answer = INSTEAD }
+	fu_note_miracle = { miracle = $miracle$ }
+	if = { limit = { is_ai = no } fu_news = { way = other miracle = $miracle$ } }
+}
+# A harmful miracle on a place of the one that asked. It is done in the name of a neighbour, as when a god acts by itself (fu_unasked.txt)
+fu_mishap_begins = {
+	save_scope_as = fu_victim
+	save_scope_as = fu_asker
+	clear_saved_scope = target
+	clear_saved_scope = target_2
+	random_known_country = { limit = { num_locations > 0 is_real_country = yes } save_scope_as = actor }
+}
+fu_mishap_ends = {
+	scope:fu_asker = { save_scope_as = actor }
+	clear_saved_scope = fu_victim
+	if = {
+		limit = { has_local_variable = fu_done }
+		scope:fu_asker = {
+			fu_add_favour = { amount = var:fu_request_paid }
+			fu_log_answer = { answer = MISHAP }
+			if = { limit = { is_ai = no has_variable = fu_news_mishap } fu_send_news = { way = mishap } }
+		}
+	}
+	else = { scope:fu_asker = { fu_refuse = yes } }
 }
 
-# The god has not enough power, and does not say so. Three quarters of the favour come back.
+# The god does not want to. Three quarters of the favour come back.
 fu_refuse = {
 	set_local_variable = { name = fu_back value = { value = var:fu_request_paid multiply = fu_given_back } }
 	fu_add_favour = { amount = local_var:fu_back }
+	fu_power_back = yes
 	if = { limit = { fu_god_is_free = no } fu_log_answer = { answer = BUSY } }		# it serves at a court (fu_busy)
 	else = { fu_log_answer = { answer = REFUSED } }
 	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_gods.1 } }
@@ -73,6 +183,7 @@ fu_refuse = {
 # What was asked for cannot happen any more: the target is gone, or has changed. All of the favour comes back.
 fu_no_target = {
 	fu_add_favour = { amount = var:fu_request_paid }
+	fu_power_back = yes
 	fu_log_answer = { answer = NOTARGET }
 	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_gods.2 } }
 }
@@ -99,6 +210,9 @@ fu_tell = {
 # this = country of a player: a message that does not stop the game. The actions fu_news_good, fu_news_gift and fu_news_bad exist only for it (tools/castbook.py)
 fu_news = {
 	set_variable = { name = fu_news_$way$ value = flag:$miracle$ }
+	fu_send_news = { way = $way$ }
+}
+fu_send_news = {
 	set_variable = { name = fu_news_from value = scope:actor }
 	save_scope_as = fu_reader
 	fire_generic_action = { type = fu_news_$way$ actor = scope:fu_reader recipient = scope:fu_reader.religion target = scope:actor }
@@ -113,12 +227,13 @@ fu_note_miracle = {
 # --- the computer, once a year for each country: it saves for one tier at a time (SPEC 5.5) ---
 fu_computer_asks = {			# not while it is in the race for the mighty miracle, which needs all its favour
 	save_scope_as = actor
+	var:fu_patron = { save_scope_as = fu_god }
 	set_variable = { name = fu_looked value = yes days = 360 }		# at most one request a year
 	if = { limit = { NOT = { has_variable = fu_saving } } fu_save_for_another = yes }
 	set_local_variable = { name = fu_tier value = var:fu_saving }
 	if = {						# in need it takes the best it can pay
 		limit = { fu_in_need = yes }
-		if = { limit = { fu_favour >= 80 } set_local_variable = { name = fu_tier value = 3 } }
+		if = { limit = { fu_favour >= fu_price_great } set_local_variable = { name = fu_tier value = 3 } }
 		else_if = { limit = { fu_favour >= 40 } set_local_variable = { name = fu_tier value = 2 } }
 		else = { set_local_variable = { name = fu_tier value = 1 } }
 	}
@@ -129,7 +244,7 @@ fu_computer_asks = {			# not while it is in the race for the mighty miracle, whi
 	debug_log = "FU_AI|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]"
 	if = {
 		limit = {
-			trigger_if = { limit = { local_var:fu_tier >= 3 } fu_favour >= 80 }
+			trigger_if = { limit = { local_var:fu_tier >= 3 } fu_favour >= fu_price_great }
 			trigger_else_if = { limit = { local_var:fu_tier >= 2 } fu_favour >= 40 }
 			trigger_else = { fu_favour >= 20 }
 		}

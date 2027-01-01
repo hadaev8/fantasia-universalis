@@ -15,6 +15,7 @@ from functools import cache
 import yaml
 
 import content
+import temperbook
 from blocks import block, chain, join, loc_file, static_modifiers
 from paths import ROOT
 
@@ -246,7 +247,7 @@ def shown(condition, text):
     return f"custom_tooltip = {{ text = {text} {condition} }}" if UNREADABLE.search(condition) else condition
 
 
-def select(e, which, name, needs=None):
+def select(e, which, name, needs=None, more=""):
     """A step of the window in which the player chooses. With `needs`, the key of a text, what does not suit stays in the list, grey and with the reason."""
     ok, order = [], [e["best"]] if e.get("best") else []
     if e.get("ok") and needs:
@@ -258,7 +259,7 @@ def select(e, which, name, needs=None):
     order = [f"pre_evaluation_sort_value = {{ {' '.join(order)} }}", "pre_evaluation_number_to_evaluate_fully = 400", "max_targets_for_ui = 400"] if order else []
     nobody = f"{needs[:-len('_needs')]}_nobody" if needs else "fu_nothing_to_choose"
     return block("select_trigger", f"looking_for_a = {e['kind']}", block("interaction_source_list", source), f"target_flag = {which}",
-                 f'name = "fu_choose_{e["kind"]}"', f'none_available_msg_key = "{nobody}"', "column = { data = name }", *order, *ok)
+                 f'name = "fu_choose_{e["kind"]}"', f'none_available_msg_key = "{nobody}"', "column = { data = name }", more, *order, *ok)
 
 
 def action(name, e, tiers):
@@ -270,19 +271,20 @@ def action(name, e, tiers):
     if tier == "minor":                         # a minor one may be free
         pay = f"if = {{ limit = {{ NOT = {{ has_variable = fu_free_miracle }} }} {pay} }}"
         owes = f"trigger_if = {{ limit = {{ NOT = {{ has_variable = fu_free_miracle }} }} {owes} }}"
-    steps = [select(e, "target", name, say if e.get("ok") else None)] if e["kind"] != "none" else []
+    sort = temperbook.sort_of(base(name), e["kind"])
+    steps = [select(e, "target", name, say if e.get("ok") else None, f'tooltip_msg_key = "fu_at_{sort}"' if sort != "own" else "")] if e["kind"] != "none" else []
     if "second" in e:
         steps.append(select(e["second"], "target_2", name))
     return block(
         f"fu_m_{k}", "type = religious", "icon = favor_god", "show_message = no", "sound = UI_action_religion_generic",
         f"potential = {{ scope:actor = {{ fu_points_by_hand = yes has_variable = fu_patron fu_grants_{base(name)} = yes }} }}",
-        block("allow", block("scope:actor", owes, "fu_may_ask = yes", *needs)),
+        block("allow", block("scope:actor", owes, f"fu_patron_can = {{ power = {tiers[tier]['power']} }}", "fu_may_ask = yes", *needs)),
         # The window of a religious action wants a religion as its recipient
         'select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }',
         *steps, "ai_tick = never",
         block("effect", block("scope:actor", f"custom_tooltip = fu_m_{base(name)}_does",
-                              *([f"custom_tooltip = fu_m_{base(name)}_price"] if "price" in e else []), pay,
-                              f"hidden_effect = {{ fu_ask = {{ miracle = {k} favour = {tiers[tier]['favour']} }} }}")))
+                              *([f"custom_tooltip = fu_m_{base(name)}_price"] if "price" in e else []), pay, f"custom_tooltip = fu_says_{sort}",
+                              f"hidden_effect = {{ fu_ask = {{ miracle = {k} favour = {tiers[tier]['favour']} power = {tiers[tier]['power']} }} }}")))
 
 
 def place(e):
@@ -314,6 +316,8 @@ def work(name, e, n):
 # else did to us needs a pop-up: with a name when it helps, without one when it does not.
 NEWS = {
     "good": {"popup": False, "called": {"en": "A miracle that we asked for", "ru": "Чудо, о котором мы просили"}},
+    "other": {"popup": True, "called": {"en": "The god did something else than we asked for", "ru": "Бог сделал не то, о чём мы просили"}},
+    "mishap": {"popup": True, "called": {"en": "A miracle went wrong at home", "ru": "Чудо не удалось и случилось у нас"}},
     "gift": {"popup": True, "called": {"en": "A miracle that another country did for us", "ru": "Чудо, которое для нас сделала другая страна"}},
     "bad": {"popup": True, "called": {"en": "A miracle that came from outside", "ru": "Чудо, которое пришло извне"}},
 }
@@ -346,7 +350,10 @@ def news():
         types.append(f"{m} = {{\nlog=yes\nonmap=no\npopup={'yes' if how['popup'] else 'no'}\nidle=no\noption=yes\npausepopup=no\nmessage_category = society\n}}\n")
         title, text = (f"[SCOPE.sCountry('actor').Custom('GetFuNews{part}_{way}')]" for part in ("Title", "Text"))
         who = "[SCOPE.sCountry('target').GetName]"
-        desc = {"good": {"en": text, "ru": text}, "bad": {"en": "$fu_told_from_outside$", "ru": "$fu_told_from_outside$"},
+        desc = {"other": {"en": f"We asked for something else. The god says that this is better.\\n{text}", "ru": f"Мы просили о другом. Бог говорит, что так лучше.\\n{text}"},
+                "mishap": {"en": f"The god sneezed in the middle of it. All of the favour comes back, with an apology, or something that looks like one.\\n{text}",
+                           "ru": f"Посреди чуда бог чихнул. Вся милость возвращается, и с ней извинение или что-то похожее."f"\\n{text}"},
+                "good": {"en": text, "ru": text}, "bad": {"en": "$fu_told_from_outside$", "ru": "$fu_told_from_outside$"},
                 "gift": {"en": f"{who} asked its god to do this for us.\\n{text}", "ru": f"{who}: там попросили своего бога сделать это для нас.\\n{text}"}}[way]
         words |= {var: how["called"], f"{var}_desc": how["called"], m: how["called"], f"{m}_SETUP": how["called"], f"{m}_DESC": desc}
         words |= {f"{m}_{part}": {"en": t, "ru": t} for part, t in {"HEADER": "$MESSENGER$", "TITLE": title, "EFFECTS": "$EFFECT$", "LOG": title, "MAP": title,
@@ -354,6 +361,41 @@ def news():
     c = "in_game/common"
     return {f"{c}/generic_actions/fu_news.txt": join(actions), f"{c}/customizable_localization/fu_news.txt": join(names),
             "main_menu/gui/messagetypes/fu_messagetypes.txt": "\n".join(types), **loc_file("fu_news", words)}
+
+
+def failures(script, data, tiers):
+    """What a god does instead of what it was asked for (SPEC 5.3a): another miracle, a stronger one, or a mishap."""
+    order, shares = list(tiers), content.load("temper")["fails"]
+    verdict = lambda *names: block("random_list", *(f"{shares[v]} = {{ set_local_variable = {{ name = fu_verdict value = flag:{v} }} }}" for v in names))  # noqa: E731
+    out = [block("fu_refuses_or_bargains", verdict("refuses", "bargains")), block("fu_fails", verdict(*shares))]
+    kind = lambda n: data[base(n)]  # noqa: E731
+    # Never one that harms the asker: what gods do as a gift, and of the great ones, which have no such mark, those for the own country
+    safe = [n for n, e in script.items() if base(n) not in ("vacant_aspect", "belief_in_other_gods") and (
+        kind(n)["unasked"] == "help" or kind(n)["tier"] == "great" and e.get("list", "own_").startswith("own_"))]
+
+    def instead(tier, more):
+        """random_list of the miracles of a tier that the patron grants; `more`: the power that they cost on top of what was set aside"""
+        need = [f'"global_variable_map(fu_power|scope:fu_god)" >= {more}'] if more else []
+        return block("random_list", *(block("10", block(
+            "trigger", f"fu_grants_{base(n)} = yes", *need, f"NOT = {{ var:fu_request = flag:{key(n)} }}", script[n].get("_ai", "")), f"fu_pick_{key(n)} = yes", block(
+            "if", f"limit = {{ fu_can_{key(n)} = yes }}", f"fu_add_power = {{ amount = -{more} }}" if more else "", f"fu_work_{key(n)} = yes",
+            f"fu_did_another = {{ miracle = {key(n)} }}")) for n in safe if kind(n)["tier"] == tier))
+    for i, t in enumerate(order):
+        up = order[min(i + 1, len(order) - 1)]
+        out += [block(f"fu_another_{t}", instead(t, 0)), block(f"fu_stronger_than_{t}", instead(up, tiers[up]["power"] - tiers[t]["power"]))]
+    how = content.load("temper")["mishap"]
+    for t in ("minor", "medium"):
+        out.append(block(f"fu_mishap_of_{t}", "scope:actor = {", block("random_list", *(block(
+            "10", *pick(n, e, HARM[e["kind"]]), block(
+                "if", f"limit = {{ {' '.join(can(e, asked=False))} }}", f"fu_work_{key(n)} = yes", "set_local_variable = { name = fu_done value = yes }",
+                f"scope:fu_asker = {{ set_variable = {{ name = fu_news_mishap value = flag:{key(n)} }} }}"))
+            for n, e in script.items() if kind(n)["unasked"] == "harm" and kind(n)["tier"] == t and e["kind"] in HARM)), "}"))
+    for t in order:
+        weaker, stronger = ("medium", "medium") if t == "great" else ("minor", "medium")
+        tries = lambda x: f"while = {{ count = 5 limit = {{ NOT = {{ has_local_variable = fu_done }} }} fu_mishap_of_{x} = yes }}"  # noqa: E731
+        out.append(block(f"fu_mishap_{t}", "fu_mishap_begins = yes", block("random_list", f"{how['weaker']} = {{ {tries(weaker)} }}", f"{how['stronger']} = {{ {tries(stronger)} }}"),
+                         "fu_mishap_ends = yes"))
+    return out
 
 
 def grants(world):
@@ -384,17 +426,19 @@ def files(world):
         effects.append(block(f"fu_pick_{k}", *pick(name, e, extra=limits)))
         asks = " ".join(x for x in (e.get("asks", ""), e.get("ai_asks", "")) if x)
         # The computer: this = country, scope:actor too
+        sort = temperbook.sort_of(base(name), e["kind"])
+        worth = f"fu_chance_{sort} >= fu_chance_computer" if sort != "own" else ""          # it does not ask a god to harm its friends
         effects.append(block(f"fu_try_{k}", f"fu_pick_{k} = yes", block(
-            "if", f"limit = {{ fu_can_{k} = yes }}", f"fu_ask = {{ miracle = {k} favour = {tier['favour']} }}")))
+            "if", f"limit = {{ fu_can_{k} = yes {worth} }}", f"fu_ask = {{ miracle = {k} favour = {tier['favour']} power = {tier['power']} }}")))
         text, event = work(name, e, number[name])
         effects.append(text)
         looks += [event] if event else []
         effects.append(block(f"fu_answer_{k}", block(
             "if", f"limit = {{ fu_can_{k} = yes }}",
-            block("if", f'limit = {{ "global_variable_map(fu_power|scope:fu_god)" >= {tier["power"]} fu_god_is_free = yes }}',
-                  f"fu_add_power = {{ amount = -{tier['power']} }}", "set_local_variable = { name = fu_paid value = yes }", f"fu_work_{k} = yes",
+            f"fu_decide = {{ chance = fu_chance_{sort} plain = {'fu_chance_plain' if sort != 'own' else '0'} kind = {sort.split('_')[0]} }}",
+            block("if", "limit = { local_var:fu_verdict = flag:does }", "set_local_variable = { name = fu_paid value = yes }", f"fu_work_{k} = yes",
                   "remove_local_variable = fu_paid", f"fu_tell = {{ miracle = {k} outside = {outside(name)} }}"),
-            block("else", f"fu_refuse = yes")), block("else", f"fu_no_target = yes")))
+            block("else", f"fu_does_not = {{ tier = {m['tier']} }}")), block("else", f"fu_no_target = yes")))
         e["_ai"] = asks
         if m["unasked"]:
             effects.append(block(f"fu_unasked_{k}", *(
@@ -406,13 +450,14 @@ def files(world):
     effects.append(block("fu_answer", *(f"{'else_' if i else ''}{block('if', is_it(key(n)), f'fu_answer_{key(n)} = yes')}" for i, n in enumerate(names))))
     effects.append("# The computer looks for a miracle that it can pay. this = country; local variable fu_tier: 1 minor, 2 medium, 3 great")
     effects.append(block("fu_look_for_a_miracle", block("random_list", *(
-        block("10", block("trigger", f"local_var:fu_tier = {list(tiers).index(data[base(n)]['tier']) + 1}", f"fu_grants_{base(n)} = yes", script[n]["_ai"]),
+        block("10", block("trigger", f"local_var:fu_tier = {list(tiers).index(data[base(n)]['tier']) + 1}", f"fu_patron_can = {{ power = {tiers[data[base(n)]['tier']]['power']} }}", f"fu_grants_{base(n)} = yes", script[n]["_ai"]),
               f"fu_try_{key(n)} = yes") for n in names))))
     for what in ("help", "harm"):
         effects.append(block(f"fu_unasked_{what}", block("random_list", *(
             block("10", block("trigger", f"fu_god_grants_{base(n)} = yes", f'"global_variable_map(fu_own|scope:fu_god)" >= {tiers[data[base(n)]["tier"]]["power"]}',
                               *([script[n]["_ai"]] if what == "help" else [])), f"fu_unasked_{key(n)} = yes")
             for n in names if data[base(n)]["unasked"] == what))))
+    effects += failures(script, data, tiers)
     # A god does the miracle of somebody: vacant_aspect (anybody's) and belief_in_other_gods (of scope:fu_god, who pays)
     lend = lambda n: [  # noqa: E731
         f"fu_pick_{key(n)} = yes", block("if", f"limit = {{ fu_can_{key(n)} = yes }}", "set_local_variable = { name = fu_done value = yes }",

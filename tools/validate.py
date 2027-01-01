@@ -599,9 +599,9 @@ def main(argv=None):
     ev.add_argument("--seed", type=int, default=1, help="of the world that the run was made from")
     for cmd, run in [("tech", history.TRIAL), ("outcasts", history.QUICK), ("peoples", history.TRIAL)]:
         sub.add_parser(cmd).add_argument("--name", default=run)
-    for cmd in ["pools", "favour", "modifiers"]:            # milestone M6: a run of fu_play
+    for cmd in ["pools", "favour", "modifiers", "whims"]:            # milestone M6: a run of fu_play
         x = sub.add_parser(cmd)
-        x.add_argument("--name", default="ai" if cmd == "favour" else godcheck.RUN, help="run in .run/results; favour needs one without a trial layer")
+        x.add_argument("--name", default={"favour": "ai", "whims": "whims"}.get(cmd, godcheck.RUN), help="run in .run/results; favour needs one without a trial layer")
         x.add_argument("--seed", type=int, default=1)
         if cmd == "modifiers":
             x.add_argument("--religion", action="store_true", required=True)
@@ -646,6 +646,7 @@ def main(argv=None):
                                           else with_errors(a.name or history.QUICK, history.check_events(a.name or history.QUICK, a.types, a.seed))),
                        "pools": lambda: godcheck.with_run(a.name, godcheck.check_pools(a.name, a.seed)),
                        "favour": lambda: godcheck.with_run(a.name, godcheck.check_favour(a.name, a.seed)),
+                       "whims": lambda: godcheck.with_run(a.name, godcheck.check_whims(a.name, a.seed)),
                        "requests": lambda: godcheck.with_run(a.name, godcheck.check_requests(a.name)),
                        "miracles": lambda: godcheck.with_run(a.name or "mighty", godcheck.check_mighty(a.name or "mighty", a.seed)) if a.mighty else
                        godcheck.with_run(a.name or "miracles", godcheck.check_miracles(a.name or "miracles", godcheck.first_miracles() if a.first else

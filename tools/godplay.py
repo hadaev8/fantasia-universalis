@@ -170,6 +170,7 @@ def first_day(data, world):
     import riftbook
     import simworld
     import sites
+    import temperbook
     p, lives = content.load("power")["power"], content.load("lifestyles")["lifestyles"]
     out = ["set_global_variable = { name = fu_first_year value = current_year }"]
     income = incomes(data, world)
@@ -177,7 +178,7 @@ def first_day(data, world):
         i = g["id"]
         out += [f"add_to_global_variable_list = {{ name = fu_gods target = {key(i)} }}", put("fu_ids", i, f"flag:{i}"),
                 put("fu_power", i, round(max(p["least_pool"] / 2, income[i] * p["years_at_start"]), 2)), put("fu_income", i, 0), put("fu_gifts", i, 0),
-                put("fu_last_income", i, round(income[i], 2)), put("fu_own", i, 0), put("fu_busy", i, 0), put("fu_holiness", i, 0), put("fu_audience", i, round(100 * g["audience"], 2))]
+                put("fu_last_income", i, round(income[i], 2)), put("fu_own", i, 0), put("fu_busy", i, 0), put("fu_holiness", i, 0), put("fu_whims", i, temperbook.whim(g["aspects"])), put("fu_audience", i, round(100 * g["audience"], 2))]
         if g["esoteric"]:
             out.append(f"add_to_global_variable_list = {{ name = fu_esoteric target = {key(i)} }}")
         out += [put(f"fu_opinion_{number(i)}", other, round(v, 2)) for other, v in world["relations"][i].items()]
@@ -201,7 +202,7 @@ def favour_texts():
     """What a window says when favour is given, taken or asked for. Script cannot put a number into a text, so each amount has its own."""
     prices = {t["favour"] for t in content.load("power")["tiers"].values()}
     out, now = {}, "[Player.MakeScope.ScriptValue('fu_favour')|0]"
-    for n in sorted(prices | {5, 10, 15, 100}):
+    for n in sorted(prices | {5, 10, 15, 20, 100}):
         out[f"fu_favour_plus_{n}"] = {"en": f"The favour of our patron grows by #G {n}#!", "ru": f"Милость покровителя растёт на #G {n}#!"}
         out[f"fu_favour_minus_{n}"] = {"en": f"The favour of our patron falls by #R {n}#!", "ru": f"Милость покровителя падает на #R {n}#!"}
         out[f"fu_favour_needed_{n}"] = {"en": f"The favour of our patron is at least {n} (now {now})", "ru": f"Милость покровителя не меньше {n} (сейчас {now})"}
@@ -220,9 +221,10 @@ def files(data, world):
     import riftbook
     import sites
     import spherebook
+    import temperbook
     gods = {g["id"]: g for g in world["gods"]}
     script, texts = modifiers(gods)
     return {EFFECTS: effects(gods), TRIGGERS: triggers(gods), "in_game/common/script_values/fu_gods.txt": values(),
             "main_menu/common/static_modifiers/fu_patrons.txt": script, **loc_file("fu_patrons", texts),
-            **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world), **spherebook.files(world), **riftbook.files(world), **movebook.files(), **bloodbook.files(), **custombook.files(world),
+            **castbook.files(world), **temperbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world), **spherebook.files(world), **riftbook.files(world), **movebook.files(), **bloodbook.files(), **custombook.files(world),
             **loc_file("fu_play", {**content.load("play_texts"), **favour_texts()})}

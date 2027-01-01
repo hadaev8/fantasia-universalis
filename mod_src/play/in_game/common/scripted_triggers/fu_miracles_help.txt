@@ -136,6 +136,15 @@ fu_ordinary_building = { building_type = { is_special_building = no } NOT = { bu
 # --- scope:fu_god ---
 fu_god_is_free = { "global_variable_map(fu_busy|scope:fu_god)" <= current_year }		# a god that serves at a court does nothing for ten years
 
+# this = country: can its patron do it at all? Nobody asks in vain (SPEC 5.3a)
+fu_patron_can = {
+	custom_tooltip = { text = fu_god_too_weak "global_variable_map(fu_power|var:fu_patron)" >= $power$ }
+	custom_tooltip = { text = fu_god_is_busy "global_variable_map(fu_busy|var:fu_patron)" <= current_year }
+}
+fu_can_pay_bargain = {
+	trigger_if = { limit = { var:fu_wants = flag:gold } gold >= { value = 0 subtract = fu_bargain_gold } }
+	trigger_else = { always = yes }
+}
 fu_has_favour = { custom_tooltip = { text = fu_favour_needed_$amount$ fu_favour >= $amount$ } }		# of the patron; the amounts with a text: tools/godplay.py
 
 # A computer that loses a war or starves does not go on saving
