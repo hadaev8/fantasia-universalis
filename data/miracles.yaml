@@ -1139,7 +1139,7 @@ miracles:
     target: an own and a foreign person of about the same age
     effects: [skill_swap]
     does: "Two persons exchange administration, diplomacy and military for life"
-    needs: "An own and a foreign person whose ages differ by at most 3 years"
+    needs: "An own person and a foreign ruler, heir or minister whose ages differ by at most 3 years"
     ai: "The own ruler gains at least 60 in sum"
     unasked: no
     text: "Two people of the same age swap shoes and do not notice. Each has the skills of the other for life. It does not mean anything."

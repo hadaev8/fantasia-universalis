@@ -523,7 +523,7 @@ first_love = {
 	ok = { is_adult = yes is_married = no has_available_marriage_slot = yes is_eligible_for_marriage = yes }
 	ai = { OR = { is_ruler = yes is_heir = yes } }
 	second = {
-		kind = character list = { @A = { every_known_country = { limit = { NOT = { is_at_war_with = @A } } every_character = { limit = { is_adult = yes is_married = no is_eligible_for_marriage = yes is_alive = yes has_dynasty = yes exists = owner.ruler.dynasty dynasty = owner.ruler.dynasty can_marry_character = @T } ADD } } } }
+		kind = character list = { @A = { every_known_country = { limit = { NOT = { is_at_war_with = @A } } ruler ?= { if = { limit = { is_adult = yes is_married = no is_eligible_for_marriage = yes is_alive = yes can_marry_character = @T } ONCE } dynasty ?= { every_available_dynasty_member = { limit = { is_adult = yes is_married = no is_eligible_for_marriage = yes is_alive = yes can_marry_character = @T exists = owner.ruler.dynasty dynasty = owner.ruler.dynasty NOT = { owner = @A } NOT = { owner = { is_at_war_with = @A } } } ONCE } } } heir ?= { if = { limit = { is_adult = yes is_married = no is_eligible_for_marriage = yes is_alive = yes can_marry_character = @T exists = owner.ruler.dynasty dynasty ?= owner.ruler.dynasty } ONCE } } } } }
 		best = { value = owner.army_size }
 	}
 	do = {
@@ -975,7 +975,7 @@ coincidences = {
 	ok = { is_adult = yes is_alive = yes }
 	ai = { is_ruler = yes }
 	second = {
-		kind = character list = { @A = { every_known_country = { every_character = { limit = { is_adult = yes is_alive = yes age_in_years >= { value = @T.age_in_years subtract = 3 } age_in_years <= { value = @T.age_in_years add = 3 } } ADD } } } }
+		kind = character list = { @A = { every_known_country = { ruler ?= { if = { limit = { is_adult = yes is_alive = yes age_in_years >= { value = @T.age_in_years subtract = 3 } age_in_years <= { value = @T.age_in_years add = 3 } } ONCE } } heir ?= { if = { limit = { is_adult = yes is_alive = yes age_in_years >= { value = @T.age_in_years subtract = 3 } age_in_years <= { value = @T.age_in_years add = 3 } } ONCE } } every_cabinet_character = { if = { limit = { is_adult = yes is_alive = yes age_in_years >= { value = @T.age_in_years subtract = 3 } age_in_years <= { value = @T.age_in_years add = 3 } } ONCE } } } } }
 		best = { value = total_abilities }
 	}
 	do = { fu_swap_shoes = yes }

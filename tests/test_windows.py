@@ -37,6 +37,18 @@ def test_a_text_changed_before_is_kept():
     assert "fu_mark" in windows.files({rel: before})[rel]
 
 
+def test_no_window_looks_through_all_people_of_all_countries():
+    for name, a in actions().items():
+        assert "every_known_country = { every_character" not in a and "every_character = { limit = { is_adult = yes is_married" not in a, name
+
+
+def test_the_new_custom_is_chosen_first():
+    import vanilla
+    text = vanilla.generate(None, "fu_play")["files"]["in_game/common/generic_actions/general_religion.txt"]
+    text = text[text.index("change_religious_aspect = {"):]
+    assert text.index("target_flag = replacement_religious_aspect") < text.index("target_flag = existing_religious_aspect")
+
+
 def test_a_miracle_is_told_by_a_message_and_not_by_a_window():
     out = castbook.news()
     actions, types = out["in_game/common/generic_actions/fu_news.txt"], out["main_menu/gui/messagetypes/fu_messagetypes.txt"]
