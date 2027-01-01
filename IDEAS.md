@@ -134,3 +134,38 @@ Version C, in the six faiths that can split. It needs no new faith: "good riddan
 **Open questions for the author:** is it a great miracle, or a deed of an angry god that nobody asked for? Or both, with the condition chosen by whoever pays?
 
 Sources: [Fextralife](https://tyranny.wiki.fextralife.com/Edicts), [Magic Game World](https://www.magicgameworld.com/?p=6615). They differ in the details.
+
+## 3. Orders: countries of faith without land
+
+**The thought (author, 1.1.2027).** What a bank or the Hansa is for money, an order is for faith: a country that has no land and lives by its houses in the lands of others.
+
+### What the author wants
+
+- An order **builds its houses**, employs a few people in them and spreads its faith a little.
+- It **can be thrown out**, and a country can make others do the same: subjects by diplomacy, the rest by a peace treaty or for favours **[P]**.
+- **A miracle of a god that is not yours**, asked for by the order, sounds interesting.
+- Perhaps a tie with **mercenaries**.
+
+### What is open (author's questions)
+
+1. What is the aim of an order, and why is it fun to play one?
+2. Is it a symbiont or a parasite of a usual country?
+3. Why would a player want to weaken such a country, or to strengthen it?
+4. What ties it to mercenaries, to banks and to trade companies?
+5. What does it cost a country to throw it out, or to make others do so?
+
+### What there is
+
+- Four orders in world 1, with 11 to 25 houses each in the lands of 5 to 17 countries. About seven houses in ten stand with a ruler of the order's own faith, the rest with others, most of them of a faith that has parted from it or a strange one.
+- A house (`fu_order_house`) employs clergy and sends its owner some manpower and money; the place gets a little resistance to disease. It needs good relations with the owner of the land. An order cannot be made a subject.
+- It has a patron and favour, and can build monasteries abroad, which carry the reach of miracles (SPEC 5.8). Otherwise nearly all of the religion works only for countries with land: an order gets no demands, no events and no customs, feeds no god, and the computer asks for no miracles in its name.
+- **What the game offers by its files, not tried:** a peace term that forbids foreign buildings (`block_foreign_building_treaty`) and one that closes a house of the Hansa (`disband_kontor`), both easy to copy; favours between countries; armies that can be rented out (`make_unit_available_for_hire`); a change of the faith of people (`change_pop_religion`); lists of all houses abroad.
+
+### Proposals by Claude [P]
+
+- **A house feeds the god.** The order collects power from the believers around its houses, although the land is not its own. The number of houses is its might.
+- **A miracle to order.** A country pays the order, and the order asks its own god. That is the way to a miracle of a god that is not yours.
+- **The host's patience.** The owner bears a house as long as it is of use, and can close it. So the order chooses whom to help.
+- **What is said at confession.** The brothers hear everything in the towns of others: keep it, sell it, or read it aloud.
+- **A shelter for a god** who has left its pantheon (idea 1).
+- **The aim:** a house in every region of the world; or land of its own, but then the order becomes a usual country and loses its rights.
