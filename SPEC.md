@@ -492,8 +492,9 @@ The undead are not part of the general draw; see section 7.
 The gods declared them a heresy **[D]**.
 
 - They have their own faith, the "Blood Covenant", without gods: no miracles and no favour **[D]**, and no contribution to anyone else's pools.
-- All sacral countries have a permanent relations penalty towards them and a casus belli against them **[P]**.
-- Vampires are a thin ruling layer; income and army strength depend on the number of subjects of other races (the "blood tax") **[D]**.
+- All sacral countries have a permanent relations penalty towards them, and their neighbours a casus belli against them **[P]**.
+- **An estate, not a race** (author, 27.12.2026): the nobles of a monarchy, the burghers of a republic and the clergy of a theocracy have another name, four privileges of their own **[P]** and live 40 years longer, as long as they belong to it. Numbers: `data/vampires.yaml`.
+- Income and army strength depend on the number of subjects (the "blood tax") **[D]**. Everybody outside the estate pays **[P]**: a month 0.5, 1 or 1.6 gold from each 100,000 people by the level of the tax, and up to +25% levies.
 - They are a living race, not undead. Relations with necromancers are neutral **[P]**.
 
 ### 6.4. What races, peoples and a past open [P]
@@ -542,7 +543,9 @@ Changed by the author on 26.12.2026; it replaces the single scale of purity. The
 - **A ruler has a term [D]** (author, 28.12.2026): five years **[P]**. Women may be elected too, age counts for nothing, and whoever ruled in the last ten years is chosen only when there is nobody else **[P]**. In a republic of witches the council of women still elects for life.
 - There is no shared pool: each republic relies on itself.
 - The politics get a window of their own.
-- Open **[P]**: how fast values rise and fall, what the rites of the movements cost, and whether the built-in currency `purity` (0 to 100, checked in M0) shows the shield.
+- **Rise and fall [P]** (`data/movements.yaml`): a year the movement of the ruler gains 8, that of each minister 2, and each movement 4 while its own condition holds (the Liquidators at war, the Humanists with stability of 50). Every value loses 5% a year. An election gives the winner's movement 20.
+- **Rites [P]:** one a year. A campaign gives a movement 15 for three months of income, a purge takes 30 for 8 stability. The computer purges when the shield is below 70.
+- **The shield is a chance [P]:** at 80 four of five deeds of hostile gods do nothing. A stopped deed is spent like any other: that god does not try again, and the republic is left alone for ten years. `purity` shows it. A thin shield also brings bad harvests, and after one somebody may find the Extra Barn.
 
 ### 7.4. Place in the world
 
@@ -564,6 +567,8 @@ Implemented as a situation (`situation`).
 | 2. Rupture | Two successor faiths are enabled. Each country chooses a side or stays with the old faith |
 | 3. War of faiths, up to 30 years | The population gradually moves to the new faiths, the sides get casus belli, the pool is divided by the number of believers |
 | 4. Outcome | Victory of one side, coexistence or reconciliation |
+
+Numbers **[P]** (`mod_src/play/.../fu_schism.txt`): after the 25 years 2% a month while all conditions hold; three months to choose a side; 30% of the believers follow at once, then 5% a year; the power of both gods is added up and divided by the believers, those of the old faith count half for each. A side with less than a sixth of the other has lost after five years; after thirty years both stay. Then no schism for 40 years.
 
 The old faith survives with weakened gods. No more than one schism is active in the world at a time. The history simulation uses a simplified version without player events.
 

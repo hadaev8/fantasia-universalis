@@ -144,6 +144,24 @@ categories:
     builds: [fu_play]
     drop: [monthly_religious_influence, add_religious_influence, add_religious_influence_if_valid]
 
+  customs:              # the religious aspects of the game are our customs (SPEC 5.9): the price is stability, slots open with the years, a change only once in 50 years
+    builds: [fu_play]
+    replace:
+      in_game/common/generic_actions/general_religion.txt:
+        "price:add_religious_aspect_inti": "price:fu_custom_taken"
+        "price:remove_religious_aspect_inti": "price:fu_custom_dropped"
+        "price:change_religious_aspect_inti": "price:fu_custom_exchanged"
+        "num_of_religious_aspects < religion.max_religious_aspects": "fu_custom_slot_free = yes"
+        "num_of_religious_aspects > 0": "fu_custom_may_change = yes"
+        "ai_prerequisite = {\n\t\tnum_of_religious_aspects = religion.max_religious_aspects\n\t}": "allow = { scope:actor = { fu_custom_may_change = yes } }"
+        "ai_tick = monthly\n\tai_tick_frequency = 48": "ai_tick = never"
+        "ai_tick = never\n\tai_tick_frequency = 720": "ai_tick = monthly\n\tai_tick_frequency = 120"
+        "\"scope:target.modifier_utility(scope:actor)\"": "fu_weight_of_custom"
+        "ai_will_do = {\n\t\tsubtract = {\n\t\t\tvalue = \"scope:existing_religious_aspect.modifier_utility(scope:actor)\"\n\t\t}\n\t}": "ai_will_do = { add = fu_custom_drop }"
+        "add_religious_aspect = scope:target": "fu_take_custom = { custom = scope:target }"
+        "remove_religious_aspect = scope:existing_religious_aspect": "fu_drop_custom = { custom = scope:existing_religious_aspect }"
+        "add_religious_aspect = scope:replacement_religious_aspect": "fu_take_custom = { custom = scope:replacement_religious_aspect }"
+
   tribes:               # the AI may make a monarchy of its tribe, as it does with a horde; in vanilla it never does (author, 27.12.2026)
     change:
       in_game/common/generic_actions/government_conversions.txt:

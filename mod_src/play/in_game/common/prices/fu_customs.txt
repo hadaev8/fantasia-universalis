@@ -1,0 +1,4 @@
+# Customs (SPEC 5.9)
+fu_custom_taken = { stability = 10 }
+fu_custom_dropped = { stability = 40 }
+fu_custom_exchanged = { stability = 50 }

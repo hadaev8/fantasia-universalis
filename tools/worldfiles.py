@@ -139,6 +139,7 @@ def faith_files(world, awake=(), called=None, slaves=False, gift=None):
     only from the yearly count, and no way of life gives any by itself (SPEC 5.2).
     awake: faiths that slept in year 1 and are there from the first day of this build.
     called: {faith: (name, adjective, why it is called so)} after a history; without it the names of year 1."""
+    import custombook
     gods = {g["id"]: g for g in world["gods"]}
     styles, heresies = content.load("lifestyles")["lifestyles"], content.load("heresies")["heresies"]
     outcasts, aspects = content.load("outcasts"), content.aspects()
@@ -153,7 +154,7 @@ def faith_files(world, awake=(), called=None, slaves=False, gift=None):
         opinions |= {f"fu_{k}": "enemy" for k in outcasts["faiths"]}
         religions.append(block(
             f"fu_{f['id']}", f"color = {rgb(shade(i, len(faiths)))}", f"group = fu_{f['pantheon']}",
-            "" if f["kind"] == "active" or f["id"] in awake else f"enable = {NEVER}", "has_religious_influence = yes",
+            "" if f["kind"] == "active" or f["id"] in awake else f"enable = {NEVER}", "has_religious_influence = yes", f"religious_aspects = {custombook.slots(f['id'])}" if gift else "",
             modifiers("definition_modifier", {**fixed, "maximum_religious_influence": 100,
                                               **{k: v for k, v in styles[f["lifestyle"]]["modifiers"].items() if not (gift and k == FAVOUR)},
                                               **(slavery(f, gods) if slaves else {}), **(gift(f, gods) if gift else {})}),
@@ -166,7 +167,7 @@ def faith_files(world, awake=(), called=None, slaves=False, gift=None):
     for i, (key, f) in enumerate(outcasts["faiths"].items(), len(faiths)):
         religions.append(block(
             f"fu_{key}", f"color = {rgb(f['color'])}", "group = fu_godless", f"enable = {NEVER}" if f.get("dormant") and key not in awake else "",
-            f"has_{f['currency']} = yes" if "currency" in f else "",
+            f"has_{f['currency']} = yes" if "currency" in f else "", f"religious_aspects = {custombook.slots(key)}" if gift and custombook.slots(key) else "",
             modifiers("definition_modifier", {**never, **f["modifiers"]}),
             block("opinions", *(f"fu_{o['id']} = enemy" for o in faiths)), "tags = { pagan_gfx }"))
         texts |= {f"fu_{key}": f["name"], f"fu_{key}_desc": f["desc"], **creed(f"fu_{key}", naming.outcast_adjective(key), i)}

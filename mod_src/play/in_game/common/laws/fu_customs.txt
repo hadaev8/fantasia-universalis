@@ -1,0 +1,10 @@
+# Two Laws for Everything (custom 26). "Both" costs 5 stability each year: fu_customs_year
+fu_which_of_the_two = {
+	unique = yes
+	law_category = administrative
+	potential = { has_religious_aspect = religious_aspect:fu_cu_two_laws_for_everything }
+	# a policy that the country has must stay allowed, or the game takes it away the next day
+	fu_before_dawn = { allow = { OR = { has_policy = fu_before_dawn NOT = { has_variable = fu_law_chosen } } } country_modifier = { tax_income_efficiency = 0.025 } on_activate = { set_variable = { name = fu_law_chosen value = yes years = 5 } } wants_this_policy_bias = { if = { limit = { num_loans > 0 } add = 100 } } }
+	fu_after_dawn = { allow = { OR = { has_policy = fu_after_dawn NOT = { has_variable = fu_law_chosen } } } country_modifier = { global_production_efficiency = 0.025 } on_activate = { set_variable = { name = fu_law_chosen value = yes years = 5 } } wants_this_policy_bias = { add = 20 } }
+	fu_both_laws = { allow = { OR = { has_policy = fu_both_laws NOT = { has_variable = fu_law_chosen } } } country_modifier = { trade_income = 0.1 } on_activate = { set_variable = { name = fu_law_chosen value = yes years = 5 } } wants_this_policy_bias = { if = { limit = { stability > 50 } add = 50 } else = { add = -100 } } }
+}

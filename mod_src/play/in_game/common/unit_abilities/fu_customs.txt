@@ -1,0 +1,13 @@
+# The Enemy Teaches (custom 34): an army that holds prisoners and stands still
+fu_lesson_from_losers = {
+	duration = 90
+	army_only = yes
+	cancel_on_combat = yes
+	map = yes
+	hidden = { NOT = { owner ?= { has_religious_aspect = religious_aspect:fu_cu_the_enemy_teaches } } }
+	allow = { fu_can_learn_from_losers = yes }
+	finished_when = { is_moving = yes }
+	start_effect = { set_variable = { name = fu_lesson value = yes years = 2 } owner = { debug_log = "FU_LESSON|[GetDateString]|[THIS.GetCountry.GetTag]" } }
+	modifier = { monthly_experience_gain = 5 }
+	ai_will_do = { add = 10 }
+}

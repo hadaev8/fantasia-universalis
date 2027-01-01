@@ -460,6 +460,44 @@ fu_purge_tt: {en: "This movement loses 30. Price: stability -8. One rite a year"
 fu_against_blood: {en: "Against the Blood Covenant", ru: "Против Кровавого Завета"}
 fu_against_blood_desc: {en: "The gods have called them a heresy. The gods have also left the details to us.", ru: "Боги назвали их ересью. Подробности боги оставили нам."}
 
+# --- customs (6.9a), [P]; names and stories: data/customs.yaml ---
+fu_chorus: {en: "Chorus", ru: "Хор"}
+fu_chorus_desc: {en: "No law binds a village before the village has said it aloud. Each law that is changed or added: peasants' satisfaction +15.", ru: "Закон не действует в деревне, пока она не сказала его вслух. Каждый изменённый или новый закон: довольство крестьян +15."}
+fu_which_of_the_two: {en: "Which of the Two", ru: "Который из двух"}
+fu_which_of_the_two_desc: {en: "Shops must open before dawn. Shops must not open before dawn. Say which one you mean.", ru: "Лавки открывать до рассвета. До рассвета лавок не открывать. Уточните, который."}
+fu_before_dawn: {en: "Before Dawn", ru: "До рассвета"}
+fu_before_dawn_desc: {en: "The collector is up even earlier.", ru: "Сборщик встаёт ещё раньше."}
+fu_after_dawn: {en: "After Dawn", ru: "После рассвета"}
+fu_after_dawn_desc: {en: "Work goes better when one can see it.", ru: "Работа спорится, когда её видно."}
+fu_both_laws: {en: "Both", ru: "Оба"}
+fu_both_laws_desc: {en: "Everybody is guilty and everybody is open. Stability falls by 5 each year.", ru: "Виноваты все, и открыты все. Каждый год стабильность падает на 5."}
+fu_pay_for_whispers: {en: "Pay for Whispers", ru: "Плата за подслушанное"}
+fu_pay_for_whispers_desc: {en: "Each month there is a chance of 10% that the largest foreign spy network here is gone and its owner named.", ru: "Каждый месяц с вероятностью 10% исчезает самая большая чужая шпионская сеть, и становится известно, чья она."}
+fu_pay_for_whispers_action: {en: "Pay for Whispers", ru: "Платить за подслушанное"}
+fu_pay_for_whispers_active: {en: "Paying for Whispers", ru: "Платит за подслушанное"}
+fu_pay_for_whispers_action_progress: {en: "Listening", ru: "Слушают"}
+fu_pay_for_whispers_action_progress_wordier: {en: "The queue at the side door is long and quiet", ru: "Очередь у боковой двери длинная и тихая"}
+fu_pay_for_whispers_action_progress_long_wordier: {en: "The queue at the side door is long and quiet", ru: "Очередь у боковой двери длинная и тихая"}
+fu_pay_for_whispers_action_progress_tooltip: {en: "Each month there is a chance of 10% that the largest foreign spy network here is gone.", ru: "Каждый месяц с вероятностью 10% исчезает самая большая чужая шпионская сеть."}
+MODIFIER_TYPE_NAME_fu_custom_taken_cost_modifier: {en: "Price of a new custom", ru: "Цена нового обычая"}
+MODIFIER_TYPE_DESC_fu_custom_taken_cost_modifier: {en: "Price of a new custom", ru: "Цена нового обычая"}
+MODIFIER_TYPE_NAME_fu_custom_dropped_cost_modifier: {en: "Price of giving up a custom", ru: "Цена отказа от обычая"}
+MODIFIER_TYPE_DESC_fu_custom_dropped_cost_modifier: {en: "Price of giving up a custom", ru: "Цена отказа от обычая"}
+MODIFIER_TYPE_NAME_fu_custom_exchanged_cost_modifier: {en: "Price of changing a custom", ru: "Цена замены обычая"}
+MODIFIER_TYPE_DESC_fu_custom_exchanged_cost_modifier: {en: "Price of changing a custom", ru: "Цена замены обычая"}
+fu_customs_1_title: {en: "Worth Every Coin", ru: "Не зря платили"}
+fu_customs_1_desc: {en: "A laundress sold us a whisper about shirts that were sent abroad with too many buttons. The buttons were letters. They were written to [SCOPE.sCountry('fu_spy').GetName]. Nobody writes any more.", ru: "Прачка продала нам рассказ о рубашках, которые уходили за границу с лишними пуговицами. В пуговицах были письма. Получатель: [SCOPE.sCountry('fu_spy').GetName]. Больше никто не пишет."}
+fu_customs_1_a: {en: "Pay her twice", ru: "Заплатите ей дважды"}
+fu_lesson_from_losers: {en: "Lesson from the Losers", ru: "Урок от побеждённых"}
+fu_lesson_from_losers_desc: {en: "For 90 days an army that holds prisoners and stands still learns from them. Once in 2 years.", ru: "90 дней армия, у которой есть пленные и которая стоит на месте, учится у них. Раз в 2 года."}
+fu_cradle_lots: {en: "Cradle Lots", ru: "Жребий колыбели"}
+fu_cradle_lots_desc: {en: "The heir is drawn from the children of the court. Whoever was drawn stays.", ru: "Наследника выбирает жребий среди детей двора. Кого вытянули, тот и остаётся."}
+FU_LOT_DESC: {en: "The lot", ru: "Жребий"}
+FU_LOT_CHILD_DESC: {en: "Under 16", ru: "Младше 16"}
+FU_LOT_YOUNG_DESC: {en: "Under 30", ru: "Младше 30"}
+fu_custom_taken: {en: "A new custom", ru: "Новый обычай"}
+fu_custom_dropped: {en: "An old custom forgotten", ru: "Забытый обычай"}
+fu_custom_exchanged: {en: "One custom for another", ru: "Один обычай вместо другого"}
 fu_movements_1_title: {en: "The Extra Barn", ru: "Лишний амбар"}
 fu_movements_1_desc: {en: "A barn has been found in the village that is on no list. It holds grain until spring. The whole village swears that it sees the barn for the first time, and asks us not to touch the third board from the left.", ru: "В деревне нашли амбар, которого нет в списках. Зерна в нём до весны. Вся деревня уверяет, что видит его впервые, и просит не трогать третью доску слева."}
 fu_movements_1_a: {en: "Take all of it. And the board", ru: "Изъять всё. И доску"}

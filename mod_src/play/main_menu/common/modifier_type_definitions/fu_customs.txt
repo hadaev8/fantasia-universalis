@@ -1,0 +1,16 @@
+# The game asks for one of these for every price (prices/fu_customs.txt)
+fu_custom_taken_cost_modifier = {
+	color = bad
+	percent = yes
+	game_data = { category = country }
+}
+fu_custom_dropped_cost_modifier = {
+	color = bad
+	percent = yes
+	game_data = { category = country }
+}
+fu_custom_exchanged_cost_modifier = {
+	color = bad
+	percent = yes
+	game_data = { category = country }
+}

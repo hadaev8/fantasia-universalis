@@ -1,0 +1,21 @@
+# Cradle Lots (custom 58): equal chances for everybody of the court under 16, and only without any of them for those under 30.
+# The lot is a variable of the person (fu_draw_lots); children are counted before the others.
+fu_cradle_lots = {
+	potential = { fu_draws_lots = yes }
+	locked = { fu_draws_lots = yes }
+	custom_tags = { cannot_be_transferred }
+	allow_female = yes
+	allow_children = yes
+	allowed_estates = { crown_estate nobles_estate }
+	heir_is_allowed = { }
+	calc = {
+		if = {
+			limit = { exists = root }
+			if = { limit = { has_variable = fu_lot } add = { desc = "FU_LOT_DESC" value = var:fu_lot } }
+			if = { limit = { age_in_years < 16 } add = { desc = "FU_LOT_CHILD_DESC" value = 10000 } }
+			else_if = { limit = { age_in_years < 30 } add = { desc = "FU_LOT_YOUNG_DESC" value = 2000 } }
+			if = { limit = { modifier:blocked_from_being_ruler = yes } add = { desc = "HEIR_SELECTION_IS_UNSUITED_TO_RULE_DESC" value = -100000 } }
+		}
+		else = { add = { desc = "FU_LOT_DESC" value = 1 } }
+	}
+}

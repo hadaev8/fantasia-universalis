@@ -1,0 +1,8 @@
+# Law by Chorus (custom 24): given and taken by fu_open_by_custom
+fu_chorus = {
+	estate = peasants_estate
+	potential = { has_religious_aspect = religious_aspect:fu_cu_law_by_chorus }
+	allow = { always = no }
+	can_revoke = { always = no }
+	country_modifier = { peasants_estate_target_satisfaction = 0.02 global_peasants_estate_power = 0.05 }		# the game wants every privilege to give some power
+}

@@ -5,6 +5,7 @@ from collections import Counter
 import pytest
 
 import bloodbook
+import custombook
 import export
 import movebook
 import playworld
@@ -24,7 +25,7 @@ def world(data):
 
 
 def test_the_tables_have_no_mistakes():
-    assert movebook.problems() == [] and bloodbook.problems() == []
+    assert movebook.problems() == [] and bloodbook.problems() == [] and custombook.problems() == []
 
 
 def test_every_movement_has_a_trait_a_value_and_two_buttons():
@@ -51,3 +52,52 @@ def test_a_privilege_belongs_to_the_estate_that_rules():
     made = bloodbook.privileges()
     assert len(made) == 12 and Counter(e for e, *_ in made.values()) == {"nobles": 4, "burghers": 4, "clergy": 4}
     assert all("{" not in m for _, mods, *_ in made.values() for m in mods)
+
+
+def test_a_faith_offers_customs_of_its_own_spheres(world):
+    import spherebook
+    can, customs, spheres = custombook.offers(world), custombook.table()["customs"], spherebook.spheres_of(world)
+    for f in world["faiths"]:
+        groups = Counter(customs[k]["group"] for k in can[f["id"]])
+        mine = set().union(*(spheres[g] for g in f["gods"]))
+        assert set(groups) == mine | {f["lifestyle"]} and groups[f["lifestyle"]] == 2
+        assert len({groups[s] for s in mine}) == 1 and len(can[f["id"]]) >= 12
+    assert len(can["faith_blood"]) == 4 and "faith_apostate" not in can
+
+
+def test_every_country_starts_with_a_custom_and_neighbours_in_faith_differ(data, world):
+    start, can = custombook.at_start(data, world), custombook.offers(world)
+    assert custombook.at_start(data, world) == start
+    assert {t for t, c in data["countries"].items() if c["faith"] != "faith_apostate"} == set(start)
+    assert all(k in can[data["countries"][t]["faith"]] for t, k in start.items())
+    for faith, n in Counter(c["faith"] for c in data["countries"].values()).items():
+        if n >= 20:
+            found = Counter(start[t] for t in start if data["countries"][t]["faith"] == faith)
+            assert len(found) >= 5 and found.most_common(1)[0][1] <= n / 2, faith
+    assert all(data["countries"][t]["government"]["type"] == "monarchy" for t, k in start.items() if k == "cradle_lots")
+
+
+def test_a_pull_to_the_side_where_the_country_stands_is_likelier():
+    custom = {"pulls": ["centralization"]}
+    pair = "centralization_vs_decentralization"
+    assert [custombook.weight(custom, {pair: v}) for v in (-50, 0, 50)] == [2, 1, 0.5]
+
+
+def test_opinions_go_both_ways_except_for_one_kind():
+    think = custombook.opinions()
+    assert think[2][4] == think[4][2] == -10 and think[9][41] == think[41][9] == 5
+    assert think[3][64] == -5 and 3 not in think[64]
+
+
+def test_the_actions_of_the_game_have_our_prices():
+    import vanilla
+    text = vanilla.make(None, "fu_play")["files"]["in_game/common/generic_actions/general_religion.txt"]
+    for word in ("fu_custom_taken", "fu_custom_dropped", "fu_custom_exchanged", "fu_take_custom", "fu_drop_custom", "fu_weight_of_custom", "fu_custom_slot_free", "ai_will_do = { add = fu_custom_drop }"):
+        assert word in text, word
+    assert "aspect_inti" not in text
+
+
+def test_what_a_custom_opens_is_in_the_script():
+    for key, folder in {"law_by_chorus": "estate_privileges", "two_laws_for_everything": "laws", "the_enemy_teaches": "unit_abilities", "the_listening_wage": "cabinet_actions",
+                        "the_boat_in_the_attic": "levies"}.items():
+        assert f"fu_cu_{key}" in (MOD_SRC / f"play/in_game/common/{folder}/fu_customs.txt").read_text(encoding="utf-8")

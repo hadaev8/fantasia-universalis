@@ -1,0 +1,9 @@
+yearly_country_pulse = { on_actions = { fu_customs_pulse } }
+fu_customs_pulse = { trigger = { num_locations > 0 is_rebel_country = no } effect = { fu_customs_year = yes } }
+monthly_country_pulse = { on_actions = { fu_whispers_pulse } }
+fu_whispers_pulse = { trigger = { any_cabinet_action = { this = cabinet_action:fu_pay_for_whispers } } effect = { fu_whispers = yes } }
+on_policy_changed = { on_actions = { fu_law_repeated } }
+fu_law_repeated = {			# the village repeats the new law, and is asked at last
+	trigger = { scope_type = country has_estate_privilege = estate_privilege:fu_chorus }
+	effect = { add_estate_satisfaction = { type = estate_type:peasants_estate value = 0.15 } }
+}

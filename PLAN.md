@@ -456,27 +456,27 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - **The table** `data/religious_modifiers.yaml` has a number and a pull for each of the 14 spheres (29.12.2026, **[P]**); the heaviest sphere of a god gives the number, the second heaviest the pull. `python tools/religion.py` checks it and lists the gods of world 1 in `.run/religion.md`: 1,227 countries get a doubled modifier, 470 two different ones.
   - Result: every country with gods has the two modifiers with their names and causes; a change of the patron changes only the secondary one.
   - Verify: `python tools/validate.py modifiers --religion`
-- [ ] **6.3 🎮 Miracle requests and tiers**
+- [x] **6.3 🎮 Miracle requests and tiers**
   - Tiers by the power of the god and the favour paid (author, 29.12.2026). SPEC 5.3: minor 20 favour and 10 power, medium 40 and 40, great 80 and 150 **[P]**, mighty 100 (6.5c).
   - A negative modifier may be a part of the price, but not every time (author, 29.12.2026): it is a means to make the miracles differ.
   - Result: highest favour goes first; refusals return 75%; each tier takes its favour and its power; where a negative modifier belongs to the price, the player reads it before paying.
   - Verify: `python tools/validate.py requests`
-- [ ] **6.4 🎮 First miracles**
+- [x] **6.4 🎮 First miracles**
   - **The table** `data/miracles.yaml` has one miracle for each of the 114 aspects and two for every god (29.12.2026, **[P]**: the author is reading it). Each says exactly what to build: `does`, `needs`, `ai`, `price`; `text` is only a draft for the text of the game. `python tools/miracles.py` checks it and makes a page to read, `.run/miracles.md`.
   - A miracle does something one can see; a plain modifier is only its by-product or its price **[P]**.
   - The effects are the parts to build, about 100 of them; a miracle is then an effect with a target, a price and a text. Most were tried in the game: `experiments/miracles/`.
   - First the two common ones and "The King Talks in His Sleep" (Dreams), to try what all share: the price, the refusal, the choice of a target, the message **[P]**.
   - Result: these three work, for the player and for the computer.
   - Verify: `python tools/validate.py miracles --first`
-- [ ] **6.5 🎮 Miracles that world 1 uses**
+- [x] **6.5 🎮 Miracles that world 1 uses**
   - 45 of the 114 aspects belong to a god of world 1, so only these can be seen in it **[P]**.
   - Result: each has its own working miracle and texts in both languages.
   - Verify: `python tools/validate.py miracles --seed 1`
-- [ ] **6.5a 🎮 Miracles of the other 69 aspects**
+- [x] **6.5a 🎮 Miracles of the other 69 aspects**
   - For the first version (author, 26.12.2026; the place in the plan is **[P]**, also for 6.6a, 6.6b and 6.9a).
   - Result: no two aspects have the same name, description or miracle, in both languages; tried in a small world whose gods have these aspects.
   - Verify: `python tools/validate.py miracles --aspects`
-- [ ] **6.5b 🎮 Casting on the map**
+- [x] **6.5b 🎮 Casting on the map**
   - Asked for by the author on 27.12.2026: choose an effect, the cursor changes, click a province, it happens. The miracles and the more complex race features (7.3) need it.
   - Checked in the files of 1.4.10:
     - It can be done with a generic action: `select_trigger` with `looking_for_a = location` or `province`, conditions for the target, a price, a cooldown, any effect, and use by the AI (`ai_will_do`). While the player chooses, the map changes its mode or colours (`map_mode`, `map_color`), and a tooltip at the cursor shows the effect or says that the target is invalid. "Create market" in vanilla works this way, with one step. A button for it can stand in a window of ours.
@@ -491,7 +491,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
     - Still to look at: our text at the cursor.
   - Result: a miracle cast by a click works once on the chosen place, with its price, and only within its reach; the AI can cast it too.
   - Verify: `python tools/validate.py casting`
-- [ ] **6.5c 🎮 Reach, targets and mighty miracles**
+- [x] **6.5c 🎮 Reach, targets and mighty miracles**
   - Was "Rituals" until 29.12.2026: the same thing as miracles (author). What was collected for both is one list now.
   - Strong effects for favour (author, 26.12.2026): gold in a province, a mine or fertile land for ever, a gifted character, harm to another country, an epidemic, new people, a healed heir. These are wishes for the great and medium miracles; the set is **[P]**.
   - Not every miracle needs a place (author, 29.12.2026): one may touch a character or a region, or be simply a good modifier for the own country or a bad one for an enemy.
@@ -507,7 +507,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
     - **Decided as a proposal** (29.12.2026, **[P]**): SPEC 5.8 and `data/holy_places.yaml`. Provinces and areas instead of a radius, so a player can see them on the map and nothing has to be measured. The buildings alone cannot carry the reach, since only 238 of 1,732 countries have one (`experiments/miracles/reach.py`); foreign provinces at the border always belong to it. One rule for all tiers but the mighty one, which answers the open question of 6.5b.
   - Result: a miracle reaches the surroundings of a holy building of the country and nothing beyond, and cannot be repeated where it is allowed once; one country in the world gets the mighty one of an age.
   - Verify: `python tools/validate.py miracles --mighty`
-- [ ] **6.5d 🎮 Holy sites**
+- [x] **6.5d 🎮 Holy sites**
   - Added by the author on 28.12.2026; the place in M6 and the rules below are **[P]**. The 257 holy sites of vanilla went out with its religions, and our faiths have none, neither in the history nor in 1337.
   - By the files a site is a location with a type, an importance from 1 to 5, a list of religions and, if wanted, a god. It gives a bonus to the place where its faith prevails, to the country that owns it and to the whole religion. Our types and bonuses follow the 14 spheres.
   - Sites come from the history, so the export writes them and world 1 needs no new run: the oldest city of a faith, and the place where a god worked a miracle of medium size or the most miracles. The log has a place for every miracle; there were no great ones and only 14 medium ones. A schism has no place in the log.
@@ -515,7 +515,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - The 14 types with their bonuses, the four sources and what follows a loss: `data/holy_places.yaml` (29.12.2026, **[P]**). World 1 starts with about 50.
   - Result: every faith with land has a site that it can explain; who owns it gets the bonus and loses it with the place; the player sees it on the map mode of holy sites.
   - Verify: `python tools/validate.py sites --seed 1`
-- [ ] **6.5e 🎮 Magical weather**
+- [x] **6.5e 🎮 Magical weather**
   - Asked for by the author on 29.12.2026: weather as the effect of a miracle, or in another way. The number and the rules below are **[P]**.
   - One rule: weather is never made, only moved. Such a miracle has two ends, a place that loses and a place that gets; a front goes from one to the other, and all on the way see it. So nothing comes from nothing, and there is always a neighbour who knows where his harvest went.
   - Three ways in: sent by a miracle, wild (nobody sent it, seldom), and left behind by a deed, such as a battle whose dead were not buried.
@@ -524,11 +524,11 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - Tried in the game on 29.12.2026 (`experiments/rewards/README.md`): fronts, cyclones and tornadoes go where the script sends them, people can move with them, and a small storm can follow an army. A winter can only be prolonged where there is one: no snow for warm lands.
   - Result: weather goes from the one place to the other, each place on the way feels it once, both ends get what the text says, and the AI sends it too.
   - Verify: `python tools/validate.py weather`
-- [ ] **6.6 🎮 Demands**
+- [x] **6.6 🎮 Demands**
   - Result: one every 4–8 years, with 4 possible answers.
   - **What each demand asks and what follows** (29.12.2026, **[P]**): 17 kinds of tasks for the 114 texts, with half of each for a bargain, in `data/behaviour.yaml`; the four answers in SPEC 5.4.
   - Verify: `python tools/validate.py demands`
-- [ ] **6.6a 🎮 Gods act by themselves**
+- [x] **6.6a 🎮 Gods act by themselves**
   - For the first version (author, 26.12.2026): the gods punish, help and remember unasked, and answer a fulfilled, bargained, refused or pretended demand in a voice of their own. Ideas: "How the gods behave" in `TODO.md`.
   - **With the same miracles** (author, 29.12.2026), SPEC 5.6: bad ones against countries the god does not like, such as the undead, good ones for those it likes. No favour is paid, the god pays its power. **[P]** Minor and medium ones only, about seven a year in the whole world, and the same country not again within ten years.
   - Result: in a test run gods act without a request, for a reason that the player can read; every answer has a text for every kind of god.
@@ -538,7 +538,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - For the first version (author, 26.12.2026): written by a language model for each world, after the author's samples. Rules: `TODO.md`.
   - Result: every god of the world has a description in both languages; the author reads them and approves.
   - Verify: `python tools/validate.py gods --seed 1`
-- [ ] **6.6c 🎮 Events of the spheres**
+- [x] **6.6c 🎮 Events of the spheres**
   - Agreed with the author on 27.12.2026. The faiths of a world are new each time, so the events belong to the 14 spheres and not to a faith, as the game does with its religious aspects. A country gets those of the gods of its pantheon; its patron's come more often **[P]**.
   - 5 or 6 events for each sphere, 70 to 85 in all, usually with two answers. A pantheon of 4 or 5 spheres then has 20 to 30 of its own.
   - The measure is the game itself (1.4.10, counted in its files): 767 of 8155 events are religious. A large religion has about 35 to 55 of its own, the Catholics 89 with the Western Schism; 250 of the 254 folk religions have none that names them. Demands, miracles, deeds of the gods and the schism bring our faiths to the level of a large one.
@@ -549,33 +549,34 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - **Second pass on all religious rewards** (asked for by the author; the 20 changes are proposed by Claude, kept as a set by the author on 30.12.2026, not reviewed one by one; every entry stays open to change **[P]**): 114 of the 115 permanent ones were plain numbers. Now 6 customs, 4 types of holy site, 4 miracles, 3 options of events, 2 marks and 1 mighty miracle give a thing of their own instead: laws, a privilege, a reform, cabinet tasks, abilities, a unit, buildings, town rights, a league. Each replaces something weaker, nothing was added. The kinds are in `data/kinds_of_rewards.yaml`; what a computer does not take by itself, the script hands out (tried, `experiments/unlocks/README.md`).
   - Result: each sphere has its events in both languages; in a test run each of them can happen, and a country sees none of a sphere that its pantheon lacks.
   - Verify: `python tools/validate.py events --spheres`
-- [ ] **6.7 🎮 AI**
+- [x] **6.7 🎮 AI**
   - Result: follows SPEC 5.5; at most one request a year.
   - Verify: `python tools/validate.py ai`
-- [ ] **6.7a 🎮 Schism: omens and rupture**
+- [x] **6.7a 🎮 Schism: omens and rupture**
   - Moved from the release by the author on 27.12.2026, also 6.7b and 6.7c: a schism is made of demands, power and favour, which are ready by now.
   - Result: the crisis starts by the rules of SPEC 8; reconciliation cancels it.
   - Verify: `python tools/validate.py crisis --phases 1-2`
-- [ ] **6.7b 🎮 Schism: war of faiths and outcome**
+- [x] **6.7b 🎮 Schism: war of faiths and outcome**
   - Result: all outcomes are reachable; the power of the old gods is divided by the number of believers.
   - Verify: `python tools/validate.py crisis --phases 3-4`
-- [ ] **6.7c 🎮 Events between gods**
+- [x] **6.7c 🎮 Events between gods**
   - Besides the quarrels over the wars of their followers (5.7a). The set of events is not chosen yet: `TODO.md`. A god who leaves its pantheon is not part of it; the author wants to discuss that later.
   - Result: in a test run the relations of the gods change through events that the player can read, in both languages.
   - Verify: `python tools/validate.py pantheons`
-- [ ] **6.8 🎮 Full necromancers**
+- [x] **6.8 🎮 Full necromancers**
   - Undead characters have no children, and the necromancer republics elect a ruler for five years instead of for life, or the oldest would rule for centuries (author, 28.12.2026: at once, not in stage 6.8). Age counts for nothing, and whoever ruled in the last ten years goes to the end of the list **[P]**. Built, not yet checked in the game: whether an election really comes every five years, and whether the small courts have enough candidates (7, 10 and 20 characters at the end of the first history).
   - Result: conversion works; nine movements with their bonuses, the limit of 300 points, the shield, elections and movements of characters work as in SPEC 7.3 and are shown in a window of their own.
   - Verify: `python tools/validate.py necromancers`
-- [ ] **6.9 🎮 Full vampires**
+- [x] **6.9 🎮 Full vampires**
   - Now an estate and not a race, so the blood tax is not built twice; the place of this change in M6 is **[P]**.
   - **An estate instead of a race** (author, 27.12.2026). The nobles of a monarchy, the burghers of a republic and the clergy of a theocracy get another name and privileges of their own; the Blood Covenant may stay as their faith. Also to think about: a people's republic of vampires, where the commoners are the estate.
     - By the files: the name of an estate follows conditions of the country (`customizable_localization/estates.txt`, for example patricians), and a privilege can ask for a government and a faith.
     - To change with it **[P]**: the race leaves `data/races.yaml`, and a country of the Blood Covenant may be of any race; the blood tax is no longer paid by other races but by everyone outside the estate; the exceptions for vampires in assimilation and in the start of the world (SPEC 6.3, 9.1) go; so does the +40 years, which becomes a trait like that of the elves (`TODO.md`).
     - In the first history the last country of vampires fell in 908, so there is none in 1337 (`KNOWN_ISSUES.md`).
+    - **Left for the next full history [P]:** taking the race out of `data/races.yaml` and its exceptions out of assimilation and the start of the world. World 1 was made with the race, so this has to go together with a new run (before 8.5). The people's republic is not built.
   - Result: blood tax and outcast penalties work.
   - Verify: `python tools/validate.py vampires`
-- [ ] **6.9a 🎮 Customs**
+- [x] **6.9a 🎮 Customs**
   - For the first version (author, 26.12.2026). They stand between culture and religion; for now they use the religious aspects of the game, to be reconsidered later.
   - So that countries of one race and one faith differ. Chosen by the author: archetypes built from the societal values of the game and the aspects of the gods.
   - A list per faith, from which a country picks up to 3 **[P]**; one custom may belong to several faiths, carries country modifiers, and likes or dislikes other customs. The game has a window and AI for the choice.

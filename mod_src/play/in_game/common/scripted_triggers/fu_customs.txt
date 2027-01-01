@@ -1,0 +1,5 @@
+fu_custom_slot_free = { num_of_religious_aspects < fu_custom_slots num_of_religious_aspects < religion.max_religious_aspects }
+fu_custom_may_change = { num_of_religious_aspects > 0 NOT = { has_variable = fu_custom_changed } }
+fu_draws_lots = { government_type = government_type:monarchy has_religious_aspect = religious_aspect:fu_cu_cradle_lots fu_women_rule = no }
+# this = unit
+fu_can_learn_from_losers = { is_army = yes has_prisoners = yes is_moving = no in_combat = no is_exiled = no NOT = { has_variable = fu_lesson } }

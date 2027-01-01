@@ -618,6 +618,7 @@ def main(argv=None):
     sub.add_parser("ai")
     sub.add_parser("pantheons")
     sub.add_parser("necromancers")
+    sub.add_parser("customs")
     sub.add_parser("vampires")
     sub.add_parser("crisis").add_argument("--phases", default="1-4")
     sub.add_parser("gods").add_argument("--seed", type=int, default=1)
@@ -649,6 +650,7 @@ def main(argv=None):
                        godcheck.with_run(a.name or "miracles", godcheck.check_miracles(a.name or "miracles", godcheck.first_miracles() if a.first else
                                                              godcheck.other_miracles(a.seed) if a.aspects else godcheck.miracles_of_world(a.seed))),
                        "vampires": lambda: godcheck.with_run("vampires", godcheck.check_vampires()),
+                       "customs": lambda: godcheck.with_run("customs", godcheck.check_customs()),
                        "necromancers": lambda: godcheck.with_run("necromancers", godcheck.check_necromancers()),
                        "pantheons": lambda: godcheck.with_run("pantheons", godcheck.check_pantheons()),
                        "crisis": lambda: godcheck.with_run("crisis", godcheck.check_crisis(phases=a.phases)),

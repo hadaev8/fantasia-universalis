@@ -450,4 +450,35 @@ def vampires():
     return {"in_game/common/on_action/fu_trial.txt": on_action({2: begin, 4: grant, 16: grant})}
 
 
-TOPICS = {"vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
+# --- customs (validate.py customs) ---------------------------------------------------------------------
+
+def customs():
+    """Every second country forgets its custom and has to find another; each of the six customs that open something is given to five countries of a faith that offers it."""
+    import custombook
+    data, faiths = export.load(1), defaultdict(list)
+    for tag, c in data["countries"].items():
+        faiths[c["faith"]].append(tag)
+    can, taken, give = custombook.offers(playworld.world_now(data)), set(), []
+    for key, c in custombook.table()["customs"].items():
+        if "opens" not in c:
+            continue
+        if not any(key in keys for keys in can.values()):            # no faith of this world knows it: any five countries
+            can["faith_18"] = can["faith_18"] + [key]
+        fit = [t for f, keys in can.items() if key in keys for t in faiths[f] if t not in taken and custombook.may_have(key, data["countries"][t]["government"]["type"])][:5]
+        taken |= set(fit)
+        give += [f"c:{t} ?= {{ fu_forget_all_customs = yes fu_take_custom = {{ custom = {custombook.ref(key)} }} set_variable = {{ name = fu_keeps value = flag:{key} }} }}" for t in fit]
+    forget = ["random_country = { limit = { num_locations > 0 } }",
+              "every_country = { limit = { num_locations > 0 NOT = { has_variable = fu_keeps } num_of_religious_aspects > 0 } random = { chance = 50 fu_forget_all_customs = yes set_variable = { name = fu_forgot value = yes } add_stability = 60 } }"]
+    tell = lambda m: [  # noqa: E731
+        "every_country = { limit = { num_locations > 0 } fu_log_all_customs = yes }",
+        *(f"every_country = {{ limit = {{ has_variable = fu_keeps {test} }} set_global_variable = {{ name = fu_log_m value = flag:{n} }} "
+          "debug_log = \"FU_OPENED|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]\" }"
+          for n, test in {"chorus": "has_estate_privilege = estate_privilege:fu_chorus", "lots": "succession_law ?= heir_selection:fu_cradle_lots", "task": "any_cabinet_action = { this = cabinet_action:fu_pay_for_whispers }",
+                          "two": "OR = { has_policy = fu_before_dawn has_policy = fu_after_dawn has_policy = fu_both_laws }",
+                          "boats": "any_country_sub_unit = { sub_unit_type = unit_type:n_fishing_boat is_levy = yes }"}.items())]
+    gone = block("fu_forget_all_customs", *(f"if = {{ limit = {{ has_religious_aspect = {custombook.ref(k)} }} remove_religious_aspect = {custombook.ref(k)} }}" for k in custombook.table()["customs"]))
+    spies = ["every_country = { limit = { has_variable = fu_keeps any_cabinet_action = { this = cabinet_action:fu_pay_for_whispers } } save_scope_as = fu_heard every_neighbor_country = { limit = { num_locations > 0 } add_spy_network = { target = scope:fu_heard value = 50 } } }"]
+    return {"in_game/common/on_action/fu_trial.txt": on_action({**{m: spies for m in (5, 6, 7, 9, 10, 11, 12, 13)}, 1: ["set_global_variable = { name = fu_testing value = yes }", *tell(1)], 2: give + forget[1:], 3: tell(3), 8: tell(8), 14: tell(14)}), "in_game/common/scripted_effects/fu_trial_customs.txt": gone + "\n"}
+
+
+TOPICS = {"customs": customs, "vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)

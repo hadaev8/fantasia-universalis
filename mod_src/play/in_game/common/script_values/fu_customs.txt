@@ -1,0 +1,7 @@
+# One custom from the start, a second from 1437, a third from 1637 (data/customs.yaml, rules.slots). Vampires stop at two by their faith.
+fu_custom_slots = {
+	value = 1
+	if = { limit = { current_year >= 1437 } add = 1 }
+	if = { limit = { current_year >= 1637 } add = 1 }
+}
+fu_custom_drop = { value = -1 if = { limit = { scope:actor = { stability >= 50 fu_custom_pulls_the_wrong_way = yes } } add = 11 } }

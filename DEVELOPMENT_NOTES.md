@@ -421,4 +421,30 @@ python tools/validate.py pools         also favour, modifiers --religion; they r
 - `on_road_built`: the scope is the country; `on_building_built`: the building; `on_loan_repaid`: the country, with `scope:target` the loan; `on_ruler_death`: the country, with `scope:old_ruler`.
 - **One bracket too many spoils everything that follows in the folder,** and the game starts all the same. `tests/test_castbook.py` counts the brackets of every file; run it before a run of the game.
 
-What to try the parts of M6 with (run name, trial layer, months; then the command of `validate.py`): `miracles` fu_trial 36; `casting` fu_trial_casting 12; `mighty` fu_trial_mighty 27; `sites` fu_trial_sites 17; `weather` fu_trial_weather 17; `demands` fu_trial_demands 14; `deeds` fu_trial_deeds 20.
+What to try the parts of M6 with (run name, trial layer, months; then the command of `validate.py`): `miracles` fu_trial 36; `casting` fu_trial_casting 12; `mighty` fu_trial_mighty 27; `sites` fu_trial_sites 17; `weather` fu_trial_weather 17; `demands` fu_trial_demands 20; `deeds` fu_trial_deeds 20.
+
+More facts from the second half of M6:
+
+- **`root` is not set in effects called from `weather_monthly_pulse`.** Use saved scopes, or a hidden event to make a country the root. A hidden event needs a title too, or the log complains.
+- **A `$argument$` inside a quoted expression loses its `|`:** save the scope first and write `"global_variable_map(fu_power|scope:x)"`. A map has no entry for what was never put there, such as the opinion of a god about itself.
+- **One wrong expression in an event file destroys every event after it,** and a file has one `namespace`.
+- Calling a scripted effect with an argument that it does not use is an error; then it is called with `= yes`.
+- `any_`, `every_` and `ordered_active_estate` give the kind of an estate, `random_estate` and `ordered_estate` the estate itself. `random_possible_privilege` needs the estate. `"estate_satisfaction(estate_type:x)"` fails where there is no such estate: ask `country_has_estate` first.
+- A number on the left side of a comparison is not safe. `chance =` rounds a local variable down (`tests/test_simscript.py` looks for it).
+- A province is no scope any more once its last place is gone: `?=`.
+- Prestige does not go below 0. A new regiment or ship has no men, and `navy_size` goes by the men, so count units.
+- A cabinet action needs the texts `_action`, `_active`, `_action_progress`, `_action_progress_wordier`, `_action_progress_long_wordier` and `_action_progress_tooltip`.
+- A flag that is called like a word of the game prints as that word ("Ducats", "Law").
+- **Situations:** the format is in `common/situations/readme.txt` of the game, the window is `gui/panels/situation/<name>.gui` of the type `situation_panel`. Ours only show; the work is done by monthly or yearly pulses. Buttons in a window call `scripted_guis`.
+- **Customs are the religious aspects of the game.** Window and actions are its own; `mod_src/common/vanilla.yaml` (category `customs`) puts our prices, slots and conditions into `general_religion.txt`. The number of slots in a religion does not change with time, so the trigger `fu_custom_slot_free` counts the years.
+- **The name of an estate** is the first text in `customizable_localization/estates.txt` whose condition holds, so ours stand before those of the game (`tools/bloodbook.py`).
+- **A policy whose `allow` is false is taken away the next day,** so a pause between changes must let the present policy through. On the first day of the game every law that is given by script is taken away.
+- `has_law` and `has_trait` want the bare name; with `law:` or `trait:` they are errors.
+- `"spy_network(this)"` inside an iteration reads the outer scope: save the scope first. `every_spy_network_built_in_us` knows only networks that are being built at the moment.
+- There is no light ship in the first age. `create_sub_unit_of_category` then does nothing and says nothing (`fu_launch_a_ship`).
+- Armies are nearly empty in peace, so compare `total_population`, not `army_size`.
+- `marry_character` works with a condition `can_marry_character`.
+- A border of a republic of necromancers: its citizens are undead, its main culture is not. Ask for the faith as well (`fu_of_the_dead`).
+- While the game runs only about 1 GB of memory is free: at most one Python that loads the export.
+
+More trials: `events` fu_trial_events 20; `deeds` fu_trial_deeds 17; `ai` without a layer, 30; `pantheons` fu_trial_pantheons 14; `crisis` fu_trial_crisis 73; `necromancers` fu_trial_necromancers 74; `vampires` fu_trial_vampires 20; `customs` fu_trial_customs 17.

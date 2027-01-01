@@ -18,7 +18,7 @@ Problems found but not solved, and things not yet checked. When one is solved, m
 | Esoteric gods among gods they dislike | A lone esoteric god is put into the best pantheon available, which may still be a bad one. In 1000 worlds 153 of 1306 have an `R` below 0 with a companion in at least one direction, 15 of them −40 or lower. The schism condition of SPEC 8 can therefore be true at the start because of a god who may not lead a faith | M6 |
 | Countries of one race ally and survive more often | 66 alliances against 11; 176 countries left against 112. One run of the probe world, when a race was one culture; not measured with the peoples of 5.7b | M6 |
 | Republics of necromancers come and go | Between 1 and 21 (year 203) at a time, 2 in 1337. The two hold 0.01% of the people and live only by their hidden protection | 8.4 |
-| Vampires have no country any more | Their last one fell in 908, the only race of 49 without one in 1337. 6,600 vampires live under others. No loss by the rule of SPEC 9.5 | 6.9 |
+| **Vampires are an estate only in play** | World 1 has no country of the Blood Covenant in 1337, so nobody meets the estate of 6.9 there. The race stays in `data/races.yaml`, because the people of world 1 belong to it. Before the next full history: take the race out, let the generator choose countries of any race for the Covenant, and end its exceptions in assimilation (SPEC 6.3, 9.1) | before the run for 8.5 |
 | Nobody makes Gaitwood in 1337 | Its 40 places lie in cold woods that are nearly empty; 20 units are asked for in vain. Grief Silk (price 5) and repair sets (6.4, four fifths of the demand met) are traded | 8.4 |
 | Some regions get poor food | The generator counts food locations, not how much food they give. In 25 years Persia fell from 430 to 309 thousand people (it grew from 442 to 454 on vanilla goods) and Tibet from 190 to 129 (185 to 140), without a disaster there. One run each, so chance is possible. If it repeats, the regional floor should count nutrition | 8.4 |
 | Placeholder looks | Faiths have no icons of their own, countries get random flags, and our goods and buildings borrow vanilla pictures | M8 |
@@ -59,7 +59,7 @@ Problems found but not solved, and things not yet checked. When one is solved, m
 - Whether the AI ever uses the game's own colonial charters. Our script does the settling, and every continent grows (America 143 to 418 locations in 100 years, Africa 70 to 346). The AI pays for charters only from a tax base of 100 (`AI_COLONIZE_TAX_BASE_THRESHOLD`), which matters for the played game after 1337.
 - Whether the Campaign Timeline (replay) works on our saves. They hold its data, and a save of year 101 opened with graphics, but nobody has reported seeing the replay itself.
 - Whether general vanilla content that stayed (disasters, laws, casus belli, advances) works well without the historical part. Only errors were looked at, not what countries do.
-- What our faiths lack without the removed parts: they have no religious aspects, schools, focuses, figures or holy sites, and actions that need those are closed.
+- What our faiths lack without the removed parts: they have no schools, focuses, figures or holy sites, and actions that need those are closed.
 - Whether the texts in `data/` read well. The checks only see that both languages are filled in; the Russian and English wording needs the author's eye. Generated names can still match an ordinary word by accident.
 - Whether the same `-seed` gives the same world over 1336 years, or after continuing from a save. Only 13 months were compared.
 - Whether `character_modifier` of a culture or a culture group works. `country_modifier` and `location_modifier` do.
@@ -70,6 +70,7 @@ Problems found but not solved, and things not yet checked. When one is solved, m
 - Whether armies of the AI walk round the Deaf Forest.
 - Whether the mammoth hunters work in the test build now that it takes unsold ivory off the market. Before that they stood idle in most runs, because nobody buys ivory in the first decades.
 - Whether regiments made by script (`create_sub_unit`) stay in peace. Three were gone a month later in one trial, one stood for four months in another. Several events give regiments.
+- How the windows of the movements, the schism and the customs look: the runs have no interface.
 - How a script gives a road: `add_road_to` between two capitals gave none; `construct_road` between neighbouring places began one, but the trial ended before it was finished.
 - Whether infantry with `bombard = yes` really shells a fortress (Door Openers of the ogres). It loads and can be made.
 - Royal weddings by script: `marry_character` did not marry two adults of two courts. Not tried with rulers and heirs.

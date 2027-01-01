@@ -1,0 +1,87 @@
+# Customs (SPEC 5.9): what the three actions of the game do besides, once a year, and the six customs that open a thing of their own.
+# What goes through all 86: fu_customs_world.txt (tools/custombook.py).
+
+fu_take_custom = {				# this = country
+	add_religious_aspect = $custom$
+	fu_name_custom = { custom = $custom$ }
+	fu_log_custom_change = { what = takes }
+	fu_open_by_custom = yes
+}
+fu_drop_custom = {
+	remove_religious_aspect = $custom$
+	set_variable = { name = fu_custom_changed value = yes years = 50 }
+	fu_name_custom = { custom = $custom$ }
+	fu_log_custom_change = { what = drops }
+	fu_open_by_custom = yes
+}
+fu_log_custom_change = {
+	set_global_variable = { name = fu_log_n value = flag:$what$ }
+	set_global_variable = { name = fu_log_a value = num_of_religious_aspects }
+	set_global_variable = { name = fu_who value = religion }
+	debug_log = "FU_CUSTOM|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_n').GetFlagName]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_who').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]"
+}
+
+fu_customs_year = {
+	fu_lose_foreign_customs = yes
+	fu_count_custom_deeds = yes
+	fu_open_by_custom = yes
+	if = { limit = { has_policy = fu_both_laws } add_stability = -5 }
+	fu_draw_lots = yes
+}
+# A privilege, a new law and an order of succession are taken by no computer, so the script gives them, and takes them back with the custom
+fu_open_by_custom = {
+	fu_count_custom_deeds = yes
+	if = {
+		limit = { has_religious_aspect = religious_aspect:fu_cu_law_by_chorus NOT = { has_estate_privilege = estate_privilege:fu_chorus } }
+		grant_estate_privilege = estate_privilege:fu_chorus
+	}
+	else_if = {
+		limit = { NOT = { has_religious_aspect = religious_aspect:fu_cu_law_by_chorus } has_estate_privilege = estate_privilege:fu_chorus }
+		revoke_estate_privilege = estate_privilege:fu_chorus
+	}
+	if = {					# the computers hardly ever add a law by themselves; on the first day the game would take it away again
+		limit = { is_ai = yes current_date > 1337.5.1 has_religious_aspect = religious_aspect:fu_cu_two_laws_for_everything NOT = { has_law = fu_which_of_the_two } }
+		if = { limit = { num_loans > 0 } add_policy = policy:fu_before_dawn }
+		else_if = { limit = { stability > 50 } add_policy = policy:fu_both_laws }
+		else = { add_policy = policy:fu_after_dawn }
+	}
+	else_if = {
+		limit = { NOT = { has_religious_aspect = religious_aspect:fu_cu_two_laws_for_everything } has_law = fu_which_of_the_two }
+		remove_law = law:fu_which_of_the_two
+		remove_variable = fu_law_chosen
+	}
+	if = {
+		limit = { fu_draws_lots = yes NOT = { succession_law ?= heir_selection:fu_cradle_lots } }
+		fu_draw_lots = yes
+		change_heir_selection = heir_selection:fu_cradle_lots
+	}
+	else_if = {
+		limit = { fu_draws_lots = no succession_law ?= heir_selection:fu_cradle_lots }
+		if = { limit = { government_type = government_type:monarchy } change_heir_selection = heir_selection:cognatic_primogeniture }
+		else = { fu_forget_women = yes }
+	}
+}
+
+# Cradle Lots: everybody draws once and keeps the lot, so whoever has the highest stays the heir
+fu_draw_lots = {
+	if = {
+		limit = { fu_draws_lots = yes }
+		every_character = { limit = { NOT = { has_variable = fu_lot } } set_variable = { name = fu_lot value = { 1 1000 } } }
+	}
+}
+
+# Pay for Whispers: once a month while the task runs
+fu_whispers = {
+	random = {
+		chance = 10
+		clear_saved_scope = fu_spy
+		ordered_known_country = { limit = { spy_network = { target = root value > 0 } } order_by = { value = "spy_network(root)" } save_scope_as = fu_spy }
+		if = {
+			limit = { exists = scope:fu_spy }
+			scope:fu_spy = { add_spy_network = { target = root value = { value = "spy_network(root)" multiply = -1 } } }
+			set_global_variable = { name = fu_who value = scope:fu_spy }
+			debug_log = "FU_WHISPER|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetCountry.GetTag]"
+			if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_customs.1 } }
+		}
+	}
+}

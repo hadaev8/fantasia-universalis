@@ -157,6 +157,7 @@ def incomes(data, world):
 def first_day(data, world):
     """Effects: the maps of the gods, the marks of the faiths and the patrons of the countries."""
     import castworld
+    import custombook
     import mightybook
     import riftbook
     import simworld
@@ -179,13 +180,14 @@ def first_day(data, world):
                          "set_variable = { name = fu_temple_life value = yes }" if "monthly_religious_influence" in lives[f["lifestyle"]]["modifiers"] else ""))
     out += [f"religion:fu_{f} = {{ set_variable = {{ name = fu_id value = flag:{f} }} }}" for f in content.load("outcasts")["faiths"]]
     out += [f"c:{tag} = {{ fu_set_patron = {{ god = {key(c['patron'])} }} }}" for tag, c in data["countries"].items() if c.get("patron")]
-    return out + castworld.first_day(data) + mightybook.first_day(data) + sites.first_day(data, world) + riftbook.first_day(world, simworld.load(data["seed"])[0]["relations"])
+    return out + castworld.first_day(data) + mightybook.first_day(data) + sites.first_day(data, world) + riftbook.first_day(world, simworld.load(data["seed"])[0]["relations"]) + custombook.first_day(data, world)
 
 
 def files(data, world):
     import bloodbook
     import castbook
     import castworld                        # both use this module
+    import custombook
     import deedbook
     import demandbook
     import mightybook
@@ -197,5 +199,5 @@ def files(data, world):
     script, texts = modifiers(gods)
     return {EFFECTS: effects(gods), TRIGGERS: triggers(gods), "in_game/common/script_values/fu_gods.txt": values(),
             "main_menu/common/static_modifiers/fu_patrons.txt": script, **loc_file("fu_patrons", texts),
-            **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world), **spherebook.files(world), **riftbook.files(world), **movebook.files(), **bloodbook.files(),
+            **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world), **spherebook.files(world), **riftbook.files(world), **movebook.files(), **bloodbook.files(), **custombook.files(world),
             **loc_file("fu_play", content.load("play_texts"))}

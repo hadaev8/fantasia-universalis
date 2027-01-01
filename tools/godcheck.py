@@ -814,6 +814,36 @@ def check_vampires(name="vampires"):
                     + f"; {sum(privileges.values())} privileges, {len({x[1] for x in log['HERESY']})} neighbours with a reason for war")
 
 
+# --- customs (SPEC 5.9) ---------------------------------------------------------------------------------
+
+def check_customs(name="customs"):
+    """Every country has a custom of its faith from the start, countries of one faith have different ones, and the computer finds another when one is lost."""
+    import custombook
+    log, errors = rows(name), custombook.problems()
+    can, had, took, last = custombook.offers(playworld.world_now(export.load(1))), defaultdict(set), Counter(), defaultdict(list)
+    for date, tag, what, custom, faith, number in log["CUSTOM"]:
+        what, custom, faith = what.lower(), custom.lower(), faith.lower()
+        if what == "keeps":
+            last[date].append((tag, faith, custom))
+        if what == "takes" and last:                           # after the first list
+            took[custom] += 1
+        if what in ("keeps", "takes") and custom not in can.get(faith, []) and any(custom in keys for keys in can.values()):       # one that nobody knows is given by the trial
+            errors.append(f"{tag} {date}: {custom} is no custom of {faith}")
+    if not last:
+        return errors + ["no customs in the log"], ""
+    days = sorted(last, key=day)
+    for tag, faith, custom in last[days[0]]:
+        had[faith].add(custom)
+    countries = Counter(f for _, f, _ in last[days[0]])
+    errors += [f"all {countries[f]} countries of {f} have the same custom" for f, x in had.items() if countries[f] >= 8 and len(x) < 3]
+    if len(took) < 10:
+        errors.append(f"the computers took only {len(took)} different customs")
+    opened = Counter(x[2].lower() for x in log["OPENED"])
+    errors += [f"never seen: {k}" for k in ("chorus", "lots", "task", "two") if not opened[k]] + ([] if log["WHISPER"] else ["nobody bought a whisper that was worth it"])
+    return errors, (f"{len(last[days[0]])} countries with a custom at the start, {len({c for _, _, c in last[days[0]]})} different ones; later the computers took {took.total()} of {len(took)} kinds; "
+                    f"{len(last[days[-1]])} countries have one at the end; opened: {dict(opened)}, lessons {len(log['LESSON'])}, whispers {len(log['WHISPER'])}")
+
+
 # --- descriptions of the gods (PLAN 6.6b) --------------------------------------------------------------
 
 def check_gods(seed):

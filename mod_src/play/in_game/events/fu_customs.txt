@@ -1,0 +1,9 @@
+namespace = fu_customs
+fu_customs.1 = {			# Pay for Whispers: whose spies they were
+	type = country_event
+	title = fu_customs_1_title
+	desc = fu_customs_1_desc
+	outcome = positive
+	illustration_tags = { 10 = interior }
+	option = { name = fu_customs_1_a }
+}
