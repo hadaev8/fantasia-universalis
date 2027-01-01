@@ -169,3 +169,28 @@ Sources: [Fextralife](https://tyranny.wiki.fextralife.com/Edicts), [Magic Game W
 - **What is said at confession.** The brothers hear everything in the towns of others: keep it, sell it, or read it aloud.
 - **A shelter for a god** who has left its pantheon (idea 1).
 - **The aim:** a house in every region of the world; or land of its own, but then the order becomes a usual country and loses its rights.
+
+## 4. Touchy gods: places a god will not go
+
+**The thought (author, 1.1.2027).** Some gods are touchy and avoid places with an epidemic, and perhaps places with other conditions. Until that day an epidemic in the capital blocked the requests of every country to every god. That rule is gone: it looked like chance, because nobody saw what the disease had to do with the miracle.
+
+### Proposals by Claude [P]
+
+- **Only some gods, by their aspects,** so that it is a trait of this god and not a rule of the world. Its page says so before anybody asks.
+- **The place counts, not the capital.** The god does not work where the thing is. Elsewhere in the same country it does, so the player can choose another target.
+- **The god says why,** in the list of targets, in its own words.
+- **The other way round too:** what puts one god off draws another.
+
+| Aspect | Will not go where | What it says |
+|---|---|---|
+| Hearth | there is an epidemic | "I have children at home" |
+| Craft | no building is finished | "Call me when there is a roof" |
+| Silence after the Battle | there is a siege | "I will come afterwards. It is in the name" |
+| Order | control is below 25% | "Who is in charge here? Then I will wait" |
+| Debt | the owner has no loan | "We have nothing to talk about" |
+| Death | nowhere; an epidemic draws it | "Oh, you have started already" |
+
+### Open questions for the author
+
+- Does a touchy god refuse such a place, or only ask for more favour?
+- May the player get round it, with a gift or a holy site in that place?
