@@ -278,12 +278,13 @@ def place(e):
 def work(name, e, n):
     """The miracle itself. Its price only where somebody asked for it (local variable fu_paid)."""
     look = e.get("look")
+    first = "c" if "fu_somebody_answers" in e["do"] or "fu_borrow" in e["do"] else "a"          # the miracle that is borrowed looks as well, and would write over "a"
     see = lambda v: block("set_global_variable", f"name = fu_look_{v}", f"value = {{ {look} }}")  # noqa: E731
-    say = f'debug_log = "FU_LOOK|[GetDateString]|{name}|{e["goes"]}|[GetGlobalVariable(\'fu_look_a\').GetValue]|[GetGlobalVariable(\'fu_look_b\').GetValue]"'
+    say = f'debug_log = "FU_LOOK|[GetDateString]|{name}|{e["goes"]}|[GetGlobalVariable(\'fu_look_{first}\').GetValue]|[GetGlobalVariable(\'fu_look_b\').GetValue]"'
     testing = "limit = { has_global_variable = fu_testing }"
     after = (block("if", testing, see("b"), say) if "later" not in e else block(
         "if", testing, "set_variable = { name = fu_look_before value = global_var:fu_look_a }", f"trigger_event_silently = {{ id = fu_look.{n} days = {e['later']} }}"))
-    body = [block("if", testing, see("a")), e["do"], *([block("if", "limit = { has_local_variable = fu_paid }", e["price"])] if "price" in e else []), after]
+    body = [block("if", testing, see(first)), e["do"], *([block("if", "limit = { has_local_variable = fu_paid }", e["price"])] if "price" in e else []), after]
     event = "" if "later" not in e else block(
         f"fu_look.{n}", "type = country_event", "hidden = yes", "title = fu_told_so", block(
             "immediate", block("if", "limit = { has_variable = fu_look_before }", "set_global_variable = { name = fu_look_a value = var:fu_look_before }", see("b"), say)))

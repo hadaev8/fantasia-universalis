@@ -109,7 +109,7 @@ fu_heir_is_doubted = {
 	heir ?= { save_scope_as = fu_old_heir set_variable = { name = fu_wrong_ears value = yes } }
 	clear_saved_scope = fu_next
 	ordered_character = {
-		limit = { is_alive = yes is_ruler = no NOT = { this = scope:fu_old_heir } NOT = { has_variable = fu_wrong_ears } dynasty ?= scope:fu_old_heir.dynasty }
+		limit = { is_alive = yes is_ruler = no NOT = { this = scope:fu_old_heir } NOT = { has_variable = fu_wrong_ears } exists = scope:fu_old_heir.dynasty dynasty ?= scope:fu_old_heir.dynasty }
 		order_by = age_in_days
 		save_scope_as = fu_next
 	}

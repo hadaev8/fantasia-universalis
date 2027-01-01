@@ -85,7 +85,7 @@ def expand(text, name, feelings):
     call("REGIMENTS", 2, lambda kind, n: " ".join([f"create_sub_unit_of_category = sub_unit_category:{kind}"] * int(n)))
     call("SAY", 1, lambda how: f"root = {{ fu_ev_say = {{ how = {how} }} }}")
     call("MARK", 1, lambda s: f"add_trait = trait:fu_mark_{s} save_scope_as = fu_marked_one root = {{ set_variable = {{ name = fu_marked value = yes }} {GIVEN.get(s, '')} }}")
-    text = re.sub(r"\bSHIP\b", "create_sub_unit_of_category = sub_unit_category:navy_light_ship", text)
+    text = re.sub(r"\bSHIP\b", "fu_launch_a_ship = yes", text)
     text = re.sub(r"\bART\b", "scope:ev_place = { create_art = { type = work_of_art_type:painting quality = 60 } }", text)
     return text
 

@@ -320,8 +320,8 @@ fu_schism_war_goes_on = {
 				save_scope_as = fu_believer
 				save_scope_as = fu_asked			# for fu_may_be_attacked
 				ordered_neighbor_country = {
-					limit = { fu_may_be_attacked = yes fu_other_side_of_believer = yes army_size < scope:fu_believer.army_size }
-					order_by = { value = 0 subtract = army_size }
+					limit = { fu_may_be_attacked = yes fu_other_side_of_believer = yes total_population < scope:fu_believer.total_population }		# armies are nearly nothing in peace, so the people are compared
+					order_by = { value = 0 subtract = total_population }
 					save_scope_as = fu_unbeliever
 					scope:fu_believer = { declare_war_with_cb = { target = scope:fu_unbeliever type = casus_belli:fu_war_of_faith } }
 					set_global_variable = { name = fu_who value = scope:fu_believer }

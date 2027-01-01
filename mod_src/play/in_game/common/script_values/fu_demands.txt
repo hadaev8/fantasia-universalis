@@ -4,7 +4,7 @@ fu_count_for_task = {
 	if = { limit = { var:fu_task = flag:building } add = fu_buildings_of_task }
 	else_if = { limit = { var:fu_task = flag:road } every_owned_location = { limit = { num_roads >= 1 } add = 1 } }
 	else_if = { limit = { var:fu_task = flag:ship } every_country_sub_unit = { limit = { is_ship = yes is_levy = no } add = 1 } }		# navy_size goes by the men, and a new ship has none
-	else_if = { limit = { var:fu_task = flag:spies } save_temporary_scope_as = fu_asked every_known_country = { min = "scope:fu_asked.spy_network(this)" } }	# the widest network
+	else_if = { limit = { var:fu_task = flag:spies } save_temporary_scope_as = fu_asked every_known_country = { save_temporary_scope_as = fu_watch min = "scope:fu_asked.spy_network(scope:fu_watch)" } }	# the widest network
 	else_if = { limit = { var:fu_task = flag:alliance } save_temporary_scope_as = fu_asked every_known_country = { limit = { is_allied_with = { target = scope:fu_asked } } add = 1 } }
 	else_if = {				# buildings and towns of the wild province
 		limit = { var:fu_task = flag:wild has_variable = fu_task_place }
@@ -18,3 +18,4 @@ fu_count_for_task = {
 }
 fu_number_of_allies = { value = 0 save_temporary_scope_as = fu_asked every_known_country = { limit = { is_allied_with = { target = scope:fu_asked } } add = 1 } }		# this = country
 fu_chance_to_be_caught = { value = 10 if = { limit = { fu_dislike_secrecy_1 = yes } add = 10 } }		# per cent a year, for a country that pretends
+fu_number_of_ships = { value = 0 every_country_sub_unit = { limit = { is_ship = yes is_levy = no } add = 1 } }

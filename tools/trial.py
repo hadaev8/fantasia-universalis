@@ -62,8 +62,8 @@ def queue(data):
 SIEGE = "at_war = yes any_country_at_war_with = { any_owned_location = { has_siege = yes } }"
 WHO = {"unopened_doors": SIEGE, "bad_ideas_that_worked": SIEGE, "almost": "at_war = yes any_owned_location = { has_siege = yes }",
        "respect_for_enemy": "any_army = { has_prisoners = yes }", "death.army": "any_neighbor_country = { fu_of_the_dead = yes }", "exists_unseen": "at_war = yes num_locations > 2", "hope": "at_war = yes", "revenge": "any_neighbor_country = { num_locations > 1 }",
-       "borders": "any_owned_location = { fu_has_fort = yes any_neighbor_location = { has_owner = yes NOT = { owner = prev.owner } } }", "love": "any_subject = { liberty_desire > 0 }"}
-STAGE = {"death.army": "random_neighbor_country = { limit = { fu_of_the_dead = yes } raise_all_levies = { type = army instant = yes } }",
+       "borders": "any_owned_location = { fu_has_fort = yes any_neighbor_location = { has_owner = yes NOT = { owner = prev.owner } } }", "transformations.slaves": "any_owned_location = { num_pop_type:slaves >= 1 NOT = { location_rank = location_rank:rural_settlement } }", "love": "any_subject = { liberty_desire > 0 }"}
+STAGE = {"death.army": "every_neighbor_country = { limit = { fu_of_the_dead = yes } raise_all_levies = { type = army instant = yes } capital = { create_sub_unit_of_category = sub_unit_category:army_heavy_infantry } }",
          "revenge": "random_neighbor_country = { limit = { NOT = { is_at_war_with = scope:actor } } random_owned_location = { limit = { is_capital = no NOT = { location_rank = location_rank:city } } "
                     "add_core = scope:actor set_variable = { name = fu_former value = scope:actor } } }",
          "exists_unseen": "random_country_at_war_with = { save_scope_as = fu_foe } random_owned_location = { limit = { is_capital = no } change_location_controller = scope:fu_foe }",
@@ -254,12 +254,13 @@ def weather():
     data = export.load(1)
     months = {1: ["set_global_variable = { name = fu_testing value = yes }"], 2: wars(data)}
     names = [castbook.key(m) for m, e in castbook.read().items() if "fu_front" in e["do"] and "scope:target_2" in e["do"]]
-    needs = {"unopened_doors": "at_war = yes", "despair": "any_rebel = { rebel_progress > 0 }"}         # without these there is nothing to send it against
+    needs = {"unopened_doors": "any_country_at_war_with = { any_owned_location = { has_siege = yes } }", "despair": "num_locations > 20"}         # without these there is nothing to send it against
+    stage = {"despair": "create_rebel = { category = estate estate = peasants_estate name = enclosure_riots } every_rebel = { add_rebel_progress = 0.6 }"}
     for month in range(3, 15):
         months[month] = ["fu_wild_weather = yes"] if month % 4 == 0 else [
             "set_local_variable = { name = fu_n value = 0 }",
-            *(f"while = {{ count = {8 if k in needs else 1} random_country = {{ limit = {{ is_ai = yes num_locations > 3 has_variable = fu_patron NOT = {{ has_variable = fu_request }} {needs.get(k, '')} }} save_scope_as = actor "
-              f"var:fu_patron = {{ save_scope_as = fu_god }} set_religious_influence = 100 fu_add_power = {{ amount = 200 }} fu_try_{k} = yes }} }}" for k in names)]
+            *(f"while = {{ count = {25 if k in needs else 1} random_country = {{ limit = {{ is_ai = yes num_locations > 3 has_variable = fu_patron NOT = {{ has_variable = fu_request }} {needs.get(k, '')} }} save_scope_as = actor "
+              f"var:fu_patron = {{ save_scope_as = fu_god }} set_religious_influence = 100 fu_add_power = {{ amount = 200 }} {stage.get(k, "")} fu_try_{k} = yes }} }}" for k in names)]
         months[month].append("random_country = { limit = { at_war = yes any_army = { exists = unit_location unit_location = { has_owner = yes } } } random_army = { limit = { exists = unit_location unit_location = { has_owner = yes } } "
                              "save_scope_as = actor } fu_leave_dead_of_trial = yes }")
     text = "fu_leave_dead_of_trial = { scope:actor.unit_location = { save_scope_as = fu_field_of_dead } fu_leave_them = yes }\n"
@@ -305,10 +306,11 @@ def demands():
     kinds = {}
     for a, (task, _, thing) in asks.items():
         kinds.setdefault((task, "" if task != "building" else thing), a)
-    who = lambda extra: (f"random_country = {{ limit = {{ is_real_country = yes is_ai = yes num_locations > 5 at_war = no gold > 100 has_variable = fu_patron NOT = {{ has_variable = fu_demand }} {extra} }} ")  # noqa: E731
+    who = lambda extra: (f"random_country = {{ limit = {{ is_real_country = yes is_ai = yes num_locations > 3 at_war = no has_variable = fu_patron NOT = {{ has_variable = fu_demand }} {extra} }} ")  # noqa: E731
     for n, ((task, thing), a) in enumerate(kinds.items()):
         can = demandbook.possible(task, thing)
-        for m, answer in enumerate(("fu_comply", "fu_bargain") * 2):
+        rare = 8 if task in ("debt", "ship", "spies", "war", "road", "tolerate") else 2             # few countries can do them, and some never finish
+        for m, answer in enumerate(("fu_comply", "fu_bargain") * rare):
             extra = {"debt": "any_loan = { loan_amount < 100 }", "tolerate": "fu_dislike_faith_1 = no", "war": "fu_can_win_demanded_war = yes", "road": "any_owned_location = { count >= 9 fu_without_road = yes }",
                      "alliance": "any_known_country = { is_allied_with = { target = prev } }"}.get(task, can)
             months.setdefault(2 + (n + m) % 4, []).append(
@@ -399,12 +401,13 @@ def crisis():
         "if = { limit = { has_global_variable = fu_sch_phase NOT = { has_global_variable = fu_counted } } change_global_variable = { name = fu_case add = 1 } set_global_variable = { name = fu_counted value = yes } }",
         "if = { limit = { NOT = { has_global_variable = fu_sch_phase } } remove_global_variable = fu_counted " + " ".join(hate) + " }",
         f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = 1 global_var:fu_sch_clock <= 2 {case(1)} }} fu_schism_feelings = yes {both(200)} }}",
-        f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = 3 global_var:fu_sch_since >= 2 {case(3)} }} fu_schism_feelings = yes {both(200)} }}",
+        f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = 3 global_var:fu_sch_since >= 1 {case(3)} }} fu_schism_feelings = yes {both(200)} }}",
         f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = 3 global_var:fu_sch_since = 2 {case(2)} }} {change('fu_sch_b', 'fu_sch_a')} }}",
         f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = 3 global_var:fu_sch_since = 2 {case(5)} }} {change('fu_sch_a', 'fu_sch_b')} }}",
         *(f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = {phase} }} fu_name_schism = yes "
           f"global_var:fu_sch_old = {{ random_country_in_religion = {{ limit = {{ is_ai = yes }} {' '.join(f'trigger_event_silently = {{ id = {e} }}' for e in events.split())} }} }} }}"
           for phase, events in windows.items()),
+        "if = { limit = { has_global_variable = fu_sch_phase global_var:fu_sch_phase = 3 } fu_name_schism = yes set_local_variable = { name = fu_n1 value = 0 } set_local_variable = { name = fu_n2 value = 0 } set_local_variable = { name = fu_n3 value = 0 } set_local_variable = { name = fu_n4 value = 0 } set_local_variable = { name = fu_n5 value = 0 } set_local_variable = { name = fu_n6 value = 0 } every_country = { limit = { OR = { religion = global_var:fu_sch_a religion = global_var:fu_sch_b } } change_local_variable = { name = fu_n1 add = 1 } if = { limit = { is_ai = yes at_war = no is_subject = no } change_local_variable = { name = fu_n2 add = 1 } if = { limit = { stability >= 0 } change_local_variable = { name = fu_n3 add = 1 } save_scope_as = fu_believer save_scope_as = fu_asked if = { limit = { any_neighbor_country = { fu_other_side_of_prev = yes } } change_local_variable = { name = fu_n4 add = 1 } if = { limit = { any_neighbor_country = { fu_other_side_of_believer = yes fu_may_be_attacked = yes } } change_local_variable = { name = fu_n5 add = 1 } if = { limit = { any_neighbor_country = { fu_other_side_of_believer = yes fu_may_be_attacked = yes total_population < scope:fu_believer.total_population } } change_local_variable = { name = fu_n6 add = 1 } } } } } } } set_global_variable = { name = fu_log_a value = local_var:fu_n1 } set_global_variable = { name = fu_log_b value = local_var:fu_n2 } set_global_variable = { name = fu_log_c value = local_var:fu_n3 } set_global_variable = { name = fu_log_d value = local_var:fu_n4 } set_global_variable = { name = fu_log_e value = local_var:fu_n5 } set_global_variable = { name = fu_log_f value = local_var:fu_n6 } debug_log = \"FU_SEEK|[GetDateString]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]|[GetGlobalVariable('fu_log_d').GetValue]|[GetGlobalVariable('fu_log_e').GetValue]|[GetGlobalVariable('fu_log_f').GetValue]\" }",            # how many could go to a war of faith, one condition after the other
         "if = { limit = { NOT = { has_global_variable = fu_sch_phase } has_global_variable = fu_sch_outcome } fu_name_schism = yes "
         "global_var:fu_sch_old = { random_country_in_religion = { trigger_event_silently = { id = fu_schism.5 } } } }",
     ]

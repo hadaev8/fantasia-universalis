@@ -237,11 +237,11 @@ space = {
 }
 roads = {
 	kind = location list = places_in_reach
-	ok = { is_land = yes NOT = { this = @A.capital } "distance_to(@A.capital)" < 500 NOT = { has_road_to_capital = yes } }
+	ok = { is_land = yes NOT = { this = @A.capital } "distance_to(@A.capital)" < 500 NOT = { has_road_to_capital = yes } OR = { is_connected_to = @A.capital any_neighbor_location = { owner ?= @A is_connected_to = @A.capital } } }
 	ai = { owner ?= @A }
 	best = { value = population }
 	do = { fu_road = { from = @A.capital to = @T } }
-	look = { value = @T.num_roads } goes = up later = 2
+	look = { @A = { every_owned_location = { add = num_roads } } } goes = up later = 2
 }
 borders = {
 	kind = location list = own_places
@@ -465,7 +465,7 @@ respect_for_enemy = {
 	kind = unit list = own_armies
 	ok = { has_prisoners = yes }
 	do = { @T = { hire_prisoners_as_mercenaries = {} } }
-	look = { if = { limit = { @T = { has_prisoners = yes } } add = 1 } } goes = down
+	look = { if = { limit = { exists = @T @T = { has_prisoners = yes } } add = 1 } } goes = down
 }
 symmetry_of_mistakes = {
 	kind = none
@@ -523,12 +523,12 @@ first_love = {
 	ok = { is_adult = yes is_married = no has_available_marriage_slot = yes is_eligible_for_marriage = yes }
 	ai = { OR = { is_ruler = yes is_heir = yes } }
 	second = {
-		kind = character list = { @A = { every_known_country = { limit = { NOT = { is_at_war_with = @A } } every_character = { limit = { is_adult = yes is_married = no is_eligible_for_marriage = yes is_alive = yes has_dynasty = yes exists = owner.ruler.dynasty dynasty = owner.ruler.dynasty NOT = { is_same_gender = @T } } ADD } } } }
+		kind = character list = { @A = { every_known_country = { limit = { NOT = { is_at_war_with = @A } } every_character = { limit = { is_adult = yes is_married = no is_eligible_for_marriage = yes is_alive = yes has_dynasty = yes exists = owner.ruler.dynasty dynasty = owner.ruler.dynasty can_marry_character = @T } ADD } } } }
 		best = { value = owner.army_size }
 	}
 	do = {
-		if = { limit = { @T = { is_ruler = no @U = { is_ruler = yes } } } @T = { marry_character_ignore_blocks = @U } }
-		else = { @U = { marry_character_ignore_blocks = @T } }
+		if = { limit = { @T = { is_ruler = no @U = { is_ruler = yes } } } @T = { marry_character = @U } }
+		else = { @U = { marry_character = @T } }
 		@U.owner = { save_scope_as = fu_far_home add_opinion = { target = @A modifier = palace } }
 		@A = { add_opinion = { target = scope:fu_far_home modifier = palace } }
 	}

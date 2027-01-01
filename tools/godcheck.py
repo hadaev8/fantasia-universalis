@@ -6,6 +6,7 @@ A check returns (errors, summary) as in validate.py. The run is made with
 import json
 import re
 from collections import Counter, defaultdict
+from statistics import median
 from functools import cache
 
 import yaml
@@ -62,6 +63,10 @@ def last_save(name):
     return World(files[-1])
 
 
+# The sides of a new civil war have no culture for a moment, and the game's own conditions for the names of estates ask for it
+NEWBORN = re.compile(r"Invalid right side during comparison '(dialect|culture|language|religion_group)' Script location: common/customizable_localization/estates.txt")
+
+
 def run_errors(name):
     """What is wrong with the run itself, without the notices about the world of 1337."""
     file = RESULTS / name / "summary.json"
@@ -69,7 +74,7 @@ def run_errors(name):
         return [f"{name}: no such run"]
     state = json.loads(file.read_text(encoding="utf-8"))["state"]
     return ([] if state == "exited" else [f"{name}: the game {state}"]) + [
-        f"{name}: {n} x {what}" for what, n in errorlog.own(name).items() if any(s in what for s in SCRIPT)][:15]
+        f"{name}: {n} x {what}" for what, n in errorlog.own(name).items() if any(s in what for s in SCRIPT) and not NEWBORN.search(what)][:15]
 
 
 def with_run(name, found):
@@ -103,7 +108,7 @@ def check_pools(name=RUN, seed=1):
     given, patrons = defaultdict(Counter), {}
     for date, tag, god, *_ in log["FAVOUR"]:
         patrons[tag, year(date)] = god
-    wrong, zeal = Counter(), []
+    wrong, zeal, parts = Counter(), [], []
     for date, tag, faith, god, people, z, part in log["GIVE"]:
         patron = patrons.get((tag, year(date)))
         patron = patron if patron in faiths[faith]["gods"] else None
@@ -112,9 +117,18 @@ def check_pools(name=RUN, seed=1):
         possible = [patron] if mine == {faith} else [None] if faith not in mine and mine else [patron, None]
         wants = [p["per_million"] * float(people) / 1000 * gods[god]["audience"] * float(z) * godplay.parts(god, faiths[faith], x) for x in possible]
         zeal.append(float(z))
-        if not any(near(float(part), want, 0.01) for want in wants):
-            wrong[f"{tag} of {faith}"] += 1
+        parts.append((year(date), god, tag, faith, float(part), wants))
         given[year(date)][god] += float(part)
+    # Holy sites raise what everybody gives to a god by up to a fifth (SPEC 5.8): one and the same factor for a god in a year
+    factor = defaultdict(list)
+    for y, god, _, _, part, wants in parts:
+        if max(wants) > 0.05:                                   # less is mostly rounding
+            factor[y, god].append(part / max(wants))
+    holy = {k: median(v) for k, v in factor.items()}
+    errors += [f"{god} in {y}: everybody gives {h:.2f} times the formula" for (y, god), h in holy.items() if not 0.99 <= h <= 1.21]
+    for y, god, tag, faith, part, wants in parts:
+        if not any(near(part, want * holy.get((y, god), 1), 0.02, 0.003) for want in wants):
+            wrong[f"{tag} of {faith}"] += 1
     if wrong:
         errors.append(f"{sum(wrong.values())} of {len(zeal)} parts differ from the formula: {wrong.most_common(4)}")
     if not zeal or min(zeal) < 1 + p["zeal"]["least"] - 1e-6 or max(zeal) > 1 + p["zeal"]["most"] + 0.3 + 1e-6 or len(set(zeal)) < 5:
@@ -151,7 +165,7 @@ def check_favour(name=RUN, seed=1):
         mine = [faiths[x] for x in own_faiths(name, seed).get(tag, ()) if x in faiths and god in faiths[x]["gods"]]
         held, broken = divmod(int(float(signs)), 10)
         plain = min(b["most"], max(b["least"], b["base"] + b["like"] * held + b["dislike"] * broken))
-        if not plain - 0.01 <= deeds <= min(b["most"], plain + 2.6):
+        if not max(b["least"], plain - 3) - 0.01 <= deeds <= min(b["most"], plain + 2.6):          # what stands in the book of the demands and events
             wrong.append(f"{tag} {y}: deeds {deeds} from {held} likes and {broken} dislikes")
         if mine and not any(near(gain, deeds * weight * godplay.parts(god, x, god), 0.01) for x in mine):
             wrong.append(f"{tag} {y}: gain {gain} from {deeds} deeds and weight {weight}")

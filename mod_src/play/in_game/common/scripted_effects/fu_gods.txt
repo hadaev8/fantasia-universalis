@@ -221,7 +221,7 @@ fu_gain_favour = {
 		set_global_variable = { name = fu_log_c value = var:fu_favour_gain }
 		set_global_variable = { name = fu_log_d value = religious_influence }
 		set_global_variable = { name = fu_log_e value = { value = var:fu_held multiply = 10 add = var:fu_broken } }
-		debug_log = "FU_FAVOUR|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]|[GetGlobalVariable('fu_log_d').GetValue]|[GetGlobalVariable('fu_log_e').GetValue]"
+		if = { limit = { current_year <= 1341 } debug_log = "FU_FAVOUR|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]|[GetGlobalVariable('fu_log_d').GetValue]|[GetGlobalVariable('fu_log_e').GetValue]" }
 	}
 }
 

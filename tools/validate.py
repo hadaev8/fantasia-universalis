@@ -601,7 +601,7 @@ def main(argv=None):
         sub.add_parser(cmd).add_argument("--name", default=run)
     for cmd in ["pools", "favour", "modifiers"]:            # milestone M6: a run of fu_play
         x = sub.add_parser(cmd)
-        x.add_argument("--name", default=godcheck.RUN, help="run of fu_play and fu_trial in .run/results")
+        x.add_argument("--name", default="ai" if cmd == "favour" else godcheck.RUN, help="run in .run/results; favour needs one without a trial layer")
         x.add_argument("--seed", type=int, default=1)
         if cmd == "modifiers":
             x.add_argument("--religion", action="store_true", required=True)

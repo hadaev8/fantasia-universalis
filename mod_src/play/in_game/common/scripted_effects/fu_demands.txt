@@ -286,7 +286,7 @@ fu_computer_works = {
 		while = {
 			count = 4
 			limit = { exists = scope:fu_wharf local_var:fu_n >= 1 gold >= 20 }
-			scope:fu_wharf = { create_sub_unit_of_category = sub_unit_category:navy_light_ship }
+			scope:fu_wharf = { fu_launch_a_ship = yes }
 			add_gold = -20
 			change_local_variable = { name = fu_n subtract = 1 }
 		}
@@ -294,15 +294,15 @@ fu_computer_works = {
 	else_if = {
 		limit = { var:fu_task = flag:spies }
 		clear_saved_scope = fu_watched
-		ordered_known_country = {		# the widest network has to grow, so nothing else helps
-			limit = { num_locations > 0 scope:fu_asked = { spy_network = { target = prev value > 0 } } }
-			order_by = { value = "scope:fu_asked.spy_network(this)" }
+		set_local_variable = { name = fu_widest value = fu_count_for_task }
+		random_known_country = {		# the widest network has to grow, so nothing else helps
+			limit = { num_locations > 0 local_var:fu_widest > 0 scope:fu_asked = { spy_network = { target = prev value >= { value = local_var:fu_widest subtract = 0.01 } } } }
 			save_scope_as = fu_watched
 		}
 		if = { limit = { NOT = { exists = scope:fu_watched } } random_neighbor_country = { limit = { num_locations > 0 } save_scope_as = fu_watched } }
 		if = {
 			limit = { exists = scope:fu_watched gold >= 20 }
-			add_spy_network = { target = scope:fu_watched value = var:fu_task_n }
+			add_spy_network = { target = scope:fu_watched value = { value = var:fu_task_n multiply = 1.25 add = 5 } }		# it shrinks a little before it is counted
 			add_gold = -20
 		}
 	}
@@ -330,5 +330,15 @@ fu_computer_works = {
 			cancel_loan = scope:fu_old_loan
 			set_variable = { name = fu_task_did value = yes }
 		}
+	}
+}
+
+# this = a place with a port. In the first age there is no light ship yet, and the game then does nothing and says nothing
+fu_launch_a_ship = {
+	set_local_variable = { name = fu_fleet value = { value = owner.fu_number_of_ships } }
+	create_sub_unit_of_category = sub_unit_category:navy_light_ship
+	if = {
+		limit = { owner.fu_number_of_ships <= local_var:fu_fleet }
+		create_sub_unit_of_category = sub_unit_category:navy_transport
 	}
 }
