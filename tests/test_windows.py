@@ -60,3 +60,12 @@ def test_a_miracle_is_told_by_a_message_and_not_by_a_window():
     assert types.count("popup=no\nidle") == 1 and "pausepopup=yes" not in types and "show_message = no" not in actions
     for name in castbook.read():
         assert f"flag:{castbook.key(name)}" in actions, name
+
+
+def test_the_patron_is_chosen_on_its_card_in_the_religion_window():
+    text = windows.gui()["in_game/gui/panels/religion/religious_doctrine.gui"]
+    assert text.count('action_name = "fu_new_patron"') == 1 and text.count('action_name = "select_omen_god"') == 1
+
+
+def test_no_text_of_a_window_breaks_its_line():
+    assert not [k for k, v in content.load("play_texts").items() if any("\n" in t for t in v.values())]
