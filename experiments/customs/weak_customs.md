@@ -39,7 +39,7 @@ The gain stays. Each price follows from the text.
 - **Our customs had none.** Kingdoms, empires and two advances give +1, and every country has one from the start.
 - **The game allows him only in a city.** In world 1 89 of 1,732 countries have a city beside the capital, so the first governor mostly stands unused. 63 have two such cities, and only they can use a second governor.
 - So only these get Door Kin at the start, and a computer takes it only with two cities beside the capital.
-- If the governor could live in a town as well, 244 countries could use the first and 139 a second. That would change the building of the game and is not decided.
+- He stays in cities only (author, 02.01.2027). In towns as well, 244 countries could use the first and 139 a second.
 
 ## To try in the game
 
