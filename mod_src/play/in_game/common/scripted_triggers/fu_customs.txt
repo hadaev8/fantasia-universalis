@@ -1,7 +1,7 @@
 fu_custom_slot_free = { num_of_religious_aspects < fu_custom_slots num_of_religious_aspects < religion.max_religious_aspects }
 fu_custom_may_change = { num_of_religious_aspects > 0 NOT = { has_variable = fu_custom_changed } }
 fu_draws_lots = { government_type = government_type:monarchy has_religious_aspect = religious_aspect:fu_cu_cradle_lots fu_women_rule = no }
-# this = location: far enough for a governor of its own to be worth it
-fu_far_from_capital = { is_capital = no has_road_to_capital = yes has_proximity_source_building = no proximity < 40 }
+# this = country: the first governor takes one city beside the capital, so only a second such city has room for another
+fu_room_for_two_governors = { any_owned_location = { count >= 2 is_capital = no OR = { location_rank = location_rank:city location_rank = location_rank:megalopolis } } }
 # this = unit
 fu_can_learn_from_losers = { is_army = yes has_prisoners = yes is_moving = no in_combat = no is_exiled = no NOT = { has_variable = fu_lesson } }

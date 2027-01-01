@@ -509,10 +509,6 @@ STATIC_MODIFIER_DESC_fu_stones_on_the_carts: {en: "They won the last war. Every 
 fu_stones_in_the_road: {en: "Stones in the Road", ru: "Камни на дороге"}
 fu_stones_in_the_road_PROV: {en: "Stones in the road, for $PROVINCE$", ru: "Камни на дороге, за $PROVINCE$"}
 fu_stones_in_the_road_desc: {en: "They won the last war, and our carts have not been able to pass since.", ru: "Прошлую войну выиграли они, и с тех пор у нас не проехать."}
-fu_little_door: {en: "House of the Little Door", ru: "Дом с маленькой дверью"}
-fu_little_door_desc: {en: "The family that lives here answers for everybody around. The door is small so that nobody can say they came in without bowing.", ru: "Семья, что здесь живёт, отвечает за всю округу. Дверь низкая, чтобы каждый вошёл с поклоном."}
-fu_little_door_upkeep: {en: "Oil for the Hinges", ru: "Масло для петель"}
-fu_one_little_door: {en: "A country has only one House of the Little Door", ru: "В стране может быть только один Дом с маленькой дверью"}
 fu_cradle_lots: {en: "Cradle Lots", ru: "Жребий колыбели"}
 fu_cradle_lots_desc: {en: "The heir is drawn from the children of the court. Whoever was drawn stays.", ru: "Наследника выбирает жребий среди детей двора. Кого вытянули, тот и остаётся."}
 FU_LOT_DESC: {en: "The lot", ru: "Жребий"}

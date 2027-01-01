@@ -1,13 +1,13 @@
-"""The 86 customs as religious aspects of the game (SPEC 5.9, PLAN 6.9a). Numbers and texts: data/customs.yaml; the ten things that a custom can open
+"""The 86 customs as religious aspects of the game (SPEC 5.9, PLAN 6.9a). Numbers and texts: data/customs.yaml; the nine things that a custom can open
 and what happens once a year: mod_src/play/.../fu_customs.txt.
 
 The window and the three actions are those of the game; mod_src/play/vanilla rules in mod_src/common/vanilla.yaml (category `customs`) give them our prices and conditions.
 """
 import random
+from collections import Counter
 from functools import cache
 
 import content
-import mapdata
 import religion
 from blocks import block, join, loc_file
 
@@ -15,7 +15,6 @@ NONE = {"faith_apostate"}               # necromancers have movements instead
 BLOOD = "faith_blood"
 SATISFACTION = {"nobles", "clergy", "burghers", "peasants"}
 C = "in_game/common"
-FAR = 4                                 # so many places from the capital must the land reach before a governor is worth it
 
 
 @cache
@@ -72,26 +71,19 @@ def may_have(key, government):
     return key != "cradle_lots" or government == "monarchy"
 
 
-def wide(data):
-    """Countries whose own land reaches FAR places or more from the capital."""
-    land, own, out = mapdata.locations(), {}, set()
+def two_governors(data):
+    """Countries with at least two cities beside the capital: every country has one governor already, and the game lets him live only in a city."""
+    capitals, cities = {c["capital"] for c in data["countries"].values()}, Counter()
     for place, v in data["locations"].items():
-        own.setdefault(v.get("owner"), set()).add(place)
-    for tag, c in data["countries"].items():
-        edge = seen = {c["capital"]} & own.get(tag, set())
-        for _ in range(FAR):
-            edge = {b for a in edge if a in land for b in land[a]["neighbours"]} & own.get(tag, set()) - seen
-            seen = seen | edge
-        if edge:
-            out.add(tag)
-    return out
+        cities[v.get("owner")] += v.get("rank") in ("city", "megalopolis") and place not in capitals
+    return {tag for tag in data["countries"] if cities[tag] >= 2}
 
 
 def at_start(data, world):
     """{tag: the custom of 1337}"""
-    can, customs, out, large = offers(world), table()["customs"], {}, wide(data)
+    can, customs, out, room = offers(world), table()["customs"], {}, two_governors(data)
     for tag, c in data["countries"].items():
-        keys = [k for k in can.get(c["faith"], []) if may_have(k, c["government"]["type"]) and (k != "door_kin" or tag in large)]
+        keys = [k for k in can.get(c["faith"], []) if may_have(k, c["government"]["type"]) and (k != "door_kin" or tag in room)]
         if keys:
             rng = random.Random(f"{data['seed']} custom of {tag}")
             out[tag] = rng.choices(keys, [weight(customs[k], c["government"]["values"]) for k in keys])[0]
@@ -175,7 +167,7 @@ def script(world):
         if c["pulls"] and any(v in data["later"] for v in c["pulls"]):
             factors = [f for f, v in zip(factors, [v for v in c["pulls"] for _ in "ab"]) if v not in data["later"]]
             against = []
-        bad = lacks(c) + (["NOT = { any_owned_location = { fu_far_from_capital = yes } }"] if key == "door_kin" else [])
+        bad = lacks(c) + (["fu_room_for_two_governors = no"] if key == "door_kin" else [])
         weights.append(block("if", f"limit = {{ scope:target = {ref(key)} }}", "add = 10", *factors, block("if", f"limit = {{ {block('OR', *bad)} }}", "multiply = 0") if bad else ""))
         if len(against) == 2:
             drops.append(block("AND", f"scope:existing_religious_aspect = {ref(key)}", *against))

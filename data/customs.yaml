@@ -6,7 +6,7 @@
 #   costs    of the religious modifier of its own sphere. Many customs have one bad number, 9 have none
 #            small, medium and large: see `sizes`, about a half, a whole and the double of what one entry of the unmodded game gives
 #   opens    in place of the main gain: a thing of its own instead of a number (second pass, 30.12.2026). The kinds are in data/kinds_of_rewards.yaml;
-#            10 of the 86 have one. All conditions by a custom were tried with experiments/unlocks/. `tells` is what the player reads about it
+#            9 of the 86 have one. All conditions by a custom were tried with experiments/unlocks/. `tells` is what the player reads about it
 #   11 customs got a new gain or price on 02.01.2027 (experiments/customs/weak_customs.md): tradition and spying were too weak, as gains and as prices
 #   deeds    favour a year, added to the deeds of behaviour.yaml, so that small countries gain little by it. By script, not by a modifier
 #   opinions between countries, by the numbers of the customs: both ways for `excludes`, `dislike` and `like`, one way for `dislikes`
@@ -100,6 +100,7 @@ sizes:
   navy_maintenance_efficiency: [0.05, 0.1]
   nobles_estate_max_tax: [0.05, 0.1]
   nobles_estate_target_satisfaction: [0.025, 0.05]
+  num_local_governors: [1, 1]  # the governor of the game; a second one needs a second city beside the capital
   peasants_estate_target_satisfaction: [0.025, 0.05]
   regiment_recruit_speed: [0.1, 0.2]
   regiment_reinforcement_speed: [0.05, 0.1]
@@ -276,14 +277,7 @@ customs:
     group: paths
     name: {en: "Door Kin", ru: "Родня порога"}
     pulls: [defensive, communalism]
-    gives: {}
-    opens:
-      kind: building
-      does: "Another governor: the building House of the Little Door, one in the country, in any place but the capital with a road to it, also in a town or a village: local_proximity_source +80, as the local governor of the game. It comes on top of the usual number of governors and goes with the custom"
-      ai: "The script builds it at once, in the most populous place with proximity below 40. A computer without such a place does not take the custom, and in 1337 only countries with land 4 places or more from the capital can have it"
-      tells:
-        en: "You may build the House of the Little Door: one more governor, in any place with a road to the capital, even a village."
-        ru: "Можно построить Дом с маленькой дверью: ещё один наместник, в любом месте с дорогой в столицу, даже в деревне."
+    gives: {num_local_governors: medium}
     costs: {global_crown_estate_power: large}
     text:
       en: "To be let in you need someone's little door on your belt, and they answer for you. The innkeeper has a rack of costly ones. The plain one is for people he trusts."

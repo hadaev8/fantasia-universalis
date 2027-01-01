@@ -77,9 +77,9 @@ def test_every_country_starts_with_a_custom_and_neighbours_in_faith_differ(data,
     assert all(data["countries"][t]["government"]["type"] == "monarchy" for t, k in start.items() if k == "cradle_lots")
 
 
-def test_a_governor_is_for_wide_countries_and_most_remember_a_ruler(data, world):
-    start, wide, memory = custombook.at_start(data, world), custombook.wide(data), custombook.remembered(data)
-    assert 200 <= len(wide) <= 500 and {t for t, k in start.items() if k == "door_kin"} <= wide
+def test_a_governor_needs_two_cities_and_most_remember_a_ruler(data, world):
+    start, room, memory = custombook.at_start(data, world), custombook.two_governors(data), custombook.remembered(data)
+    assert room and {t for t, k in start.items() if k == "door_kin"} <= room
     assert len(memory) > 1000 and all(len(x) == 3 and max(x) <= 100 for x in memory.values())
     text = "\n".join(custombook.first_day(data, world))
     assert text.index("fu_last_adm") < text.index("fu_take_custom")
@@ -106,6 +106,6 @@ def test_the_actions_of_the_game_have_our_prices():
 
 
 def test_what_a_custom_opens_is_in_the_script():
-    for key, folder in {"law_by_chorus": "estate_privileges", "two_laws_for_everything": "laws", "the_enemy_teaches": "unit_abilities", "the_listening_wage": "cabinet_actions", "door_kin": "building_types",
+    for key, folder in {"law_by_chorus": "estate_privileges", "two_laws_for_everything": "laws", "the_enemy_teaches": "unit_abilities", "the_listening_wage": "cabinet_actions",
                         "the_boat_in_the_attic": "levies"}.items():
         assert f"fu_cu_{key}" in (MOD_SRC / f"play/in_game/common/{folder}/fu_customs.txt").read_text(encoding="utf-8")
