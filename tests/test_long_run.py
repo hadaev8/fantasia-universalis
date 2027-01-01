@@ -39,3 +39,26 @@ def test_the_day_of_the_save_stays_in_the_log():
     log = "\n".join(f"[x] FU|{day}, 201|SPAWN|A" for day in ("31 December", "1 January", "2 January")).replace("December, 201", "December, 200")
     assert [line.split("|")[1] for line in long_run.lines_until(log, (201, 1, 1))] == ["31 December, 200", "1 January, 201"]
     assert len(list(long_run.lines_until(log, None))) == 3
+
+
+def test_late_parts_are_short(monkeypatch, tmp_path):
+    """With 100 years in a part the game ran out of memory after year 1000."""
+    monkeypatch.setattr(long_run, "RESULTS", tmp_path)
+    monkeypatch.setattr(long_run.segment, "SAVES", tmp_path / "none")
+    for name in ("stay_awake", "wait_for_memory"):
+        monkeypatch.setattr(long_run, name, lambda: None)
+    monkeypatch.setattr(long_run, "compress", lambda folder: None)
+    monkeypatch.setattr(long_run, "parts", lambda name: [])
+    monkeypatch.setattr(long_run, "join", lambda name: name)
+    monkeypatch.setattr(long_run.history, "saves", lambda part: [tmp_path / part])
+    years, now = [], [1]
+
+    def segment_run(part, mods, months, *args, **kwargs):
+        (tmp_path / part).mkdir()
+        years.append(months // 12)
+        now[0] += years[-1]
+        return {}
+    monkeypatch.setattr(long_run, "segment_run", segment_run)
+    monkeypatch.setattr(long_run.history, "year_of", lambda save: now[0])
+    long_run.run("w", [], 1, 1337, [], 200, [], 1)
+    assert years == [200] * 5 + [50] * 6 + [36]

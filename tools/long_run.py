@@ -27,6 +27,7 @@ from logcopy import read_copied
 from paths import RESULTS
 
 NEEDED_MB = 20000        # what a late part takes at its peak (13 GB), what a save needs on top, and what the guard leaves alone
+LATE, LATE_STEP = 1000, 50         # from this year on parts are no longer than this: with 100 years the game ran out of memory
 DATE = re.compile(r"\bFU\w*\|(\d+) (\w+), (\d+)\|")
 
 
@@ -116,7 +117,7 @@ def run(name, mods, first, last, saves, step, options, limit_h, resume=False):
     now, number, failed = history.year_of(load) if load else first, len(done), 0
     while now < last:
         number += 1
-        end = min(last, now + step)
+        end = min(last, now + (min(step, LATE_STEP) if now >= LATE else step))
         stops = sorted({y for y in saves if y > now} | {end})
         part = f"{name}_part{number}"
         wait_for_memory()
