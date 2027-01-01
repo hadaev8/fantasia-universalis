@@ -1,0 +1,2 @@
+# Chance a month that a torn pantheon begins to split: about one in five a year, as in the history (SPEC 8)
+fu_schism_chance = { value = 2 if = { limit = { has_global_variable = fu_testing } value = 100 } }

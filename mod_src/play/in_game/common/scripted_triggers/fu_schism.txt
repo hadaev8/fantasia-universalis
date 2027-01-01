@@ -1,0 +1,26 @@
+fu_has_one_of_two = { religion = { any_god_in_religion = { OR = { this = scope:fu_first this = scope:fu_second } } } }
+fu_schism_may_begin = {
+	NOT = { has_global_variable = fu_schism_rests }
+	has_global_variable = fu_first_year
+	OR = { has_global_variable = fu_testing current_year >= { value = global_var:fu_first_year add = 25 } }
+}
+fu_in_schism = {
+	has_global_variable = fu_sch_old
+	OR = { religion = global_var:fu_sch_old religion = global_var:fu_sch_a religion = global_var:fu_sch_b }
+}
+fu_other_side_of_prev = { OR = { AND = { religion = scope:fu_side_a prev = { religion = scope:fu_side_b } } AND = { religion = scope:fu_side_b prev = { religion = scope:fu_side_a } } } }
+fu_other_side_of_believer = {
+	OR = {
+		AND = { religion = scope:fu_side_a scope:fu_believer = { religion = scope:fu_side_b } }
+		AND = { religion = scope:fu_side_b scope:fu_believer = { religion = scope:fu_side_a } }
+	}
+}
+# A side with less than a seventh of the believers of both, or without a country
+fu_side_has_lost = {
+	OR = { global_var:fu_sch_since >= 60 AND = { has_global_variable = fu_testing global_var:fu_sch_since >= 3 } }
+	OR = {
+		$faith$ = { num_countries_in_religion < 1 }
+		global_var:$mine$ < { value = global_var:$other$ divide = 6 }
+	}
+}
+fu_schism_is = { NOT = { has_global_variable = fu_sch_phase } has_global_variable = fu_sch_outcome global_var:fu_sch_outcome = flag:$how$ }

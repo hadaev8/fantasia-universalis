@@ -371,4 +371,44 @@ def spheres():
     return {**files, "in_game/common/scripted_effects/fu_trial.txt": look + "\n", "in_game/common/on_action/fu_trial.txt": on_action(months) + join(pulse)}
 
 
-TOPICS = {"events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
+# --- events between gods (validate.py pantheons) and the schism (validate.py crisis) -------------------
+
+def pantheons():
+    """Every event between gods once, and no schism."""
+    import riftbook
+    world = playworld.world_now(export.load(1))
+    months = {1: ["set_global_variable = { name = fu_testing value = yes }", "set_global_variable = { name = fu_schism_rests value = yes }"]}
+    for n, name in enumerate(e for e, data in riftbook.event_list().items() if riftbook.possible(world, data)):
+        months.setdefault(2 + n // 2, []).append(f"fu_between_{name} = yes")
+    return {"in_game/common/on_action/fu_trial.txt": on_action(months)}
+
+
+def crisis():
+    """Five schisms one after another, each pushed to another outcome; the two gods are made to hate each other before each of them."""
+    import riftbook
+    world = playworld.world_now(export.load(1))
+    rifts = {tuple(sorted(r)) for *_, r in riftbook.torn_faiths(world).values()}
+    both = lambda amount: f"fu_change_opinion = {{ amount = {amount} }} fu_turn_round = yes fu_change_opinion = {{ amount = {amount} }}"  # noqa: E731
+    hate = [f"god:fu_{a} = {{ save_scope_as = fu_first }} god:fu_{b} = {{ save_scope_as = fu_second }} {both(-200)}" for a, b in sorted(rifts)]
+    case = lambda *n: "OR = { " + " ".join(f"global_var:fu_case = {x}" for x in n) + " }"  # noqa: E731
+    change = lambda loser, winner: f"global_var:{loser} = {{ every_country_in_religion = {{ fu_joins = {{ side = global_var:{winner} }} }} }}"  # noqa: E731
+    windows = {1: "fu_schism.1 fu_schism.2", 2: "fu_schism.3", 3: "fu_schism.4"}
+    every = [
+        "set_global_variable = { name = fu_testing value = yes }",
+        "if = { limit = { NOT = { has_global_variable = fu_case } } set_global_variable = { name = fu_case value = 0 } }",
+        "if = { limit = { has_global_variable = fu_sch_phase NOT = { has_global_variable = fu_counted } } change_global_variable = { name = fu_case add = 1 } set_global_variable = { name = fu_counted value = yes } }",
+        "if = { limit = { NOT = { has_global_variable = fu_sch_phase } } remove_global_variable = fu_counted " + " ".join(hate) + " }",
+        f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = 1 global_var:fu_sch_clock <= 2 {case(1)} }} fu_schism_feelings = yes {both(200)} }}",
+        f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = 3 global_var:fu_sch_since >= 2 {case(3)} }} fu_schism_feelings = yes {both(200)} }}",
+        f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = 3 global_var:fu_sch_since = 2 {case(2)} }} {change('fu_sch_b', 'fu_sch_a')} }}",
+        f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = 3 global_var:fu_sch_since = 2 {case(5)} }} {change('fu_sch_a', 'fu_sch_b')} }}",
+        *(f"if = {{ limit = {{ has_global_variable = fu_sch_phase global_var:fu_sch_phase = {phase} }} fu_name_schism = yes "
+          f"global_var:fu_sch_old = {{ random_country_in_religion = {{ limit = {{ is_ai = yes }} {' '.join(f'trigger_event_silently = {{ id = {e} }}' for e in events.split())} }} }} }}"
+          for phase, events in windows.items()),
+        "if = { limit = { NOT = { has_global_variable = fu_sch_phase } has_global_variable = fu_sch_outcome } fu_name_schism = yes "
+        "global_var:fu_sch_old = { random_country_in_religion = { trigger_event_silently = { id = fu_schism.5 } } } }",
+    ]
+    return {"in_game/common/on_action/fu_trial.txt": "\n".join([block("weather_monthly_pulse", "on_actions = { fu_trial_month }"), block("fu_trial_month", block("effect", *every))]) + "\n"}
+
+
+TOPICS = {"pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)

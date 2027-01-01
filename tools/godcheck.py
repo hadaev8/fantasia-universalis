@@ -661,6 +661,85 @@ def check_ai(name="ai"):
                     + "; ".join(f"{k}: " + ", ".join(f"{a} {n}" for a, n in c.most_common()) for k, c in answers.items()))
 
 
+# --- the gods among themselves (PLAN 6.7c) and the schism (SPEC 8) --------------------------------------
+
+def check_pantheons(name="pantheons", seed=1):
+    """Every event between gods changes what both think as its table says, and can be read in both languages."""
+    import riftbook
+    _, made = world(seed)
+    log, errors, book = rows(name), riftbook.problems(made), riftbook.event_list()
+    lines, last, seen, moved = [], None, Counter(), 0
+    folder = RESULTS / name / "log"
+    for line in read_copied(folder).split("\n"):
+        if m := re.search(r"\bFU_(BETWEEN|FEEL)\|(.*)", line):
+            lines.append((m[1], m[2].strip().split("|")))
+    for kind, row in lines:
+        if kind == "BETWEEN":
+            last, seen[row[1]] = [row[1], 0], seen[row[1]] + 1
+        elif last and last[1] < 2:
+            change, (_, a, b, before, after) = book[last[0]]["change"][last[1]], row
+            before, after = float(before), float(after)
+            if abs(max(-100, min(100, before + change)) - after) > 0.02 and abs(after) < 99.9 and abs(before) < 99.9:
+                errors.append(f"{last[0]}: {a} thought {before} of {b} and now {after}, not {change:+}")
+            last[1] += 1
+            moved += before != after
+    errors += [f"{e}: never happened" for e, data in book.items() if riftbook.possible(made, data) and not seen[e]]
+    for lang in ("english", "russian"):
+        words = (MOD_DIR / f"fu_play/main_menu/localization/{lang}/fu_between_l_{lang}.yml").read_text(encoding="utf-8-sig")
+        errors += [f"{e}: no {k} in {lang}" for e in seen for k in ("title", "desc") if f" fu_between_{e}_{k}: \"" not in words]
+    return errors, f"{sum(seen.values())} events of {len(seen)} kinds of {len(book)} changed {moved} feelings"
+
+
+def check_crisis(name="crisis", phases="1-4"):
+    """SPEC 8: omens of a few years, which a reconciliation ends; then two faiths, a war of faiths, divided pools and one of four outcomes."""
+    log, errors = rows(name), []
+    first, last = map(int, phases.split("-"))
+    cases, now = [], None
+    for date, what, faith, there, back, clock, n_a, n_b in log["SCHISM"]:
+        what = what.lower().replace(" ", "_")
+        if what == "omens":
+            now = {"faith": faith, "steps": []}
+            cases.append(now)
+            if min(float(there), float(back)) > -40:
+                errors.append(f"{date}: {faith} began to split with {there} and {back}")
+        if now:
+            now["steps"].append((what, day(date), float(there), float(back), float(n_a), float(n_b)))
+    if not cases:
+        return ["no schism began"], ""
+    steps = [[s[0] for s in c["steps"]] for c in cases]
+    ends = Counter(s[-1] for s in steps)
+    joined = defaultdict(Counter)
+    for date, tag, to, left in log["JOINS"]:
+        joined[left][to] += 1
+    if first == 1:
+        if not ends["reconciled"]:
+            errors.append("no reconciliation has stopped a schism")
+        errors += [f"{c['faith']}: reconciled while a god was angry" for c in cases for s in c["steps"] if s[0] in ("reconciled", "reunited") and min(s[2:4]) < 0]
+        if not any("rupture" in s for s in steps):
+            errors.append("no faith has split")
+        errors += [f"{s}: a rupture after a reconciliation" for s in steps if "reconciled" in s and "rupture" in s]
+        for c, s in zip(cases, steps):
+            if "rupture" in s and len([t for t in joined[c["faith"]] if t.startswith(c["faith"])]) < 2:
+                errors.append(f"{c['faith']}: {dict(joined[c['faith']])} joined, not both sides")
+    if last == 4:
+        errors += [f"outcome never reached: {w}" for w in ("won_a", "won_b", "reunited", "coexistence") if not ends[w]]
+        for date, share, a, b in log["DIVIDED"]:
+            a, b = float(a), float(b)
+            if a + b > 1 and abs(a / (a + b) - float(share)) > 0.02:
+                errors.append(f"{date}: the pools are {a:.0f} and {b:.0f}, the share of the believers is {share}")
+        if not log["HOLYWAR"]:
+            errors.append("no war of faith")
+        if not any(float(g[4]) < float(g[3]) for g in log["GRUDGE"] if len(g) == 5 and g[3][-1:].isdigit()):       # quarrels over battles of the followers
+            errors.append("no battle has worsened what the gods think")
+        grew = [c for c in cases if len(y := [s for s in c["steps"] if s[0] in ("war", "year")]) > 2 and y[-1][4] + y[-1][5] > y[0][4] + y[0][5]]
+        if not grew:
+            errors.append("the people do not move to the new faiths")
+        if len(log["SITUATION"]) < 2:
+            errors.append("the situation was not shown or did not end")
+    return errors, (f"{len(cases)} schisms: " + "; ".join(f"{c['faith']} {' '.join(dict.fromkeys(s))}" for c, s in zip(cases, steps))
+                    + f"; {len(log['JOINS'])} changes of faith, {len(log['HOLYWAR'])} wars of faith, {len(log['DIVIDED'])} divisions of the pools")
+
+
 # --- descriptions of the gods (PLAN 6.6b) --------------------------------------------------------------
 
 def check_gods(seed):

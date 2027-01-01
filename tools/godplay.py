@@ -158,6 +158,8 @@ def first_day(data, world):
     """Effects: the maps of the gods, the marks of the faiths and the patrons of the countries."""
     import castworld
     import mightybook
+    import riftbook
+    import simworld
     import sites
     p, lives = content.load("power")["power"], content.load("lifestyles")["lifestyles"]
     out = ["set_global_variable = { name = fu_first_year value = current_year }"]
@@ -177,7 +179,7 @@ def first_day(data, world):
                          "set_variable = { name = fu_temple_life value = yes }" if "monthly_religious_influence" in lives[f["lifestyle"]]["modifiers"] else ""))
     out += [f"religion:fu_{f} = {{ set_variable = {{ name = fu_id value = flag:{f} }} }}" for f in content.load("outcasts")["faiths"]]
     out += [f"c:{tag} = {{ fu_set_patron = {{ god = {key(c['patron'])} }} }}" for tag, c in data["countries"].items() if c.get("patron")]
-    return out + castworld.first_day(data) + mightybook.first_day(data) + sites.first_day(data, world)
+    return out + castworld.first_day(data) + mightybook.first_day(data) + sites.first_day(data, world) + riftbook.first_day(world, simworld.load(data["seed"])[0]["relations"])
 
 
 def files(data, world):
@@ -186,11 +188,12 @@ def files(data, world):
     import deedbook
     import demandbook
     import mightybook
+    import riftbook
     import sites
     import spherebook
     gods = {g["id"]: g for g in world["gods"]}
     script, texts = modifiers(gods)
     return {EFFECTS: effects(gods), TRIGGERS: triggers(gods), "in_game/common/script_values/fu_gods.txt": values(),
             "main_menu/common/static_modifiers/fu_patrons.txt": script, **loc_file("fu_patrons", texts),
-            **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world), **spherebook.files(world),
+            **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world), **spherebook.files(world), **riftbook.files(world),
             **loc_file("fu_play", content.load("play_texts"))}

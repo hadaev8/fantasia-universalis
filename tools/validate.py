@@ -616,6 +616,8 @@ def main(argv=None):
     si.add_argument("--name", default="sites", help="a run of fu_play and fu_trial_sites")
     si.add_argument("--seed", type=int, default=1)
     sub.add_parser("ai")
+    sub.add_parser("pantheons")
+    sub.add_parser("crisis").add_argument("--phases", default="1-4")
     sub.add_parser("gods").add_argument("--seed", type=int, default=1)
     sub.add_parser("casting").add_argument("--name", default="casting", help="a run of fu_play and fu_trial_casting")
     sub.add_parser("demands").add_argument("--name", default="demands", help="a run of fu_play and fu_trial_demands")
@@ -644,6 +646,8 @@ def main(argv=None):
                        "miracles": lambda: godcheck.with_run(a.name or "mighty", godcheck.check_mighty(a.name or "mighty", a.seed)) if a.mighty else
                        godcheck.with_run(a.name or "miracles", godcheck.check_miracles(a.name or "miracles", godcheck.first_miracles() if a.first else
                                                              godcheck.other_miracles(a.seed) if a.aspects else godcheck.miracles_of_world(a.seed))),
+                       "pantheons": lambda: godcheck.with_run("pantheons", godcheck.check_pantheons()),
+                       "crisis": lambda: godcheck.with_run("crisis", godcheck.check_crisis(phases=a.phases)),
                        "ai": lambda: godcheck.check_ai(getattr(a, "name", None) or "ai"),
                        "gods": lambda: godcheck.check_gods(a.seed),
                        "casting": lambda: godcheck.with_run(a.name, godcheck.check_casting(a.name)),

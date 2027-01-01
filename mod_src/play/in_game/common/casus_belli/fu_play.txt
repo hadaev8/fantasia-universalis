@@ -25,3 +25,12 @@ fu_crown = {
 	create_enabled = { always = no }
 	war_goal_type = take_capital_subjugation
 }
+
+# The two sides of a schism (SPEC 8), from the rupture to the outcome
+fu_war_of_faith = {
+	years = 30
+	create_visible = { always = no }
+	create_enabled = { always = no }
+	province = { always = yes }
+	war_goal_type = conquer_province
+}

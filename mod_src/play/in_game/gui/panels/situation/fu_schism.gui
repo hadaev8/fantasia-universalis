@@ -1,0 +1,28 @@
+situation_panel = {
+	blockoverride "situation_subheader_content" {}
+	blockoverride "situation_panel_main_content" {
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			margin = { 15 10 }
+			spacing = 8
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				max_width = 480
+				autoresize = yes
+				text = "fu_schism_window_phase"
+			}
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				max_width = 480
+				autoresize = yes
+				text = "fu_schism_window_gods"
+			}
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				max_width = 480
+				autoresize = yes
+				text = "fu_schism_window_believers"
+			}
+		}
+	}
+}

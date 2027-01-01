@@ -1,0 +1,10 @@
+weather_monthly_pulse = { on_actions = { fu_rift_month } }
+on_battle_won = { on_actions = { fu_rift_battle } }
+fu_rift_battle = { effect = { fu_blame_gods = yes } }
+fu_rift_month = {
+	effect = {
+		if = { limit = { current_month = 2 } fu_forget_feelings = yes fu_allies_please_gods = yes }
+		random = { chance = 5 fu_something_between_gods = yes }		# six a decade (SPEC 4.3)
+		fu_schism_month = yes
+	}
+}

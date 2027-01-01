@@ -1,0 +1,100 @@
+# The schism of a pantheon (SPEC 8). Texts: data/play_texts.yaml.
+namespace = fu_schism
+
+fu_schism.1 = {				# the omens begin
+	type = country_event
+	title = fu_schism_1_title
+	desc = fu_schism_1_desc
+	outcome = negative
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_schism_1_a custom_tooltip = fu_schism_1_tt }
+}
+fu_schism.2 = {				# two gods ask for opposite things
+	type = country_event
+	title = fu_schism_2_title
+	desc = {
+		random_valid = {
+			triggered_desc = { trigger = { always = yes } desc = fu_schism_2_desc_1 }
+			triggered_desc = { trigger = { always = yes } desc = fu_schism_2_desc_2 }
+			triggered_desc = { trigger = { always = yes } desc = fu_schism_2_desc_3 }
+		}
+	}
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	immediate = { fu_name_schism = yes fu_schism_feelings = yes }
+	option = { name = fu_schism_2_a fu_schism_heed = { god = scope:fu_god_a amount = -6 } custom_tooltip = fu_schism_fan_tt }
+	option = { name = fu_schism_2_b fu_schism_heed = { god = scope:fu_god_b amount = -6 } custom_tooltip = fu_schism_fan_tt }
+	option = {
+		name = fu_schism_2_c
+		trigger = { religious_influence >= 15 }
+		add_religious_influence = -15
+		fu_schism_reconcile = { amount = 15 }
+		custom_tooltip = fu_schism_mend_tt
+	}
+	option = { name = fu_schism_2_d custom_tooltip = fu_between_nothing_tt }
+}
+fu_schism.3 = {				# the rupture: a side, or the old faith
+	type = country_event
+	title = fu_schism_3_title
+	desc = fu_schism_3_desc
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	immediate = { fu_name_schism = yes }
+	option = { name = fu_schism_3_a set_variable = { name = fu_new_faith value = scope:fu_side_a } hidden_effect = { fu_change_sides = yes } custom_tooltip = fu_schism_3_a_tt }
+	option = { name = fu_schism_3_b set_variable = { name = fu_new_faith value = scope:fu_side_b } hidden_effect = { fu_change_sides = yes } custom_tooltip = fu_schism_3_b_tt }
+	option = { name = fu_schism_3_c custom_tooltip = fu_schism_3_c_tt }
+}
+fu_schism.4 = {				# war of faiths
+	type = country_event
+	title = fu_schism_4_title
+	desc = fu_schism_4_desc
+	outcome = negative
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_schism_4_a custom_tooltip = fu_schism_4_tt }
+}
+fu_schism.5 = {				# how it ended
+	type = country_event
+	title = fu_schism_5_title
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { global_var:fu_sch_outcome = flag:reconciled } desc = fu_schism_5_reconciled }
+			triggered_desc = { trigger = { global_var:fu_sch_outcome = flag:won_a } desc = fu_schism_5_won_a }
+			triggered_desc = { trigger = { global_var:fu_sch_outcome = flag:won_b } desc = fu_schism_5_won_b }
+			triggered_desc = { trigger = { global_var:fu_sch_outcome = flag:reunited } desc = fu_schism_5_reunited }
+			triggered_desc = { trigger = { always = yes } desc = fu_schism_5_coexistence }
+		}
+	}
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	immediate = { fu_name_schism = yes }
+	option = { name = fu_schism_5_keep custom_tooltip = fu_schism_3_c_tt }
+	option = {
+		name = fu_schism_5_back
+		trigger = { global_var:fu_sch_outcome = flag:reunited NOT = { religion = scope:fu_old } }
+		set_variable = { name = fu_new_faith value = scope:fu_old }
+		hidden_effect = { fu_change_sides = yes }
+		custom_tooltip = fu_schism_5_back_tt
+	}
+	option = {
+		name = fu_schism_5_to_a
+		trigger = { global_var:fu_sch_outcome = flag:won_a NOT = { religion = scope:fu_side_a } }
+		set_variable = { name = fu_new_faith value = scope:fu_side_a }
+		hidden_effect = { fu_change_sides = yes }
+		custom_tooltip = fu_schism_3_a_tt
+	}
+	option = {
+		name = fu_schism_5_to_b
+		trigger = { global_var:fu_sch_outcome = flag:won_b NOT = { religion = scope:fu_side_b } }
+		set_variable = { name = fu_new_faith value = scope:fu_side_b }
+		hidden_effect = { fu_change_sides = yes }
+		custom_tooltip = fu_schism_3_b_tt
+	}
+}
+fu_schism.90 = {			# a computer changes its faith
+	type = country_event
+	hidden = yes
+	title = fu_schism_1_title
+	desc = fu_schism_1_title
+	trigger = { has_variable = fu_new_faith NOT = { religion = var:fu_new_faith } }
+	immediate = { fu_change_sides = yes }
+}

@@ -1,0 +1,396 @@
+# The gods among themselves after 1337 and the schism of a pantheon (SPEC 8). What differs from god to god: fu_rift_world.txt (tools/riftbook.py).
+# A schism is in global variables, for only one goes on at a time: fu_sch_phase (1 omens, 2 rupture, 3 war of faiths), fu_sch_clock (months left),
+# fu_sch_old, fu_sch_a, fu_sch_b (faiths), fu_sch_god_a, fu_sch_god_b, fu_sch_n_a and fu_sch_n_b (believers in thousands), fu_sch_outcome.
+# The situation fu_schism only shows it. A faith that can split has fu_side_a, fu_side_b, fu_rift_a, fu_rift_b.
+
+fu_turn_round = {
+	scope:fu_first = { save_scope_as = fu_turned }
+	scope:fu_second = { save_scope_as = fu_first }
+	scope:fu_turned = { save_scope_as = fu_second }
+}
+
+# --- the dead of a battle (5.7e): root = who won, scope:actor = the unit that won, scope:target = the one that lost ---
+fu_blame_gods = {
+	if = {
+		limit = {
+			exists = scope:actor.owner
+			exists = scope:target.owner
+			scope:actor.owner = { has_variable = fu_patron }
+			scope:target.owner = { has_variable = fu_patron }
+			NOT = { scope:actor.owner.var:fu_patron = scope:target.owner.var:fu_patron }
+		}
+		scope:target.owner.var:fu_patron = { save_scope_as = fu_first }
+		scope:actor.owner.var:fu_patron = { save_scope_as = fu_second }
+		fu_blame = { dead = scope:killed_land_units }
+		fu_turn_round = yes
+		fu_blame = { dead = scope:lost_land_units }
+	}
+}
+fu_blame = {
+	if = {
+		limit = { $dead$ > 0 }
+		set_local_variable = { name = fu_dead value = { value = $dead$ divide = 1000 } }
+		fu_add_grudge = yes
+	}
+}
+# An alliance of the followers brings their gods nearer: each year 14 pairs of allies are looked at
+fu_allies_please_gods = {
+	while = {
+		count = 14
+		random_country = {
+			limit = { has_variable = fu_patron any_known_country = { is_allied_with = { target = prev } has_variable = fu_patron NOT = { var:fu_patron = prev.var:fu_patron } } }
+			save_scope_as = fu_ally_1
+			var:fu_patron = { save_scope_as = fu_first }
+			random_known_country = {
+				limit = { is_allied_with = { target = scope:fu_ally_1 } has_variable = fu_patron NOT = { var:fu_patron = scope:fu_first } }
+				var:fu_patron = { save_scope_as = fu_second }
+				fu_change_opinion = { amount = 2 }
+				fu_turn_round = yes
+				fu_change_opinion = { amount = 2 }
+			}
+		}
+	}
+}
+
+# --- events between gods (6.7c) ---
+# Players of both faiths read it; of the others one country of each god has its say as well.
+fu_between_gods_told = {
+	every_country = {
+		limit = { is_ai = no fu_has_one_of_two = yes }
+		trigger_event_non_silently = { id = $event$ }
+	}
+	random_country = {
+		limit = { is_ai = yes has_variable = fu_patron OR = { var:fu_patron = scope:fu_first var:fu_patron = scope:fu_second } }
+		trigger_event_silently = { id = $event$ }
+	}
+}
+fu_our_god_of_two = {		# root = country: scope:fu_ours and scope:fu_theirs
+	if = {
+		limit = { has_variable = fu_patron var:fu_patron = scope:fu_second }
+		scope:fu_second = { save_scope_as = fu_ours }
+		scope:fu_first = { save_scope_as = fu_theirs }
+	}
+	else_if = {
+		limit = { OR = { AND = { has_variable = fu_patron var:fu_patron = scope:fu_first } religion = { any_god_in_religion = { this = scope:fu_first } } } }
+		scope:fu_first = { save_scope_as = fu_ours }
+		scope:fu_second = { save_scope_as = fu_theirs }
+	}
+	else = {
+		scope:fu_second = { save_scope_as = fu_ours }
+		scope:fu_first = { save_scope_as = fu_theirs }
+	}
+}
+fu_mend_or_fan = {
+	custom_tooltip = fu_both_think_tt
+	hidden_effect = {
+		fu_change_opinion = { amount = $amount$ }
+		fu_turn_round = yes
+		fu_change_opinion = { amount = $amount$ }
+		fu_turn_round = yes
+	}
+}
+fu_take_side_of_ours = {
+	add_religious_influence = 5
+	custom_tooltip = fu_take_side_tt
+	hidden_effect = {
+		scope:fu_theirs = { save_scope_as = fu_first }
+		scope:fu_ours = { save_scope_as = fu_second }
+		fu_change_opinion = { amount = -12 }
+	}
+}
+
+# --- the schism, once a month for the world ---
+fu_schism_month = {
+	if = { limit = { has_global_variable = fu_sch_phase } fu_schism_goes_on = yes }
+	else_if = {
+		limit = { fu_schism_may_begin = yes }
+		random = {
+			chance = fu_schism_chance
+			clear_saved_scope = fu_old
+			fu_find_torn_faiths = yes
+			ordered_in_list = { list = fu_torn order_by = num_countries_in_religion save_scope_as = fu_old }
+			if = { limit = { exists = scope:fu_old } fu_schism_begins = yes }
+		}
+	}
+}
+fu_log_schism = {
+	set_global_variable = { name = fu_log_m value = flag:$what$ }
+	set_global_variable = { name = fu_who value = global_var:fu_sch_old }
+	fu_schism_feelings = yes
+	debug_log = "FU_SCHISM|[GetDateString]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_who').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_felt_there').GetValue]|[GetGlobalVariable('fu_felt_back').GetValue]|[GetGlobalVariable('fu_sch_clock').GetValue]|[GetGlobalVariable('fu_sch_n_a').GetValue]|[GetGlobalVariable('fu_sch_n_b').GetValue]"
+}
+fu_schism_feelings = {		# the leader of side a is the first
+	global_var:fu_sch_god_a = { save_scope_as = fu_first }
+	global_var:fu_sch_god_b = { save_scope_as = fu_second }
+	fu_read_feelings = yes
+}
+
+fu_schism_begins = {
+	set_global_variable = { name = fu_sch_old value = scope:fu_old }
+	set_global_variable = { name = fu_sch_a value = scope:fu_old.var:fu_side_a }
+	set_global_variable = { name = fu_sch_b value = scope:fu_old.var:fu_side_b }
+	set_global_variable = { name = fu_sch_god_a value = scope:fu_old.var:fu_rift_a }
+	set_global_variable = { name = fu_sch_god_b value = scope:fu_old.var:fu_rift_b }
+	set_global_variable = { name = fu_sch_n_a value = 0 }
+	set_global_variable = { name = fu_sch_n_b value = 0 }
+	set_global_variable = { name = fu_sch_phase value = 1 }
+	set_global_variable = { name = fu_sch_clock value = { 24 60 } }
+	if = { limit = { has_global_variable = fu_testing } set_global_variable = { name = fu_sch_clock value = 4 } }
+	remove_global_variable = fu_sch_outcome
+	fu_log_schism = { what = omens }
+	fu_schism_tell = { event = fu_schism.1 }
+}
+fu_schism_tell = {			# all three faiths; the computers do not need to read it
+	every_country = {
+		limit = { is_ai = no fu_in_schism = yes }
+		fu_name_schism = yes
+		trigger_event_non_silently = { id = $event$ }
+	}
+}
+fu_name_schism = {			# for the texts
+	global_var:fu_sch_old = { save_scope_as = fu_old }
+	global_var:fu_sch_a = { save_scope_as = fu_side_a }
+	global_var:fu_sch_b = { save_scope_as = fu_side_b }
+	global_var:fu_sch_god_a = { save_scope_as = fu_god_a }
+	global_var:fu_sch_god_b = { save_scope_as = fu_god_b }
+}
+
+fu_schism_goes_on = {
+	change_global_variable = { name = fu_sch_clock subtract = 1 }
+	fu_schism_feelings = yes
+	fu_name_schism = yes
+	if = { limit = { global_var:fu_sch_phase = 1 } fu_schism_omens = yes }
+	else_if = { limit = { global_var:fu_sch_phase = 2 } if = { limit = { global_var:fu_sch_clock <= 0 } fu_schism_war_begins = yes } }
+	else = { fu_schism_war_goes_on = yes }
+}
+
+# Phase 1: the two gods ask for opposite things. Each answer moves what they think of each other; a player is asked every half a year.
+fu_schism_omens = {
+	if = {
+		limit = { global_var:fu_felt_there >= 0 global_var:fu_felt_back >= 0 }
+		fu_schism_ends = { how = reconciled }
+	}
+	else_if = { limit = { global_var:fu_sch_clock <= 0 } fu_schism_rupture = yes }
+	else = {
+		while = {
+			count = 3
+			scope:fu_old = { random_country_in_religion = { limit = { is_ai = yes } fu_schism_computer_answers = yes } }
+		}
+		if = {
+			limit = { OR = { current_month = 3 current_month = 9 } }
+			every_country = { limit = { is_ai = no religion = scope:fu_old } trigger_event_non_silently = { id = fu_schism.2 } }
+		}
+	}
+}
+fu_schism_heed = {			# this = country; the god who is not heeded blames the other
+	if = { limit = { NOT = { has_variable = fu_heeded } } set_variable = { name = fu_heeded value = 0 } }
+	change_variable = { name = fu_heeded add = 1 }
+	if = { limit = { has_variable = fu_patron var:fu_patron = $god$ } add_religious_influence = 3 }
+	hidden_effect = { fu_change_opinion = { amount = $amount$ } fu_turn_round = yes fu_change_opinion = { amount = $amount$ } fu_turn_round = yes }
+}
+fu_schism_reconcile = {
+	hidden_effect = { fu_change_opinion = { amount = $amount$ } fu_turn_round = yes fu_change_opinion = { amount = $amount$ } fu_turn_round = yes }
+}
+fu_schism_computer_answers = {
+	random_list = {
+		35 = { trigger = { religious_influence >= 5 } add_religious_influence = -5 fu_schism_reconcile = { amount = 2 } }
+		35 = { fu_schism_heed = { god = scope:fu_god_a amount = -1.5 } }
+		30 = { }
+	}
+}
+
+# Phase 2: two new faiths. Every country chooses; a player has three months for it.
+fu_schism_rupture = {
+	scope:fu_side_a = { enable_religion = yes }
+	scope:fu_side_b = { enable_religion = yes }
+	set_global_variable = { name = fu_sch_phase value = 2 }
+	set_global_variable = { name = fu_sch_clock value = 3 }
+	fu_log_schism = { what = rupture }
+	scope:fu_old = {
+		random_country_in_religion = { limit = { is_ai = yes } set_variable = { name = fu_first_of_side value = scope:fu_side_a } }
+		random_country_in_religion = { limit = { is_ai = yes NOT = { has_variable = fu_first_of_side } } set_variable = { name = fu_first_of_side value = scope:fu_side_b } }
+		every_country_in_religion = {
+			if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_schism.3 } }
+			else_if = {
+				limit = { has_variable = fu_first_of_side }
+				fu_joins = { side = var:fu_first_of_side }
+				remove_variable = fu_first_of_side
+			}
+			else_if = { limit = { has_variable = fu_patron var:fu_patron = scope:fu_god_a } random_list = { 60 = { fu_joins = { side = scope:fu_side_a } } 10 = { fu_joins = { side = scope:fu_side_b } } 30 = { } } }
+			else_if = { limit = { has_variable = fu_patron var:fu_patron = scope:fu_god_b } random_list = { 10 = { fu_joins = { side = scope:fu_side_a } } 60 = { fu_joins = { side = scope:fu_side_b } } 30 = { } } }
+			else = { random_list = { 36 = { fu_joins = { side = scope:fu_side_a } } 36 = { fu_joins = { side = scope:fu_side_b } } 28 = { } } }
+		}
+	}
+}
+fu_joins = {				# the event has the country as its root, which the search for a patron needs
+	set_variable = { name = fu_new_faith value = $side$ }
+	trigger_event_silently = { id = fu_schism.90 }
+}
+# root = this = country. Three in ten go with their ruler at once, the others little by little (fu_people_follow).
+fu_change_sides = {
+	religion = { save_scope_as = fu_left }
+	set_global_variable = { name = fu_log_a value = 0 }
+	every_owned_location = {
+		every_pop = { limit = { religion = scope:fu_left } split_pop = { fraction = 0.3 religion = root.var:fu_new_faith } }
+	}
+	change_religion = var:fu_new_faith
+	remove_variable = fu_new_faith
+	fu_check_patron = yes
+	set_global_variable = { name = fu_who value = religion }
+	set_global_variable = { name = fu_from value = scope:fu_left }
+	debug_log = "FU_JOINS|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_from').GetVariable('fu_id').GetFlagName]"
+}
+
+# Phase 3: up to thirty years
+fu_schism_war_begins = {
+	set_global_variable = { name = fu_sch_phase value = 3 }
+	set_global_variable = { name = fu_sch_clock value = 360 }
+	if = { limit = { has_global_variable = fu_testing } set_global_variable = { name = fu_sch_clock value = 8 } }
+	set_global_variable = { name = fu_sch_since value = 0 }
+	scope:fu_side_a = { every_country_in_religion = { fu_reasons_for_war = { side = scope:fu_side_b } } }
+	scope:fu_side_b = { every_country_in_religion = { fu_reasons_for_war = { side = scope:fu_side_a } } }
+	fu_count_sides = yes
+	fu_divide_pools = yes
+	fu_log_schism = { what = war }
+	fu_schism_tell = { event = fu_schism.4 }
+}
+fu_reasons_for_war = {
+	save_scope_as = fu_believer
+	every_neighbor_country = {
+		limit = { religion = $side$ }
+		save_scope_as = fu_unbeliever
+		scope:fu_believer = { add_casus_belli = { target = scope:fu_unbeliever type = casus_belli:fu_war_of_faith years = 30 } }
+	}
+}
+fu_count_sides = {			# the believers of the two sides in the whole world, in thousands
+	set_local_variable = { name = fu_n_a value = 0 }
+	set_local_variable = { name = fu_n_b value = 0 }
+	set_local_variable = { name = fu_n_old value = 0 }
+	every_country = {
+		limit = { num_locations > 0 }
+		save_scope_as = fu_counted
+		change_local_variable = { name = fu_n_a add = "scope:fu_counted.religion_population_in_country(scope:fu_side_a)" }
+		change_local_variable = { name = fu_n_b add = "scope:fu_counted.religion_population_in_country(scope:fu_side_b)" }
+		change_local_variable = { name = fu_n_old add = "scope:fu_counted.religion_population_in_country(scope:fu_old)" }
+	}
+	set_global_variable = { name = fu_sch_n_a value = local_var:fu_n_a }
+	set_global_variable = { name = fu_sch_n_b value = local_var:fu_n_b }
+	set_global_variable = { name = fu_sch_n_old value = local_var:fu_n_old }
+}
+# The pools of the two gods become one and are divided by the believers; those who stay with the old faith count half for each.
+fu_divide_pools = {
+	set_local_variable = { name = fu_pool value = { value = "global_variable_map(fu_power|scope:fu_god_a)" add = "global_variable_map(fu_power|scope:fu_god_b)" } }
+	set_local_variable = {
+		name = fu_share
+		value = {
+			value = { value = global_var:fu_sch_n_old multiply = 0.5 add = global_var:fu_sch_n_a }
+			divide = { value = global_var:fu_sch_n_old add = global_var:fu_sch_n_a add = global_var:fu_sch_n_b min = 1 }
+		}
+	}
+	scope:fu_god_a = { save_scope_as = fu_god }
+	set_local_variable = { name = fu_moved value = { value = local_var:fu_pool multiply = local_var:fu_share subtract = "global_variable_map(fu_power|scope:fu_god_a)" } }
+	fu_add_power = { amount = local_var:fu_moved }
+	scope:fu_god_b = { save_scope_as = fu_god }
+	set_local_variable = { name = fu_moved value = { value = 0 subtract = local_var:fu_moved } }
+	fu_add_power = { amount = local_var:fu_moved }
+	set_global_variable = { name = fu_log_a value = local_var:fu_share }
+	set_global_variable = { name = fu_log_b value = "global_variable_map(fu_power|scope:fu_god_a)" }
+	set_global_variable = { name = fu_log_c value = "global_variable_map(fu_power|scope:fu_god_b)" }
+	debug_log = "FU_DIVIDED|[GetDateString]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]"
+}
+fu_people_follow = {			# this = country of a side: a twentieth of those who still hold the old faith
+	save_scope_as = fu_believer
+	every_owned_location = {
+		every_pop = { limit = { religion = scope:fu_old pop_size > 0.02 } split_pop = { fraction = 0.05 religion = scope:fu_believer.religion } }
+	}
+}
+fu_schism_war_goes_on = {
+	change_global_variable = { name = fu_sch_since add = 1 }
+	if = {
+		limit = { OR = { current_month = 1 has_global_variable = fu_testing } }
+		scope:fu_side_a = { every_country_in_religion = { fu_people_follow = yes } }
+		scope:fu_side_b = { every_country_in_religion = { fu_people_follow = yes } }
+		fu_count_sides = yes
+		fu_divide_pools = yes
+		fu_log_schism = { what = year }
+		while = {			# the computer seldom finds its way to a war of faith by itself
+			count = 3
+			random_country = {
+				limit = { is_ai = yes at_war = no is_subject = no stability >= 0 OR = { religion = scope:fu_side_a religion = scope:fu_side_b } any_neighbor_country = { fu_other_side_of_prev = yes } }
+				save_scope_as = fu_believer
+				save_scope_as = fu_asked			# for fu_may_be_attacked
+				ordered_neighbor_country = {
+					limit = { fu_may_be_attacked = yes fu_other_side_of_believer = yes army_size < scope:fu_believer.army_size }
+					order_by = { value = 0 subtract = army_size }
+					save_scope_as = fu_unbeliever
+					scope:fu_believer = { declare_war_with_cb = { target = scope:fu_unbeliever type = casus_belli:fu_war_of_faith } }
+					set_global_variable = { name = fu_who value = scope:fu_believer }
+					set_global_variable = { name = fu_whom value = scope:fu_unbeliever }
+					debug_log = "FU_HOLYWAR|[GetDateString]|[GetGlobalVariable('fu_who').GetCountry.GetTag]|[GetGlobalVariable('fu_whom').GetCountry.GetTag]"
+				}
+			}
+		}
+	}
+	if = {						# five years must pass before a side can have won
+		limit = { fu_side_has_lost = { mine = fu_sch_n_b other = fu_sch_n_a faith = scope:fu_side_b } }
+		fu_schism_ends = { how = won_a }
+	}
+	else_if = {
+		limit = { fu_side_has_lost = { mine = fu_sch_n_a other = fu_sch_n_b faith = scope:fu_side_a } }
+		fu_schism_ends = { how = won_b }
+	}
+	else_if = {
+		limit = { global_var:fu_felt_there >= 0 global_var:fu_felt_back >= 0 }
+		fu_schism_ends = { how = reunited }
+	}
+	else_if = { limit = { global_var:fu_sch_clock <= 0 } fu_schism_ends = { how = coexistence } }
+}
+
+# Phase 4
+fu_schism_ends = {
+	set_global_variable = { name = fu_sch_outcome value = flag:$how$ }
+	fu_log_schism = { what = $how$ }
+	if = { limit = { global_var:fu_sch_outcome = flag:won_a } fu_side_wins = { winner = scope:fu_side_a loser = scope:fu_side_b god = scope:fu_god_a other = scope:fu_god_b } }
+	else_if = { limit = { global_var:fu_sch_outcome = flag:won_b } fu_side_wins = { winner = scope:fu_side_b loser = scope:fu_side_a god = scope:fu_god_b other = scope:fu_god_a } }
+	else_if = {						# the new faiths have had their reason; a player decides for itself
+		limit = { global_var:fu_sch_outcome = flag:reunited }
+		fu_schism_goes_home = { side = scope:fu_side_a }
+		fu_schism_goes_home = { side = scope:fu_side_b }
+	}
+	else_if = {						# they have got used to it
+		limit = { global_var:fu_sch_outcome = flag:coexistence }
+		fu_schism_reconcile = { amount = 25 }
+	}
+	else = { scope:fu_old = { every_country_in_religion = { add_religious_influence = 5 } } }
+	if = {
+		limit = { global_var:fu_sch_phase = 3 }
+		scope:fu_side_a = { every_country_in_religion = { fu_no_more_reasons = yes } }
+		scope:fu_side_b = { every_country_in_religion = { fu_no_more_reasons = yes } }
+	}
+	fu_schism_tell = { event = fu_schism.5 }
+	remove_global_variable = fu_sch_phase
+	set_global_variable = { name = fu_schism_rests value = yes years = 40 }
+	if = { limit = { has_global_variable = fu_testing } set_global_variable = { name = fu_schism_rests value = yes months = 2 } }
+}
+fu_side_wins = {			# the winning god takes half of what the other has; the computers of the losing side change over, half of the old faith too
+	$other$ = { save_scope_as = fu_robbed }		# "|$other$" in quotes is not read correctly
+	set_local_variable = { name = fu_moved value = { value = "global_variable_map(fu_power|scope:fu_robbed)" multiply = 0.5 } }
+	$god$ = { save_scope_as = fu_god }
+	fu_add_power = { amount = local_var:fu_moved }
+	$other$ = { save_scope_as = fu_god }
+	set_local_variable = { name = fu_moved value = { value = 0 subtract = local_var:fu_moved } }
+	fu_add_power = { amount = local_var:fu_moved }
+	$winner$ = { every_country_in_religion = { add_religious_influence = 20 add_stability = 10 } }
+	$loser$ = { every_country_in_religion = { add_stability = -10 if = { limit = { is_ai = yes } fu_joins = { side = $winner$ } } } }
+	scope:fu_old = { every_country_in_religion = { limit = { is_ai = yes } random = { chance = 50 fu_joins = { side = $winner$ } } } }
+}
+fu_schism_goes_home = {
+	$side$ = { every_country_in_religion = { add_religious_influence = 10 if = { limit = { is_ai = yes } fu_joins = { side = scope:fu_old } } } }
+}
+fu_no_more_reasons = {
+	save_scope_as = fu_believer
+	every_neighbor_country = {
+		save_scope_as = fu_unbeliever
+		scope:fu_believer = { remove_casus_belli = { target = scope:fu_unbeliever type = casus_belli:fu_war_of_faith } }
+	}
+}

@@ -1,0 +1,132 @@
+# Events between two gods (PLAN 6.7c), besides the quarrels over the wars of their followers. Made by Claude, all [P].
+# tie: the pair is one of the ties of world.yaml, in its order (parent: the parent first; betrayal: the betrayer first).
+# feel: friends (from 40), enemies (to -40) or strangers (-15 to 15), by what the first thinks of the second now.
+# change: what the first thinks better or worse of the second, and the second of the first.
+# In the texts FIRST and SECOND are the names of the gods. In Russian they stay in the nominative, and no word may show their sex.
+events:
+  forgotten_anniversary:
+    tie: spouses
+    change: [-15, -5]
+    title: {en: "The Anniversary", ru: "Годовщина"}
+    text:
+      en: "FIRST laid the table for two. SECOND came in the morning and asked who was expected. Since then all bread in the temples of the two rises on one side only."
+      ru: "Стол накрыт на двоих, свечи догорели: это была годовщина. FIRST ждёт до утра. SECOND приходит утром и спрашивает, кого ждут. С тех пор хлеб в храмах обоих поднимается только с одного бока."
+  second_wedding:
+    tie: spouses
+    change: [20, 20]
+    title: {en: "Married Again", ru: "Свадьба, снова"}
+    text:
+      en: "FIRST and SECOND have married each other for the second time. Nobody remembers a divorce. The guests were asked to bring the same presents as before."
+      ru: "FIRST и SECOND женятся друг на друге во второй раз. Развода никто не помнит. Гостей просят принести те же подарки, что и тогда."
+  dividing_the_river:
+    tie: former spouses
+    change: [-12, -12]
+    title: {en: "Who Keeps the River", ru: "Кому достанется река"}
+    text:
+      en: "FIRST and SECOND are still dividing what they owned together. They have come to a river. One wants the banks, the other the water, and the fish have been asked to wait."
+      ru: "FIRST и SECOND всё ещё делят нажитое. Дошла очередь до реки. Одной стороне нужны берега, другой вода, а рыб попросили подождать."
+  old_letter_found:
+    tie: former spouses
+    change: [20, 10]
+    title: {en: "A Letter in a Coat", ru: "Письмо в старом пальто"}
+    text:
+      en: "FIRST found a letter in the pocket of an old coat. It is from SECOND and consists of one word. Nobody has been told the word, but the weather has been mild ever since."
+      ru: "В кармане старого пальто лежит письмо. Читает FIRST, писал когда-то SECOND, и в письме всего одно слово. Какое, никому не говорят, но погода с тех пор стоит мягкая."
+  own_festival:
+    tie: parent
+    change: [-10, 5]
+    title: {en: "A Festival of One's Own", ru: "Свой собственный праздник"}
+    text:
+      en: "SECOND has announced a festival on the very day of the festival of FIRST. It was not meant badly. There was simply no other day on which FIRST would notice."
+      ru: "SECOND объявляет праздник ровно в тот день, когда свой праздник у родителя, и родитель этот FIRST. Зла никто не держит. Просто в другой день этого бы не заметили."
+  praised_in_public:
+    tie: parent
+    change: [15, -10]
+    title: {en: "Praised Before Everybody", ru: "Похвала при всех"}
+    text:
+      en: "FIRST told every temple how well SECOND had walked at the age of one. There were drawings. SECOND has not been seen since Tuesday."
+      ru: "FIRST рассказывает во всех храмах, какие чудесные первые шаги бывают у детей, и показывает рисунки. На рисунках SECOND. С самого вторника это имя прячется от всех."
+  apology:
+    tie: betrayal
+    change: [0, 25]
+    title: {en: "An Apology", ru: "Извинение"}
+    text:
+      en: "FIRST has apologised. It took forty days, and most of them went by in front of a closed door. SECOND has opened it by the width of a hand, which is more than anybody expected."
+      ru: "FIRST просит прощения. На это уходит сорок дней, и почти все они проходят перед закрытой дверью. SECOND открывает её на ширину ладони. Никто не ждал и этого."
+  reminded:
+    tie: betrayal
+    change: [-5, -20]
+    title: {en: "Somebody Reminded Them", ru: "Кто-то напомнил"}
+    text:
+      en: "At supper somebody mentioned the old story. FIRST looked at the plate. SECOND looked at FIRST. The supper is over, but nobody has dared to clear the table."
+      ru: "За ужином кто-то вспоминает ту самую историю. FIRST смотрит в тарелку. SECOND смотрит не в тарелку. Ужин окончен, но убрать со стола никто не решается."
+  the_same_door:
+    tie: rivals in aspect
+    change: [-12, -12]
+    title: {en: "Two Signs on One Door", ru: "Две таблички на одной двери"}
+    text:
+      en: "FIRST and SECOND look after the same thing, and each has put up a sign that says so. People who knock are answered by two voices that disagree about the hours."
+      ru: "FIRST и SECOND отвечают за одно и то же, и у каждого на двери висит своя табличка. Тем, кто стучит, отвечают два голоса, и часы приёма у них разные."
+  odd_and_even_days:
+    tie: rivals in aspect
+    change: [20, 20]
+    title: {en: "Odd and Even Days", ru: "Чётные и нечётные"}
+    text:
+      en: "FIRST takes the odd days and SECOND the even ones. It was so simple that both are a little ashamed. The thirty-first has been given to the birds."
+      ru: "FIRST берёт нечётные дни, SECOND чётные. Всё так просто, что обоим немного неловко. Тридцать первое число отдали птицам."
+  common_feast:
+    tie: allies in aspect
+    change: [10, 10]
+    title: {en: "One Feast for Two", ru: "Один праздник на двоих"}
+    text:
+      en: "FIRST and SECOND keep a feast together this year. Half the songs are about the one, half about the other, and the refrain is about soup."
+      ru: "FIRST и SECOND празднуют в этом году вместе. Половина песен про одного, половина про другого, а припев про суп."
+  whose_idea:
+    tie: allies in aspect
+    change: [-20, -10]
+    title: {en: "Whose Idea It Was", ru: "Чья это была мысль"}
+    text:
+      en: "FIRST said \"my idea\" where \"our idea\" had been agreed on. SECOND said nothing, in a very loud voice. The echo has reached three countries."
+      ru: "FIRST говорит «моя мысль» там, где договаривались говорить «наша». SECOND молчит в ответ, и очень громко. Эхо дошло до трёх стран."
+  holiday_together:
+    tie: unlikely friends
+    change: [12, 12]
+    title: {en: "A Holiday by the Sea", ru: "Отпуск у моря"}
+    text:
+      en: "Nobody understands what FIRST and SECOND have to say to each other. They were seen by the sea, on two chairs, saying nothing for a week. Both came back with sand in their miracles."
+      ru: "Никто не понимает, о чём им разговаривать, но вот они у моря: FIRST и SECOND, два стула, и за неделю ни слова. В чудесах обоих до сих пор попадается песок."
+  not_given_back:
+    feel: friends
+    change: [-25, -5]
+    title: {en: "Not Given Back", ru: "Не вернули"}
+    text:
+      en: "FIRST once lent SECOND a small cloud. It has come back larger, darker and with somebody else's rain in it."
+      ru: "Когда-то FIRST даёт другу на время небольшое облако. Друг этот SECOND. Облако вернулось: больше, темнее и с чужим дождём внутри."
+  board_game:
+    feel: enemies
+    change: [18, 18]
+    title: {en: "The Game Goes On", ru: "Партия продолжается"}
+    text:
+      en: "FIRST and SECOND do not speak to each other. But a board stands between them, and every spring somebody has moved a piece. This year somebody wrote \"good move\" beside it."
+      ru: "FIRST и SECOND друг с другом не разговаривают. Но между ними стоит доска, и каждую весну кто-то передвигает фигуру. В этом году рядом лежит записка: «Хороший ход»."
+  stolen_procession:
+    feel: enemies
+    change: [-5, -15]
+    title: {en: "The Wrong Turning", ru: "Не туда свернули"}
+    text:
+      en: "A procession in honour of SECOND took a wrong turning and arrived at a temple of FIRST, where it was fed so well that it stayed. FIRST calls it hospitality."
+      ru: "Праздничное шествие сворачивает не туда и приходит в чужой храм, где кормят так, что все остаются. Гостей ждал SECOND, а кормит их FIRST и называет это гостеприимством."
+  answered_by_mistake:
+    feel: strangers
+    change: [8, 15]
+    title: {en: "Answered by Mistake", ru: "Ответили по ошибке"}
+    text:
+      en: "A prayer to SECOND came to FIRST by mistake, and FIRST answered it, politely and on time. The believers are confused. SECOND has sent a basket of pears."
+      ru: "Молитва попадает не по адресу. Ждал её SECOND, а отвечает FIRST, вежливо и в срок. Верующие растеряны. В ответ приходит корзина груш."
+  said_behind_the_back:
+    feel: strangers
+    change: [-3, -15]
+    title: {en: "Something Was Said", ru: "Кто-то что-то сказал"}
+    text:
+      en: "FIRST is said to have said something about SECOND. Nobody knows what, and everybody tells it differently. SECOND has chosen the worst version."
+      ru: "Говорят, FIRST что-то говорит за спиной, и речь там про другого бога: это SECOND. Что именно, не знает никто, и все рассказывают по-разному. Поверили худшему."
