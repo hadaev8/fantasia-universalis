@@ -230,7 +230,7 @@ The relation `R(a→b)` ranges from −100 to 100 and may be one-sided **[D]**.
 
 With a 10% chance, antagonistic gods (compatibility −10 or lower) are friends anyway: negative compatibility is not applied and they get the bonus of friends.
 
-During a game, `R` changes because of what the followers do: wars worsen it, alliances improve it **[D]**. Relations between faiths (`enemy`, `negative`, `neutral`, `positive`, `kindred`) are derived from the `R` of the pantheon heads using the thresholds −60, −20, 20, 60. The two sides of a schism are never better than `negative` to each other, whatever their gods thought at the start **[P]**.
+During a game, `R` changes because of what the followers do: wars worsen it, alliances improve it **[D]**. Allies of one pantheon count a quarter, 0.5 instead of 2 points **[P]**: most allies share a faith, and with the whole of it every pantheon was in perfect harmony after 40 years and none could split. Relations between faiths (`enemy`, `negative`, `neutral`, `positive`, `kindred`) are derived from the `R` of the pantheon heads using the thresholds −60, −20, 20, 60. The two sides of a schism are never better than `negative` to each other, whatever their gods thought at the start **[P]**.
 
 ### 4.4. Pantheons and faiths
 

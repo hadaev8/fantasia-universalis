@@ -2,6 +2,13 @@
 
 Problems found but not solved, and things not yet checked. When one is solved, move the lesson to [DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md) and delete the entry.
 
+## World 1 has no schism of its own within a century
+
+Seen in the runs of 6.10. A schism needs two gods of a pantheon at −40 or worse and successor faiths in reserve (SPEC 8). The history of
+world 1 has used up the reserves of the pantheons that quarrel; what is left are two pairs of gods that like each other (+20 and +57 in 1337).
+So the run of 100 years makes one pair quarrel in 1362 (`fu_trial_quarrel`). Possible ways out: a reserve of successors made new for 1337, or
+a limit on schisms in the history. Both need the next full history, and are for the author to choose.
+
 ## To solve
 
 | Issue | What was seen | Stage |

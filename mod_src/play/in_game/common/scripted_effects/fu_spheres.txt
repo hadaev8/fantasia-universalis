@@ -112,7 +112,7 @@ fu_ev_gain_privilege = {
 	random_estate = { limit = { estate_type = estate_type:$estate$ } random_possible_privilege = { limit = { root = { NOT = { has_estate_privilege = prev } } is_available_for = root } save_scope_as = ev_privilege } }
 	if = { limit = { exists = scope:ev_privilege } grant_estate_privilege = scope:ev_privilege }
 }
-fu_ev_lose_regiments = { random_army = { limit = { num_subunits > 1 } while = { count = $n$ random_sub_unit = { destroy_subunit = yes } } } }
+fu_ev_lose_regiments = { random_army = { limit = { num_subunits > 1 } while = { count = $n$ limit = { num_subunits > 1 } random_sub_unit = { destroy_subunit = yes } } } }
 fu_ev_duel = {
 	$who$ = { save_scope_as = ev_fighter }
 	random_list = {

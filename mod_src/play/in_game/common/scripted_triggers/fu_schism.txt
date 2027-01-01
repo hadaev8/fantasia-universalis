@@ -24,3 +24,4 @@ fu_side_has_lost = {
 	}
 }
 fu_schism_is = { NOT = { has_global_variable = fu_sch_phase } has_global_variable = fu_sch_outcome global_var:fu_sch_outcome = flag:$how$ }
+fu_gods_share_a_pantheon = { any_religion = { any_god_in_religion = { this = scope:fu_first } any_god_in_religion = { this = scope:fu_second } } }

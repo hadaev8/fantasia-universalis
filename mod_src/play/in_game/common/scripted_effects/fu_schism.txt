@@ -33,7 +33,8 @@ fu_blame = {
 		fu_add_grudge = yes
 	}
 }
-# An alliance of the followers brings their gods nearer: each year 14 pairs of allies are looked at
+# An alliance of the followers brings their gods nearer: each year 14 pairs of allies are looked at. Most allies have the same faith,
+# so gods of one pantheon gain a quarter of it each time; with all of it every pantheon was in perfect harmony after 40 years
 fu_allies_please_gods = {
 	while = {
 		count = 14
@@ -44,9 +45,17 @@ fu_allies_please_gods = {
 			random_known_country = {
 				limit = { is_allied_with = { target = scope:fu_ally_1 } has_variable = fu_patron NOT = { var:fu_patron = scope:fu_first } }
 				var:fu_patron = { save_scope_as = fu_second }
-				fu_change_opinion = { amount = 2 }
-				fu_turn_round = yes
-				fu_change_opinion = { amount = 2 }
+				if = {
+					limit = { fu_gods_share_a_pantheon = yes }
+					fu_change_opinion = { amount = 0.5 }
+					fu_turn_round = yes
+					fu_change_opinion = { amount = 0.5 }
+				}
+				else = {
+					fu_change_opinion = { amount = 2 }
+					fu_turn_round = yes
+					fu_change_opinion = { amount = 2 }
+				}
 			}
 		}
 	}

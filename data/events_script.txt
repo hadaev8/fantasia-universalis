@@ -482,7 +482,7 @@ not_the_same_minister = {
 	when = { any_cabinet = { count >= 2 exists = cabinet_member } }
 	pick = { random_cabinet_character = { limit = { is_ruler = no is_heir = no } save_scope_as = ev_man } ordered_rival = { order_by = army_size save_scope_as = ev_land } random_neighbor_country = { save_scope_as = ev_third } }
 	need = { ev_man }
-	a = { scope:ev_man = { MARK(change) } EACH_30_5 = { if = { limit = { scope:ev_man ?= { is_alive = yes in_cabinet = yes } exists = scope:ev_third } remove_from_cabinet = scope:ev_man scope:ev_man = { move_country = scope:ev_third } MONTHS(-4) } } }
+	a = { scope:ev_man = { MARK(change) } EACH_30_5 = { if = { limit = { scope:ev_man ?= { is_alive = yes in_cabinet = yes } scope:ev_third ?= { num_locations > 0 } } remove_from_cabinet = scope:ev_man scope:ev_man = { move_country = scope:ev_third } MONTHS(-4) } } }
 	ok_a = { fu_mark_free = { sphere = change } }
 	ai_a = { always = yes }
 	b = { remove_from_cabinet = scope:ev_man random_list = {
@@ -526,7 +526,7 @@ duel_for_the_war = {
 	ok_b = { exists = scope:ev_man fu_mark_free = { sphere = war } }
 	ai_b = { scope:ev_man.mil >= scope:ev_enemy.mil }
 	c = { kill_character = { target = scope:ev_enemy } scope:ev_foe = { damage_unit_morale_percent = 0.75 } DEEDS(-2,10) every_known_country = { limit = { religion = root.religion } OP(-50,20) } }
-	ai_c = { scope:ev_man.mil < scope:ev_enemy.mil "war_score_in_war(scope:ev_war)" > -50 }
+	ai_c = { scope:ev_man ?= { mil < scope:ev_enemy.mil } "war_score_in_war(scope:ev_war)" > -50 }
 }
 no_home_after_war = {
 	when = { has_variable = fu_ev_won at_war = no }

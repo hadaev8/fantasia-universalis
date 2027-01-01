@@ -414,6 +414,17 @@ def crisis():
     return {"in_game/common/on_action/fu_trial.txt": "\n".join([block("weather_monthly_pulse", "on_actions = { fu_trial_month }"), block("fu_trial_month", block("effect", *every))]) + "\n"}
 
 
+def quarrel():
+    """For the run of 100 years (validate.py balance): from 1362 on the gods that could part hate each other, until one schism has begun. Nothing else."""
+    import riftbook
+    rifts = {tuple(sorted(r)) for *_, r in riftbook.torn_faiths(playworld.world_now(export.load(1))).values()}
+    both = "fu_change_opinion = { amount = -200 } fu_turn_round = yes fu_change_opinion = { amount = -200 }"
+    hate = [f"god:fu_{a} = {{ save_scope_as = fu_first }} god:fu_{b} = {{ save_scope_as = fu_second }} {both}" for a, b in sorted(rifts)]
+    every = ["if = { limit = { has_global_variable = fu_sch_phase } set_global_variable = { name = fu_quarrelled value = yes } }",
+             "if = { limit = { current_year >= 1362 NOT = { has_global_variable = fu_quarrelled } } " + " ".join(hate) + " }"]
+    return {"in_game/common/on_action/fu_trial.txt": "\n".join([block("weather_monthly_pulse", "on_actions = { fu_trial_month }"), block("fu_trial_month", block("effect", *every))]) + "\n"}
+
+
 # --- necromancers (validate.py necromancers) -----------------------------------------------------------
 
 def necromancers():
@@ -481,4 +492,4 @@ def customs():
     return {"in_game/common/on_action/fu_trial.txt": on_action({**{m: spies for m in (5, 6, 7, 9, 10, 11, 12, 13)}, 1: ["set_global_variable = { name = fu_testing value = yes }", *tell(1)], 2: give + forget[1:], 3: tell(3), 8: tell(8), 14: tell(14)}), "in_game/common/scripted_effects/fu_trial_customs.txt": gone + "\n"}
 
 
-TOPICS = {"customs": customs, "vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
+TOPICS = {"quarrel": quarrel, "customs": customs, "vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
