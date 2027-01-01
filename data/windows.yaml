@@ -79,7 +79,7 @@ gui:
       - "\t\t\t\t\t\t\tignoreinvisible = yes\n\t\t\t\t\t\t\tdatamodel = \"[HolySite.GetReligions]\"\n\n\t\t\t\t\t\t\titem = {\n\t\t\t\t\t\t\t\twidget = {\n\t\t\t\t\t\t\t\t\tvisible = \"[Religion.IsEnabled]\"\n"
   in_game/gui/religions_ledger.gui:
     - - "datamodel = \"[ReligionsLedger.GetReligions]\"\n\t\t\t\t\t\titem = {\n"
-      - "ignoreinvisible = yes\n\t\t\t\t\t\tdatamodel = \"[ReligionsLedger.GetReligions]\"\n\t\t\t\t\t\titem = {\n\t\t\t\t\t\t\tvisible = \"[ReligionItem.GetReligion.IsEnabled]\"\n"
+      - "datamodel = \"[ReligionsLedger.GetReligions]\"\n\t\t\t\t\t\titem = {\n\t\t\t\t\t\t\tvisible = \"[ReligionItem.GetReligion.IsEnabled]\"\n"
 
 texts:              # the religious aspects of the game are our customs (SPEC 5.9); the aspects of our gods are another thing
   game_concept_religious_aspect: {en: "Custom", ru: "Обычай"}

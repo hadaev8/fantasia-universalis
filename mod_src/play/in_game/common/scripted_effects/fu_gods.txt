@@ -105,6 +105,7 @@ fu_set_patron = {
 	fu_note_sphere = yes
 	fu_take_patron_modifiers = yes
 	fu_give_patron_modifier = yes
+	fu_show_gods = yes
 }
 
 # Each god keeps its own favour, so another patron begins with what it feels for us already (SPEC 5.2). The book of the old one is closed, for good and bad.
@@ -143,7 +144,33 @@ fu_find_patron = {
 	else = { fu_set_patron = { god = scope:fu_found } }
 }
 
+# The religion window shows the gods of a country, not those of its faith. The unmodded game gives them to pagans on the first day.
+fu_show_gods = {
+	save_scope_as = fu_keeper
+	every_current_gods = {
+		limit = { NOT = { any_religion_for_god = { this = scope:fu_keeper.religion } } }
+		save_scope_as = fu_dear
+		scope:fu_keeper = { remove_god = scope:fu_dear }
+	}
+	religion = {
+		every_god_in_religion = {
+			save_scope_as = fu_dear
+			scope:fu_keeper = {
+				if = { limit = { NOT = { any_current_gods = { this = scope:fu_dear } } } add_god = scope:fu_dear }
+				if = {			# a stranger so far
+					limit = {
+						has_variable = fu_patron
+						trigger_if = { limit = { has_variable_map = fu_favours } NOT = { is_key_in_variable_map = { name = fu_favours target = scope:fu_dear } } }
+					}
+					fu_change_favour = { amount = 0 }
+				}
+			}
+		}
+	}
+}
+
 fu_check_patron = {
+	fu_show_gods = yes
 	if = {
 		limit = { religion = { has_variable = fu_head } }
 		if = {

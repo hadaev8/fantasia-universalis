@@ -69,3 +69,10 @@ def test_the_patron_is_chosen_on_its_card_in_the_religion_window():
 
 def test_no_text_of_a_window_breaks_its_line():
     assert not [k for k, v in content.load("play_texts").items() if any("\n" in t for t in v.values())]
+
+
+def test_every_country_is_given_the_gods_of_its_faith():
+    """The window shows the gods of the country; without add_god it stayed empty (1.1.2027)."""
+    from paths import MOD_SRC
+    text = (MOD_SRC / "play/in_game/common/scripted_effects/fu_gods.txt").read_text(encoding="utf-8")
+    assert "add_god = scope:fu_dear" in text and text.count("fu_show_gods = yes") == 2

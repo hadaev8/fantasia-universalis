@@ -11,6 +11,7 @@ on_winning_war = { on_actions = { fu_seen_victory } }
 on_war_declared = { on_actions = { fu_seen_attack } }
 on_truce_broken = { on_actions = { fu_seen_broken_truce } }
 on_rejected_call_to_arms = { on_actions = { fu_seen_refusal } }
+on_religion_changed = { on_actions = { fu_seen_faith } }
 on_bankruptcy = { on_actions = { fu_seen_bankruptcy } }
 on_battle_won = { on_actions = { fu_seen_battle } }
 on_work_of_art_created = { on_actions = { fu_seen_art } }
@@ -29,6 +30,7 @@ fu_gods_year = {
 		fu_gain_favour = yes
 	}
 }
+fu_seen_faith = { effect = { if = { limit = { exists = religion } fu_show_gods = yes } } }
 fu_gods_age = { effect = { fu_enter_age = yes fu_mighty_age = yes } }
 
 fu_seen_law = { trigger = { has_global_variable = fu_under_way } effect = { set_variable = { name = fu_law_year value = current_year } } }
