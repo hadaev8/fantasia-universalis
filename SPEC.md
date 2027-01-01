@@ -329,19 +329,23 @@ This makes countries of the same faith rivals: a neighbour's miracle may leave y
 
 Asked for by the author on 1.1.2027 **[D]**: good relations with the country count, gods are whimsical by their aspects, and a god is readier to harm whom it dislikes. The numbers are **[P]** and stand in `data/temper.yaml`. Until 6.12 is built, 5.3 holds: a god with enough power always agrees.
 
-`chance = 100 − whim + favour of the asker + feelings for the target`, from 5 to 100
+**One number for favour and feelings [D]** (author, 1.1.2027): what a god feels for a country is its favour there (PLAN 6.11), from −100 to 100 **[P]**. 0 is a stranger. Miracles are paid from what is above 0, so asking never makes a god hostile; only deeds and refused demands bring it below. Where the god is not in the pantheon, half of its relation to the head god there counts.
+
+`chance = 100 − whim + favour of the asker + favour of the target`, from 5 to 100
 
 | Part | Value |
 |---|---|
 | Whim | 0 to 30, from the aspects of the god. Order, justice, oaths and debt pull it down; chaos, luck, deceit and riddles pull it up. **A god with 0 always does what it was asked for**, whoever the target is |
 | Favour, help for the own country | Makes up for the whim: nothing at 50 favour, all of it at 80. A good friend is never let down at home |
 | Favour, everything else | Up to +10 at 80 favour |
-| Harm to a country | +25 if the god cannot stand it, −60 if it loves it, evenly between; −20 more if both have the same patron |
-| Help for another country | +15 if the god loves it, −40 if it cannot stand it |
+| Harm to a country | +25 at a favour of −100, −60 at +100, evenly between |
+| Help for another country | +15 at a favour of +100, −40 at −100 |
 
-Examples with a whim of 20 and 60 favour: a harvest at home 87%; a curse on a country at −80 100%, on a stranger 83%, on a country at +80 with the same patron 15%.
+Examples with a whim of 20 and 60 favour: a harvest at home 87%; a curse on a country at −80 100%, on a stranger 83%, on a country at +80 35%.
 
-**When the chance fails:** the god refuses and says why (35 of 100; 75% of the favour comes back), bargains for one more thing (30; declined, all of it comes back), works another miracle of the same tier (20), or a stronger one for the same price (15). What it does instead never harms the asker. A god that fails only because it likes the target refuses or bargains.
+**When the chance fails:** the god refuses and says why (35 of 100; 75% of the favour comes back), bargains for one more thing (30; declined, all of it comes back), works another miracle of the same tier (20), or a stronger one for the same price (15). What it does instead never harms the asker, except for a mishap. A god that fails only because it likes the target refuses or bargains.
+
+**A mishap [D]** (author, 1.1.2027: fun once or twice in a game, otherwise annoying): a harmful miracle, weaker or stronger than what was asked for, hits a place of the asker. 5 of 100 requests to a god with a whim of 10 or more, not in the first 25 years, never the capital, never a great one, at least 150 years apart and at most twice in a game for each country **[P]**. All of the favour comes back, and the player reads what the god had in mind.
 
 **The player sees the chance and its parts before paying,** on the place under the cursor if the game can do it (`tooltip_msg_key`, not tried), else in the list of targets.
 

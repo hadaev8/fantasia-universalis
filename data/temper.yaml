@@ -12,19 +12,34 @@ aspects:
       undeserved_confidence, words_to_wrong_person, symmetry_of_mistakes, doubts_of_gods]
   2: [chaos, luck, deceit, riddles, intoxication, contradictions, exceptions, inappropriate_laughter, bad_ideas_that_worked, suspiciously_good_deals, coincidences, wrong_question, exists_unseen]
 
-# chance = 100 - whim + favour of the asker + feelings for the target, between least and 100
+# One number for both (author, 1.1.2027): what a god feels for a country is its favour there, from -100 to 100. 0 is a stranger.
+# Miracles are paid from what is above 0, so asking never makes a god hostile; only deeds and refused demands go below.
+# A country whose pantheon the god is not in has no favour of its own: relation of the god to the head god there x stranger.
+favour: {least: -100, most: 100, stranger: 0.5}
+
+# chance = 100 - whim + favour of the asker + favour of the target, between least and 100
 chance:
   least: 5
   favour: {from: 50, to: 80}                    # of the asker before it pays: nothing at 50, all of it at 80 and more
   own_help: whim                                # help for the own country: the favour makes up for the whole whim, so a good friend is never let down at home
   abroad: 10                                    # everything else: so much at most
-  harm: {disliked: 25, liked: -60}              # a harmful miracle, at a feeling of -100 and of +100 for the country that it hits
+  harm: {disliked: 25, liked: -60}              # a harmful miracle, at a favour of -100 and of +100 of the country that it hits
   help: {disliked: -40, liked: 15}              # a helpful one for another country
-  same_patron: -20                              # harm to a country with the same patron, on top
 
 # What happens when the chance fails, in parts of a hundred. A god that fails only because it likes the target just refuses or bargains.
 fails:
   refuses: 35                                   # 75% of the favour comes back, and the god says why
   bargains: 30                                  # it does it for one more thing: a small demand. Declined: all of the favour comes back
-  another: 20                                   # another miracle of the same tier, never one that harms the asker
+  another: 20                                   # another miracle of the same tier, never one that harms the asker (but see mishap)
   stronger: 15                                  # the next tier for the same price, if its power is enough; else another
+
+# Once or twice in a game it goes wrong at home (author, 1.1.2027: fun when rare, annoying when not): a harmful miracle, weaker or stronger
+# than what was asked for, on a place of the asker. All of the favour comes back.
+mishap:
+  chance: 5                 # of a hundred requests to a god with the whim needed; rolled before everything else
+  whim: 10                  # gods with less never do it
+  pause: 150                # years before the same country can have another
+  most: 2                   # for a country in the whole game
+  not_before: 25            # years after the start
+  spares: [capital]
+  tiers: {weaker: 70, stronger: 30}             # parts of a hundred; a minor one has only the same tier or a stronger one, never a great one
