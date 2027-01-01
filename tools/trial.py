@@ -186,6 +186,13 @@ def mighty():
             "every_in_global_list = { variable = fu_heroes if = { limit = { local_var:fu_n < 3 } set_religious_influence = 100 change_local_variable = { name = fu_n add = 1 } } }"])
     months[2].append("random_country = { limit = { num_locations > 20 is_ai = yes has_variable = fu_patron any_rival = { count >= 1 } } add_gold = 1000 fu_computer_founds = yes fu_computer_founds = yes }")
     months[2].append("random_country = { limit = { num_locations > 20 is_ai = yes has_variable = fu_patron any_rival = { count >= 1 } } add_gold = 1000 fu_computer_founds = yes fu_computer_founds = yes }")
+    # Monasteries as the player builds them: two in one area at home, one abroad. Logged while they are built and when they stand
+    months[2].append("random_country = { limit = { num_locations > 20 is_ai = yes any_neighbor_country = { num_locations > 3 } } add_gold = 1000 fu_count_monasteries = yes set_global_variable = { name = fu_trial_builder value = this } "
+                     "capital.area = { ordered_location_in_area = { limit = { owner ?= global_var:fu_trial_builder } order_by = population max = 2 check_range_bounds = no "
+                     "construct_building = { building_type = building_type:fu_monastery owner = global_var:fu_trial_builder } } } "
+                     "random_neighbor_country = { limit = { num_locations > 3 } capital = { construct_building = { building_type = building_type:fu_monastery_abroad owner = global_var:fu_trial_builder } } } }")
+    for month in (3, 28):
+        months.setdefault(month, []).append("global_var:fu_trial_builder = { " + say("BUILT", "total_building_levels_including_construction:fu_monastery", "total_building_levels_including_construction:fu_monastery_abroad", "var:fu_monasteries") + " }")
     return {"in_game/common/scripted_effects/fu_trial.txt": join(effects), "in_game/common/on_action/fu_trial.txt": on_action(months)}
 
 

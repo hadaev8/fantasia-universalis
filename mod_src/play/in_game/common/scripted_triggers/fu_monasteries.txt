@@ -1,4 +1,5 @@
-# Monasteries (SPEC 5.8): one in each area for each country. this = location, scope:actor = who wants to found it
+# Where the computer founds a monastery (SPEC 5.8): one in each area, because it wants the reach. The rules for the player stand in the
+# building. this = location, scope:actor = who wants to found it
 fu_may_have_monastery = {
 	owner ?= scope:actor
 	fu_deaf = no

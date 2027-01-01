@@ -1,4 +1,4 @@
-# Buildings that only a miracle makes (data/miracle_script.txt).
+# Buildings that only a miracle makes (data/miracle_script.txt), monasteries, and what stands at holy sites.
 
 fu_unfinished_tower = {				# unfinished_works: it will be finished in spring
 	audio_tier = 2
@@ -21,6 +21,7 @@ fu_unfinished_tower = {				# unfinished_works: it will be finished in spring
 }
 
 # The monastery (SPEC 5.8, data/holy_places.yaml): at home it gives favour, abroad it carries the reach of the miracles over the whole area.
+# Both are built like any other building, as many in an area as the player likes: close together for literacy, or far apart for reach.
 fu_monastery = {
 	audio_tier = 1
 	is_foreign = no
@@ -32,9 +33,12 @@ fu_monastery = {
 	town = yes
 	city = yes
 	megalopolis = yes
-	build_time = religious_building_time
+	build_time = large_religious_building_time
+	price = fu_monastery_price
+	country_potential = { is_ai = no }		# the computer founds its own once a year (fu_computer_founds), or it would fill the world with them
 	graphical_tags = { medium_religious }
-	allow = { custom_tooltip = { text = fu_only_by_founding always = no } }		# founded by an action, so that its rules hold
+	allow = { owner = scope:actor fu_deaf = no }
+	on_built = { owner = { fu_count_monasteries = yes } }
 	unique_production_methods = {
 		fu_monastery_upkeep = { icon_type = building_type icon = fu_monastery cloth = 0.05 beer = 0.05 category = building_maintenance }
 	}
@@ -49,7 +53,7 @@ fu_monastery = {
 fu_monastery_abroad = {
 	audio_tier = 1
 	is_foreign = yes
-	need_good_relation = yes
+	need_good_relation = yes		# opinion 100, as for an embassy
 	pop_size_created = 0.1			# 100 clergy from the capital
 	max_levels = 1
 	pop_type = clergy
@@ -59,9 +63,14 @@ fu_monastery_abroad = {
 	town = yes
 	city = yes
 	megalopolis = yes
-	build_time = religious_building_time
+	build_time = large_religious_building_time
+	price = fu_monastery_price
+	country_potential = { is_ai = no }		# the computer founds its own once a year (fu_computer_founds), or it would fill the world with them
 	graphical_tags = { medium_religious }
-	allow = { custom_tooltip = { text = fu_only_by_founding always = no } }		# founded by an action, so that its rules hold
+	allow = {
+		fu_deaf = no
+		owner = { NOT = { is_at_war_with = scope:actor } }
+	}
 	unique_production_methods = {
 		fu_monastery_abroad_upkeep = { icon_type = building_type icon = fu_monastery_abroad cloth = 0.05 beer = 0.05 category = building_maintenance }
 	}

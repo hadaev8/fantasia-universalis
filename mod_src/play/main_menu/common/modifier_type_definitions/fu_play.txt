@@ -3,3 +3,8 @@ fu_built_at_a_site_cost_modifier = {
 	percent = yes
 	game_data = { category = country }
 }
+fu_monastery_price_cost_modifier = {
+	color = bad
+	percent = yes
+	game_data = { category = country }
+}

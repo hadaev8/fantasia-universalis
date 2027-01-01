@@ -197,19 +197,11 @@ fu_one_more_people_3_desc: {en: "Nobody knows them, and nobody asks.", ru: "Ни
 
 # --- monasteries (SPEC 5.8)
 fu_monastery: {en: "Monastery", ru: "Монастырь"}
-fu_monastery_desc: {en: "They get up at three in the morning to be awake when the god is not. At home it brings favour, and miracles reach over its whole area.", ru: "Они встают в три часа ночи, чтобы не спать, когда бог спит. Дома приносит милость, а чудеса достают до всей его области."}
+fu_monastery_desc: {en: "They get up at three in the morning to be awake when the god is not. It brings favour +0.25 a year, for the first two at home, and miracles reach over its whole area.", ru: "Они встают в три часа ночи, чтобы не спать, когда бог спит. Первые два дома приносят милость +0,25 в год каждый, а чудеса достают до всей области."}
 fu_monastery_abroad: {en: "Monastery Abroad", ru: "Монастырь за границей"}
-fu_monastery_abroad_desc: {en: "Quiet people with a garden. Our miracles reach over the whole area around it.", ru: "Тихие люди с огородом. Наши чудеса достают до всей области вокруг."}
+fu_monastery_abroad_desc: {en: "Quiet people with a garden. No favour, but our miracles reach over the whole area around it. The owner of the land can send the monks away.", ru: "Тихие люди с огородом. Милости не даёт, но наши чудеса достают до всей области вокруг. Хозяин земли может выслать монахов."}
 fu_monastery_upkeep: {en: "Habits and Beer", ru: "Рясы и пиво"}
 fu_monastery_abroad_upkeep: {en: "Habits and Beer", ru: "Рясы и пиво"}
-fu_only_by_founding: {en: "Is founded by an action of the faith", ru: "Основывается действием веры"}
-fu_monastery_abroad_limit: {en: "We have fewer monasteries abroad than the age allows: 1 at first, 1 more with each age", ru: "Монастырей за границей у нас меньше, чем позволяет эпоха: сначала 1, с каждой эпохой ещё 1"}
-fu_found_at_home: {en: "Found a Monastery", ru: "Основать монастырь"}
-fu_found_at_home_desc: {en: "One in each area. 100 clergy from the capital move there and at once ask for a wall.", ru: "Один на область. 100 духовных лиц из столицы переезжают туда и сразу просят стену."}
-fu_found_at_home_effect: {en: "200 gold. In two years a monastery: favour +0.25 a year for each of the first two, and our miracles reach over the whole area", ru: "200 золота. Через два года монастырь: милость +0,25 в год за каждый из первых двух, и наши чудеса достают до всей области"}
-fu_found_abroad: {en: "Found a Monastery Abroad", ru: "Основать монастырь за границей"}
-fu_found_abroad_desc: {en: "In the land of a neighbour or a rival who does not think badly of us. They will know what it is for, but it is hard to be against a garden.", ru: "На земле соседа или соперника, который не думает о нас плохо. Они поймут, зачем он, но против огорода трудно возражать."}
-fu_found_abroad_effect: {en: "200 gold. In two years a monastery. No favour, but our miracles reach over the whole area", ru: "200 золота. Через два года монастырь. Милости не даёт, но наши чудеса достают до всей области"}
 fu_send_monks_away: {en: "Send the Monks Away", ru: "Выслать монахов"}
 fu_send_monks_away_desc: {en: "A foreign monastery in our land is closed. They leave the garden in good order.", ru: "Чужой монастырь на нашей земле закрывается. Огород они оставляют в порядке."}
 fu_send_monks_away_effect: {en: "The monastery is gone. The country that built it has opinion −50 of us for 20 years", ru: "Монастыря больше нет. Мнение страны, которая его строила, о нас −50 на 20 лет"}
@@ -223,6 +215,7 @@ fu_court_at_the_stone_upkeep: {en: "Paper and a Dry Corner", ru: "Бумага �
 fu_votive_workshop: {en: "Votive Workshop", ru: "Мастерская обетов"}
 fu_votive_workshop_desc: {en: "Small wooden legs, hands and cows, gilded, for those who promised one.", ru: "Маленькие деревянные ноги, руки и коровы, с позолотой, для тех, кто обещал."}
 fu_votive_workshop_work: {en: "Gilded Legs", ru: "Золочёные ноги"}
+fu_monastery_price: {en: "Founding a monastery", ru: "Основание монастыря"}
 fu_built_at_a_site: {en: "Building at a holy site", ru: "Постройка у святого места"}
 fu_holy_site_lost: {en: "Holy Place Lost", ru: "Потерянное святое место"}
 fu_holy_site_lost_PROV: {en: "The holy place in $PROVINCE$", ru: "Святое место в $PROVINCE$"}
@@ -300,6 +293,8 @@ fu_weather_8_title: {en: "Heavy Air", ru: "Тяжёлый воздух"}
 fu_weather_8_desc: {en: "It came from the old battlefield and settled over the roofs. It knows names.", ru: "Он пришёл с поля боя и сел на крыши. Он знает имена."}
 fu_weather_8_a: {en: "Keep the windows shut", ru: "Окна не открывать"}
 fu_weather_8_a_does: {en: "Unrest +5% and food −10% there for a year", ru: "Там год недовольство +5% и еды на 10% меньше"}
+MODIFIER_TYPE_NAME_fu_monastery_price_cost_modifier: {en: "Price of monasteries", ru: "Цена монастырей"}
+MODIFIER_TYPE_DESC_fu_monastery_price_cost_modifier: {en: "Price of monasteries", ru: "Цена монастырей"}
 MODIFIER_TYPE_NAME_fu_built_at_a_site_cost_modifier: {en: "Price of buildings at holy sites", ru: "Цена построек у святых мест"}
 MODIFIER_TYPE_DESC_fu_built_at_a_site_cost_modifier: {en: "Price of buildings at holy sites", ru: "Цена построек у святых мест"}
 STATIC_MODIFIER_NAME_fu_more_room: {en: "Room for More Hands", ru: "Место для новых рук"}

@@ -1,1 +1,2 @@
+fu_monastery_price = { gold = 200 religious_influence = 20 }		# the influence is all that limits their number
 fu_built_at_a_site = { scaled_gold = 3 min_scale = 25 }		# about three months of gold

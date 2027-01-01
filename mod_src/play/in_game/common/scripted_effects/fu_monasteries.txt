@@ -1,4 +1,5 @@
-# Monasteries (SPEC 5.8, data/holy_places.yaml): 200 gold, and 100 clergy from the capital go there.
+# Monasteries (SPEC 5.8, data/holy_places.yaml). The player builds them like any other building; this is how the computer founds them:
+# 200 gold, 20 religious influence, and 100 clergy from the capital go there.
 
 # this = location, scope:actor = who founds it. The house stands after two years.
 fu_found_monastery = {
@@ -6,6 +7,7 @@ fu_found_monastery = {
 	set_variable = { name = fu_monks_coming value = scope:actor years = 3 }
 	scope:actor = {
 		add_gold = -200
+		add_religious_influence = -20
 		if = { limit = { has_global_variable = fu_testing } trigger_event_silently = { id = fu_later.20 days = 40 } }
 		else = { trigger_event_silently = { id = fu_later.20 days = 730 } }
 	}
@@ -48,7 +50,7 @@ fu_expel_monks = {
 fu_count_monasteries = {
 	set_variable = { name = fu_monasteries value = { value = 0 every_owned_location = { limit = { has_building = building_type:fu_monastery } add = 1 } } }
 }
-# this = country, once a year: one at home when it has 400 gold; abroad where its rivals are
+# this = country, once a year: one at home when it has 400 gold and 40 religious influence; abroad where its rivals are
 fu_computer_founds = {
 	save_scope_as = actor
 	clear_saved_scope = target
@@ -61,7 +63,7 @@ fu_computer_founds = {
 		}
 	}
 	else_if = {
-		limit = { any_rival = { num_locations > 0 } fu_monasteries_abroad < fu_most_abroad }
+		limit = { any_rival = { num_locations > 0 } }
 		random_rival = {
 			limit = { num_locations > 0 }
 			random_owned_location = {

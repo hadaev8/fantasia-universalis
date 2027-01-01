@@ -2,6 +2,7 @@ import copy
 
 import pytest
 import religion
+from paths import MOD_SRC
 
 KNOWN = religion.aspects()
 MIGHTY, MIRACLES, PLACES, BEHAVIOUR, CUSTOMS, EVENTS, MARKS = (
@@ -208,3 +209,15 @@ def test_a_mark_works_on_what_its_role_can_reach():
     data["marks"]["growth"]["modifier"] = {"siege_ability": 0.1}
     if religion.modifier_kinds():
         assert "growth: siege_ability is of the kind Unit, not Character" in marks_wrong(data)
+
+
+def test_monasteries_are_ordinary_buildings():
+    """The player builds them in the window of buildings, as many in an area as they like; the computer has a rule of its own (1.1.2027)."""
+    common = MOD_SRC / "play/in_game/common"
+    text = (common / "building_types/fu_miracles.txt").read_text(encoding="utf-8-sig")
+    for name in ("fu_monastery", "fu_monastery_abroad"):
+        body = text[text.index(f"\n{name} = {{"):].split("\n}\n")[0]
+        assert "always = no" not in body and "area" not in body, name
+        assert "price = fu_monastery_price" in body and "country_potential = { is_ai = no }" in body, name
+    assert "religious_influence = 20" in (common / "prices/fu_play.txt").read_text(encoding="utf-8-sig")
+    assert "fu_found_" not in (common / "generic_actions/fu_monasteries.txt").read_text(encoding="utf-8-sig")

@@ -188,6 +188,7 @@ python tools/validate.py goods --seed 1 --special
 ```
 
 - `data/goods.yaml` describes a good, its buildings and who wants it; `tools/goods.py` writes everything the game needs: the good, demand of the pops, ten modifier types with icons, buildings, texts. A raw good also needs an entry of the same name in `data/raw_goods.yaml`, which takes its locations from vanilla goods.
+- **A building in foreign land** needs one of the game's own relation rules (`need_good_relation`, which means opinion 100, `stronger_power_projection` or another), else the game reports an error. `total_building_levels_including_construction` does not count it while it is being built; `any_buildings_in_location` finds it from the first day.
 - The vanilla file `pop_demands.txt` is replaced as a whole, because the demand for a good can only be written there. **Only numbers work in it:** a script value counts as 1. Who wants a good more or less is said by `global_<good>_pop_demand`, for us in the faith of a country (`faiths` in `data/goods.yaml`).
 - Pictures are copied from the game into the build, never into git.
 - **A good of the game that only buildings make can be dug up as well** when it is a raw material with a `method` (glass, `goods` in `mod_src/common/vanilla.yaml`); the buildings go on making it. `found` in `data/raw_goods.yaml` places it last, so the rest of the world and older histories stay as they are; `export.history_end` puts it into a history that did not know it.
@@ -423,7 +424,7 @@ python tools/validate.py pools         also favour, modifiers --religion; they r
 - `on_road_built`: the scope is the country; `on_building_built`: the building; `on_loan_repaid`: the country, with `scope:target` the loan; `on_ruler_death`: the country, with `scope:old_ruler`.
 - **One bracket too many spoils everything that follows in the folder,** and the game starts all the same. `tests/test_castbook.py` counts the brackets of every file; run it before a run of the game.
 
-What to try the parts of M6 with (run name, trial layer, months; then the command of `validate.py`): `miracles` fu_trial 36; `casting` fu_trial_casting 12; `mighty` fu_trial_mighty 27; `sites` fu_trial_sites 17; `weather` fu_trial_weather 17; `demands` fu_trial_demands 20; `deeds` fu_trial_deeds 20.
+What to try the parts of M6 with (run name, trial layer, months; then the command of `validate.py`): `miracles` fu_trial 36; `casting` fu_trial_casting 12; `mighty` fu_trial_mighty 30; `sites` fu_trial_sites 17; `weather` fu_trial_weather 17; `demands` fu_trial_demands 20; `deeds` fu_trial_deeds 20.
 
 More facts from the second half of M6:
 
