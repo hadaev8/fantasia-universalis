@@ -19,14 +19,16 @@ favour: {least: -100, most: 100, stranger: 0.5}
 
 # The windows say it in words (author, 1.1.2027): the first word whose number is not above the favour, or the whim. 80 and 50 are the steps of `chance`.
 words:
-  favour:
+  favour:                                       # the two ends have words of their own (author, 2.1.2027)
+    - [100, {en: "#G Would do anything#!", ru: "#G Души не чает#!"}]
     - [80, {en: "#G Adores#!", ru: "#G Обожает#!"}]
     - [50, {en: "#G Loves#!", ru: "#G Любит#!"}]
     - [10, {en: "#G Likes#!", ru: "#G Благоволит#!"}]
     - [-9, {en: "Does not care", ru: "Не замечает"}]
     - [-49, {en: "#R Dislikes#!", ru: "#R Недолюбливает#!"}]
     - [-79, {en: "#R Is angry#!", ru: "#R Злится#!"}]
-    - [-100, {en: "#R Hates#!", ru: "#R Ненавидит#!"}]
+    - [-99, {en: "#R Hates#!", ru: "#R Ненавидит#!"}]
+    - [-100, {en: "#R Will never forgive#!", ru: "#R Никогда не простит#!"}]
   whim:
     - [25, {en: "does as it pleases", ru: "делает что хочет"}]
     - [15, {en: "moody", ru: "капризный нрав"}]

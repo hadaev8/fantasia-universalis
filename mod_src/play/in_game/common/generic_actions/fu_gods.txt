@@ -2,6 +2,7 @@
 
 fu_new_patron = {
 	type = religious
+	show_in_gui_list = no			# the button on the card of the god does it (author, 2.1.2027)
 	icon = favor_god
 	show_message = no
 	sound = UI_action_religion_generic

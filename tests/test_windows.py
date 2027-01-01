@@ -65,6 +65,9 @@ def test_a_miracle_is_told_by_a_message_and_not_by_a_window():
 def test_the_patron_is_chosen_on_its_card_in_the_religion_window():
     text = windows.gui()["in_game/gui/panels/religion/religious_doctrine.gui"]
     assert text.count('action_name = "fu_new_patron"') == 1 and text.count('action_name = "select_omen_god"') == 1
+    from paths import MOD_SRC
+    action = (MOD_SRC / "play/in_game/common/generic_actions/fu_gods.txt").read_text(encoding="utf-8")
+    assert "show_in_gui_list = no" in action[action.index("fu_new_patron = {"):action.index("potential")]
     both = text + windows.gui()["in_game/gui/shared/religion_tooltips.gui"]
     assert "GetGod.Self)" in both and "').GetGod)" not in both            # without Self the comparison fails: no banner, no button
 
@@ -90,6 +93,7 @@ def test_the_card_of_a_god_says_words_and_aspects():
     texts = temperbook.cards(world)
     for what, lowest in (("favour", t["favour"]["least"]), ("whim", 0)):
         steps = [least for least, _ in t["words"][what]]
+        assert what == "whim" or (steps[0], steps[-2]) == (t["favour"]["most"], t["favour"]["least"] + 1)           # both ends have their own word
         assert steps == sorted(steps, reverse=True) and steps[-1] == lowest and max(steps) <= (100 if what == "favour" else t["whim"]["most"])
         assert temperbook.word(what, "X").count("'(CFixedPoint)") == len(steps) - 1
     assert all(f"fu_aspects_{g['id']}" in texts and f"fu_aspect_rows_{g['id']}" in texts for g in world["gods"])
