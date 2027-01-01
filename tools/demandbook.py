@@ -97,7 +97,7 @@ def files(world):
         events.append(block(
             f"fu_demand.{number[a]}", "type = country_event", "title = fu_demand_title", f"desc = fu_demand_{a}", "outcome = neutral", "illustration_tags = { 10 = exterior }",
             block("option", "name = fu_demand_comply", f"custom_tooltip = fu_demand_{a}_whole", "custom_tooltip = fu_demand_comply_does", "hidden_effect = { fu_comply = yes }"),
-            block("option", "name = fu_demand_bargain", "trigger = { religious_influence >= 20 }", f"custom_tooltip = fu_demand_{a}_half", "custom_tooltip = fu_demand_bargain_does", "hidden_effect = { fu_bargain = yes }"),
+            block("option", "name = fu_demand_bargain", "trigger = { fu_has_favour = { amount = 20 } }", f"custom_tooltip = fu_demand_{a}_half", "custom_tooltip = fu_demand_bargain_does", "hidden_effect = { fu_bargain = yes }"),
             block("option", "name = fu_demand_refuse", "custom_tooltip = fu_demand_refuse_does", "hidden_effect = { fu_refuse_demand = yes }"),
             block("option", "name = fu_demand_pretend", "custom_tooltip = fu_demand_pretend_does", "hidden_effect = { fu_pretend = yes }")))
     for e in ESTATES:

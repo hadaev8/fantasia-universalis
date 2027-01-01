@@ -19,7 +19,7 @@ fu_mighty_age = {
 		clear_saved_scope = fu_found
 		ordered_country = {
 			limit = { is_real_country = yes num_locations > 0 has_variable = fu_patron var:fu_patron = scope:fu_god }
-			order_by = { value = religious_influence if = { limit = { has_variable = fu_favour_gain } add = { value = var:fu_favour_gain multiply = 10 } } }
+			order_by = { value = fu_favour if = { limit = { has_variable = fu_favour_gain } add = { value = var:fu_favour_gain multiply = 10 } } }
 			save_scope_as = fu_found
 		}
 		if = {
@@ -28,7 +28,7 @@ fu_mighty_age = {
 				set_variable = { name = fu_hero value = yes }
 				add_to_global_variable_list = { name = fu_heroes target = this }
 				set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
-				set_global_variable = { name = fu_log_a value = religious_influence }
+				set_global_variable = { name = fu_log_a value = fu_favour }
 				debug_log = "FU_HERO|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_age').GetValue]"
 				if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_mighty.1 } }
 			}
@@ -42,7 +42,7 @@ fu_mighty_race = {
 		clear_saved_scope = fu_winner
 		ordered_in_global_list = {
 			variable = fu_heroes
-			limit = { num_locations > 0 has_variable = fu_patron has_variable = fu_hero religious_influence >= 100 }
+			limit = { num_locations > 0 has_variable = fu_patron has_variable = fu_hero fu_favour >= 100 }
 			order_by = prestige
 			save_scope_as = fu_winner
 		}
@@ -81,9 +81,9 @@ fu_mighty_begin = {
 	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
 	set_global_variable = { name = fu_log_m value = var:fu_mighty_sphere }
 	set_global_variable = { name = fu_log_n value = var:fu_mighty_twist }
-	set_global_variable = { name = fu_log_a value = religious_influence }
+	set_global_variable = { name = fu_log_a value = fu_favour }
 	debug_log = "FU_MIGHTY|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_n').GetFlagName]|[GetGlobalVariable('fu_age').GetValue]|[GetGlobalVariable('fu_log_a').GetValue]"
-	set_religious_influence = 0				# all the favour and all the power
+	fu_set_favour = { amount = 0 }				# all the favour and all the power
 	fu_add_power = { amount = -1000000 }
 	if = {
 		limit = { var:fu_mighty_twist = flag:later }
@@ -164,8 +164,9 @@ fu_mighty_pay = {
 		}
 		flag:envy = {
 			every_country = {
-				limit = { NOT = { this = scope:actor } has_variable = fu_patron var:fu_patron = scope:fu_god religious_influence < 50 }
-				set_religious_influence = { value = religious_influence add = 20 max = 50 }
+				limit = { NOT = { this = scope:actor } has_variable = fu_patron var:fu_patron = scope:fu_god fu_favour < 50 }
+				set_local_variable = { name = fu_envy value = { value = 50 subtract = fu_favour max = 20 } }
+				fu_add_favour = { amount = local_var:fu_envy }
 			}
 		}
 		flag:unrest = { add_stability = -50 }

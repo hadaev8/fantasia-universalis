@@ -35,7 +35,7 @@ fu_miracles_year = {
 			limit = { has_variable = fu_oath }
 			if = {
 				limit = { exists = var:fu_oath NOT = { is_allied_with = { target = var:fu_oath } } }
-				set_religious_influence = 0
+				fu_set_favour = { amount = 0 }
 				remove_variable = fu_oath
 			}
 		}
@@ -78,7 +78,7 @@ fu_double_taxes_paid = {
 fu_vow_broken = {
 	trigger = { root = scope:actor has_variable = fu_vow_of_peace }
 	effect = {
-		set_religious_influence = 0
+		fu_set_favour = { amount = 0 }
 		remove_variable = fu_vow_of_peace
 		if = { limit = { has_variable = fu_great_vow } add_stability = -50 remove_variable = fu_great_vow }
 	}

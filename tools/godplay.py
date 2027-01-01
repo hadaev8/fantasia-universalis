@@ -47,7 +47,7 @@ def values():
     book = [f"if = {{ limit = {{ has_variable = fu_book_{s} }} add = var:fu_book_{s} }}" for s in SLOTS]
     return join(["# Written by tools/godplay.py from data/power.yaml and data/behaviour.yaml.",
                  f"fu_per_million = {p['per_million']}", f"fu_years_held = {p['years_held']}", f"fu_least_pool = {p['least_pool']}",
-                 f"fu_new_age_favour = {f['new_age']}", f"fu_new_patron = {f['new_patron']}", f"fu_patron_pause = {f['patron_pause']}",
+                 f"fu_new_age_favour = {f['new_age']}", f"fu_least_favour = {f['least']}", f"fu_most_favour = {f['most']}", f"fu_patron_pause = {f['patron_pause']}",
                  block("fu_zeal", "value = 0", f"add = {{ value = var:fu_held multiply = {z['held']} }}",
                        f"add = {{ value = var:fu_broken multiply = {z['broken']} }}", f"min = {z['least']}", f"max = {z['most']}"),
                  block("fu_holy_buildings", "value = 0",
@@ -64,6 +64,14 @@ def values():
                        f"if = {{ limit = {{ ruler ?= {{ has_trait = fu_mark_faith }} }} add = {{ value = var:fu_broken multiply = {d['dislike']} }} }}",
                        f"if = {{ limit = {{ religion = {{ has_variable = fu_temple_life }} }} add = {d['temple_life']} }}",
                        *book, f"min = {d['least']}", f"max = {d['most']}", "if = { limit = { has_variable = fu_reign_worship } multiply = 0 }"),
+                 "# The same for a god of the faith that is not the patron: only what it likes and dislikes",
+                 block("fu_deeds_for_others", f"value = {d['base']}", f"add = {{ value = var:fu_held multiply = {d['like']} }}",
+                       f"add = {{ value = var:fu_broken multiply = {d['dislike']} }}", f"min = {d['least']}", f"max = {d['most']}"),
+                 "# What the patron, and what the god in scope:fu_dear feels for this country, from -100 to 100",
+                 block("fu_favour", "value = 0", "if = { limit = { has_variable = fu_patron has_variable_map = fu_favours is_key_in_variable_map = { name = fu_favours target = var:fu_patron } } "
+                       'add = "variable_map(fu_favours|var:fu_patron)" }'),
+                 block("fu_favour_of_god", "value = 0", "if = { limit = { has_variable_map = fu_favours is_key_in_variable_map = { name = fu_favours target = scope:fu_dear } } "
+                       'add = "variable_map(fu_favours|scope:fu_dear)" }'),
                  "# The square root of the millions of people",
                  block("fu_weight", "value = total_population", "divide = 1000", "min = 0.0001", "pow = 0.5",
                        f"min = {f['people']['least']}", f"max = {f['people']['most']}")])
@@ -180,7 +188,24 @@ def first_day(data, world):
                          "set_variable = { name = fu_temple_life value = yes }" if "monthly_religious_influence" in lives[f["lifestyle"]]["modifiers"] else ""))
     out += [f"religion:fu_{f} = {{ set_variable = {{ name = fu_id value = flag:{f} }} }}" for f in content.load("outcasts")["faiths"]]
     out += [f"c:{tag} = {{ fu_set_patron = {{ god = {key(c['patron'])} }} }}" for tag, c in data["countries"].items() if c.get("patron")]
+    faiths, f = {x["id"]: x for x in world["faiths"]}, content.load("power")["favour"]
+    for tag, c in data["countries"].items():            # nobody starts with more than half of the scale: the first day is a new age
+        mine = min(c["currencies"].get("religious_influence", 0), f["new_age"])
+        if c.get("patron") and mine:
+            others = [f"fu_add_favour_of = {{ god = {key(g)} amount = {round(mine * f['others_at_start'], 2)} }}" for g in faiths[c["faith"]]["gods"] if g != c["patron"]]
+            out.append(block(f"c:{tag}", f"fu_add_favour = {{ amount = {round(mine, 2)} }}", *others))
     return out + castworld.first_day(data) + mightybook.first_day(data) + sites.first_day(data, world) + riftbook.first_day(world, simworld.load(data["seed"])[0]["relations"]) + custombook.first_day(data, world)
+
+
+def favour_texts():
+    """What a window says when favour is given, taken or asked for. Script cannot put a number into a text, so each amount has its own."""
+    prices = {t["favour"] for t in content.load("power")["tiers"].values()}
+    out, now = {}, "[Player.MakeScope.ScriptValue('fu_favour')|0]"
+    for n in sorted(prices | {5, 10, 15, 100}):
+        out[f"fu_favour_plus_{n}"] = {"en": f"The favour of our patron grows by #G {n}#!", "ru": f"Милость покровителя растёт на #G {n}#!"}
+        out[f"fu_favour_minus_{n}"] = {"en": f"The favour of our patron falls by #R {n}#!", "ru": f"Милость покровителя падает на #R {n}#!"}
+        out[f"fu_favour_needed_{n}"] = {"en": f"The favour of our patron is at least {n} (now {now})", "ru": f"Милость покровителя не меньше {n} (сейчас {now})"}
+    return out
 
 
 def files(data, world):
@@ -200,4 +225,4 @@ def files(data, world):
     return {EFFECTS: effects(gods), TRIGGERS: triggers(gods), "in_game/common/script_values/fu_gods.txt": values(),
             "main_menu/common/static_modifiers/fu_patrons.txt": script, **loc_file("fu_patrons", texts),
             **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world), **spherebook.files(world), **riftbook.files(world), **movebook.files(), **bloodbook.files(), **custombook.files(world),
-            **loc_file("fu_play", content.load("play_texts"))}
+            **loc_file("fu_play", {**content.load("play_texts"), **favour_texts()})}

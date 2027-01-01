@@ -60,20 +60,40 @@ def test_a_god_looks_at_its_two_heaviest_spheres(made):
     assert files[godplay.EFFECTS].count("scope:fu_god = god:") == 2 * len(world["gods"])
 
 
-def test_no_other_source_of_favour_is_left_in_the_play_build():
-    play, history = vanilla.plan(build="fu_play"), vanilla.plan(build="fu_sim")
-    assert "monthly_religious_influence" in play["drop"] and "monthly_religious_influence" not in history["drop"]
-    assert "monthly_religious_influence" not in vanilla.plan()["drop"]
+def test_religious_influence_is_no_favour_and_keeps_the_sources_of_the_game():
+    assert "monthly_religious_influence" not in vanilla.plan(build="fu_play")["drop"]
+    for f in WRITTEN.rglob("*.txt"):
+        if f.parent.name != "prices":
+            assert "religious_influence" not in f.read_text(encoding="utf-8"), f.name
 
 
-def test_the_head_gives_its_modifier_to_the_faith_and_the_temple_life_no_favour(made):
+def test_every_god_of_the_faith_has_a_favour_of_its_own(made):
+    data, world, files = made
+    first = "\n".join(godplay.first_day(data, world))
+    faiths, most = {f["id"]: f for f in world["faiths"]}, content.load("power")["favour"]["new_age"]
+    tag, c = next((t, c) for t, c in data["countries"].items() if c.get("patron") and len(faiths[c["faith"]]["gods"]) > 1 and c["currencies"].get("religious_influence", 0) > 1)
+    body = re.search(rf"^c:{tag} = \{{\n(.*?)^\}}", first[first.index("fu_add_favour"):] if f"c:{tag} = {{\n" in first[first.index("fu_add_favour"):] else first, re.M | re.S)[1]
+    assert body.count("fu_add_favour_of") == len(faiths[c["faith"]]["gods"]) - 1
+    assert all(0 <= float(x) <= most for x in re.findall(r"amount = ([\d.]+)", body))
+    values = files["in_game/common/script_values/fu_gods.txt"]
+    assert "min = -2" in values and "fu_least_favour = -100" in values
+
+
+def test_every_amount_of_favour_in_a_window_has_a_text(made):
+    texts, script = godplay.favour_texts(), "\n".join(made[2].values()) + "\n".join(f.read_text(encoding="utf-8") for f in (MOD_SRC / "play").rglob("*.txt"))
+    for effect, key in (("fu_win_favour", "plus"), ("fu_pay_favour", "minus"), ("fu_has_favour", "needed")):
+        found = set(re.findall(rf"{effect} = \{{\s*amount = (\d+)\s*\}}", script))
+        assert found and all(f"fu_favour_{key}_{n}" in texts for n in found), (effect, found)
+
+
+def test_the_head_gives_its_modifier_to_the_faith_and_priests_their_influence(made):
     data, world, _ = made
     import worldfiles
     gods = {g["id"]: g for g in world["gods"]}
     path = "in_game/common/religions/fu_religions.txt"
     text = worldfiles.faith_files(world, data["awake"], gift=godplay.faith_modifier)[path]
     old = worldfiles.faith_files(world, data["awake"])[path]
-    assert "monthly_religious_influence" not in text
+    assert set(re.findall(r"monthly_religious_influence = ([\d.]+)", text)) == {"0.1", "0.2"}
     for f in world["faiths"]:
         body = re.search(rf"^fu_{f['id']} = \{{(.*?)^\}}", text, re.M | re.S)[1]
         assert all(f"{m} = {v}\n" in body for m, v in godplay.faith_modifier(f, gods).items())
@@ -93,6 +113,7 @@ def test_texts_of_play_are_in_both_languages():
     script = "\n".join(f.read_text(encoding="utf-8") for f in WRITTEN.rglob("*.txt"))
     named = set(re.findall(r'(?:text|custom_tooltip) = "?(fu_\w+)"?', script)) | set(re.findall(r"^\t\tname = \"(fu_\w+)\"", script, re.M))
     named |= {k for k in re.findall(r"^(fu_\w+) = \{", (WRITTEN / "generic_actions/fu_gods.txt").read_text(encoding="utf-8"), re.M)}
+    named = {k for k in named if not k.endswith("_")}            # a text for each amount: fu_favour_plus_$amount$
     assert named and not named - set(texts), sorted(named - set(texts))
 
 

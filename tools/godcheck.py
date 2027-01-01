@@ -155,11 +155,12 @@ def check_pools(name=RUN, seed=1):
 
 
 def check_favour(name=RUN, seed=1):
-    """Favour grows by deeds x share x weight and by nothing else; another patron halves it."""
+    """Favour with each god of the faith grows by deeds x share x weight and by nothing else; a new patron begins with what it felt already."""
     data, made = world(seed)
     faiths, b, log = {f["id"]: f for f in made["faiths"]}, religion.load("behaviour")["favour"], rows(name)
-    f, errors, wrong, grew, stood, last = content.load("power")["favour"], [], [], [], 0, {}
+    f, errors, wrong, grew, stood, last, held_by = content.load("power")["favour"], [], [], [], 0, {}, {}
     changed = {(tag, year(date)) for date, tag, *_ in log["PATRONCHANGE"]}
+    events = {3, 5, 10, 20, 100}                    # what an event, a schism or the demand of one gives at once
     for date, tag, god, deeds, weight, gain, favour, signs in log["FAVOUR"]:
         deeds, weight, gain, favour, y = float(deeds), float(weight), float(gain), float(favour), year(date)
         mine = [faiths[x] for x in own_faiths(name, seed).get(tag, ()) if x in faiths and god in faiths[x]["gods"]]
@@ -169,22 +170,36 @@ def check_favour(name=RUN, seed=1):
             wrong.append(f"{tag} {y}: deeds {deeds} from {held} likes and {broken} dislikes")
         if mine and not any(near(gain, deeds * weight * godplay.parts(god, x, god), 0.01) for x in mine):
             wrong.append(f"{tag} {y}: gain {gain} from {deeds} deeds and weight {weight}")
-        if not f["people"]["least"] - 1e-6 <= weight <= f["people"]["most"] + 1e-6 or not 0 <= favour <= 100:
+        if not f["people"]["least"] - 1e-6 <= weight <= f["people"]["most"] + 1e-6 or not f["least"] <= favour <= f["most"]:
             wrong.append(f"{tag} {y}: weight {weight}, favour {favour}")
-        if tag in last and (tag, y) not in changed and favour > last[tag] + gain + 0.02:
+        if tag in last and (tag, y) not in changed and favour > last[tag] + gain + 0.02 and not any(near(favour - gain - last[tag], e, 0.02, 0.02) for e in events):
             wrong.append(f"{tag} {y}: favour {last[tag]} became {favour} with a gain of {gain}")
         last[tag] = favour
+        held_by[tag, y] = (god, weight, mine)
         grew.append(gain)
         stood += gain == 0
+    others, before = [], {}
+    for date, tag, god, deeds, gain, favour in log["LIKING"]:
+        deeds, gain, favour, y = float(deeds), float(gain), float(favour), year(date)
+        patron, weight, mine = held_by.get((tag, y), (None, 0, []))
+        if mine and not any(god in x["gods"] and near(gain, deeds * weight * godplay.parts(god, x, patron), 0.01) for x in mine):
+            wrong.append(f"{tag} {y}: {god}, not the patron, gains {gain} from {deeds} deeds and weight {weight}")
+        if (tag, god) in before and not near(favour, max(f["least"], min(f["most"], before[tag, god] + gain)), 0.02, 0.02) and (tag, y) not in changed and (tag, y - 1) not in changed:
+            wrong.append(f"{tag} {y}: {god}, not the patron, went from {before[tag, god]} to {favour} with a gain of {gain}")
+        before[tag, god] = favour
+        others.append(gain)
+    if not others:
+        errors.append("no god but the patron counts anything")
     if wrong:
         errors += [f"{len(wrong)} of {len(grew)} yearly counts are wrong"] + wrong[:5]
-    halves = [(float(a), float(b_)) for _, _, a, b_ in log["PATRONCHANGE"]]
-    if not halves or any(not near(a * f["new_patron"], b_, 0.01, 0.01) for a, b_ in halves):
-        errors.append(f"a change of the patron did not halve the favour: {halves[:5]}")
+    first = min((d for d, *_ in log["FAVOUR"]), key=lambda d: year(d), default="")
+    early = [(float(a), float(b_)) for d, _, a, b_, *_ in log["PATRONCHANGE"] if first and year(d) < year(first)]      # nobody has counted yet
+    if any(not near(a * f["others_at_start"], b_, 0.01, 0.01) for a, b_ in early):
+        errors.append(f"a new patron did not begin with its own favour: {early[:5]}")
     if not grew:
         return errors + ["no favour in the log"], ""
     return errors, (f"{len(grew)} yearly counts: a gain of {min(grew):.2f} to {max(grew):.2f}, {sum(grew) / len(grew):.2f} on average, "
-                    f"none in {stood}; {len(halves)} changes of the patron halved the favour")
+                    f"none in {stood}; {len(others)} counts of other gods, {sum(others) / len(others) if others else 0:.2f} on average; {len(log['PATRONCHANGE'])} changes of the patron")
 
 
 def check_modifiers(name=RUN, seed=1):
@@ -604,7 +619,7 @@ def check_events(name="events", spheres=False):
     # Words of the script, and the number that has to move, and where to
     moves = [(r"MONTHS\(\d", "gold", 1), (r"MONTHS\(-", "gold", -1), (r"^[^{}]*\badd_stability = \d", "stability", 1), (r"\badd_stability = -", "stability", -1),
              (r"\badd_prestige = \d", "prestige", 1), (r"\badd_prestige = -", "prestige", -1), (r"create_country_from_location|fu_ev_part_leaves|abandon_location", "land", -1),
-             (r"change_location_owner = root", "land", 1), (r"add_religious_influence = \d", "favour", 1), (r"set_war_exhaustion = 0|add_war_exhaustion = -", "weary", -1),
+             (r"change_location_owner = root", "land", 1), (r"fu_(?:win|add)_favour = \{ amount = \d", "favour", 1), (r"set_war_exhaustion = 0|add_war_exhaustion = -", "weary", -1),
              (r"add_war_exhaustion = \d", "weary", 1), (r"add_army_tradition = \d", "tradition", 1), (r"add_army_tradition = -", "tradition", -1)]
     most = {"stability": 100, "prestige": 100, "favour": 100, "tradition": 100}
     least = {"stability": -100, "prestige": 0, "weary": 0, "tradition": 0}

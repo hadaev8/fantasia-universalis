@@ -381,7 +381,7 @@ fu_or_give_back = {
 	}
 	else_if = {
 		limit = { has_variable = fu_request_paid }
-		add_religious_influence = var:fu_request_paid		# nobody answered, so nothing is owed
+		fu_add_favour = { amount = var:fu_request_paid }		# nobody answered, so nothing is owed
 	}
 }
 

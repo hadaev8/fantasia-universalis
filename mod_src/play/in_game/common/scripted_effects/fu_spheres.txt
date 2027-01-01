@@ -133,7 +133,7 @@ fu_ev_duel = {
 fu_ev_another_patron = {
 	clear_saved_scope = ev_god
 	religion = { random_god_in_religion = { limit = { NOT = { this = root.var:fu_patron } is_target_in_global_variable_list = { name = fu_gods target = this } } save_scope_as = ev_god } }
-	if = { limit = { exists = scope:ev_god } set_local_variable = { name = fu_kept value = religious_influence } fu_change_patron = { god = scope:ev_god } set_religious_influence = local_var:fu_kept }
+	if = { limit = { exists = scope:ev_god } fu_change_patron = { god = scope:ev_god } }
 }
 fu_ev_discover = { random_neighbor_country = { capital.area = { random_neighbor_area = { limit = { any_location_in_area = { NOT = { is_discovered_by = root } } } save_scope_as = ev_area } } } if = { limit = { exists = scope:ev_area } discover_area = scope:ev_area } }
 fu_ev_tears = { set_variable = { name = fu_tears value = 9 } trigger_event_silently = { id = fu_ev_more.1 years = 1 } }

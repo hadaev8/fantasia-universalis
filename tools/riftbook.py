@@ -139,7 +139,7 @@ def event_script(world):
         events.append(block(
             f"fu_between.{n}", "type = country_event", f"title = fu_between_{name}_title", f"desc = fu_between_{name}_desc",
             f"outcome = {'positive' if sum(e['change']) > 0 else 'negative'}", "illustration_tags = { 10 = exterior }", "immediate = { fu_our_god_of_two = yes }",
-            block("option", "name = fu_between_mend", "trigger = { religious_influence >= 10 }", "add_religious_influence = -10", "fu_mend_or_fan = { amount = 12 }", "ai_chance = { base = 30 }"),
+            block("option", "name = fu_between_mend", "trigger = { fu_has_favour = { amount = 10 } }", "fu_pay_favour = { amount = 10 }", "fu_mend_or_fan = { amount = 12 }", "ai_chance = { base = 30 }"),
             block("option", "name = fu_between_side", "fu_take_side_of_ours = yes", "ai_chance = { base = 30 }"),
             block("option", "name = fu_between_nothing", "custom_tooltip = fu_between_nothing_tt", "ai_chance = { base = 40 }")))
         texts |= {f"fu_between_{name}_title": e["title"], f"fu_between_{name}_desc": e["text"]}

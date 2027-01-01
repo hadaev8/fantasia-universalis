@@ -49,7 +49,7 @@ def queue(data):
     for god, tags in sorted(groups.items()):
         for tag, favour in zip(sorted(tags)[:4], (65, 95, 75, 85)):
             out.append(f"c:{tag} ?= {{ if = {{ limit = {{ num_locations > 0 var:fu_patron ?= god:fu_{god} NOT = {{ has_variable = fu_request }} }} save_scope_as = actor "
-                       f"set_religious_influence = {favour} fu_pick_mark_the_spot = yes if = {{ limit = {{ fu_can_mark_the_spot = yes }} "
+                       f"fu_set_favour = {{ amount = {favour} }} fu_pick_mark_the_spot = yes if = {{ limit = {{ fu_can_mark_the_spot = yes }} "
                        f"fu_ask = {{ miracle = mark_the_spot favour = 40 }} }} }} }}")
         out.append(f"god:fu_{god} = {{ save_scope_as = fu_god }}")
         out.append('set_local_variable = { name = fu_more value = { value = 85 subtract = "global_variable_map(fu_power|scope:fu_god)" } } fu_add_power = { amount = local_var:fu_more }')
@@ -109,7 +109,7 @@ def great(data):
     for t, c in sorted(data["countries"].items()):
         if c.get("patron"):
             first.setdefault(c["patron"], []).append(t)
-    return [f"c:{t} ?= {{ if = {{ limit = {{ num_locations > 0 has_variable = fu_patron NOT = {{ has_variable = fu_request }} }} set_religious_influence = 100 "
+    return [f"c:{t} ?= {{ if = {{ limit = {{ num_locations > 0 has_variable = fu_patron NOT = {{ has_variable = fu_request }} }} fu_set_favour = {{ amount = 100 }} "
             "set_variable = { name = fu_saving value = 3 } var:fu_patron = { save_scope_as = fu_god } fu_add_power = { amount = 160 } fu_computer_asks = yes } }"
             for tags in first.values() for t in tags[4:8]]
 
@@ -164,7 +164,7 @@ def mighty():
                   f"set_variable = {{ name = fu_mighty_sphere value = flag:{s} }}", f"set_variable = {{ name = fu_mighty_twist value = flag:{t} }}",
                   *(["fu_mighty_deal = yes"] if t == "blind" and script[s]["kind"] != "none" else []), f"fu_mighty_pick_any_{s} = yes",
                   block("if", f"limit = {{ fu_mighty_can_{s} = yes }}", "set_variable = { name = fu_tried_mighty value = yes }",
-                        "set_local_variable = { name = fu_done value = yes }", "set_religious_influence = 100", "fu_mighty_begin = yes"))),
+                        "set_local_variable = { name = fu_done value = yes }", "fu_set_favour = { amount = 100 }", "fu_mighty_begin = yes"))),
             block("if", "limit = { NOT = { has_local_variable = fu_done } }", f'debug_log = "FU_UNTRIED|[GetDateString]|mighty_{s} {t}"')))
     months = {1: ["set_global_variable = { name = fu_testing value = yes }"], 2: wars(data)}
     for tag in reach_of(data):
@@ -183,7 +183,7 @@ def mighty():
     for i, month in enumerate((start, start + 3)):
         months.setdefault(month, []).extend([
             f"set_global_variable = {{ name = fu_age value = {i} }}", "fu_mighty_age = yes", "set_local_variable = { name = fu_n value = 0 }",
-            "every_in_global_list = { variable = fu_heroes if = { limit = { local_var:fu_n < 3 } set_religious_influence = 100 change_local_variable = { name = fu_n add = 1 } } }"])
+            "every_in_global_list = { variable = fu_heroes if = { limit = { local_var:fu_n < 3 } fu_set_favour = { amount = 100 } change_local_variable = { name = fu_n add = 1 } } }"])
     # Monasteries as the player builds them, in the capital and abroad. The game counts one abroad only when it is finished, so its place is looked for
     months[2].append("random_country = { limit = { num_locations > 20 is_ai = yes any_neighbor_country = { num_locations > 3 } } add_gold = 1000 set_global_variable = { name = fu_trial_builder value = this } "
                      "capital = { construct_building = { building_type = building_type:fu_monastery owner = global_var:fu_trial_builder } } "
@@ -268,7 +268,7 @@ def weather():
         months[month] = ["fu_wild_weather = yes"] if month % 4 == 0 else [
             "set_local_variable = { name = fu_n value = 0 }",
             *(f"while = {{ count = {25 if k in needs else 1} random_country = {{ limit = {{ is_ai = yes num_locations > 3 has_variable = fu_patron NOT = {{ has_variable = fu_request }} {needs.get(k, '')} }} save_scope_as = actor "
-              f"var:fu_patron = {{ save_scope_as = fu_god }} set_religious_influence = 100 fu_add_power = {{ amount = 200 }} {stage.get(k, "")} fu_try_{k} = yes }} }}" for k in names)]
+              f"var:fu_patron = {{ save_scope_as = fu_god }} fu_set_favour = {{ amount = 100 }} fu_add_power = {{ amount = 200 }} {stage.get(k, "")} fu_try_{k} = yes }} }}" for k in names)]
         months[month].append("random_country = { limit = { at_war = yes any_army = { exists = unit_location unit_location = { has_owner = yes } } } random_army = { limit = { exists = unit_location unit_location = { has_owner = yes } } "
                              "save_scope_as = actor } fu_leave_dead_of_trial = yes }")
     text = "fu_leave_dead_of_trial = { scope:actor.unit_location = { save_scope_as = fu_field_of_dead } fu_leave_them = yes }\n"
@@ -290,16 +290,16 @@ def casting():
         price = tiers[castbook.table()[castbook.base(m)]["tier"]]["favour"]
         can = lambda case, at: (  # noqa: E731
             f"set_global_variable = {{ name = fu_log_a value = 0 }} if = {{ limit = {{ can_do_generic_action = {{ generic_action = generic_action:fu_m_{k} recipient = scope:actor.religion target = scope:{at} }} }} "
-            f"set_global_variable = {{ name = fu_log_a value = 1 }} }} set_global_variable = {{ name = fu_log_b value = religious_influence }} "
+            f"set_global_variable = {{ name = fu_log_a value = 1 }} }} set_global_variable = {{ name = fu_log_b value = fu_favour }} "
             f"debug_log = \"FU_CAST|[GetDateString]|[THIS.GetCountry.GetTag]|{m}|{case}|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|{price}\" ")
         months.setdefault(3 + n % 6, []).append(
             f"random_country = {{ limit = {{ is_ai = yes num_locations > 3 has_variable = fu_patron NOT = {{ has_variable = fu_by_hand }} NOT = {{ has_variable = fu_request }} fu_may_ask = yes fu_grants_{castbook.base(m)} = yes }} "
-            "save_scope_as = actor clear_saved_scope = fu_far clear_saved_scope = target set_variable = { name = fu_by_hand value = yes } set_religious_influence = 90 "
+            "save_scope_as = actor clear_saved_scope = fu_far clear_saved_scope = target set_variable = { name = fu_by_hand value = yes } fu_set_favour = { amount = 90 } "
             "var:fu_patron = { save_scope_as = fu_god fu_add_power = { amount = 200 } } "
             f"fu_pick_any_{k} = yes if = {{ limit = {{ exists = scope:target fu_can_{k} = yes }} scope:target = {{ save_scope_as = fu_near }} "
             "random_country = { limit = { num_locations > 3 NOT = { is_neighbor_of = scope:actor } NOT = { this = scope:actor } NOT = { is_subject_of = scope:actor } } random_owned_location = { limit = { fu_in_reach = no } save_scope_as = fu_far } } "
             + can("near", "fu_near") + "if = { limit = { exists = scope:fu_far } " + can("far", "fu_far") + "} "
-            "set_religious_influence = 10 " + can("poor", "fu_near") + "set_religious_influence = 90 "
+            "fu_set_favour = { amount = 10 } " + can("poor", "fu_near") + "fu_set_favour = { amount = 90 } "
             f"fire_generic_action = {{ type = fu_m_{k} actor = scope:actor recipient = scope:actor.religion target = scope:fu_near }} " + can("again", "fu_near") + "} }")
     picks = [block(f"fu_pick_any_{castbook.key(m)}", *castbook.pick(m, script[m])) for m in names]
     return {"in_game/common/on_action/fu_trial.txt": on_action(months), "in_game/common/scripted_effects/fu_trial.txt": join(picks)}
@@ -435,7 +435,7 @@ def quarrel():
 
 def cheat():
     """For the author, to try things by hand: python tools/play.py --mods fu_play fu_trial_cheat. Two buttons among the religious actions; console: event fu_cheat.1"""
-    full = {"favour": "set_religious_influence = 100", "power": "var:fu_patron = { save_scope_as = fu_god fu_add_power = { amount = 1000 } }"}
+    full = {"favour": "fu_set_favour = { amount = 100 }", "power": "var:fu_patron = { save_scope_as = fu_god fu_add_power = { amount = 1000 } }"}
     actions = [block(f"fu_cheat_{k}", "type = religious", "icon = favor_god", "show_message = no", "sound = UI_action_religion_generic", "ai_tick = never",
                      "potential = { scope:actor = { is_ai = no has_variable = fu_patron } }", "allow = { always = yes }",
                      'select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }',

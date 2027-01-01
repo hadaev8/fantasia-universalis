@@ -20,14 +20,14 @@ def test_a_plain_condition_is_printed_by_the_game():
 def test_every_miracle_shows_its_price():
     for name, a in actions().items():
         cost = content.load("power")["tiers"][castbook.table()[castbook.base(name)]["tier"]]["favour"]
-        assert f"religious_influence >= {cost}" in a and f"show_as_tooltip = {{ add_religious_influence = -{cost} }}" in a, name
+        assert f"fu_has_favour = {{ amount = {cost} }}" in a and f"custom_tooltip = fu_favour_minus_{cost}" in a, name
 
 
 def test_spare_faiths_are_hidden_and_aspects_are_customs():
     out = windows.files({})
     for rel in content.load("windows")["gui"]:
         text = out[rel]
-        assert "IsEnabled]" in text and text.count("{") == text.count("}"), rel
+        assert ("IsEnabled]" in text or "fu_favours" in text) and text.count("{") == text.count("}"), rel
     assert ' add_religious_aspect: "Take Up a Custom"' in out["main_menu/localization/english/religion_l_english.yml"]
 
 

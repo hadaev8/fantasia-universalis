@@ -35,7 +35,7 @@ fu_twist_look = {
 	else_if = { limit = { var:fu_mighty_twist = flag:neighbour } if = { limit = { exists = scope:fu_pays } add = 1 } }
 	else_if = { limit = { var:fu_mighty_twist = flag:shame } add = prestige }
 	else_if = { limit = { var:fu_mighty_twist = flag:people } if = { limit = { exists = scope:fu_new_home } add = 1 } }
-	else_if = { limit = { var:fu_mighty_twist = flag:envy } every_country = { limit = { has_variable = fu_patron var:fu_patron = scope:fu_god } add = religious_influence } }
+	else_if = { limit = { var:fu_mighty_twist = flag:envy } every_country = { limit = { has_variable = fu_patron var:fu_patron = scope:fu_god } add = fu_favour } }
 	else_if = { limit = { var:fu_mighty_twist = flag:unrest } add = stability }
 	else_if = { limit = { var:fu_mighty_twist = flag:heir } if = { limit = { has_variable = fu_next_one_pays } add = 1 } }
 	else_if = { limit = { var:fu_mighty_twist = flag:trophy } add = { value = country_art_quality multiply = 100 } add = prestige }

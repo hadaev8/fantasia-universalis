@@ -25,7 +25,7 @@ fu_god_helps = {
 		clear_saved_scope = fu_victim
 		random_country = {
 			limit = { fu_may_be_touched = yes fu_liked_by_god = yes }
-			weight = { base = 1 modifier = { factor = 2 religious_influence >= 50 } modifier = { factor = 10 is_ai = no } }
+			weight = { base = 1 modifier = { factor = 2 fu_favour >= 50 } modifier = { factor = 10 is_ai = no } }
 			save_scope_as = actor
 		}
 		if = {
@@ -111,7 +111,7 @@ fu_was_touched = {
 	set_global_variable = { name = fu_log_m value = flag:$miracle$ }
 	set_global_variable = { name = fu_log_n value = var:fu_why }
 	set_global_variable = { name = fu_log_o value = flag:$way$ }
-	set_global_variable = { name = fu_log_a value = religious_influence }
+	set_global_variable = { name = fu_log_a value = fu_favour }
 	debug_log = "FU_DEED|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_o').GetFlagName]|[GetGlobalVariable('fu_log_n').GetFlagName]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]"
 	debug_log = "FU|[GetDateString]|DEED|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]||[GetGlobalVariable('fu_log_m').GetFlagName]"
 	if = { limit = { is_ai = no } fu_find_voice = yes trigger_event_non_silently = { id = fu_deed.$window$ } }

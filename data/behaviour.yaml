@@ -2,7 +2,7 @@
 #
 # Which     A god goes by the same two spheres as its religious modifier: of the heaviest it has all likes and dislikes and the count,
 #           of the second the first like and the first dislike. A god of one sphere has only those of this sphere.
-# Year      Once a year the patron adds up the lines below. The sum is `deeds` in SPEC 5.2: never under 0, never over 4.5. It is then
+# Year      Once a year the patron adds up the lines below. The sum is `deeds` in SPEC 5.2: never under -2, never over 4.5. It is then
 #           multiplied by the share of the patron and the weight of the people. So no gift of favour goes past these two, and a
 #           small country cannot collect favour by small services. With every second like and every fourth dislike held, a year is worth
 #           2.4 on average and the world of experiments/rewards/balance.py sees 32 miracles a year, the number the author found rare enough.
@@ -16,9 +16,9 @@ favour:
   dislike: -0.5          # each dislike that holds, 3 at most
   monastery: 0.25        # in the own capital
   holy_site: 0.25        # each of the own faith, 2 at most
-  temple_life: 0.5       # the way of life of the Temple; instead of its monthly_religious_influence, which would pass by the weight of the people
+  temple_life: 0.5       # the way of life of the Temple
   # Some customs add or take 0.25 or 0.5 as well: `deeds` in customs.yaml
-  least: 0
+  least: -2              # a god that is angered every year comes to hate the country
   most: 4.5
 
 book:

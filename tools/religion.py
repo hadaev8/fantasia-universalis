@@ -25,7 +25,7 @@ PAIRS = [("centralization", "decentralization"), ("traditionalist", "innovative"
 UNLISTED = {"societal_value", "is_allied_with", "modifier", "religion", "raw_material", "estate_power", "location_rank", "controller"}
 # Commands that only move a number of the country. An event needs an option with something more: a place, a person, an army, another country
 NUMBERS = {"add_estate_satisfaction", "add_gold", "add_country_modifier", "add_opinion", "change_societal_value", "add_stability", "add_legitimacy", "add_prestige",
-           "add_war_exhaustion", "set_war_exhaustion", "add_inflation", "set_inflation", "add_army_tradition", "add_yearly_gold", "add_religious_influence"}
+           "add_war_exhaustion", "set_war_exhaustion", "add_inflation", "set_inflation", "add_army_tradition", "add_yearly_gold", "fu_win_favour", "fu_add_favour"}
 # Land, a throne or a country changes: rules.heavy
 HEAVY = {"change_location_owner", "abandon_location", "make_subject_of", "create_country_from_location", "cancel_subject", "relocate_market", "set_capital",
          "set_new_ruler", "set_new_foreign_ruler"}

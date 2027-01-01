@@ -136,13 +136,15 @@ fu_ordinary_building = { building_type = { is_special_building = no } NOT = { bu
 # --- scope:fu_god ---
 fu_god_is_free = { "global_variable_map(fu_busy|scope:fu_god)" <= current_year }		# a god that serves at a court does nothing for ten years
 
+fu_has_favour = { custom_tooltip = { text = fu_favour_needed_$amount$ fu_favour >= $amount$ } }		# of the patron; the amounts with a text: tools/godplay.py
+
 # A computer that loses a war or starves does not go on saving
 fu_computer_may_ask = {
 	is_ai = yes
 	has_variable = fu_patron
 	NOT = { has_variable = fu_request }
 	NOT = { has_variable = fu_looked }
-	religious_influence >= 20
+	fu_favour >= 20
 	fu_no_epidemic_at_home = yes
 }
 fu_in_need = {

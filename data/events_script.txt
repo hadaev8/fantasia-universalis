@@ -467,11 +467,11 @@ town_cut_in_two = {
 god_changed_its_mind = {
 	when = { has_variable = fu_patron religion = { any_god_in_religion = { count >= 2 } } }
 	pick = { random_neighbor_country = { limit = { NOT = { religion = root.religion } } save_scope_as = ev_land } }
-	a = { fu_ev_another_patron = yes add_religious_influence = 100 EST(clergy,-15) }
-	ai_a = { religious_influence >= 50 }
+	a = { fu_ev_another_patron = yes fu_win_favour = { amount = 100 } EST(clergy,-15) }
+	ai_a = { fu_favour >= 50 }
 	b = { scope:ev_land.capital = { every_pop = { split_pop = { fraction = 0.05 religion = root.religion } } } scope:ev_land = { OP(-75,20) } MOD(travel,20) }
 	ok_b = { exists = scope:ev_land }
-	ai_b = { religious_influence < 50 }
+	ai_b = { fu_favour < 50 }
 	c = {
 		MOD(young,20) VAL(innovative,25) EST(clergy,-20) add_stability = -10
 		every_cabinet_character = { limit = { estate_type = estate_type:clergy_estate is_ruler = no } save_scope_as = ev_out root = { remove_from_cabinet = scope:ev_out SKILLED(25,80,30,clergy) fu_ev_take_seat = yes } }
@@ -1224,7 +1224,7 @@ village_with_a_new_god = {
 strike_of_the_priests = {
 	when = { any_estate = { estate_type = estate_type:clergy_estate satisfaction < 0.5 } }
 	pick = { random_neighbor_country = { limit = { NOT = { religion = root.religion } } religion = { save_scope_as = ev_faith } } }
-	a = { EST(clergy,30) add_stability = -10 set_variable = { name = fu_no_miracles value = yes years = 1 } LATER_1 = { add_religious_influence = 20 } }
+	a = { EST(clergy,30) add_stability = -10 set_variable = { name = fu_no_miracles value = yes years = 1 } LATER_1 = { fu_add_favour = { amount = 20 } } }
 	ai_a = { "societal_value(spiritualist_vs_humanist)" <= 50 }
 	b = {
 		ordered_owned_location = { limit = { fu_town = yes } order_by = population max = 2 check_range_bounds = no

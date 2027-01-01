@@ -287,19 +287,23 @@ The calculation runs in each country's yearly event (`yearly_country_pulse`): th
 
 ### 5.2. Favour
 
-A country scale from 0 to 100: the **patron's** attitude to the country. A country chooses one god of its pantheon as patron, excluding esoteric ones. Changing patron halves favour **[P]**. The author also calls the patron the favourite or favoured god.
+What a god feels for a country, from −100 to 100. A country has a favour with **every god of its faith** **[D]** (author, 1.1.2027); 0 is a stranger. It chooses one of them as patron, excluding esoteric ones, and only the patron is asked for miracles and sends demands **[P]**. A change of the patron costs nothing: the new one begins with what it felt already, and the old one keeps its number **[P]**. The author also calls the patron the favourite or favoured god.
 
-`favour a year = deeds (1 to 4.5) × share of the patron (5.1) × weight of the people`
+`favour a year = deeds (−2 to 4.5) × share of the god (5.1) × weight of the people`
+
+- **The gods beside the patron** count only what they like and dislike, and have the smaller share of 5.1 **[P]**: about a third of what the patron gives. On the first day they have half of the patron's favour.
 
 - **The share** **[D]**: a country with a single god gains favour faster and uses the power that the large countries of this god bring in (author, 29.12.2026).
 - **The weight of the people:** small countries must not spam miracles **[D]** (author, 29.12.2026). It is the square root of the millions of people, from 0.1 at 10,000 people to 1 at a million **[P]**. In the model a country with up to 30,000 people gets a miracle about every 120 years, one with over a million every 16; about 35 a year in the whole world.
-- **A new age:** nobody enters it with more than 50 favour **[P]**, or the mighty miracle (5.3) is won on its first day.
+- **A new age:** nobody enters it with more than 50 favour with any god **[P]**, or the mighty miracle (5.3) is won on its first day.
 
-- **Deeds** **[P]** (`data/behaviour.yaml`): 1 for every year, +0.75 for each thing the god likes and −0.5 for each it dislikes, +0.25 for a monastery or a holy site, and what stands in the god's book. Never under 0 or over 4.5. No other source of favour goes past the share and the weight.
+- **Deeds** **[P]** (`data/behaviour.yaml`): 1 for every year, +0.75 for each thing the god likes and −0.5 for each it dislikes, +0.25 for a monastery or a holy site, and what stands in the god's book. Never under −2 or over 4.5, so a god that is angered every year comes to hate the country. No other source of favour goes past the share and the weight.
 - **Likes and dislikes** come from the two heaviest spheres of the god, like the religious modifier (5.7): all three likes and two dislikes of the first, one of each of the second. They are conditions that hold or do not hold, checked once a year.
 - **The book:** at most three entries for each country, for 10 or 20 years: a demand fulfilled, bargained, refused or pretended; a count that is full, such as five battles won; a holy site destroyed; a treaty with the undead.
 
-It is based on the built-in religious currency `religious_influence`, renamed to favour, because that already has an interface. The faith needs `has_religious_influence = yes`, and the upper limit is set by the modifier `maximum_religious_influence = 100`. Checked in M0: it grows to 100 and stops.
+It is kept in a variable map of the country with the god as the key. The religion window of the game shows every god of the faith with its favour; the patron has a banner of its own.
+
+**Religious influence** is a resource of its own again, the one of the game: 0.1 a month for every faith with gods, 0.2 for the way of life of the Temple, and whatever the unmodded game gives, such as privileges of the clergy **[P]**. It pays for monasteries (5.8). The history before 1337 still uses it as favour.
 
 ### 5.3. Miracles, tiers and competition
 

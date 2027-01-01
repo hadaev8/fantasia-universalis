@@ -26,8 +26,8 @@ fu_schism.2 = {				# two gods ask for opposite things
 	option = { name = fu_schism_2_b fu_schism_heed = { god = scope:fu_god_b amount = -6 } custom_tooltip = fu_schism_fan_tt }
 	option = {
 		name = fu_schism_2_c
-		trigger = { religious_influence >= 15 }
-		add_religious_influence = -15
+		trigger = { fu_has_favour = { amount = 15 } }
+		fu_pay_favour = { amount = 15 }
 		fu_schism_reconcile = { amount = 15 }
 		custom_tooltip = fu_schism_mend_tt
 	}

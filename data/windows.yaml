@@ -51,6 +51,26 @@ gui:
         			}
         		}
         	}
+    - - "\t\t\tTooltipStringPairList = {\n\t\t\t\tvisible = \"[Not(StringIsEmpty(God.GetActiveEffects))]\"\n"
+      - "\t\t\tTooltipTextBlock = {\n\t\t\t\tvisible = \"[Player.MakeScope.VariableMapContainsKey('fu_favours', God.MakeScope)]\"\n\t\t\t\tblockoverride \"text\" {\n\t\t\t\t\ttext = \"fu_god_feels\"\n\t\t\t\t}\n\t\t\t}\n\t\t\tTooltipStringPairList = {\n\t\t\t\tvisible = \"[Not(StringIsEmpty(God.GetActiveEffects))]\"\n"
+  in_game/gui/panels/religion/religious_doctrine.gui:
+    # The gods of the faith with our favour (SPEC 5.2): a number on each card, the patron with a banner of its own, and the card also for a single god
+    - - "And(Not(CountryReligionLateralView.HasSpecialGods), GreaterThan_int32(CountryReligionLateralView.GetCountry.GetNumberOfGods, '(int32)1'))"
+      - "And(Not(CountryReligionLateralView.HasSpecialGods), GreaterThan_int32(CountryReligionLateralView.GetCountry.GetNumberOfGods, '(int32)0'))"
+    - - "maximumsize = { -1 265 }"
+      - "maximumsize = { -1 310 }"
+    - - "size = { 100 125 }"
+      - "size = { 100 145 }"
+    - - "size = { 80 110 }"
+      - "size = { 80 130 }"
+    - - "size = { 78 110 }"
+      - "size = { 78 130 }"
+    - - "\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tvisible = \"[Not(Player.MakeScope.GetVariable(God.GetFavouringGodKey).IsSet)]"
+      - "\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tvisible = \"[Not(ObjectsEqual(God.Self, CountryReligionLateralView.GetCountry.MakeScope.GetVariable('fu_patron').GetGod))]"
+    - - "\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tvisible = \"[Player.MakeScope.GetVariable(God.GetFavouringGodKey).IsSet]\""
+      - "\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tvisible = \"[ObjectsEqual(God.Self, CountryReligionLateralView.GetCountry.MakeScope.GetVariable('fu_patron').GetGod)]\""
+    - - "#default_format = \"#subtle_name\"\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t}\n"
+      - "#default_format = \"#subtle_name\"\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\ttext_single = {\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tvisible = \"[CountryReligionLateralView.GetCountry.MakeScope.VariableMapContainsKey('fu_favours', God.MakeScope)]\"\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tfontsize = 14\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\traw_text = \"[CountryReligionLateralView.GetCountry.MakeScope.GetVariableFromVariableMap('fu_favours', God.MakeScope).GetValue|0]\"\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t}\n"
   in_game/gui/panels/religion/religious_holy_sites.gui:
     - - "\t\t\t\t\t\t\tdatamodel = \"[HolySite.GetReligions]\"\n\n\t\t\t\t\t\t\titem = {\n\t\t\t\t\t\t\t\twidget = {\n"
       - "\t\t\t\t\t\t\tignoreinvisible = yes\n\t\t\t\t\t\t\tdatamodel = \"[HolySite.GetReligions]\"\n\n\t\t\t\t\t\t\titem = {\n\t\t\t\t\t\t\t\twidget = {\n\t\t\t\t\t\t\t\t\tvisible = \"[Religion.IsEnabled]\"\n"

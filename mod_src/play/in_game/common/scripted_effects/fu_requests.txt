@@ -5,18 +5,19 @@
 # this = country; scope:target and scope:target_2 are chosen. The favour is paid at once.
 fu_ask = {
 	set_variable = { name = fu_request value = flag:$miracle$ }
-	set_variable = { name = fu_request_favour value = religious_influence }
+	set_variable = { name = fu_request_favour value = fu_favour }
 	set_variable = { name = fu_request_paid value = $favour$ }
-	add_religious_influence = -$favour$
+	fu_add_favour = { amount = -$favour$ }
 	if = {					# one small miracle for nothing (village_with_a_new_god)
 		limit = { has_variable = fu_free_miracle var:fu_request_paid <= 20 }
 		remove_variable = fu_free_miracle
-		add_religious_influence = $favour$
+		fu_add_favour = { amount = $favour$ }
 		set_variable = { name = fu_request_paid value = 0 }
 	}
 	else_if = {				# the mark of faith: 15% less for minor and medium ones
 		limit = { ruler ?= { has_trait = fu_mark_faith } var:fu_request_paid <= 40 }
-		add_religious_influence = { value = $favour$ multiply = 0.15 }
+		set_local_variable = { name = fu_back value = { value = $favour$ multiply = 0.15 } }
+		fu_add_favour = { amount = local_var:fu_back }
 		set_variable = { name = fu_request_paid value = { value = $favour$ multiply = 0.85 } }
 	}
 	if = { limit = { exists = scope:target } set_variable = { name = fu_request_target value = scope:target } }
@@ -63,14 +64,15 @@ fu_answer_one = {
 
 # The god has not enough power, and does not say so. Three quarters of the favour come back.
 fu_refuse = {
-	add_religious_influence = { value = var:fu_request_paid multiply = fu_given_back }
+	set_local_variable = { name = fu_back value = { value = var:fu_request_paid multiply = fu_given_back } }
+	fu_add_favour = { amount = local_var:fu_back }
 	if = { limit = { fu_god_is_free = no } fu_log_answer = { answer = BUSY } }		# it serves at a court (fu_busy)
 	else = { fu_log_answer = { answer = REFUSED } }
 	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_gods.1 } }
 }
 # What was asked for cannot happen any more: the target is gone, or has changed. All of the favour comes back.
 fu_no_target = {
-	add_religious_influence = var:fu_request_paid
+	fu_add_favour = { amount = var:fu_request_paid }
 	fu_log_answer = { answer = NOTARGET }
 	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_gods.2 } }
 }
@@ -79,7 +81,7 @@ fu_log_answer = {
 	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
 	set_global_variable = { name = fu_log_a value = "global_variable_map(fu_power|scope:fu_god)" }
 	set_global_variable = { name = fu_log_b value = var:fu_request_favour }
-	set_global_variable = { name = fu_log_c value = religious_influence }
+	set_global_variable = { name = fu_log_c value = fu_favour }
 	set_global_variable = { name = fu_log_d value = var:fu_request_paid }
 	debug_log = "FU_ANSWER|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]|[GetGlobalVariable('fu_log_d').GetValue]"
 }
@@ -116,20 +118,20 @@ fu_computer_asks = {			# not while it is in the race for the mighty miracle, whi
 	set_local_variable = { name = fu_tier value = var:fu_saving }
 	if = {						# in need it takes the best it can pay
 		limit = { fu_in_need = yes }
-		if = { limit = { religious_influence >= 80 } set_local_variable = { name = fu_tier value = 3 } }
-		else_if = { limit = { religious_influence >= 40 } set_local_variable = { name = fu_tier value = 2 } }
+		if = { limit = { fu_favour >= 80 } set_local_variable = { name = fu_tier value = 3 } }
+		else_if = { limit = { fu_favour >= 40 } set_local_variable = { name = fu_tier value = 2 } }
 		else = { set_local_variable = { name = fu_tier value = 1 } }
 	}
 	set_global_variable = { name = fu_log_m value = flag:saves }
 	if = { limit = { fu_in_need = yes } set_global_variable = { name = fu_log_m value = flag:in_need } }
 	set_global_variable = { name = fu_log_a value = local_var:fu_tier }
-	set_global_variable = { name = fu_log_b value = religious_influence }
+	set_global_variable = { name = fu_log_b value = fu_favour }
 	debug_log = "FU_AI|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]"
 	if = {
 		limit = {
-			trigger_if = { limit = { local_var:fu_tier >= 3 } religious_influence >= 80 }
-			trigger_else_if = { limit = { local_var:fu_tier >= 2 } religious_influence >= 40 }
-			trigger_else = { religious_influence >= 20 }
+			trigger_if = { limit = { local_var:fu_tier >= 3 } fu_favour >= 80 }
+			trigger_else_if = { limit = { local_var:fu_tier >= 2 } fu_favour >= 40 }
+			trigger_else = { fu_favour >= 20 }
 		}
 		while = {				# three tries, for a miracle that suits its case
 			count = 3

@@ -19,7 +19,7 @@ NAMES = {"male": 120, "female": 120, "dynasty": 100}        # of each race
 ICONS = {"growth": "green", "death": "black", "elements": "blue", "paths": "brown", "order": "white", "change": "orange",
          "war": "red", "concord": "pink", "prosperity": "yellow", "knowledge": "white", "secrecy": "dark_blue",
          "fate": "purple", "feelings": "pink", "faith": "yellow"}
-FAVOUR = "monthly_religious_influence"
+INFLUENCE = "monthly_religious_influence"
 NEVER = "9999.1.1"                                          # a dormant faith; script enables it
 
 
@@ -136,8 +136,8 @@ def creed(key, stem, number, group=""):
 
 def faith_files(world, awake=(), called=None, slaves=False, gift=None):
     """slaves: write what the gods think of slavery, for play only.
-    gift: function(faith, gods) for the religious modifier of the head of the pantheon, for play only (tools/godplay.py). Then favour comes
-    only from the yearly count, and no way of life gives any by itself (SPEC 5.2).
+    gift: function(faith, gods) for the religious modifier of the head of the pantheon, for play only (tools/godplay.py). Then favour is
+    kept apart for each god, and religious influence is a resource of its own with a small income (SPEC 5.2).
     awake: faiths that slept in year 1 and are there from the first day of this build.
     called: {faith: (name, adjective, why it is called so)} after a history; without it the names of year 1."""
     import custombook
@@ -153,11 +153,14 @@ def faith_files(world, awake=(), called=None, slaves=False, gift=None):
     for i, f in enumerate(faiths):
         opinions = {f"fu_{o['id']}": opinion(f, o, world["relations"]) for o in faiths if o is not f}
         opinions |= {f"fu_{k}": "enemy" for k in outcasts["faiths"]}
+        life = dict(styles[f["lifestyle"]]["modifiers"])
+        if gift:
+            life[INFLUENCE] = round(life.get(INFLUENCE, 0) + content.load("power")["favour"]["influence"], 2)
         religions.append(block(
             f"fu_{f['id']}", f"color = {rgb(shade(i, len(faiths)))}", f"group = fu_{f['pantheon']}",
             "" if f["kind"] == "active" or f["id"] in awake else f"enable = {NEVER}", "has_religious_influence = yes", f"religious_aspects = {custombook.slots(f['id'])}" if gift else "",
             modifiers("definition_modifier", {**fixed, "maximum_religious_influence": 100, **goods.wants(f["id"]),
-                                              **{k: v for k, v in styles[f["lifestyle"]]["modifiers"].items() if not (gift and k == FAVOUR)},
+                                              **life,
                                               **(slavery(f, gods) if slaves else {}), **(gift(f, gods) if gift else {})}),
             block("opinions", *(f"{k} = {v}" for k, v in opinions.items() if v != "neutral")),
             "tags = { pagan_gfx }"))

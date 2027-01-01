@@ -246,13 +246,13 @@ fu_computer_answers = {
 	else_if = { limit = { var:fu_task = flag:war fu_can_win_demanded_war = no } fu_bargain_or_refuse = yes }
 	else_if = { limit = { var:fu_task = flag:tolerate fu_dislike_faith_1 = yes } fu_refuse_demand = yes }		# a minister is at it already
 	else_if = { limit = { at_war = no fu_can_pay_for_task = yes local_var:fu_kind = flag:believer } fu_comply = yes }
-	else_if = { limit = { religious_influence >= 80 } fu_bargain = yes }
+	else_if = { limit = { fu_favour >= 80 } fu_bargain = yes }
 	else_if = { limit = { at_war = no fu_can_pay_for_task = yes } fu_comply = yes }
 	else_if = { limit = { local_var:fu_kind = flag:doubter } fu_refuse_demand = yes }
 	else = { fu_bargain_or_refuse = yes }
 	remove_local_variable = fu_kind
 }
-fu_bargain_or_refuse = { if = { limit = { religious_influence >= 20 } fu_bargain = yes } else = { fu_refuse_demand = yes } }
+fu_bargain_or_refuse = { if = { limit = { fu_favour >= 20 } fu_bargain = yes } else = { fu_refuse_demand = yes } }
 # What it promised it does at once, and pays for it
 fu_computer_works = {
 	save_scope_as = fu_asked

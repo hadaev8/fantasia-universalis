@@ -113,7 +113,7 @@ def test_mistakes_in_the_behaviour_are_named(change, said):
 def test_a_year_of_deeds_stays_within_its_limits():
     assert religion.deeds(BEHAVIOUR) == 1
     assert religion.deeds(BEHAVIOUR, likes=4, monastery=True, sites=5, book=["fulfilled"] * 3) == 4.5
-    assert religion.deeds(BEHAVIOUR, dislikes=3, book=["caught"]) == 0
+    assert religion.deeds(BEHAVIOUR, dislikes=3, book=["caught"]) == -1.5            # a god can come to hate a country
 
 
 def test_a_god_of_two_spheres_takes_one_line_from_the_second():

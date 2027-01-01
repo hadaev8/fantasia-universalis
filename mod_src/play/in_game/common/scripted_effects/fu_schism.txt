@@ -99,7 +99,7 @@ fu_mend_or_fan = {
 	}
 }
 fu_take_side_of_ours = {
-	add_religious_influence = 5
+	fu_win_favour = { amount = 5 }
 	custom_tooltip = fu_take_side_tt
 	hidden_effect = {
 		scope:fu_theirs = { save_scope_as = fu_first }
@@ -194,15 +194,14 @@ fu_schism_omens = {
 fu_schism_heed = {			# this = country; the god who is not heeded blames the other
 	if = { limit = { NOT = { has_variable = fu_heeded } } set_variable = { name = fu_heeded value = 0 } }
 	change_variable = { name = fu_heeded add = 1 }
-	if = { limit = { has_variable = fu_patron var:fu_patron = $god$ } add_religious_influence = 3 }
-	hidden_effect = { fu_change_opinion = { amount = $amount$ } fu_turn_round = yes fu_change_opinion = { amount = $amount$ } fu_turn_round = yes }
+	hidden_effect = { fu_add_favour_of = { god = $god$ amount = 3 } fu_change_opinion = { amount = $amount$ } fu_turn_round = yes fu_change_opinion = { amount = $amount$ } fu_turn_round = yes }
 }
 fu_schism_reconcile = {
 	hidden_effect = { fu_change_opinion = { amount = $amount$ } fu_turn_round = yes fu_change_opinion = { amount = $amount$ } fu_turn_round = yes }
 }
 fu_schism_computer_answers = {
 	random_list = {
-		35 = { trigger = { religious_influence >= 5 } add_religious_influence = -5 fu_schism_reconcile = { amount = 2 } }
+		35 = { trigger = { fu_favour >= 5 } fu_add_favour = { amount = -5 } fu_schism_reconcile = { amount = 2 } }
 		35 = { fu_schism_heed = { god = scope:fu_god_a amount = -1.5 } }
 		30 = { }
 	}
@@ -370,7 +369,7 @@ fu_schism_ends = {
 		limit = { global_var:fu_sch_outcome = flag:coexistence }
 		fu_schism_reconcile = { amount = 25 }
 	}
-	else = { scope:fu_old = { every_country_in_religion = { add_religious_influence = 5 } } }
+	else = { scope:fu_old = { every_country_in_religion = { fu_add_favour = { amount = 5 } } } }
 	if = {
 		limit = { global_var:fu_sch_phase = 3 }
 		scope:fu_side_a = { every_country_in_religion = { fu_no_more_reasons = yes } }
@@ -389,12 +388,12 @@ fu_side_wins = {			# the winning god takes half of what the other has; the compu
 	$other$ = { save_scope_as = fu_god }
 	set_local_variable = { name = fu_moved value = { value = 0 subtract = local_var:fu_moved } }
 	fu_add_power = { amount = local_var:fu_moved }
-	$winner$ = { every_country_in_religion = { add_religious_influence = 20 add_stability = 10 } }
+	$winner$ = { every_country_in_religion = { fu_add_favour = { amount = 20 } add_stability = 10 } }
 	$loser$ = { every_country_in_religion = { add_stability = -10 if = { limit = { is_ai = yes } fu_joins = { side = $winner$ } } } }
 	scope:fu_old = { every_country_in_religion = { limit = { is_ai = yes } random = { chance = 50 fu_joins = { side = $winner$ } } } }
 }
 fu_schism_goes_home = {
-	$side$ = { every_country_in_religion = { add_religious_influence = 10 if = { limit = { is_ai = yes } fu_joins = { side = scope:fu_old } } } }
+	$side$ = { every_country_in_religion = { fu_add_favour = { amount = 10 } if = { limit = { is_ai = yes } fu_joins = { side = scope:fu_old } } } }
 }
 fu_no_more_reasons = {
 	save_scope_as = fu_believer

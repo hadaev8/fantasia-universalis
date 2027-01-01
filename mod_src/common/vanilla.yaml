@@ -140,10 +140,6 @@ categories:
       in_game/common/cabinet_actions/form_new_culture.txt: [form_new_culture]
       in_game/common/cabinet_actions/merge_culture_group.txt: [merge_culture_group]
 
-  favour:               # favour comes from the yearly count alone, or it would pass by the weight of the people (SPEC 5.2). The history has its own rule
-    builds: [fu_play]
-    drop: [monthly_religious_influence, add_religious_influence, add_religious_influence_if_valid]
-
   customs:              # the religious aspects of the game are our customs (SPEC 5.9): the price is stability, slots open with the years, a change only once in 50 years
     builds: [fu_play]
     replace:

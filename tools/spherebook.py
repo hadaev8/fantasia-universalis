@@ -40,7 +40,7 @@ GIVEN = {"death": "trigger_event_silently = { id = fu_ev_more.3 years = 50 }", "
          "knowledge": "scope:fu_marked_one = { add_dip = { value = 10 subtract = dip } } set_variable = { name = fu_read_years value = 0 }"}
 
 # What a trial writes down before and after an option
-SEEN = {"gold": "gold", "stability": "stability", "prestige": "prestige", "land": "num_locations", "favour": "religious_influence", "people": "total_population",
+SEEN = {"gold": "gold", "stability": "stability", "prestige": "prestige", "land": "num_locations", "favour": "fu_favour", "people": "total_population",
         "weary": "war_exhaustion", "persons": "num_characters", "subjects": "num_subjects", "tradition": "army_tradition"}
 LOOKS = "|".join(f"[GetGlobalVariable('fu_before_{k}').GetValue]>[GetGlobalVariable('fu_after_{k}').GetValue]" for k in SEEN)
 

@@ -266,7 +266,7 @@ def action(name, e, tiers):
     say = f"fu_m_{base(name)}_needs"
     needs = [shown(e["asks"], say)] if e.get("asks") else []
     cost = tiers[tier]["favour"]
-    pay, owes = f"show_as_tooltip = {{ add_religious_influence = -{cost} }}", f"religious_influence >= {cost}"
+    pay, owes = f"custom_tooltip = fu_favour_minus_{cost}", f"fu_has_favour = {{ amount = {cost} }}"
     if tier == "minor":                         # a minor one may be free
         pay = f"if = {{ limit = {{ NOT = {{ has_variable = fu_free_miracle }} }} {pay} }}"
         owes = f"trigger_if = {{ limit = {{ NOT = {{ has_variable = fu_free_miracle }} }} {owes} }}"

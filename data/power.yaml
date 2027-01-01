@@ -19,7 +19,10 @@ power:
 favour:
   people: {least: 0.1, most: 1}            # weight: the square root of the millions of people, between these two
   new_age: 50               # nobody enters an age with more
-  new_patron: 0.5           # what a change of the patron leaves
+  others_at_start: 0.5      # of the favour of the patron: what the other gods of the faith feel for a country on the first day
+  least: -100               # one number for the favour and for what the god feels (SPEC 5.3a)
+  most: 100
+  influence: 0.1            # religious influence a month for every country with gods. It is a resource of its own and pays for monasteries
   patron_pause: 10          # years between two changes, for the player and the computer
 
 tiers:                      # of the miracles (SPEC 5.3): what the country pays and what the god pays
