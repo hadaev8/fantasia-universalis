@@ -1,0 +1,150 @@
+# What the gods do by themselves (SPEC 5.6, data/behaviour.yaml): with the same miracles, out of the tenth of their income that is kept apart
+# (map fu_own). It helps whom it likes and harms whom it does not like. Variables of a country: fu_touched (ten years), the list fu_touched_by.
+# What differs from god to god: fu_unasked_world.txt (tools/deedbook.py).
+
+# once a month for the world
+fu_gods_act = {
+	every_in_global_list = {
+		variable = fu_gods
+		save_scope_as = fu_god
+		if = {
+			limit = { "global_variable_map(fu_own|scope:fu_god)" >= 40 fu_god_is_free = yes }
+			remove_local_variable = fu_done
+			random_list = {
+				50 = { fu_god_helps = yes if = { limit = { NOT = { has_local_variable = fu_done } } fu_god_harms = yes } }
+				50 = { fu_god_harms = yes if = { limit = { NOT = { has_local_variable = fu_done } } fu_god_helps = yes } }
+			}
+		}
+	}
+}
+fu_god_helps = {
+	while = {
+		count = 3
+		limit = { NOT = { has_local_variable = fu_done } }
+		clear_saved_scope = actor
+		clear_saved_scope = fu_victim
+		random_country = {
+			limit = { fu_may_be_touched = yes fu_liked_by_god = yes }
+			weight = { base = 1 modifier = { factor = 2 religious_influence >= 50 } modifier = { factor = 10 is_ai = no } }
+			save_scope_as = actor
+		}
+		if = {
+			limit = { exists = scope:actor }
+			scope:actor = {
+				fu_why_liked = yes
+				clear_saved_scope = target
+				clear_saved_scope = target_2
+				fu_unasked_help = yes
+			}
+		}
+	}
+}
+fu_god_harms = {
+	while = {
+		count = 3
+		limit = { NOT = { has_local_variable = fu_done } }
+		clear_saved_scope = actor
+		clear_saved_scope = fu_victim
+		random_country = {
+			limit = { fu_may_be_touched = yes fu_disliked_by_god = yes }
+			weight = { base = 1 modifier = { factor = 10 is_ai = no } }
+			save_scope_as = fu_victim
+		}
+		random_country = {			# the miracle is done in the name of a country that the god leads
+			limit = { num_locations > 0 has_variable = fu_patron var:fu_patron = scope:fu_god }
+			save_scope_as = actor
+		}
+		if = {
+			limit = { exists = scope:actor exists = scope:fu_victim NOT = { scope:actor = scope:fu_victim } }
+			scope:fu_victim = { fu_why_disliked = yes }
+			scope:actor = {
+				clear_saved_scope = target
+				clear_saved_scope = target_2
+				fu_unasked_harm = yes
+			}
+		}
+	}
+}
+
+# this = country: the reason, for the window and the log
+fu_why_liked = {
+	if = { limit = { fu_is_patron = yes fu_in_book = { what = counted } } fu_why = { why = counted } }
+	else_if = { limit = { fu_is_patron = yes fu_in_book = { what = fulfilled } } fu_why = { why = fulfilled } }
+	else = { fu_why = { why = good_deeds } }
+}
+fu_why_disliked = {
+	if = { limit = { fu_of_the_dead = yes } fu_why = { why = undead } }
+	else_if = { limit = { fu_vampires = yes } fu_why = { why = vampires } }
+	else_if = { limit = { has_variable_list = fu_sites_destroyed is_target_in_variable_list = { name = fu_sites_destroyed target = scope:fu_god } } fu_why = { why = destroyed } }
+	else_if = { limit = { fu_is_patron = yes fu_in_book = { what = caught } } fu_why = { why = caught } }
+	else_if = { limit = { fu_is_patron = yes fu_in_book = { what = refused } } fu_why = { why = refused } }
+	else = { fu_why = { why = hated } }
+}
+fu_why = { set_variable = { name = fu_why value = flag:$why$ days = 60 } }
+
+# The god did it. scope:fu_victim, or scope:actor if there is none, is whom it was meant for
+fu_tell_unasked = {
+	if = { limit = { exists = scope:fu_victim } scope:fu_victim = { fu_was_touched = { miracle = $miracle$ window = 2 way = harm } } }
+	else = { scope:actor = { fu_was_touched = { miracle = $miracle$ window = 1 way = help } } }
+}
+fu_was_touched = {
+	set_variable = { name = fu_touched value = yes years = 10 }
+	add_to_variable_list = { name = fu_touched_by target = scope:fu_god }
+	set_variable = { name = fu_did value = flag:$miracle$ days = 60 }
+	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
+	set_global_variable = { name = fu_log_m value = flag:$miracle$ }
+	set_global_variable = { name = fu_log_n value = var:fu_why }
+	set_global_variable = { name = fu_log_o value = flag:$way$ }
+	set_global_variable = { name = fu_log_a value = religious_influence }
+	debug_log = "FU_DEED|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_o').GetFlagName]|[GetGlobalVariable('fu_log_n').GetFlagName]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]"
+	debug_log = "FU|[GetDateString]|DEED|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]||[GetGlobalVariable('fu_log_m').GetFlagName]"
+	if = { limit = { is_ai = no } fu_find_voice = yes trigger_event_non_silently = { id = fu_deed.$window$ } }
+}
+
+# --- what a god counts (data/behaviour.yaml, counts). this = country; its patron's sphere is in fu_sphere ---
+fu_count = {
+	if = {
+		limit = { has_variable = fu_sphere var:fu_sphere = flag:$sphere$ }
+		if = { limit = { NOT = { has_variable = fu_counter } } set_variable = { name = fu_counter value = 0 } }
+		change_variable = { name = fu_counter add = $add$ }
+		if = {
+			limit = { var:fu_counter >= $of$ }
+			set_variable = { name = fu_counter value = 0 }
+			fu_write_in_book = { what = counted favour = 0.5 years = 10 }
+			set_global_variable = { name = fu_log_m value = flag:$sphere$ }
+			debug_log = "FU_COUNTED|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]"
+			fu_say_about_demand = { what = counted }
+		}
+	}
+}
+# Once a year: what is counted in years, and what the game does not tell when it happens
+fu_count_year = {
+	if = { limit = { fu_dislike_growth_1 = no } fu_count = { sphere = growth add = 1 of = 10 } }
+	if = { limit = { fu_since = { what = town years = 1 } } } else = { fu_count = { sphere = elements add = 1 of = 10 } }
+	if = { limit = { stability >= 50 } fu_count = { sphere = order add = 1 of = 10 } }
+	if = { limit = { fu_like_secrecy_1 = yes } fu_count = { sphere = secrecy add = 1 of = 10 } }
+	if = {
+		limit = { has_variable = fu_sphere var:fu_sphere = flag:concord }
+		set_local_variable = { name = fu_n value = fu_number_of_allies }
+		if = {
+			limit = { local_var:fu_n >= 1 has_variable = fu_allies local_var:fu_n >= var:fu_allies }
+			fu_count = { sphere = concord add = 1 of = 20 }
+		}
+		set_variable = { name = fu_allies value = local_var:fu_n }
+	}
+	if = {
+		limit = { has_variable = fu_sphere var:fu_sphere = flag:knowledge }
+		set_local_variable = { name = fu_n value = num_of_advances_researched }
+		if = {
+			limit = { has_variable = fu_advances local_var:fu_n > var:fu_advances }
+			set_local_variable = { name = fu_more value = { value = local_var:fu_n subtract = var:fu_advances } }
+			fu_count = { sphere = knowledge add = local_var:fu_more of = 10 }
+		}
+		set_variable = { name = fu_advances value = local_var:fu_n }
+	}
+	# a treaty with the undead or vampires angers every god (book: undead)
+	if = {
+		limit = { has_variable = fu_patron fu_dislike_death_1 = yes NOT = { fu_in_book = { what = undead_treaty } } }
+		fu_write_in_book = { what = undead_treaty favour = -1 years = 10 }
+	}
+}

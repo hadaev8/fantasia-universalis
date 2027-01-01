@@ -604,6 +604,22 @@ def main(argv=None):
         x.add_argument("--seed", type=int, default=1)
         if cmd == "modifiers":
             x.add_argument("--religion", action="store_true", required=True)
+    sub.add_parser("requests").add_argument("--name", default="miracles")
+    mi = sub.add_parser("miracles")
+    mi.add_argument("--name", help="run in .run/results: miracles, or mighty for the mighty ones")
+    mi.add_argument("--seed", type=int, default=1, help="the miracles that a god of this world grants")
+    mi.add_argument("--first", action="store_true", help="the two common ones and the one of Dreams")
+    mi.add_argument("--aspects", action="store_true", help="those of the aspects that no god of the world has")
+    mi.add_argument("--mighty", action="store_true", help="the mighty miracles and the reach, on a run of fu_play and fu_trial_mighty")
+    si = sub.add_parser("sites")
+    si.add_argument("--name", default="sites", help="a run of fu_play and fu_trial_sites")
+    si.add_argument("--seed", type=int, default=1)
+    sub.add_parser("casting").add_argument("--name", default="casting", help="a run of fu_play and fu_trial_casting")
+    sub.add_parser("demands").add_argument("--name", default="demands", help="a run of fu_play and fu_trial_demands")
+    deeds = sub.add_parser("deeds")
+    deeds.add_argument("--name", default="deeds", help="a run of fu_play and fu_trial_deeds")
+    deeds.add_argument("--seed", type=int, default=1)
+    sub.add_parser("weather").add_argument("--name", default="weather", help="a run of fu_play and fu_trial_weather")
     ac = sub.add_parser("accept")
     ac.add_argument("--trend", action="store_true", help="judge a run of a century by where it is heading")
     ac.add_argument("--seed", type=int, default=1)
@@ -620,6 +636,15 @@ def main(argv=None):
                        "events": lambda: with_errors(a.name, history.check_events(a.name, a.types, a.seed)),
                        "pools": lambda: godcheck.with_run(a.name, godcheck.check_pools(a.name, a.seed)),
                        "favour": lambda: godcheck.with_run(a.name, godcheck.check_favour(a.name, a.seed)),
+                       "requests": lambda: godcheck.with_run(a.name, godcheck.check_requests(a.name)),
+                       "miracles": lambda: godcheck.with_run(a.name or "mighty", godcheck.check_mighty(a.name or "mighty", a.seed)) if a.mighty else
+                       godcheck.with_run(a.name or "miracles", godcheck.check_miracles(a.name or "miracles", godcheck.first_miracles() if a.first else
+                                                             godcheck.other_miracles(a.seed) if a.aspects else godcheck.miracles_of_world(a.seed))),
+                       "casting": lambda: godcheck.with_run(a.name, godcheck.check_casting(a.name)),
+                       "demands": lambda: godcheck.with_run(a.name, godcheck.check_demands(a.name)),
+                       "deeds": lambda: godcheck.with_run(a.name, godcheck.check_deeds(a.name, a.seed)),
+                       "weather": lambda: godcheck.with_run(a.name, godcheck.check_weather(a.name)),
+                       "sites": lambda: godcheck.with_run(a.name, godcheck.check_sites(a.name, a.seed)),
                        "modifiers": lambda: godcheck.with_run(a.name, godcheck.check_modifiers(a.name, a.seed)),
                        "tech": lambda: history.check_tech(a.name),
                        "outcasts": lambda: history.check_outcasts(a.name),

@@ -1,0 +1,34 @@
+# Whom a god touches by itself (SPEC 5.6). this = country, scope:fu_god
+fu_is_patron = { has_variable = fu_patron var:fu_patron = scope:fu_god }
+fu_in_book = {
+	OR = {
+		AND = { has_variable = fu_book_a has_variable = fu_book_a_what var:fu_book_a_what = flag:$what$ }
+		AND = { has_variable = fu_book_b has_variable = fu_book_b_what var:fu_book_b_what = flag:$what$ }
+		AND = { has_variable = fu_book_c has_variable = fu_book_c_what var:fu_book_c_what = flag:$what$ }
+	}
+}
+# Not twice in ten years, not twice by the same god, and not while an epidemic rages in the capital
+fu_may_be_touched = {
+	num_locations > 0
+	is_real_country = yes
+	NOT = { has_variable = fu_touched }
+	NOT = { is_target_in_variable_list = { name = fu_touched_by target = scope:fu_god } }
+	NOT = { capital ?= { fu_outbreak_here = yes } }
+}
+fu_liked_by_god = {
+	has_variable = fu_held
+	religion = { any_god_in_religion = { this = scope:fu_god } }
+	OR = {
+		fu_deeds >= 3
+		AND = { fu_is_patron = yes OR = { fu_in_book = { what = fulfilled } fu_in_book = { what = counted } } }
+	}
+}
+fu_disliked_by_god = {
+	OR = {
+		fu_of_the_dead = yes
+		fu_vampires = yes
+		is_target_in_variable_list = { name = fu_sites_destroyed target = scope:fu_god }
+		AND = { fu_is_patron = yes OR = { fu_in_book = { what = refused } fu_in_book = { what = caught } } }
+		fu_head_is_hated = yes			# generated (tools/deedbook.py)
+	}
+}

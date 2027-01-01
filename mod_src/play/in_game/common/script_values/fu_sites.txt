@@ -1,0 +1,6 @@
+# this = location: a level for each point of importance
+fu_levels_of_site = { value = 0 if = { limit = { has_variable = fu_site_worth } add = var:fu_site_worth } }
+fu_court_levels = { value = 0 every_buildings_in_location = { limit = { building_type = building_type:fu_court_at_the_stone } add = building_level } }
+fu_workshop_levels = { value = 0 every_buildings_in_location = { limit = { building_type = building_type:fu_votive_workshop } add = building_level } }
+# this = country: regiments of the Guard of the Place that it may have
+fu_guards_allowed = { value = 0 every_owned_location = { limit = { fu_site_is_war = yes } add = var:fu_site_worth } }

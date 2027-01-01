@@ -1,0 +1,17 @@
+# Monasteries (SPEC 5.8): one in each area for each country. this = location, scope:actor = who wants to found it
+fu_may_have_monastery = {
+	owner ?= scope:actor
+	fu_deaf = no
+	NOT = { has_building = building_type:fu_monastery }
+	NOT = { has_variable = fu_monks_coming }
+	area ?= { NOT = { any_location_in_area = { owner ?= scope:actor OR = { has_building = building_type:fu_monastery has_variable = fu_monks_coming } } } }
+}
+fu_may_have_monastery_abroad = {
+	has_owner = yes
+	fu_deaf = no
+	NOT = { owner = scope:actor }
+	owner = { NOT = { is_at_war_with = scope:actor } "opinion(scope:actor)" >= 0 }
+	NOT = { any_buildings_in_location = { building_type = building_type:fu_monastery_abroad } }
+	NOT = { has_variable = fu_monks_coming }
+	area ?= { NOT = { any_location_in_area = { any_buildings_in_location = { building_type = building_type:fu_monastery_abroad owner = scope:actor } } } }
+}

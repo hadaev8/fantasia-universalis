@@ -1,0 +1,6 @@
+# What weather does to a place on its way (fu_weather.txt). Texts: data/play_texts.yaml.
+fu_weather_in = { game_data = { category = location } local_raw_material_output = -0.1 }
+fu_weather_buckets = { game_data = { category = location } local_monthly_food_modifier = 0.1 local_raw_material_output = -0.05 }
+fu_weather_no_rule = { game_data = { category = location } local_monthly_food_modifier = -0.05 local_raw_material_output = -0.05 }
+fu_weather_unburied = { game_data = { category = location } local_unrest = 0.1 local_monthly_food_modifier = -0.1 }
+fu_weather_visitors = { game_data = { category = location } local_unrest = 0.05 local_monthly_food_modifier = -0.1 }

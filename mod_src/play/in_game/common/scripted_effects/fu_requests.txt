@@ -1,0 +1,123 @@
+# How a country asks its patron for a miracle, and how the god answers (SPEC 5.3). The miracles themselves: fu_miracles.txt (tools/castbook.py).
+# Variables of a country with a request: fu_request (which miracle), fu_request_target, fu_request_target_2, fu_request_favour (what it had when it
+# asked: the god begins with the highest), fu_request_paid. The countries that wait are in the global list fu_requests.
+
+# this = country; scope:target and scope:target_2 are chosen. The favour is paid at once.
+fu_ask = {
+	set_variable = { name = fu_request value = flag:$miracle$ }
+	set_variable = { name = fu_request_favour value = religious_influence }
+	set_variable = { name = fu_request_paid value = $favour$ }
+	add_religious_influence = -$favour$
+	if = { limit = { exists = scope:target } set_variable = { name = fu_request_target value = scope:target } }
+	if = { limit = { exists = scope:target_2 } set_variable = { name = fu_request_target_2 value = scope:target_2 } }
+	add_to_global_variable_list = { name = fu_requests target = this }
+	set_global_variable = { name = fu_log_m value = flag:$miracle$ }		# "|$miracle$|" in quotes is not read correctly
+	set_global_variable = { name = fu_log_a value = var:fu_request_favour }
+	debug_log = "FU_ASK|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]"
+}
+
+# Once a month, for the whole world: the country that had the most favour comes first.
+fu_answer_all = {
+	if = {
+		limit = { has_global_variable_list = fu_requests }
+		ordered_in_global_list = {
+			variable = fu_requests
+			order_by = { value = 0 if = { limit = { has_variable = fu_request_favour } add = var:fu_request_favour } }
+			max = 1000
+			check_range_bounds = no
+			fu_answer_one = yes
+		}
+		clear_global_variable_list = fu_requests
+	}
+}
+fu_answer_one = {
+	save_scope_as = actor
+	clear_saved_scope = target
+	clear_saved_scope = target_2
+	remove_local_variable = fu_paid
+	if = { limit = { has_variable = fu_request_target exists = var:fu_request_target } var:fu_request_target = { save_scope_as = target } }
+	if = { limit = { has_variable = fu_request_target_2 exists = var:fu_request_target_2 } var:fu_request_target_2 = { save_scope_as = target_2 } }
+	if = {
+		limit = { has_variable = fu_request has_variable = fu_patron }
+		var:fu_patron = { save_scope_as = fu_god }
+		fu_answer = yes
+	}
+	remove_variable = fu_request
+	remove_variable = fu_request_target
+	remove_variable = fu_request_target_2
+	remove_variable = fu_request_favour
+	remove_variable = fu_request_paid
+}
+
+# The god has not enough power, and does not say so. Three quarters of the favour come back.
+fu_refuse = {
+	add_religious_influence = { value = $favour$ multiply = fu_given_back }
+	if = { limit = { fu_god_is_free = no } fu_log_answer = { answer = BUSY } }		# it serves at a court (fu_busy)
+	else = { fu_log_answer = { answer = REFUSED } }
+	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_gods.1 } }
+}
+# What was asked for cannot happen any more: the target is gone, or has changed. All of the favour comes back.
+fu_no_target = {
+	add_religious_influence = $favour$
+	fu_log_answer = { answer = NOTARGET }
+	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_gods.2 } }
+}
+fu_log_answer = {
+	set_global_variable = { name = fu_log_m value = flag:$answer$ }
+	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
+	set_global_variable = { name = fu_log_a value = "global_variable_map(fu_power|scope:fu_god)" }
+	set_global_variable = { name = fu_log_b value = var:fu_request_favour }
+	set_global_variable = { name = fu_log_c value = religious_influence }
+	set_global_variable = { name = fu_log_d value = var:fu_request_paid }
+	debug_log = "FU_ANSWER|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]|[GetGlobalVariable('fu_log_d').GetValue]"
+}
+
+# Who reads about it: the country that asked, and a country that it hit. scope:fu_place is where it happened.
+fu_tell = {
+	fu_log_answer = { answer = GRANTED }
+	fu_note_miracle = { miracle = $miracle$ }
+	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_told.$number$ } }
+	if = {
+		limit = { exists = scope:fu_place scope:fu_place = { exists = owner owner = { is_ai = no NOT = { this = scope:actor } } } }
+		scope:fu_place.owner = { trigger_event_non_silently = { id = fu_told.$other$ } }
+	}
+}
+fu_note_miracle = {
+	set_variable = { name = fu_miracle_year value = current_year }
+	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
+	set_global_variable = { name = fu_log_m value = flag:$miracle$ }
+	debug_log = "FU|[GetDateString]|MIRACLE|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]||[GetGlobalVariable('fu_log_m').GetFlagName]"
+}
+
+# --- the computer, once a year for each country: it saves for one tier at a time (SPEC 5.5) ---
+fu_computer_asks = {			# not while it is in the race for the mighty miracle, which needs all its favour
+	save_scope_as = actor
+	if = { limit = { NOT = { has_variable = fu_saving } } fu_save_for_another = yes }
+	set_local_variable = { name = fu_tier value = var:fu_saving }
+	if = {						# in need it takes the best it can pay
+		limit = { OR = { fu_in_need = yes } }
+		if = { limit = { religious_influence >= 80 } set_local_variable = { name = fu_tier value = 3 } }
+		else_if = { limit = { religious_influence >= 40 } set_local_variable = { name = fu_tier value = 2 } }
+		else = { set_local_variable = { name = fu_tier value = 1 } }
+	}
+	if = {
+		limit = {
+			trigger_if = { limit = { local_var:fu_tier >= 3 } religious_influence >= 80 }
+			trigger_else_if = { limit = { local_var:fu_tier >= 2 } religious_influence >= 40 }
+			trigger_else = { religious_influence >= 20 }
+		}
+		while = {				# three tries, for a miracle that suits its case
+			count = 3
+			limit = { NOT = { has_variable = fu_request } }
+			fu_look_for_a_miracle = yes
+		}
+		fu_save_for_another = yes
+	}
+}
+fu_save_for_another = {
+	random_list = {
+		45 = { set_variable = { name = fu_saving value = 1 } }
+		40 = { set_variable = { name = fu_saving value = 2 } }
+		15 = { set_variable = { name = fu_saving value = 3 } }
+	}
+}

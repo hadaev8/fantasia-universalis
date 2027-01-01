@@ -1,0 +1,556 @@
+# The mighty miracles: one an age in the whole world (SPEC 5.3, PLAN 6.5c). The 14 spheres: data/mighty_script.txt, written out by tools/mightybook.py.
+# Global: fu_age (1 to 5), fu_heroes (one country for each god), fu_mighty_done (somebody was first in this age).
+# Of a country: fu_hero, fu_mighty_won (it may choose now), fu_mighty_sphere and fu_mighty_twist (what it has chosen), fu_late_<x> (it comes in 5 years).
+
+# --- the race ---
+# An age begins: each god chooses the country that is nearest to 100 favour, and stays with it.
+fu_mighty_age = {
+	change_global_variable = { name = fu_age add = 1 }
+	if = { limit = { global_var:fu_age > 5 } set_global_variable = { name = fu_age value = 5 } }
+	remove_global_variable = fu_mighty_done
+	if = {
+		limit = { has_global_variable_list = fu_heroes }
+		every_in_global_list = { variable = fu_heroes remove_variable = fu_hero remove_variable = fu_mighty_won }
+		clear_global_variable_list = fu_heroes
+	}
+	every_in_global_list = {
+		variable = fu_gods
+		save_scope_as = fu_god
+		clear_saved_scope = fu_found
+		ordered_country = {
+			limit = { is_real_country = yes num_locations > 0 has_variable = fu_patron var:fu_patron = scope:fu_god }
+			order_by = { value = religious_influence if = { limit = { has_variable = fu_favour_gain } add = { value = var:fu_favour_gain multiply = 10 } } }
+			save_scope_as = fu_found
+		}
+		if = {
+			limit = { exists = scope:fu_found }
+			scope:fu_found = {
+				set_variable = { name = fu_hero value = yes }
+				add_to_global_variable_list = { name = fu_heroes target = this }
+				set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
+				set_global_variable = { name = fu_log_a value = religious_influence }
+				debug_log = "FU_HERO|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_age').GetValue]"
+				if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_mighty.1 } }
+			}
+		}
+	}
+}
+# Every month: who reached 100 first?
+fu_mighty_race = {
+	if = {
+		limit = { NOT = { has_global_variable = fu_mighty_done } has_global_variable_list = fu_heroes }
+		clear_saved_scope = fu_winner
+		ordered_in_global_list = {
+			variable = fu_heroes
+			limit = { num_locations > 0 has_variable = fu_patron has_variable = fu_hero religious_influence >= 100 }
+			order_by = prestige
+			save_scope_as = fu_winner
+		}
+		if = {
+			limit = { exists = scope:fu_winner }
+			set_global_variable = { name = fu_mighty_done value = scope:fu_winner }
+			scope:fu_winner = {
+				set_variable = { name = fu_mighty_won value = yes }
+				debug_log = "FU_FIRST|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_age').GetValue]"
+			}
+			every_in_global_list = {
+				variable = fu_heroes
+				limit = { is_ai = no NOT = { this = scope:fu_winner } }
+				trigger_event_non_silently = { id = fu_mighty.3 }
+			}
+		}
+	}
+	if = {
+		limit = { has_global_variable = fu_mighty_done exists = global_var:fu_mighty_done }
+		global_var:fu_mighty_done = {
+			if = {
+				limit = { has_variable = fu_mighty_won has_variable = fu_patron }
+				save_scope_as = actor
+				var:fu_patron = { save_scope_as = fu_god }
+				if = { limit = { is_ai = yes } fu_mighty_computer = yes }
+				else_if = { limit = { NOT = { has_variable = fu_mighty_sphere } } trigger_event_non_silently = { id = fu_mighty.2 } }
+			}
+		}
+	}
+}
+
+# --- the miracle itself: this = scope:actor, scope:fu_god, scope:target, scope:target_2; the twist is in var:fu_mighty_twist ---
+fu_mighty_begin = {
+	save_scope_as = actor
+	var:fu_patron = { save_scope_as = fu_god }
+	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
+	set_global_variable = { name = fu_log_m value = var:fu_mighty_sphere }
+	set_global_variable = { name = fu_log_n value = var:fu_mighty_twist }
+	set_global_variable = { name = fu_log_a value = religious_influence }
+	debug_log = "FU_MIGHTY|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_n').GetFlagName]|[GetGlobalVariable('fu_age').GetValue]|[GetGlobalVariable('fu_log_a').GetValue]"
+	set_religious_influence = 0				# all the favour and all the power
+	fu_add_power = { amount = -1000000 }
+	if = {
+		limit = { var:fu_mighty_twist = flag:later }
+		set_variable = { name = fu_late_sphere value = var:fu_mighty_sphere }
+		fu_mighty_news = { event = fu_mighty.5 }
+		if = { limit = { has_global_variable = fu_testing } trigger_event_silently = { id = fu_mighty.10 days = 60 } }
+		else = { trigger_event_silently = { id = fu_mighty.10 years = 5 } }
+	}
+	else = {
+		fu_mighty_work = yes
+		fu_mighty_pay = yes
+		fu_mighty_leaves_a_place = yes
+		if = { limit = { NOT = { var:fu_mighty_twist = flag:secret } } fu_mighty_news = { event = fu_mighty.4 } }
+	}
+	remove_variable = fu_mighty_won
+	remove_variable = fu_mighty_sphere
+	remove_variable = fu_mighty_twist
+	if = { limit = { has_variable_list = fu_cards } clear_variable_list = fu_cards }
+}
+fu_mighty_news = {
+	every_country = {
+		limit = { is_ai = no knows_country = scope:actor }
+		trigger_event_non_silently = { id = $event$ }
+	}
+}
+# A holy site of the highest importance: the place it changed, or the capital of the winner
+fu_mighty_leaves_a_place = {
+	if = { limit = { exists = scope:target_2 scope:target_2 = { fu_place_of_actor = yes } } scope:target_2 = { save_scope_as = fu_place } }
+	else_if = { limit = { exists = scope:target scope:target = { fu_place_of_actor = yes } } scope:target = { save_scope_as = fu_place } }
+	else = { scope:actor.capital ?= { save_scope_as = fu_place } }
+	fu_make_site = { place = scope:fu_place importance = 5 }
+}
+
+# --- what it costs: the 15 twists (data/mighty.yaml). later, blind and beaten cost nothing ---
+fu_mighty_pay = {
+	set_global_variable = { name = fu_log_b value = fu_twist_look }
+	switch = {
+		trigger = var:fu_mighty_twist
+		flag:secret = { add_prestige = -20 }
+		flag:gold = {
+			set_local_variable = { name = fu_bill value = { value = monthly_income_total multiply = 24 min = 0 } }
+			if = {
+				limit = { gold < local_var:fu_bill }
+				create_estate_loan = { amount = { value = local_var:fu_bill subtract = { value = gold min = 0 } } interest = 5 months = 120 }
+			}
+			add_gold = { value = 0 subtract = local_var:fu_bill }
+		}
+		flag:crown = { fu_ruler_leaves = yes }
+		flag:oath = { set_variable = { name = fu_vow_of_peace value = yes years = 15 } set_variable = { name = fu_great_vow value = yes years = 15 } }
+		flag:silence = { set_variable = { name = fu_god_rests value = yes years = 10 } }
+		flag:neighbour = {
+			clear_saved_scope = fu_pays
+			ordered_neighbor_country = {
+				limit = { num_locations > 0 }
+				order_by = { value = monthly_income_total if = { limit = { is_rival_of = scope:actor } multiply = 3 } }
+				save_scope_as = fu_pays
+			}
+			if = {
+				limit = { exists = scope:fu_pays }
+				scope:fu_pays = {
+					add_gold = { value = 0 subtract = { value = monthly_income_total multiply = 12 min = 0 } }
+					add_opinion = { target = scope:actor modifier = fu_m_mighty_bill }
+					add_casus_belli = { target = scope:actor type = casus_belli:fu_grudge years = 20 }
+				}
+			}
+		}
+		flag:shame = { add_prestige = -50 ruler ?= { fu_rude_nickname = yes } }
+		flag:people = {
+			capital = {
+				save_scope_as = fu_old_home
+				clear_local_variable_list = fu_new_homes
+				random_country = {
+					limit = { NOT = { this = scope:actor } num_locations > 0 religion = scope:actor.religion }
+					capital = { save_scope_as = fu_new_home }
+				}
+				if = { limit = { exists = scope:fu_new_home } every_pop = { split_pop = { fraction = 0.05 location = scope:fu_new_home } } }
+			}
+		}
+		flag:envy = {
+			every_country = {
+				limit = { NOT = { this = scope:actor } has_variable = fu_patron var:fu_patron = scope:fu_god religious_influence < 50 }
+				set_religious_influence = { value = religious_influence add = 20 max = 50 }
+			}
+		}
+		flag:unrest = { add_stability = -50 }
+		flag:heir = { set_variable = { name = fu_next_one_pays value = yes } }
+		flag:trophy = {
+			set_local_variable = { name = fu_given value = 0 }
+			clear_local_variable_list = fu_guests
+			ordered_neighbor_country = {
+				limit = { num_locations > 0 }
+				order_by = total_population
+				max = 3
+				check_range_bounds = no
+				save_scope_as = fu_guest
+				scope:actor = {
+					ordered_work_of_art_in_country = {
+						order_by = art_quality
+						set_art_owner = scope:fu_guest
+						move_art = scope:fu_guest.capital
+					}
+				}
+				change_local_variable = { name = fu_given add = 1 }
+			}
+			add_prestige = { value = 3 subtract = local_var:fu_given multiply = -15 }
+		}
+	}
+	set_global_variable = { name = fu_log_m value = var:fu_mighty_twist }
+	set_global_variable = { name = fu_log_c value = fu_twist_look }
+	debug_log = "FU_PAID|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]"
+}
+
+# --- growth ---
+fu_fields_walk = {
+	set_local_variable = { name = fu_n value = 0 }
+	scope:target = {
+		ordered_owned_location = {
+			limit = { fu_field = yes NOT = { has_variable = fu_field_moved } max_rgo_workers > 0 }
+			order_by = max_rgo_workers
+			max = 8
+			check_range_bounds = no
+			save_scope_as = fu_field_there
+			if = {
+				limit = { local_var:fu_n < fu_size_growth }
+				clear_saved_scope = fu_field_here
+				scope:actor = {
+					ordered_owned_location = {
+						limit = { fu_field = yes NOT = { has_variable = fu_field_moved } }
+						order_by = num_pop_type:peasants
+						save_scope_as = fu_field_here
+					}
+				}
+				if = {
+					limit = { exists = scope:fu_field_here }
+					# The maximum moves as a modifier; the built levels (rgo_level) move with it
+					set_local_variable = { name = fu_part value = { value = max_rgo_workers divide = 2 } }
+					set_local_variable = { name = fu_levels value = { value = rgo_level divide = 2 floor = yes } }
+					scope:fu_field_here = {
+						set_variable = { name = fu_field_moved value = max_rgo_workers }
+						add_location_modifier = { modifier = fu_more_room size = local_var:fu_part years = -1 mode = replace }
+						change_max_raw_material_workers = local_var:fu_levels
+					}
+					scope:fu_field_there = {
+						set_variable = { name = fu_field_moved value = max_rgo_workers }
+						add_location_modifier = { modifier = fu_less_room size = local_var:fu_part years = -1 mode = replace }
+						change_max_raw_material_workers = { value = 0 subtract = local_var:fu_levels }
+					}
+					change_local_variable = { name = fu_n add = 1 }
+				}
+			}
+		}
+	}
+}
+
+# --- death ---
+fu_dead_country_returns = {
+	scope:target = {
+		var:fu_fallen = { save_scope_as = fu_their_people }
+		var:fu_fallen_faith = { save_scope_as = fu_their_faith }
+		owner = { save_scope_as = fu_loser add_casus_belli = { target = scope:actor type = casus_belli:fu_grudge years = 20 } }
+		create_country_from_location = { save_scope_as = fu_new_country }
+	}
+	scope:fu_new_country = {
+		change_culture = scope:fu_their_people
+		change_religion = scope:fu_their_faith
+		make_subject_of = { target = scope:actor type = subject_type:vassal }
+	}
+	remove_list_global_variable = { name = fu_fallen_places target = scope:target }
+	if = { limit = { fu_size_death = 5 } scope:target.area = { every_location_in_area = { fu_belongs_to_the_dead = yes } } }
+	else_if = {
+		limit = { fu_size_death > 1 }
+		scope:target.province_definition = { every_location_in_province_definition = { fu_belongs_to_the_dead = yes } }
+		if = { limit = { fu_size_death > 2 } fu_next_province_of_the_dead = yes }
+		if = { limit = { fu_size_death > 3 } fu_next_province_of_the_dead = yes }
+	}
+}
+fu_next_province_of_the_dead = {
+	clear_saved_scope = fu_next_place
+	scope:fu_new_country = {
+		random_political_border_location = {
+			random_neighbor_location = { limit = { has_owner = yes is_capital = no NOT = { owner = scope:fu_new_country } } save_scope_as = fu_next_place }
+		}
+	}
+	if = { limit = { exists = scope:fu_next_place } scope:fu_next_place.province_definition = { every_location_in_province_definition = { fu_belongs_to_the_dead = yes } } }
+}
+fu_belongs_to_the_dead = {		# this = location
+	if = {
+		limit = { has_owner = yes is_capital = no NOT = { owner = scope:fu_new_country } NOT = { owner = scope:actor } }
+		owner = { if = { limit = { NOT = { this = scope:fu_loser } } add_casus_belli = { target = scope:actor type = casus_belli:fu_grudge years = 20 } } }
+		change_location_owner = scope:fu_new_country
+		add_core = scope:fu_new_country
+	}
+}
+
+# --- elements ---
+fu_long_winter = { every_area_with_owned_province = { limit = { has_extended_winter = no any_location_in_area = { fu_knows_winter = yes } } add_extended_winter = this } }
+fu_winter_ends = { every_area_with_owned_province = { limit = { has_extended_winter = yes } remove_extended_winter = this } }
+
+# --- paths: a place, two, a province, two provinces, an area ---
+fu_land_changes_places = {
+	scope:target.owner = { save_scope_as = fu_side_a }
+	scope:target_2.owner = { save_scope_as = fu_side_b }
+	clear_local_variable_list = fu_part_a
+	clear_local_variable_list = fu_part_b
+	scope:target = { fu_take_part = { part = fu_part_a } }
+	scope:target_2 = { fu_take_part = { part = fu_part_b } }
+	every_in_local_list = { variable = fu_part_a change_location_owner = scope:fu_side_b add_core = scope:fu_side_b }
+	every_in_local_list = { variable = fu_part_b change_location_owner = scope:fu_side_a add_core = scope:fu_side_a }
+}
+fu_take_part = {				# this = location
+	save_scope_as = fu_first
+	add_to_local_variable_list = { name = $part$ target = this }
+	if = {
+		limit = { fu_size_paths = 2 }
+		random_neighbor_location = {
+			limit = { owner ?= scope:fu_first.owner is_capital = no }
+			add_to_local_variable_list = { name = $part$ target = this }
+		}
+	}
+	else_if = {
+		limit = { fu_size_paths = 5 }
+		area = { every_location_in_area = { limit = { fu_same_part = yes } add_to_local_variable_list = { name = $part$ target = this } } }
+	}
+	else_if = {
+		limit = { fu_size_paths > 2 }
+		province_definition = { every_location_in_province_definition = { limit = { fu_same_part = yes } add_to_local_variable_list = { name = $part$ target = this } } }
+		if = {
+			limit = { fu_size_paths = 4 }
+			clear_saved_scope = fu_next_place
+			random_neighbor_location = {
+				limit = { owner ?= scope:fu_first.owner is_capital = no NOT = { province_definition = scope:fu_first.province_definition } }
+				save_scope_as = fu_next_place
+			}
+			if = {
+				limit = { exists = scope:fu_next_place }
+				scope:fu_next_place.province_definition = { every_location_in_province_definition = { limit = { fu_same_part = yes } add_to_local_variable_list = { name = $part$ target = this } } }
+			}
+		}
+	}
+}
+
+# --- order ---
+fu_correct_the_map = {
+	set_local_variable = { name = fu_n value = 0 }
+	scope:actor = {
+		every_province = {
+			limit = { province_definition = { fu_divided = yes } }		# a province in the script is only the part of one owner
+			province_definition = {
+			if = {
+				limit = { fu_mostly_ours = yes }
+				every_location_in_province_definition = {
+					limit = { has_owner = yes is_capital = no NOT = { owner = scope:actor } }
+					if = {
+						limit = { local_var:fu_n < fu_size_order }
+						change_location_owner = scope:actor
+						add_core = scope:actor
+						change_local_variable = { name = fu_n add = 1 }
+					}
+				}
+			}
+			else = {
+				clear_saved_scope = fu_most
+				ordered_location_in_province_definition = {
+					limit = { has_owner = yes NOT = { owner = scope:actor } }
+					order_by = fu_places_of_owner_here
+					owner = { save_scope_as = fu_most }
+				}
+				if = {
+					limit = { exists = scope:fu_most }
+					every_location_in_province_definition = {
+						limit = { owner ?= scope:actor is_capital = no }
+						change_location_owner = scope:fu_most
+						add_core = scope:fu_most
+					}
+				}
+			}
+			}
+		}
+	}
+}
+
+# --- change ---
+fu_who_is_in_charge = {
+	scope:target = {
+		create_rebel = { category = estate estate = nobles_estate save_scope_as = fu_rebels }
+		set_local_variable = { name = fu_wanted value = { value = total_population multiply = fu_size_change } }
+		set_local_variable = { name = fu_n value = 0 }
+		ordered_owned_location = {
+			limit = { is_capital = no }
+			order_by = { value = 0 subtract = local_control }		# those who are least content are where the state is least felt
+			max = 5000
+			check_range_bounds = no
+			if = {
+				limit = { local_var:fu_n < local_var:fu_wanted }
+				change_local_variable = { name = fu_n add = population }
+				every_pop = { change_pop_allegiance = scope:fu_rebels }
+			}
+		}
+		scope:fu_rebels = { start_civil_war = { save_scope_as = fu_other_side } }
+	}
+}
+
+# --- war: every month for a year (on_action), then a quarter of the men goes ---
+fu_that_day_again = {
+	set_local_variable = { name = fu_n value = 0 }
+	scope:actor = {
+		ordered_army = {
+			order_by = unit_strength
+			max = 1000
+			check_range_bounds = no
+			if = {
+				limit = { local_var:fu_n < fu_size_war }
+				set_variable = { name = fu_again value = yes }
+				change_local_variable = { name = fu_n add = 1 }
+				fu_stand_up = yes
+			}
+		}
+		set_variable = { name = fu_day_again value = 12 }
+		add_to_global_variable_list = { name = fu_days_again target = this }
+	}
+}
+fu_stand_up = { every_sub_unit = { add_subunit_strength_percentage = 1 } }
+fu_days_go_on = {
+	every_in_global_list = {
+		variable = fu_days_again
+		limit = { has_variable = fu_day_again }
+		change_variable = { name = fu_day_again add = -1 }
+		if = { limit = { var:fu_day_again > 0 } every_army = { limit = { has_variable = fu_again } fu_stand_up = yes } }
+		else = {
+			every_army = {
+				limit = { has_variable = fu_again }
+				every_sub_unit = { add_subunit_strength_percentage = -0.25 }
+				remove_variable = fu_again
+			}
+			remove_variable = fu_day_again
+		}
+	}
+}
+
+# --- concord ---
+fu_long_table_is_laid = {
+	set_local_variable = { name = fu_n value = 0 }
+	scope:actor = {
+		create_international_organization = {
+			type = international_organization_type:fu_long_table
+			save_scope_as = fu_table
+			add_country_to_international_organization = scope:actor
+			set_leader_country = scope:actor
+		}
+		fu_seats = { where = neighbor }
+		fu_seats = { where = known }
+	}
+	every_war = {				# today, between members
+		limit = { any_war_participant = { this = scope:actor is_member_of_international_organization = scope:fu_table } }
+		save_scope_as = fu_war
+		if = { limit = { fu_war_at_table = yes } white_peace = scope:fu_war }
+	}
+	trigger_event_silently = { id = fu_mighty.13 years = 100 }
+}
+fu_seats = {
+	ordered_$where$_country = {
+		limit = { fu_may_sit_at_table = yes NOT = { is_member_of_international_organization = scope:fu_table } }
+		order_by = { value = army_size if = { limit = { is_rival_of = scope:actor } multiply = 0.1 } }
+		max = 20
+		check_range_bounds = no
+		if = {
+			limit = { local_var:fu_n < fu_size_concord }
+			save_scope_as = fu_guest
+			scope:fu_table = { add_country_to_international_organization = scope:fu_guest }
+			change_local_variable = { name = fu_n add = 1 }
+		}
+	}
+}
+
+# --- knowledge: the computer takes the reform slot ---
+fu_one_more = {
+	set_variable = { name = fu_one_more value = yes }
+	scope:actor = {
+		if = { limit = { is_ai = yes } fu_one_more_slot = yes }
+		else = { trigger_event_non_silently = { id = fu_mighty.6 } }
+	}
+}
+fu_one_more_slot = {
+	research_advance = advance_type:fu_one_more_reform
+	if = { limit = { fu_size_knowledge = 5 } research_advance = advance_type:fu_one_more_reform_2 }
+}
+fu_one_more_people = {
+	research_advance = advance_type:fu_one_more_people
+	if = { limit = { fu_size_knowledge >= 4 } research_advance = advance_type:fu_one_more_people_2 }
+	if = { limit = { fu_size_knowledge = 5 } research_advance = advance_type:fu_one_more_people_3 }
+}
+
+# --- secrecy ---
+fu_our_man = {
+	scope:target = {
+		ruler ?= { save_scope_as = fu_old_ruler }
+		scope:target_2 = { move_country = scope:target }
+		set_new_ruler = scope:target_2
+		if = { limit = { exists = scope:fu_old_ruler } random_neighbor_country = { limit = { NOT = { this = scope:actor } } scope:fu_old_ruler = { move_country = prev } } }
+		add_trust_equilibrium = { target = scope:actor modifier = fu_m_mighty_ours }
+		set_variable = { name = fu_our_ruler value = scope:target_2 }
+	}
+	scope:target_2 = { set_variable = { name = fu_our_man value = scope:actor } }
+	scope:actor = { add_spy_network = { target = scope:target value = 100 } }
+	create_relation = { type = relation_type:alliance first = scope:actor second = scope:target }
+}
+
+# --- fate ---
+fu_every_seventh = {
+	set_local_variable = { name = fu_n value = 0 }
+	clear_local_variable_list = fu_towns
+	scope:actor = {
+		every_known_country = {
+			limit = { num_locations > 0 }
+			every_owned_location = { limit = { location_rank = location_rank:city } add_to_local_variable_list = { name = fu_towns target = this } }
+		}
+	}
+	ordered_in_local_list = {
+		variable = fu_towns
+		order_by = population
+		max = 7
+		check_range_bounds = no
+		if = {
+			limit = { local_var:fu_n < fu_size_fate }
+			change_local_variable = { name = fu_n add = 1 }
+			every_pop = { split_pop = { fraction = 0.14286 location = scope:target } }
+		}
+	}
+}
+
+# --- feelings ---
+fu_go_home = {
+	set_local_variable = { name = fu_n value = 0 }
+	set_local_variable = { name = fu_men value = 0 }
+	scope:target = {
+		ordered_army = {
+			order_by = unit_strength
+			max = 1000
+			check_range_bounds = no
+			if = {
+				limit = { local_var:fu_n < fu_size_feelings }
+				change_local_variable = { name = fu_n add = 1 }
+				change_local_variable = { name = fu_men add = unit_strength }
+				destroy_unit = yes
+			}
+		}
+		save_scope_as = fu_home
+		if = {
+			limit = { local_var:fu_men > 0 }
+			capital = {
+				add_pop = {
+					culture = scope:fu_home.culture religion = scope:fu_home.religion type = pop_type:peasants
+					size = { value = local_var:fu_men max = { value = scope:fu_home.total_population multiply = 0.02 } }
+				}
+			}
+		}
+	}
+}
+
+# --- faith ---
+fu_always_prayed_like_this = {
+	scope:target = {
+		change_religion = scope:actor.religion
+		ruler ?= { change_character_religion = scope:actor.religion }
+		heir ?= { change_character_religion = scope:actor.religion }
+		every_owned_location = {
+			every_pop = { limit = { NOT = { religion = scope:actor.religion } } split_pop = { fraction = 0.3 religion = scope:actor.religion } }
+		}
+	}
+}

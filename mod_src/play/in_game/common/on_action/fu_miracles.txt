@@ -1,0 +1,185 @@
+# What the miracles have to remember or wait for (data/miracle_script.txt). The requests are answered in the monthly pulse of the world.
+
+weather_monthly_pulse = { on_actions = { fu_miracles_month } }
+yearly_country_pulse = { on_actions = { fu_miracles_year } }
+on_war_declared = { on_actions = { fu_vow_broken } }
+on_ending_war = { on_actions = { fu_after_war } }
+on_insult = { on_actions = { fu_insulted } }
+on_truce_broken = { on_actions = { fu_betrayed } }
+on_battle_lost = { on_actions = { fu_battle_lost } }
+on_battle_won = { on_actions = { fu_battle_place fu_battle_dead } }
+on_location_changed_owner = { on_actions = { fu_place_lost fu_site_lost } }
+on_location_changed_rank = { on_actions = { fu_market_opens } }
+on_siege_lost = { on_actions = { fu_almost_fell } }
+on_storm_reached_location = { on_actions = { fu_storm_passes fu_storm_is_felt } }
+on_bankruptcy = { on_actions = { fu_shadow_goes } }
+on_ruler_death = { on_actions = { fu_pear_forgotten } }
+on_new_ruler = { on_actions = { fu_next_one_pays } }
+
+fu_miracles_month = {
+	effect = {
+		fu_mighty_race = yes
+		if = { limit = { has_global_variable_list = fu_days_again } fu_days_go_on = yes }
+		fu_answer_all = yes
+		fu_weather_gets_loose = yes
+		if = {				# 7 July (number_seven)
+			limit = { current_month = 7 has_global_variable_list = fu_wait_for_july }
+			every_in_global_list = { variable = fu_wait_for_july trigger_event_silently = { id = fu_later.8 days = 6 } }
+		}
+	}
+}
+fu_miracles_year = {
+	trigger = { is_real_country = yes is_rebel_country = no num_locations > 0 }
+	effect = {
+		if = {				# the oath that must not be broken
+			limit = { has_variable = fu_oath }
+			if = {
+				limit = { exists = var:fu_oath NOT = { is_allied_with = { target = var:fu_oath } } }
+				set_religious_influence = 0
+				remove_variable = fu_oath
+			}
+		}
+		if = {				# nobody comes to look at a tower that is gone (unfinished_works)
+			limit = { has_country_modifier = fu_m_unfinished_works_visitors NOT = { any_owned_location = { has_building = building_type:fu_unfinished_tower } } }
+			remove_country_modifier = fu_m_unfinished_works_visitors
+		}
+		fu_count_monasteries = yes
+		fu_count_sites = yes
+		if = { limit = { is_ai = yes } fu_computer_and_sites = yes }
+		if = {
+			limit = { is_ai = yes has_variable = fu_patron gold >= 400 }
+			random = { chance = 25 fu_computer_founds = yes }
+		}
+		every_owned_location = {	# the best year of a place (memory)
+			limit = { trigger_if = { limit = { has_variable = fu_best_year } var:fu_best_year < development } }
+			set_variable = { name = fu_best_year value = development }
+		}
+		if = {
+			limit = { is_ai = yes has_variable = fu_patron NOT = { has_variable = fu_request } religious_influence >= 20 fu_no_epidemic_at_home = yes fu_saves_for_mighty = no }
+			fu_computer_asks = yes
+		}
+	}
+}
+# Double taxes (contradictions) are paid once a month, by the country that gets them
+monthly_country_pulse = { on_actions = { fu_double_taxes_paid } }
+fu_double_taxes_paid = {
+	trigger = { has_variable_list = fu_double_taxes }
+	effect = {
+		save_scope_as = actor
+		every_in_list = {
+			variable = fu_double_taxes
+			limit = { NOT = { owner ?= scope:actor } }
+			save_scope_as = fu_taxed
+			scope:actor = { add_gold = scope:fu_taxed.location_tax_base }
+		}
+	}
+}
+
+fu_vow_broken = {
+	trigger = { root = scope:actor has_variable = fu_vow_of_peace }
+	effect = {
+		set_religious_influence = 0
+		remove_variable = fu_vow_of_peace
+		if = { limit = { has_variable = fu_great_vow } add_stability = -50 remove_variable = fu_great_vow }
+	}
+}
+fu_after_war = {				# root = country, for both sides
+	effect = {
+		if = {
+			limit = { has_variable = fu_buttons at_war = no }
+			add_war_exhaustion = var:fu_buttons
+			remove_variable = fu_buttons
+		}
+		if = {
+			limit = { exists = scope:winner exists = scope:loser root = scope:loser NOT = { scope:winner = scope:loser } }
+			fu_remember_offender = { who = scope:winner }
+			set_variable = { name = fu_lost_year value = current_year }
+		}
+	}
+}
+fu_insulted = { effect = { scope:recipient = { fu_remember_offender = { who = scope:actor } } } }
+fu_betrayed = { effect = { scope:recipient = { fu_remember_offender = { who = scope:actor } } } }
+fu_battle_lost = {			# root = who lost, scope:actor = the unit that won
+	trigger = { exists = scope:actor exists = scope:target scope:target = { is_army = yes } }
+	effect = {
+		set_variable = { name = fu_beaten_by value = scope:actor months = 12 }
+		set_variable = { name = fu_beaten_men value = scope:killed_land_units months = 12 }
+		if = {				# the bridge behind them is smoke
+			limit = { scope:target = { has_variable = fu_no_return } }
+			scope:target = { destroy_unit = yes }
+		}
+	}
+}
+fu_battle_place = {			# lost_things: a coin for each battle in the province
+	trigger = { exists = scope:actor scope:actor = { is_army = yes exists = unit_location unit_location = { exists = province } } }
+	effect = {
+		scope:actor.unit_location.province = {
+			if = { limit = { NOT = { has_variable = fu_battles } } set_variable = { name = fu_battles value = 0 } }
+			change_variable = { name = fu_battles add = 1 }
+		}
+	}
+}
+fu_place_lost = {			# root = location, scope:loser and scope:winner
+	trigger = { has_global_variable = fu_under_way exists = scope:loser }
+	effect = { set_variable = { name = fu_former value = scope:loser years = 50 } }
+}
+fu_site_lost = {			# root = location, scope:loser and scope:winner
+	trigger = { has_variable = fu_site_god has_global_variable = fu_under_way exists = scope:loser exists = scope:winner }
+	effect = { fu_site_changes_hands = yes }
+}
+fu_market_opens = { trigger = { has_variable = fu_site_god } effect = { fu_open_market = yes } }
+fu_almost_fell = {			# root = country, scope:target = location
+	trigger = { exists = scope:target scope:target = { has_variable = fu_almost } }
+	effect = {
+		scope:target = {
+			remove_variable = fu_almost
+			change_location_controller = owner
+		}
+	}
+}
+fu_storm_passes = {			# root = location; comes several times for each place, so a mark is needed
+	trigger = { has_global_variable = fu_prayers_of region ?= global_var:fu_prayers_region has_owner = yes NOT = { has_variable = fu_heard_prayers } }
+	effect = { global_var:fu_prayers_of = { save_scope_as = actor } fu_prayers_here = yes }
+}
+fu_storm_is_felt = {
+	trigger = { has_global_variable = fu_weather_out NOT = { has_variable = fu_felt } }
+	effect = { fu_feels_weather = yes }
+}
+fu_battle_dead = {			# root = country that won; more than 5,000 dead on both sides
+	trigger = { exists = scope:actor scope:actor = { is_army = yes exists = unit_location unit_location = { has_owner = yes NOT = { has_variable = fu_unburied } } } scope:killed_land_units >= 5 }
+	effect = { fu_dead_lie_there = yes }
+}
+fu_shadow_goes = {			# not paid once: it goes to a neighbour
+	trigger = { has_country_modifier = fu_m_sourceless_shadows_wages }
+	effect = {
+		remove_country_modifier = fu_m_sourceless_shadows_wages
+		random_neighbor_country = { save_scope_as = fu_new_court }
+		every_character = {
+			limit = { has_trait = fu_shadow exists = scope:fu_new_court }
+			move_country = scope:fu_new_court
+		}
+	}
+}
+fu_pear_forgotten = {			# the friendship of two rulers ends with one of them (false_memories)
+	effect = {
+		save_scope_as = fu_mourning
+		if = {
+			limit = { has_variable = fu_pear }
+			if = { limit = { exists = var:fu_pear } remove_opinion = { target = var:fu_pear modifier = fu_m_false_memories_pear } }
+			remove_variable = fu_pear
+		}
+		every_known_country = {
+			limit = { has_variable = fu_pear var:fu_pear ?= scope:fu_mourning }
+			remove_opinion = { target = scope:fu_mourning modifier = fu_m_false_memories_pear }
+			remove_variable = fu_pear
+		}
+	}
+}
+fu_next_one_pays = {			# the mighty miracle whose price is left to the next ruler. root = country
+	trigger = { has_variable = fu_next_one_pays }
+	effect = {
+		remove_variable = fu_next_one_pays
+		add_stability = -40
+		add_government_power = -30
+	}
+}

@@ -38,6 +38,7 @@ BUILDS = {
     "fu_quick": ["common", "sim", "quick"],     # the same, but centuries of events happen within decades, for tests
     "fu_play": ["common", "play"],         # what a history left behind, for the player (tools/export.py)
     "fu_trial": ["trial"],                 # above fu_play: makes things happen that a short run would not see (tools/trial.py)
+    **{f"fu_trial_{x}": [f"trial_{x}"] for x in trial.TOPICS},      # the same for one item of the plan
 }
 WORLDS = {name for name, layers in BUILDS.items() if "common" in layers}  # builds made from worlds/<seed>
 SEEDED = {layer for name in WORLDS for layer in BUILDS[name]}         # layers that need the seed of a world
@@ -46,7 +47,8 @@ GENERATED = {"common": common.generate, "sim": simworld.generate, "play": playwo
              "probe": probe_world.generate, "strip": probe_world.generate_strip,
              "flood": probe_world.generate_flood,
              "fast": fast_ticks.generate,
-             "dense": probe_world.generate_dense, "trial": trial.generate}     # layer -> function returning {path: text or bytes}
+             "dense": probe_world.generate_dense, "trial": trial.generate,
+             **{f"trial_{x}": f for x, f in trial.TOPICS.items()}}     # layer -> function returning {path: text or bytes}
 
 
 @cache
@@ -132,7 +134,7 @@ def in_use(target, playsets=USERDIR / "playsets.json"):
 def build(name, mod_dir=MOD_DIR, src=MOD_SRC, seed=1, categories=None):
     """categories: which vanilla content to remove from a generated world, None for all (mod_src/common/vanilla.yaml)."""
     layers = [src / layer for layer in BUILDS[name]]
-    missing = [str(p) for p in layers if not p.is_dir()]
+    missing = [str(p) for p in layers if not p.is_dir() and p.name not in GENERATED]
     if missing:
         raise SystemExit(f"missing sources: {missing}")
     target = Path(mod_dir) / name

@@ -1,0 +1,70 @@
+# Weather that deserves a window: at the capital, at a siege, at sea, and when it got loose or was left behind (PLAN 6.5e).
+namespace = fu_weather
+
+fu_weather.1 = {
+	type = country_event
+	title = fu_weather_1_title
+	desc = fu_weather_1_desc
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_weather_1_a custom_tooltip = fu_weather_1_a_does fu_weather_speech = yes }
+	option = { name = fu_weather_1_b fu_weather_cellar = yes }
+}
+fu_weather.2 = {
+	type = country_event
+	title = fu_weather_2_title
+	desc = fu_weather_2_desc
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_weather_2_a custom_tooltip = fu_weather_2_a_does hidden_effect = { fu_weather_ladders = yes } }
+	option = { name = fu_weather_2_b custom_tooltip = fu_weather_2_b_does hidden_effect = { fu_weather_tents = yes } }
+}
+fu_weather.3 = {
+	type = country_event
+	title = fu_weather_3_title
+	desc = fu_weather_3_desc
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_weather_3_a custom_tooltip = fu_weather_3_a_does hidden_effect = { fu_weather_ride_out = yes } }
+	option = { name = fu_weather_3_b custom_tooltip = fu_weather_3_b_does hidden_effect = { fu_weather_run = yes } }
+}
+fu_weather.4 = {
+	type = country_event
+	title = fu_weather_4_title
+	desc = fu_weather_4_desc
+	outcome = positive
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_weather_4_a custom_tooltip = fu_weather_4_a_does }
+}
+fu_weather.5 = {
+	type = country_event
+	title = fu_weather_5_title
+	desc = fu_weather_5_desc
+	outcome = negative
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_weather_5_a custom_tooltip = fu_weather_5_a_does }
+}
+fu_weather.6 = {
+	type = country_event
+	title = fu_weather_6_title
+	desc = fu_weather_6_desc
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_weather_6_a fu_bury_them = yes }
+	option = { name = fu_weather_6_b custom_tooltip = fu_weather_6_b_does hidden_effect = { fu_leave_them = yes } }
+}
+fu_weather.7 = {			# two months later nobody has buried them
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { exists = scope:fu_field_of_dead scope:fu_field_of_dead = { has_variable = fu_unburied } }
+	immediate = { fu_dead_go_visiting = yes }
+}
+fu_weather.8 = {
+	type = country_event
+	title = fu_weather_8_title
+	desc = fu_weather_8_desc
+	outcome = negative
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_weather_8_a custom_tooltip = fu_weather_8_a_does }
+}

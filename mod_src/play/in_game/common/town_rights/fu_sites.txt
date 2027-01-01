@@ -1,0 +1,7 @@
+# Given by the holy sites of Paths, never bought (data/holy_places.yaml, opens).
+fu_pilgrims_market = {
+	kept_at_conquest = yes
+	potential = { always = no }
+	location_modifier = { local_marketplace_building_levels = 5 local_market_access = 0.15 }
+	color = rgb { 201 164 72 }
+}

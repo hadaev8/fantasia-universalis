@@ -1,0 +1,1 @@
+fu_built_at_a_site = { scaled_gold = 3 min_scale = 25 }		# about three months of gold

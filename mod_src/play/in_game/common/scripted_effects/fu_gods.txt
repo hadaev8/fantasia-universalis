@@ -74,6 +74,7 @@ fu_close_year = {
 fu_set_patron = {
 	$god$ = { save_scope_as = fu_god }
 	set_variable = { name = fu_patron value = scope:fu_god }
+	fu_note_sphere = yes
 	fu_take_patron_modifiers = yes
 	fu_give_patron_modifier = yes
 }
@@ -87,6 +88,8 @@ fu_change_patron = {
 	debug_log = "FU_PATRONCHANGE|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]"
 	set_variable = { name = fu_patron_year value = current_year }
 	fu_close_book = yes
+	fu_forget_demand = yes
+	remove_variable = fu_pretends
 	fu_set_patron = { god = $god$ }
 	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
 	debug_log = "FU|[GetDateString]|PATRON|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetFlagName]||"
@@ -177,6 +180,7 @@ fu_feed_gods = {
 				}
 			}
 			change_local_variable = { name = fu_part multiply = local_var:fu_zeal }
+			change_local_variable = { name = fu_part multiply = { value = 1 add = { value = "global_variable_map(fu_holiness|scope:fu_god)" divide = 100 } } }
 			if = {				# the first years are written out for validate.py pools
 				limit = { current_year <= { value = global_var:fu_first_year add = 2 } }
 				set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_god)" }
@@ -198,7 +202,7 @@ fu_feed_gods = {
 # Favour of a year: deeds x share of the patron x weight of the people.
 fu_gain_favour = {
 	if = {
-		limit = { has_variable = fu_patron }
+		limit = { has_variable = fu_patron NOT = { has_variable = fu_god_rests } }
 		var:fu_patron = { save_scope_as = fu_god }
 		fu_weigh_deeds = yes
 		set_variable = {

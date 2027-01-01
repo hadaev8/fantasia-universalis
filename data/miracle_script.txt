@@ -1,0 +1,1181 @@
+# What each miracle of miracles.yaml does, in the script of the game. tools/castbook.py makes of each block an action for the player, a choice
+# for the computer and the effect. A block "life.town" is a second way to ask for the miracle "life".
+#
+# kind     what is chosen, as in select_trigger (none: nothing). list: a list of castbook.LISTS, or script with ADD where a candidate is found
+# ok       a candidate must fulfil it (this = candidate, @A = the country that asks)
+# asks     the country must fulfil it (this = the country)
+# ai       more conditions for the computer, about the candidate. ai_asks: about the country. best: the computer takes the highest value
+# second   the same for a second choice: { kind list ok best }; @T is the first one there
+# do       the effect. @A country, @T first choice, @U second choice, scope:fu_god the god. price: only when it was asked for
+# mod      modifiers of its own: name = { category ... }; the name alone stands for fu_m_<miracle>_<name>. bias: the same for opinion and trust
+# look     a value that the miracle changes, goes: up, down or change; later: days until it can be seen. For validate.py miracles
+
+# ------------------------------------------------------------------ every god
+put_in_a_word = {
+	kind = estate list = own_estates
+	ok = { satisfaction < 0.5 }
+	ai = { satisfaction < 0.3 }
+	best = { value = 1 subtract = satisfaction }
+	do = { @A = { add_estate_satisfaction = { type = @T.estate_type value = 0.25 } } }
+	look = { value = @T.satisfaction } goes = up
+}
+mark_the_spot = {
+	kind = location list = own_places
+	ok = { province_definition = { NOT = { any_location_in_province_definition = { location_num_holy_sites > 0 } } } }
+	ai_asks = { NOT = { any_owned_location = { location_num_holy_sites > 0 } } }
+	best = { value = population if = { limit = { is_capital = yes } add = 1000 } }
+	do = { fu_make_site = { place = @T importance = 1 } }
+	look = { value = @T.location_num_holy_sites } goes = up
+}
+
+# ------------------------------------------------------------------ growth
+life = {
+	kind = character list = own_house
+	ok = { has_any_disease_trait = yes }
+	ai = { OR = { is_ruler = yes is_heir = yes } }
+	do = { @T = { remove_trait = trait:pockmarked_trait remove_trait = trait:smallpox_trait remove_trait = trait:bubonic_plague_trait remove_trait = trait:sickly } }
+	price = { @A = { set_variable = { name = fu_vow_of_peace value = yes years = 10 } } }
+	look = { if = { limit = { @T = { has_any_disease_trait = yes } } add = 1 } } goes = down
+}
+life.town = {
+	kind = location list = own_places
+	ok = { fu_outbreak_here = yes }
+	ai = { is_capital = yes }
+	best = { value = population }
+	do = { @T = { fu_no_disease = yes } }
+	price = { @A = { set_variable = { name = fu_vow_of_peace value = yes years = 10 } } }
+	look = { if = { limit = { @T = { fu_outbreak_here = yes } } add = 1 } } goes = down
+}
+fertility = {
+	kind = region list = own_regions
+	ai = { any_area_in_region = { any_province_in_area = { owner ?= @A province_food_percentage < 0.25 } } }
+	do = { @T = { every_area_in_region = { every_province_in_area = { change_province_food_percentage = 1 } } } }
+	look = { @T = { every_area_in_region = { every_province_in_area = { add = province_food_percentage } } } } goes = up
+}
+last_warm_day = {
+	kind = area list = own_areas
+	ok = { fu_army_here = yes }
+	ai = { any_location_in_area = { any_unit_in_location = { is_army = yes owner = { is_at_war_with = @A } } } }
+	do = {
+		@T = {
+			every_location_in_area = {
+				every_unit_in_location = {
+					limit = { is_army = yes }
+					add_unit_modifier = { modifier = still days = 30 mode = replace }
+					if = {
+						limit = { NOT = { owner = @A } }
+						save_scope_as = fu_dreamers
+						owner = { save_scope_as = fu_far_home }
+						unit_location = { add_pop = { culture = scope:fu_far_home.culture religion = scope:fu_far_home.religion type = pop_type:peasants size = { value = scope:fu_dreamers.unit_strength multiply = 0.02 divide = 1000 min = 0.01 } } }
+						damage_unit_percent = 0.02
+					}
+				}
+			}
+		}
+	}
+	mod = { still = { category = unit army_movement_speed = -0.95 } }
+	look = { @T = { every_location_in_area = { every_unit_in_location = { limit = { has_unit_modifier = still } add = 1 } } } } goes = up
+}
+
+# ------------------------------------------------------------------ death and decay
+death = {
+	kind = rebels list = own_rebels
+	ai = { rebel_progress > 0.5 }
+	best = { value = rebel_progress }
+	do = { destroy_rebel = @T }
+	look = { value = @A.num_rebels } goes = down
+}
+death.army = {
+	kind = unit list = armies_in_reach
+	ok = { owner = { fu_of_the_dead = yes } }
+	ai = { owner = { is_at_war_with = @A } }
+	best = { value = unit_strength }
+	do = { @T = { damage_unit_percent = 0.33 } }
+	look = { value = @T.unit_strength } goes = down
+}
+time = {
+	kind = province list = own_provinces
+	ok = { any_location_in_province = { owner ?= @A NOT = { is_core_of = @A } } }
+	best = { value = province_population }
+	do = { @T = { every_location_in_province = { limit = { owner ?= @A } add_core = @A change_integration_level = core } } }
+	price = { @T = { every_location_in_province = { limit = { owner ?= @A } every_pop = { add_pop_size = { value = pop_size multiply = -0.05 } } } } }
+	look = { @T = { every_location_in_province = { limit = { is_core_of = @A } add = 1 } } } goes = up
+}
+diseases = {
+	kind = location list = towns_in_reach
+	ai = { OR = { AND = { is_capital = yes owner = @A has_siege = yes } AND = { is_market_center = yes owner = { is_rival_of = @A } } } }
+	best = { value = population }
+	do = { @T = { add_location_modifier = { modifier = cough years = 2 mode = replace } } }
+	mod = { cough = { category = location local_migration_attraction = -10 local_merchant_capacity_modifier = -1 local_market_access = -0.5 local_hostile_attrition = 5 local_defensive = 0.5 } }
+	look = { if = { limit = { @T = { has_location_modifier = cough } } add = 1 } } goes = up
+}
+rust = {
+	kind = location list = places_in_reach
+	ok = { NOT = { owner = @A } fu_has_fort = yes }
+	ai = { owner = { is_at_war_with = @A } }
+	best = { value = 0 subtract = "distance_to_squared(@A.capital)" }
+	do = { @T = { fu_lower_fort = yes } }
+	price = { @A = { ordered_owned_location = { limit = { fu_has_fort = yes } order_by = { value = 0 subtract = "distance_to_squared(@T)" } change_garrison_size = { value = garrison_strength multiply = -500 } } } }
+	look = { value = @T.fu_fort_value } goes = down
+}
+endings = {
+	kind = country list = known_countries
+	ok = { fu_has_treaty = yes }
+	second = {
+		kind = country list = { @T = { every_known_country = { limit = { fu_bound_to_first = yes } ADD } } @A = { if = { limit = { fu_bound_to_first = yes } ADD } } }
+		ok = { fu_bound_to_first = yes }
+		best = { value = 1 if = { limit = { is_rival_of = @A } add = 5 } if = { limit = { this = @A } subtract = 100 } add = "military_strength" }
+	}
+	ai = { is_rival_of = @A }
+	do = {
+		if = { limit = { @T = { is_subject_of = @U } } @U = { cancel_subject = @T } }
+		else_if = { limit = { @U = { is_subject_of = @T } } @T = { cancel_subject = @U } }
+		@T = { annul_all_treaties_with = @U }
+		@U = { annul_all_treaties_with = @T }
+	}
+	look = { if = { limit = { @U = { OR = { is_allied_with = { target = @T } is_subject_of = @T has_royal_marriage_with = @T } } } add = 1 } if = { limit = { @T = { is_subject_of = @U } } add = 1 } } goes = down
+}
+
+# ------------------------------------------------------------------ elements
+nature = {
+	kind = unit list = enemy_armies
+	ok = { unit_location = { fu_wild_wood = yes } }
+	best = { value = unit_strength }
+	do = {
+		@T = {
+			damage_unit_percent = 0.1
+			set_variable = { name = fu_supper value = 2 }
+		}
+		@A = { trigger_event_silently = { id = fu_later.1 days = 30 } }
+	}
+	look = { value = @T.unit_strength } goes = down
+}
+fire = {
+	kind = province list = foreign_provinces
+	ai = { owner ?= { is_at_war_with = @A } }
+	best = { value = province_food }
+	do = { @T = { change_province_food_percentage = -1 } }
+	look = { value = @T.province_food_percentage } goes = down
+}
+water = {
+	kind = area list = foreign_areas
+	second = {
+		kind = area list = { @A = { every_area_with_owned_province = { ADD } } }
+		ok = { fu_near_first_area = yes }
+		best = { value = population_in_area }
+	}
+	best = { value = population_in_area }
+	do = {
+		fu_front = { type = front from = @T.capital to = @U.capital }
+		@T = { every_location_in_area = { limit = { has_owner = yes } add_location_modifier = { modifier = dry years = 1 mode = replace } } }
+		@U = { every_location_in_area = { limit = { has_owner = yes } add_location_modifier = { modifier = wet years = 1 mode = replace } } }
+	}
+	mod = {
+		dry = { category = location local_monthly_food_modifier = -0.25 }
+		wet = { category = location local_monthly_food_modifier = 0.25 }
+	}
+	look = { @U = { every_location_in_area = { limit = { has_location_modifier = wet } add = 1 } } } goes = up
+}
+earth = {
+	kind = location list = own_places
+	ok = { is_mining_rgo = yes NOT = { has_variable = fu_doubled } }
+	best = { value = max_rgo_workers }
+	do = { @T = { set_variable = { name = fu_doubled value = max_rgo_workers } add_location_modifier = { modifier = fu_more_room size = max_rgo_workers years = -1 mode = replace } change_max_raw_material_workers = rgo_level } }
+	price = { @A = { ordered_owned_location = { limit = { is_mining_rgo = yes NOT = { this = @T } } order_by = max_rgo_workers add_location_modifier = { modifier = shut years = 4 mode = replace } } } }
+	mod = { shut = { category = location local_raw_material_output = -1 } }
+	look = { if = { limit = { @T = { has_variable = fu_doubled } } add = @T.max_rgo_workers subtract = @T.var:fu_doubled } round = yes } goes = up later = 32
+}
+wind = {
+	kind = area list = foreign_areas
+	ok = { "culture_population(@A.culture)" >= 1 }
+	ai = { "culture_population(@A.culture)" >= 5 }
+	best = { value = "culture_population(@A.culture)" }
+	second = { kind = location list = own_places best = { value = population } }
+	do = {
+		@T = { every_location_in_area = { limit = { NOT = { owner ?= @A } } every_pop = { limit = { culture = @A.culture } split_pop = { fraction = 0.1 location = @U } } } }
+		fu_front = { type = front from = @T.capital to = @U }
+	}
+	look = { @T = { every_location_in_area = { every_pop = { limit = { culture = @A.culture } add = pop_size } } } } goes = down later = 3
+}
+thunderstorms = {
+	kind = unit list = enemy_armies
+	ai = { unit_location = { owner ?= @A } }
+	best = { value = unit_strength }
+	do = { @T = { add_unit_modifier = { modifier = soaked months = 3 mode = replace } set_variable = { name = fu_cloud value = 3 } } @A = { trigger_event_silently = { id = fu_later.2 days = 1 } } }
+	mod = {
+		soaked = { category = unit land_morale_modifier = -0.15 }
+		washed = { category = location local_monthly_food_modifier = 0.1 }
+	}
+	look = { if = { limit = { @T = { has_unit_modifier = soaked } } add = 1 } } goes = up
+}
+echo_without_source = {
+	kind = country list = neighbours
+	ok = { NOT = { is_at_war_with = @A } NOT = { has_truce_with = @A } NOT = { is_subject_of = @A } NOT = { @A = { is_subject_of = prev } } }
+	ai = { "opinion(@A)" < -50 army_size > { value = @A.army_size multiply = 1.5 } }
+	best = { value = army_size }
+	do = { @A = { add_truce_with = { target = @T years = 5 mutual = yes } } }
+	look = { if = { limit = { @A = { has_truce_with = @T } } add = 1 } } goes = up
+}
+lightning_interval = {
+	kind = location list = own_places
+	ok = { NOT = { raw_material = goods:iron } NOT = { has_variable = fu_bolt } }
+	ai = { raw_material = { OR = { this = goods:livestock this = goods:wild_game this = goods:lumber } } }
+	best = { value = population }
+	do = { @T = { set_variable = { name = fu_bolt value = yes } trigger_event_silently = { id = fu_later.3 years = 1 } } }
+	mod = { hole = { category = location local_raw_material_output = -0.5 } }
+	look = { if = { limit = { @T = { has_variable = fu_bolt } } add = 1 } } goes = up
+}
+
+# ------------------------------------------------------------------ paths
+space = {
+	kind = province list = foreign_provinces
+	ok = { NOT = { any_location_in_province = { is_capital = yes } } }
+	ai = { owner ?= { is_rival_of = @A } }
+	best = { value = province_tax_base }
+	do = { @T = { every_location_in_province = { change_control = -1 } } }
+	look = { @T = { every_location_in_province = { add = local_control } } } goes = down later = 2
+}
+roads = {
+	kind = location list = places_in_reach
+	ok = { is_land = yes NOT = { this = @A.capital } "distance_to(@A.capital)" < 500 NOT = { has_road_to_capital = yes } }
+	ai = { owner ?= @A }
+	best = { value = population }
+	do = { fu_road = { from = @A.capital to = @T } }
+	look = { value = @T.num_roads } goes = up later = 2
+}
+borders = {
+	kind = location list = own_places
+	ok = { fu_has_fort = yes NOT = { has_building = building_type:fortress } NOT = { has_variable = fu_low_gate } any_neighbor_location = { has_owner = yes NOT = { owner = @A } } }
+	ai_asks = { at_war = yes }
+	best = { value = population }
+	do = { @T = { set_variable = { name = fu_low_gate value = yes } fu_raise_fort = yes } }
+	look = { value = @T.fu_fort_value } goes = up
+}
+distance_between_people = {
+	kind = country list = { @A = { ADD every_known_country = { ADD } } }
+	ok = { any_rival = { count >= 1 } }
+	ai = { this = @A }
+	second = {
+		kind = country list = { @T = { every_rival = { ADD } } }
+		best = { value = army_size }
+	}
+	do = {
+		@T = { remove_rival = @U add_opinion = { target = @U modifier = chair } }
+		@U = { remove_rival = @T add_opinion = { target = @T modifier = chair } }
+	}
+	bias = { chair = { value = 50 months = 120 } }
+	look = { if = { limit = { @T = { is_rival_of = @U } } add = 1 } if = { limit = { @U = { is_rival_of = @T } } add = 1 } } goes = down
+}
+lost_letters = {
+	kind = country list = known_countries
+	ok = { NOT = { is_neighbor_of = @A } NOT = { is_at_war_with = @A } NOT = { is_rival_of = @A } NOT = { is_allied_with = { target = @A } } is_subject = no }
+	ai_asks = { is_subject = no NOT = { any_known_country = { count >= 2 is_allied_with = { target = prev } } } any_neighbor_country = { army_size > { value = prev.army_size multiply = 1.2 } } }
+	best = { value = army_size subtract = { value = "capital.distance_to(@A.capital)" multiply = 0.05 } }
+	do = { create_relation = { type = relation_type:alliance first = @A second = @T } }
+	price = { @T = { add_favors = { target = @A value = 20 } } }
+	look = { if = { limit = { @A = { is_allied_with = { target = @T } } } add = 1 } } goes = up
+}
+uninvited_guests = {
+	kind = province list = foreign_provinces
+	second = { kind = location list = own_places best = { value = location_max_population subtract = population } }
+	ai = { province_population > 1 }
+	best = { value = province_population }
+	do = {
+		@T = {
+			every_location_in_province = { every_pop = { limit = { pop_type = pop_type:peasants } split_pop = { fraction = 0.1 location = @U } } }
+			owner ?= { add_opinion = { target = @A modifier = goats } }
+		}
+	}
+	bias = { goats = { value = -25 months = 120 } }
+	look = { value = @U.fu_counted_people } goes = up later = 3
+}
+unopened_doors = {
+	kind = location list = besieged_by_us
+	second = { kind = location list = { @T = { every_neighbor_location = { limit = { is_land = yes } every_neighbor_location = { limit = { is_land = yes NOT = { this = @T } } ONCE } } } } best = { value = 1 } }
+	do = {
+		fu_front = { type = tornado from = @U to = @T }
+		@T = { siege ?= { add_breach = 1 } area = { every_location_in_area = { limit = { has_siege = yes NOT = { this = @T } "distance_to(@T)" < 100 } siege = { add_breach = 1 } } } }
+	}
+	look = { if = { limit = { @T = { siege ?= { has_breach = yes } } } add = 1 } } goes = up
+}
+places_only_on_maps = {
+	kind = area list = { @A = { every_area_with_owned_province = { every_neighbor_area = { limit = { NOT = { @A = { has_discovered_area = prev } } } ONCE } every_neighbor_area = { every_neighbor_area = { limit = { NOT = { @A = { has_discovered_area = prev } } } ONCE every_neighbor_area = { limit = { NOT = { @A = { has_discovered_area = prev } } } ONCE } } } } } }
+	ai = { has_accessible_coastline = yes }
+	do = { @A = { discover_area = @T } }
+	look = { if = { limit = { @A = { has_discovered_area = @T } } add = 1 } } goes = up
+}
+maps_of_future_places = {
+	kind = location list = own_places
+	ok = { location_rank = location_rank:rural_settlement population >= 10 }
+	best = { value = population }
+	do = { @T = { change_location_rank = location_rank:town } }
+	look = { if = { limit = { @T = { NOT = { location_rank = location_rank:rural_settlement } } } add = 1 } } goes = up
+}
+
+# ------------------------------------------------------------------ order
+order = {
+	kind = province list = own_provinces
+	ok = { province_average_control < 0.5 }
+	best = { value = province_population }
+	do = { @T = { every_location_in_province = { limit = { owner ?= @A } change_control = 1 } } }
+	look = { @T = { every_location_in_province = { add = local_control } } } goes = up later = 2
+}
+justice = {
+	kind = estate_privilege list = { @A = { every_estate_privilege = { ADD } } }
+	ok = { @A = { can_revoke_privilege = prev } }
+	do = { @A = { revoke_estate_privilege = @T } }
+	look = { if = { limit = { @A = { has_estate_privilege = @T } } add = 1 } } goes = down
+}
+symmetry = {
+	kind = country list = enemies
+	ok = { is_real_country = yes NOT = { war_exhaustion = @A.war_exhaustion } }
+	ai = { war_exhaustion <= { value = @A.war_exhaustion subtract = 5 } }
+	best = { value = 0 subtract = war_exhaustion }
+	do = {
+		set_local_variable = { name = fu_mean value = { value = @A.war_exhaustion add = @T.war_exhaustion divide = 2 } }
+		@A = { set_war_exhaustion = local_var:fu_mean }
+		@T = { set_war_exhaustion = local_var:fu_mean }
+	}
+	look = { value = @A.war_exhaustion subtract = @T.war_exhaustion abs = yes } goes = down
+}
+queues = {
+	kind = none
+	asks = { any_rebel = { rebel_progress > 0 } }
+	ai_asks = { OR = { any_rebel = { count >= 2 rebel_progress > 0.5 } any_rebel = { rebel_progress > 0.8 } } }
+	do = { @A = { every_rebel = { add_rebel_progress = -1 } } }
+	look = { @A = { every_rebel = { add = rebel_progress } } } goes = down
+}
+
+# ------------------------------------------------------------------ change and strife
+chaos = {
+	kind = country list = { @A = { ADD every_known_country = { ADD } } }
+	ok = { fu_can_change_a_law = yes }
+	ai = { is_rival_of = @A }
+	do = { @T = { fu_change_a_law = yes } }
+	look = { value = @T.fu_law_count } goes = up
+}
+contradictions = {
+	kind = location list = border_places
+	ok = { NOT = { has_variable = fu_double_tax } }
+	best = { value = location_tax_base }
+	do = { @T = { set_variable = { name = fu_double_tax value = @A years = 20 } } @A = { add_to_variable_list = { name = fu_double_taxes target = @T years = 20 } } }
+	look = { if = { limit = { @T = { has_variable = fu_double_tax } } add = 1 } } goes = up
+}
+transformations = {
+	kind = location list = own_towns
+	ok = { num_pop_type:peasants >= 1 }
+	ai = { is_core_of = @A }
+	best = { value = num_pop_type:peasants }
+	do = { @T = { every_pop = { limit = { pop_type = pop_type:peasants } split_pop = { fraction = 0.25 type = pop_type:burghers } } } }
+	look = { value = @T.num_pop_type:burghers } goes = up
+}
+transformations.slaves = {
+	kind = location list = own_towns
+	ok = { num_pop_type:slaves >= 1 }
+	ai = { always = no }
+	best = { value = num_pop_type:slaves }
+	do = { @T = { every_pop = { limit = { pop_type = pop_type:slaves } split_pop = { fraction = 0.25 type = pop_type:peasants } } } }
+	look = { value = @T.num_pop_type:slaves } goes = down
+}
+exceptions = {
+	kind = country list = known_countries
+	ok = { @A = { has_truce_with = prev } }
+	ai = { army_size < { value = @A.army_size divide = 1.5 } }
+	best = { value = 0 subtract = army_size }
+	do = { @A = { remove_truce_with = @T } @T = { remove_truce_with = @A } }
+	look = { if = { limit = { @A = { has_truce_with = @T } } add = 1 } } goes = down
+}
+casual_dislike = {
+	kind = country list = known_countries
+	ok = { any_known_country = { is_allied_with = { target = prev } } }
+	ai = { is_rival_of = @A }
+	second = { kind = country list = { @T = { every_known_country = { limit = { is_allied_with = { target = @T } NOT = { this = @A } } ADD } } } best = { value = army_size } }
+	do = {
+		@T = { add_trust_equilibrium = { target = @U modifier = meh } }
+		@U = { add_trust_equilibrium = { target = @T modifier = meh } }
+	}
+	bias = { meh = { value = -50 months = 120 trust = yes } }
+	look = { value = @T."trust_equilibrium(@U)" } goes = down
+}
+petty_revenge = {
+	kind = country list = { @A = { every_in_list = { variable = fu_offenders ONCE } } }
+	do = { @T = { add_prestige = -15 ruler ?= { fu_rude_nickname = yes } } }
+	best = { value = prestige }
+	look = { value = @T.prestige } goes = down
+}
+forgotten_grudge = {
+	kind = none
+	asks = { fu_has_a_free_neighbour = yes }
+	ai_asks = { at_war = no army_size > 3 }
+	do = {
+		@A = { random_neighbor_country = { limit = { fu_free_neighbour_of_actor = yes } save_scope_as = target } add_casus_belli = { target = @T type = casus_belli:fu_grudge years = 10 } }
+	}
+	look = { @A = { every_casus_belli_target = { add = 1 } } } goes = up
+}
+
+# ------------------------------------------------------------------ war
+war = {
+	kind = unit list = own_armies
+	ai_asks = { at_war = yes }
+	best = { value = unit_strength }
+	do = {
+		@A = { create_character = { age = { 35 50 } adm = 30 dip = 30 mil = 90 culture = @A.culture religion = @A.religion estate = estate_type:nobles_estate save_scope_as = fu_person } }
+		scope:fu_person = { add_random_trait_from_category = general set_variable = { name = fu_nobody_knew value = yes } }
+		@T = { set_as_commander = scope:fu_person }
+	}
+	look = { if = { limit = { @T = { leader ?= { has_variable = fu_nobody_knew } } } add = 1 } } goes = up
+}
+revenge = {
+	kind = location list = { @A = { every_core_location = { ADD } } }
+	ok = { has_owner = yes NOT = { owner = @A } is_capital = no NOT = { location_rank = location_rank:city } fu_was_ours = yes NOT = { owner = { is_at_war_with = @A } } }
+	ai = { owner = { army_size < { value = @A.army_size multiply = 2 } } }
+	best = { value = population }
+	do = { @T = { owner = { save_scope_as = fu_loser } change_location_owner = @A add_core = @A change_integration_level = core } }
+	price = { scope:fu_loser = { add_casus_belli = { target = @A type = casus_belli:fu_grudge years = 20 } } }
+	look = { if = { limit = { @T = { owner = @A } } add = 1 } } goes = up
+}
+anger = {
+	kind = none
+	asks = { at_war = yes can_raise_army_levies = yes }
+	ai_asks = { is_in_defensive_war = yes }
+	do = {
+		@A = {
+			every_province = { add_recovered_army_levy_percentage = 1 }
+			raise_all_levies = { type = army instant = yes }
+		}
+	}
+	look = { value = @A.num_regiments } goes = up later = 4
+}
+bitter_victory = {
+	kind = country list = known_countries
+	ok = { fu_won_lately = yes has_ruler = yes NOT = { this = @A } }
+	ai = { is_rival_of = @A }
+	best = { value = ruler.mil }
+	do = { @T = { fu_ruler_leaves = yes } }
+	look = { value = @T.ruler_reign_in_days } goes = down
+}
+silence_after_battle = {
+	kind = area list = areas_in_reach
+	ok = { fu_army_here = yes }
+	ai = { any_location_in_area = { any_unit_in_location = { is_army = yes owner = { is_at_war_with = @A } } } NOT = { any_location_in_area = { any_unit_in_location = { is_army = yes owner = @A } } } }
+	do = { @T = { every_location_in_area = { every_unit_in_location = { limit = { is_army = yes } fu_lose_heart = yes } } } }
+	look = { @T = { every_location_in_area = { every_unit_in_location = { limit = { is_army = yes } add = morale_percentage } } } } goes = down
+}
+respect_for_enemy = {
+	kind = unit list = own_armies
+	ok = { has_prisoners = yes }
+	do = { @T = { hire_prisoners_as_mercenaries = {} } }
+	look = { if = { limit = { @T = { has_prisoners = yes } } add = 1 } } goes = down
+}
+symmetry_of_mistakes = {
+	kind = none
+	asks = { has_variable = fu_beaten_by exists = var:fu_beaten_by }
+	ai_asks = { var:fu_beaten_men >= 0.5 }
+	do = {
+		@A.var:fu_beaten_by = { save_scope_as = target }
+		@T = { damage_unit_percent = { value = @A.var:fu_beaten_men divide = { value = unit_strength min = 0.01 } max = 0.33 } }
+	}
+	look = { value = @A.var:fu_beaten_by.unit_strength } goes = down
+}
+
+# ------------------------------------------------------------------ concord
+peace = {
+	kind = war list = { @A = { every_current_war = { ADD } every_known_country = { every_current_war = { ONCE } } } }
+	ai = { is_in_war = @A war_length_in_years >= 5 @A = { "war_score_in_war(prev)" < 0 "war_score_in_war(prev)" > -30 } }
+	best = { value = war_length_in_years }
+	do = { white_peace = @T }
+	look = { if = { limit = { exists = @T @T = { any_attacker = { count >= 1 } } } add = 1 } } goes = down
+}
+love = {
+	kind = country list = subjects
+	ok = { liberty_desire > 0 }
+	ai = { liberty_desire > 50 }
+	best = { value = liberty_desire }
+	do = { @T = { add_country_modifier = { modifier = happy years = 20 mode = replace } } }
+	price = { @T = { add_country_modifier = { modifier = free years = 5 mode = replace } } }
+	mod = {
+		happy = { category = country subject_loyalty = 50 }
+		free = { category = country payment_to_overlord_modifier = -1 }
+	}
+	look = { value = @T.liberty_desire } goes = down later = 32
+}
+hearth = {
+	kind = culture list = { @A = { every_present_culture_in_country = { ADD } } }
+	ok = { @A = { NOT = { has_primary_or_accepted_culture = prev } "culture_percentage_in_country(prev)" >= 0.05 } }
+	do = { @A = { add_accepted_culture = @T add_country_modifier = { modifier = family years = -1 mode = add_and_extend } } }
+	mod = { family = { category = country cultures_capacity = 1 } }
+	look = { if = { limit = { @A = { has_accepted_culture = @T } } add = 1 } } goes = up
+}
+oaths = {
+	kind = country list = allies
+	ai = { "trust(@A)" < 50 }
+	best = { value = army_size }
+	do = {
+		@A = { add_trust_equilibrium = { target = @T modifier = bone } }
+		@T = { add_trust_equilibrium = { target = @A modifier = bone } }
+	}
+	price = { @A = { set_variable = { name = fu_oath value = @T years = 20 } } }
+	bias = { bone = { value = 200 months = 240 trust = yes } }
+	look = { value = @A."trust_equilibrium(@T)" } goes = up
+}
+first_love = {
+	kind = character list = own_house
+	ok = { is_adult = yes is_married = no has_available_marriage_slot = yes is_eligible_for_marriage = yes }
+	ai = { OR = { is_ruler = yes is_heir = yes } }
+	second = {
+		kind = character list = { @A = { every_known_country = { limit = { NOT = { is_at_war_with = @A } } every_character = { limit = { is_adult = yes is_married = no is_eligible_for_marriage = yes is_alive = yes has_dynasty = yes exists = owner.ruler.dynasty dynasty = owner.ruler.dynasty NOT = { is_same_gender = @T } } ADD } } } }
+		best = { value = owner.army_size }
+	}
+	do = {
+		if = { limit = { @T = { is_ruler = no @U = { is_ruler = yes } } } @T = { marry_character_ignore_blocks = @U } }
+		else = { @U = { marry_character_ignore_blocks = @T } }
+		@U.owner = { save_scope_as = fu_far_home add_opinion = { target = @A modifier = palace } }
+		@A = { add_opinion = { target = scope:fu_far_home modifier = palace } }
+	}
+	bias = { palace = { value = 25 months = 120 } }
+	look = { if = { limit = { @T = { is_married = yes } } add = 1 } } goes = up later = 3
+}
+fleeting_crush = {
+	kind = country list = known_countries
+	ok = { NOT = { is_at_war_with = @A } }
+	ai = { is_neighbor_of = @A army_size > @A.army_size "opinion(@A)" > -50 "opinion(@A)" < 50 NOT = { is_allied_with = { target = @A } } }
+	best = { value = army_size }
+	do = { @T = { add_opinion = { target = @A modifier = crush } } }
+	bias = { crush = { value = 200 months = 12 } }
+	look = { value = @T."opinion(@A)" } goes = up
+}
+awkward_silence = {
+	kind = country list = known_countries
+	ok = { NOT = { has_variable = fu_awkward } }
+	ai = { is_rival_of = @A NOT = { any_known_country = { count >= 2 is_allied_with = { target = prev } } } }
+	best = { value = army_size }
+	do = { @T = { set_variable = { name = fu_awkward value = yes years = 5 } add_country_modifier = { modifier = clock years = 5 mode = replace } every_known_country = { save_scope_as = fu_far_home prev = { block_treaties = scope:fu_far_home } } } }
+	mod = { clock = { category = country diplomatic_capacity_modifier = -1 } }
+	look = { if = { limit = { @T = { has_country_modifier = clock } } add = 1 } } goes = up
+}
+wish_to_be_understood = {
+	kind = location list = own_places
+	ok = { "culture_percentage(@A.culture)" <= 0.7 }
+	best = { value = population }
+	do = { @T = { every_pop = { limit = { NOT = { culture = @A.culture } } split_pop = { fraction = 0.3 culture = @A.culture } } } }
+	look = { value = @T."culture_percentage(@A.culture)" } goes = up
+}
+
+# ------------------------------------------------------------------ prosperity
+craft = {		# a building in a variable crashes the game a day later, so the target is the town
+	kind = location list = own_towns
+	ok = { any_buildings_in_location = { fu_workshop = yes is_max_level = no } }
+	best = { value = fu_workshops_earn }
+	do = { @T = { ordered_buildings_in_location = { limit = { fu_workshop = yes is_max_level = no } order_by = building_profit change_building_level = 2 } } }
+	look = { value = @T.total_building_levels } goes = up
+}
+trade = {
+	kind = location list = own_towns
+	ok = { is_market_center = no market_access < 0.5 }
+	best = { value = population }
+	do = { create_market = { builder = @A location = @T price = price:create_market price_modifier = 0 instant = yes } }
+	price = { @A = { add_country_modifier = { modifier = robbed years = 10 mode = replace } } }
+	mod = { robbed = { category = country tax_income_efficiency = -0.1 trade_income = -0.1 } }
+	look = { if = { limit = { @T = { is_market_center = yes } } add = 1 } } goes = up
+}
+memory_of_objects = {
+	kind = work_of_art list = { @A = { every_known_country = { every_work_of_art_in_country = { limit = { creator ?= { culture = @A.culture } } ADD } } } }
+	best = { value = art_quality }
+	do = { @T = { move_art = @A.capital set_art_owner = @A } }
+	look = { if = { limit = { @T = { location ?= @A.capital } } add = 1 } } goes = up
+}
+useful_emptiness = {
+	kind = location list = own_towns
+	ok = { province ?= { NOT = { has_variable = fu_cellar } } }
+	best = { value = population if = { limit = { is_capital = yes } add = 1000 } }
+	do = {
+		@T.province = {
+			set_variable = { name = fu_cellar value = yes }
+			every_location_in_province = { add_location_modifier = { modifier = cellar years = -1 mode = replace } }
+			change_province_food_percentage = 1
+			save_scope_as = fu_cellar
+		}
+		@A = { trigger_event_silently = { id = fu_later.4 days = 32 } }
+	}
+	mod = { cellar = { category = location local_food_capacity_modifier = 1 } }
+	look = { value = @T.province.province_max_food } goes = up later = 32
+}
+debt = {
+	kind = none
+	asks = { num_loans > 0 }
+	ai_asks = { total_debt > { value = monthly_income_total multiply = 24 } }
+	do = { @A = { set_local_variable = { name = fu_owed value = total_debt } pay_off_loans = { fraction = 1 } } }
+	price = { @A = { set_variable = { name = fu_owed value = { value = local_var:fu_owed multiply = 1.1 } } trigger_event_silently = { id = fu_later.5 years = 10 } } }
+	look = { value = @A.num_loans } goes = down
+}
+lost_things = {
+	kind = province list = own_provinces
+	ok = { NOT = { has_variable = fu_searched } }
+	ai_asks = { gold < { value = monthly_income_total multiply = 3 } }
+	best = { value = 0 if = { limit = { has_variable = fu_battles } add = var:fu_battles } }
+	do = {
+		@T = { set_variable = { name = fu_searched value = yes } }
+		@A = { add_gold = { value = monthly_income_total multiply = { value = 3 if = { limit = { @T = { has_variable = fu_battles } } add = @T.var:fu_battles } max = 6 } min = 10 } }
+	}
+	look = { value = @A.gold } goes = up
+}
+unfinished_works = {
+	kind = location list = own_towns
+	asks = { NOT = { any_owned_location = { has_building = building_type:fu_unfinished_tower } } }
+	ai_asks = { prestige < 25 }
+	best = { value = population }
+	do = {
+		@T = { change_building_level_in_location = { building = building_type:fu_unfinished_tower value = 1 owner = @A } }
+		@A = { add_country_modifier = { modifier = visitors years = -1 mode = replace } }
+	}
+	mod = { visitors = { category = country monthly_prestige = 0.1 } }
+	look = { if = { limit = { @T = { has_building = building_type:fu_unfinished_tower } } add = 1 } } goes = up
+}
+suspiciously_good_deals = {
+	kind = location list = own_places
+	ok = { exists = raw_material exists = market raw_material_output > 0 }
+	ai = { is_core_of = @A }
+	best = { value = raw_material_output }
+	do = { @T = { fu_everybody_wants_it = yes } }
+	price = { @T = { set_variable = { name = fu_glut value = yes } } }
+	look = { if = { limit = { @T.market = { has_temporary_demands = yes } } add = 1 } } goes = up
+}
+
+# ------------------------------------------------------------------ knowledge
+light = {
+	kind = country list = known_countries
+	ai = { always = no }
+	do = { @A = { lift_fog_of_war = @T } }
+	look = { value = 0 } goes = same		# whether a country lies in the fog cannot be asked by script
+}
+knowledge = {
+	kind = none
+	asks = { fu_has_an_advance_to_learn = yes }
+	do = { @A = { fu_learn_an_advance = yes } }
+	look = { value = @A.num_of_advances_researched } goes = up
+}
+riddles = {
+	kind = none
+	do = { @A = { if = { limit = { is_ai = yes } random_list = { 1 = { fu_answer_gold = yes } 1 = { fu_answer_learning = yes } 1 = { fu_answer_person = yes } } } else = { trigger_event_non_silently = { id = fu_choice.1 } } } }
+	look = { value = @A.gold add = { value = @A.research_progress multiply = 100 } add = { value = @A.num_characters multiply = 100 } } goes = change
+}
+memory = {
+	kind = location list = own_places
+	ok = { has_variable = fu_best_year var:fu_best_year >= { value = development add = 5 } }
+	best = { value = var:fu_best_year subtract = development }
+	do = { @T = { change_development = { value = var:fu_best_year subtract = development max = 20 } change_prosperity = 1 } }
+	look = { value = @T.development } goes = up
+}
+names = {
+	kind = location list = own_places
+	ok = { any_core_in_location = { NOT = { this = @A } } }
+	best = { value = population }
+	do = { @T = { fu_another_name = yes every_core_in_location = { limit = { NOT = { this = @A } } save_scope_as = fu_far_home @T = { remove_core = scope:fu_far_home } } } }
+	look = { @T = { every_core_in_location = { add = 1 } } } goes = down
+}
+curiosity = {
+	kind = character list = own_court
+	ok = { is_adult = yes is_ruler = no is_general = no is_admiral = no is_regent = no NOT = { has_variable = fu_away } }
+	best = { value = total_abilities if = { limit = { is_heir = yes } subtract = 1000 } }
+	do = { fu_set_out = yes }
+	look = { if = { limit = { @T = { has_variable = fu_away } } add = 1 } } goes = up
+}
+late_reply = {
+	kind = country list = { @A = { every_in_list = { variable = fu_offenders ONCE } } }
+	best = { value = prestige }
+	do = { @T = { add_prestige = -15 } @A = { add_prestige = 15 } }
+	look = { value = @A.prestige } goes = up
+}
+blank_pages = {
+	kind = none
+	ai_asks = { stability > 0 }
+	do = { @A = { if = { limit = { is_ai = yes } fu_one_value_anew = yes } else = { trigger_event_non_silently = { id = fu_choice.2 } } } }
+	price = { @A = { add_stability = -20 } }
+	look = { value = @A.stability } goes = down
+}
+wrong_question = {
+	kind = country list = known_countries
+	ok = { research_progress > 0.05 }
+	ai = { is_rival_of = @A research_progress > 0.5 }
+	best = { value = research_progress }
+	do = { @T = { add_research_progress = -100000 } }
+	look = { value = @T.research_progress } goes = down
+}
+names_before_given = {
+	kind = none
+	asks = { ruler ?= { age_in_years < 60 num_of_children = 0 } }
+	do = { @A = { set_variable = { name = fu_child_expected value = yes } trigger_event_silently = { id = fu_later.6 days = { 200 360 } } } }
+	look = { if = { limit = { @A = { has_variable = fu_child_expected } } add = 1 } } goes = up
+}
+last_who_remembers = {
+	kind = location list = own_places
+	ok = { fu_lost_people_lived_here = yes }
+	best = { value = 0 subtract = population }
+	do = { @T = { fu_lost_people_return = yes } }
+	look = { value = @T.population } goes = up
+}
+
+# ------------------------------------------------------------------ secrecy
+darkness = {
+	kind = country list = known_countries
+	ok = { @A = { "spy_network(prev)" < 100 } }
+	ai = { is_rival_of = @A @A = { "spy_network(prev)" < 30 } }
+	best = { value = army_size }
+	do = { @A = { add_spy_network = { target = @T value = 100 } } }
+	look = { value = @A."spy_network(@T)" } goes = up
+}
+deceit = {
+	kind = location list = border_places
+	ok = { NOT = { is_core_of = @A } }
+	ai = { owner ?= { army_size < @A.army_size } }
+	best = { value = population }
+	do = { @T = { add_core = @A owner = { save_scope_as = fu_far_home } } @A = { add_casus_belli = { target = scope:fu_far_home type = casus_belli:fu_grudge years = 20 } } }
+	look = { if = { limit = { @T = { is_core_of = @A } } add = 1 } } goes = up
+}
+oblivion = {
+	kind = none
+	asks = { any_neighbor_country = { "antagonism(prev)" > 50 } }
+	ai_asks = { any_neighbor_country = { count >= 3 "antagonism(prev)" > 50 } }
+	do = { @A = { every_known_country = { limit = { "antagonism(@A)" > 0 } save_scope_as = fu_far_home fu_forget_what_they_did = yes } } }
+	look = { @A = { every_known_country = { add = "antagonism(@A)" } } } goes = down
+}
+secrets = {
+	kind = country list = known_countries
+	ok = { fu_knows_more_than_actor = yes }
+	best = { value = num_of_advances_researched }
+	do = { @A = { fu_steal_an_advance = yes } }
+	look = { value = @A.num_of_advances_researched } goes = up
+}
+unspoken_words = {
+	kind = country list = known_countries
+	ai = { always = no }
+	do = { @A = { trigger_event_non_silently = { id = fu_choice.3 } set_variable = { name = fu_heard_pauses value = @T years = 1 } } }
+	look = { if = { limit = { @A = { has_variable = fu_heard_pauses } } add = 1 } } goes = up
+}
+words_to_wrong_person = {
+	kind = country list = known_countries
+	ok = { any_neighbor_country = { NOT = { this = @A } } }
+	ai = { is_rival_of = @A }
+	second = { kind = country list = { @T = { every_neighbor_country = { limit = { NOT = { this = @A } NOT = { is_allied_with = { target = @T } } } ADD } } } best = { value = army_size if = { limit = { is_rival_of = @A } add = 1000 } } }
+	do = { @T = { add_casus_belli = { target = @U type = casus_belli:fu_grudge years = 10 } } }
+	look = { @T = { every_casus_belli_target = { limit = { this = @U } add = 1 } } } goes = up
+}
+white_lies = {
+	kind = none
+	asks = { at_war = yes war_exhaustion > 0 }
+	ai_asks = { war_exhaustion > 8 }
+	do = { @A = { set_local_variable = { name = fu_mean value = war_exhaustion } set_war_exhaustion = 0 } }
+	price = { @A = { set_variable = { name = fu_buttons value = { value = local_var:fu_mean multiply = 0.5 } } } }
+	look = { value = @A.war_exhaustion } goes = down
+}
+gossip = {
+	kind = country list = known_countries
+	ok = { government_type = government_type:monarchy has_heir = yes }
+	ai = { is_rival_of = @A heir.total_abilities > 150 }
+	best = { value = heir.total_abilities }
+	do = { @T = { fu_heir_is_doubted = yes } }
+	look = { if = { limit = { @T = { heir ?= { has_variable = fu_wrong_ears } } } add = 1 } if = { limit = { @T = { any_character = { has_variable = fu_wrong_ears } } } subtract = 2 } } goes = down
+}
+overcomplicated_conspiracies = {
+	kind = country list = known_countries
+	ok = { NOT = { this = @A } }
+	ai = { is_rival_of = @A }
+	best = { value = army_size }
+	do = {
+		@T = {
+			random_list = {
+				1 = { fu_say = { what = conspiracy_gold } set_gold = { value = gold multiply = 0.7 } }
+				1 = { trigger = { has_ruler = yes } fu_say = { what = conspiracy_ruler } fu_ruler_leaves = yes }
+				1 = { trigger = { government_type = government_type:monarchy has_heir = yes } fu_say = { what = conspiracy_heir } fu_heir_is_doubted = yes }
+				1 = { fu_say = { what = conspiracy_stability } add_stability = -25 }
+				1 = { fu_say = { what = conspiracy_rebels } create_rebel = { category = estate estate = peasants_estate save_scope_as = fu_rebels } scope:fu_rebels ?= { add_rebel_progress = 0.5 } }
+				1 = { trigger = { any_cabinet = { exists = cabinet_member } } fu_say = { what = conspiracy_minister } fu_minister_leaves = yes }
+				1 = { fu_say = { what = conspiracy_prestige } add_prestige = -15 }
+			}
+		}
+	}
+	look = { value = @T.fu_health_of_state } goes = change
+}
+secrets_everyone_knows = {
+	kind = none
+	asks = { any_spy_network_built_in_us = { count >= 1 } }
+	ai_asks = { any_spy_network_built_in_us = { "spy_network(@A)" > 50 } }
+	do = { @A = { every_spy_network_built_in_us = { add_spy_network = { target = @A value = -100 } } } }
+	look = { @A = { every_spy_network_built_in_us = { add = "spy_network(@A)" } } } goes = down
+}
+false_memories = {
+	kind = country list = known_countries
+	ok = { NOT = { is_at_war_with = @A } has_ruler = yes NOT = { has_variable = fu_pear } }
+	ai = { is_neighbor_of = @A army_size > @A.army_size ruler.age_in_years < 45 }
+	best = { value = army_size }
+	do = { @T = { add_opinion = { target = @A modifier = pear } set_variable = { name = fu_pear value = @A } } }
+	bias = { pear = { value = 100 } }
+	look = { value = @T."opinion(@A)" } goes = up
+}
+sourceless_shadows = {
+	kind = none
+	ai_asks = { NOT = { any_cabinet_character = { OR = { adm > 60 dip > 60 mil > 60 } } } }
+	do = { fu_make_shadow = { adm = 90 dip = 10 mil = 10 } }
+	price = { @A = { add_country_modifier = { modifier = wages years = -1 mode = replace } } }
+	mod = { wages = { category = country tax_income_efficiency = -0.02 } }
+	look = { value = @A.num_characters } goes = up
+}
+sourceless_shadows.dip = {
+	kind = none
+	ai_asks = { always = no }
+	do = { fu_make_shadow = { adm = 10 dip = 90 mil = 10 } }
+	price = { @A = { add_country_modifier = { modifier = fu_m_sourceless_shadows_wages years = -1 mode = replace } } }
+	look = { value = @A.num_characters } goes = up
+}
+sourceless_shadows.mil = {
+	kind = none
+	ai_asks = { always = no }
+	do = { fu_make_shadow = { adm = 10 dip = 10 mil = 90 } }
+	price = { @A = { add_country_modifier = { modifier = fu_m_sourceless_shadows_wages years = -1 mode = replace } } }
+	look = { value = @A.num_characters } goes = up
+}
+exists_unseen = {
+	kind = location list = own_places
+	ok = { NOT = { controller ?= owner } }
+	best = { value = population }
+	do = { @T = { change_location_controller = @A } }
+	look = { if = { limit = { @T = { controller = owner } } add = 1 } } goes = up
+}
+
+# ------------------------------------------------------------------ fate
+fate = {
+	kind = character list = own_court
+	asks = { government_type = government_type:monarchy }
+	ok = { is_adult = yes is_ruler = no is_heir = no is_alive = yes }
+	ai_asks = { heir ?= { total_abilities < 90 } }
+	ai = { exists = @A.heir exists = @A.ruler.dynasty total_abilities > { value = 60 add = @A.heir.total_abilities } dynasty ?= @A.ruler.dynasty }
+	best = { value = total_abilities }
+	do = { @A = { set_as_designated_heir = @T } }
+	look = { if = { limit = { @T = { is_heir_of = @A } } add = 1 } } goes = up
+}
+luck = {
+	kind = none
+	asks = { gold >= { value = monthly_income_total multiply = 3 } }
+	ai_asks = { gold > { value = monthly_income_total multiply = 24 } }
+	do = { fu_coin = { months = 3 } }
+	look = { value = @A.gold } goes = change
+}
+luck.half = {
+	kind = none
+	asks = { gold >= { value = monthly_income_total multiply = 6 } }
+	ai_asks = { always = no }
+	do = { fu_coin = { months = 6 } }
+	look = { value = @A.gold } goes = change
+}
+luck.year = {
+	kind = none
+	asks = { gold >= { value = monthly_income_total multiply = 12 } }
+	ai_asks = { always = no }
+	do = { fu_coin = { months = 12 } }
+	look = { value = @A.gold } goes = change
+}
+opportunities = {
+	kind = none
+	ai_asks = { NOT = { any_cabinet_character = { OR = { adm > 60 dip > 60 mil > 60 } } } }
+	do = {
+		@A = {
+			random_known_country = {
+				limit = { num_characters > 3 any_character = { fu_free_to_go = yes } }
+				save_scope_as = fu_far_home
+				ordered_character = { limit = { fu_free_to_go = yes } order_by = total_abilities save_scope_as = fu_person }
+			}
+		}
+		scope:fu_person ?= { move_country = @A }
+		if = { limit = { exists = scope:fu_far_home } @A = { add_spy_network = { target = scope:fu_far_home value = 30 } } }
+	}
+	look = { value = @A.num_characters } goes = up
+}
+inevitability = {
+	kind = country list = known_countries
+	ok = { NOT = { has_variable = fu_candle } }
+	ai = { is_rival_of = @A }
+	best = { value = army_size }
+	do = { @T = { set_variable = { name = fu_candle value = yes years = 3 } trigger_event_silently = { id = fu_later.7 years = 3 } } }
+	look = { if = { limit = { @T = { has_variable = fu_candle } } add = 1 } } goes = up
+}
+no_return = {
+	kind = unit list = own_armies
+	ai_asks = { at_war = yes }
+	best = { value = unit_strength }
+	do = { @T = { add_unit_modifier = { modifier = smoke years = 1 mode = replace } add_morale = 100 } }
+	price = { @T = { set_variable = { name = fu_no_return value = yes years = 1 } } }
+	mod = { smoke = { category = unit discipline = 0.1 } }
+	look = { if = { limit = { @T = { has_unit_modifier = smoke } } add = 1 } } goes = up
+}
+hope = {
+	kind = war list = { @A = { every_current_war = { ADD } } }
+	ok = { @A = { "war_score_in_war(prev)" < 0 } }
+	ai = { @A = { "war_score_in_war(prev)" < -50 } }
+	best = { value = 0 subtract = @A."war_score_in_war(prev)" }
+	do = { @T = { add_bonus_warscore = { country = @A amount = { value = 0 subtract = @A."war_score_in_war(@T)" } } } }
+	look = { value = @A."war_score_in_war(@T)" } goes = up later = 2
+}
+undeserved_confidence = {
+	kind = character list = own_court
+	ok = { OR = { is_ruler = yes in_cabinet = yes is_general = yes is_admiral = yes } }
+	ai = { is_ruler = yes mil < 40 }
+	do = { @T = { add_character_modifier = { modifier = able years = 1 mode = replace } } }
+	mod = { able = { category = character adm = 15 dip = 15 mil = 15 } }
+	look = { value = @T.total_abilities } goes = up later = 32
+}
+second_chance = {
+	kind = war list = { @A = { every_current_war = { ADD } } }
+	asks = { capital ?= { NOT = { controller ?= owner } } ruler ?= { NOT = { has_variable = fu_second_rope } } }
+	ok = { any_war_participant = { NOT = { this = @A } } }
+	best = { value = 0 subtract = @A."war_score_in_war(prev)" }
+	do = {
+		@A = {
+			ruler ?= { set_variable = { name = fu_second_rope value = yes } }
+			if = {
+				limit = { @T = { is_a_defender = @A } }
+				@T.attacker_leader = { save_scope_as = fu_far_home }
+			}
+			else = { @T.defender_leader = { save_scope_as = fu_far_home } }
+			ordered_owned_location = { limit = { is_capital = no NOT = { controller ?= owner } } order_by = population save_scope_as = fu_given_up }
+		}
+		white_peace = @T
+		scope:fu_given_up ?= { change_location_owner = scope:fu_far_home }
+		@A = { add_truce_with = { target = scope:fu_far_home years = 10 mutual = yes } }
+	}
+	look = { if = { limit = { @A = { at_war = yes } } add = 1 } } goes = down
+}
+almost = {
+	kind = location list = own_places
+	ok = { has_siege = yes fu_has_fort = yes NOT = { has_variable = fu_almost } }
+	best = { value = population }
+	do = { @T = { set_variable = { name = fu_almost value = yes years = 1 } } }
+	look = { if = { limit = { @T = { has_variable = fu_almost } } add = 1 } } goes = up
+}
+second_to_last = {
+	kind = location list = own_towns
+	asks = { fu_lacks_an_institution = yes }
+	best = { value = population }
+	do = { @T = { fu_bring_an_institution = yes } }
+	look = { value = @T.fu_institutions_here } goes = up
+}
+bad_ideas_that_worked = {
+	kind = location list = besieged_by_us
+	ai = { siege = { besieger_strength >= { value = prev.garrison_strength multiply = 3 } } }
+	best = { value = population }
+	do = {
+		random_list = {
+			67 = { fu_say = { what = catapult_yes } @T = { change_location_controller = @A } }
+			33 = { fu_say = { what = catapult_no } @T = { siege ?= { every_besieging_unit = { limit = { owner = @A } damage_unit_percent = 0.33 } } } }
+		}
+	}
+	look = { if = { limit = { @T = { controller = @A } } add = 1000 } @T = { every_unit_in_location = { limit = { owner = @A } add = unit_strength } } } goes = change
+}
+coincidences = {
+	kind = character list = own_court
+	ok = { is_adult = yes is_alive = yes }
+	ai = { is_ruler = yes }
+	second = {
+		kind = character list = { @A = { every_known_country = { every_character = { limit = { is_adult = yes is_alive = yes age_in_years >= { value = @T.age_in_years subtract = 3 } age_in_years <= { value = @T.age_in_years add = 3 } } ADD } } } }
+		best = { value = total_abilities }
+	}
+	do = { fu_swap_shoes = yes }
+	look = { value = @T.adm add = { value = @T.dip multiply = 1000 } add = { value = @T.mil multiply = 1000000 } } goes = change
+}
+what_never_came_to_be = {
+	kind = province list = foreign_provinces
+	ok = { NOT = { any_location_in_province = { is_capital = yes } } any_location_in_province = { count >= 3 } NOT = { dominant_culture = owner.culture } }
+	ai = { owner = { is_rival_of = @A } }
+	best = { value = province_population }
+	do = { fu_country_that_was_not = yes }
+	look = { every_country = { limit = { has_variable = fu_never_was } add = 1 } } goes = up
+}
+late_causes = {
+	kind = location list = { @A = { every_neighbor_country = { every_owned_location = { limit = { fu_town = yes fu_in_reach = yes } ADD } } } }
+	ok = { any_buildings_in_location = { fu_ordinary_building = yes } }
+	ai = { owner = { is_rival_of = @A } }
+	best = { value = total_building_levels }
+	second = {
+		kind = country list = { @T.owner = { every_known_country = { limit = { NOT = { this = @A } } ADD } } }
+		best = { value = army_size if = { limit = { is_rival_of = @A } add = 1000 } }
+	}
+	do = {
+		@T.owner = { add_opinion = { target = @U modifier = blamed } }
+		@T = { ordered_buildings_in_location = { limit = { fu_ordinary_building = yes } order_by = building_level save_scope_as = fu_falls } }
+		@T = { destroy_building = scope:fu_falls }
+	}
+	bias = { blamed = { value = -100 months = 120 } }
+	look = { value = @T.total_building_levels } goes = down
+}
+number_seven = {
+	kind = none
+	asks = { NOT = { has_variable = fu_seven } }
+	do = { @A = { set_variable = { name = fu_seven value = 0 } fu_wait_for_seventh_july = yes } }
+	price = { @A = { set_variable = { name = fu_eighth value = yes } } }
+	look = { if = { limit = { @A = { has_variable = fu_seven } } add = 1 } } goes = up
+}
+
+# ------------------------------------------------------------------ feelings
+intoxication = {
+	kind = unit list = enemy_armies
+	best = { value = unit_strength }
+	do = { @T = { fu_lose_heart = yes add_unit_modifier = { modifier = moon days = 30 mode = replace } } }
+	mod = { moon = { category = unit army_movement_speed = -0.95 } }
+	look = { value = @T.morale_percentage } goes = down
+}
+dreams = {
+	kind = country list = known_countries
+	ok = { NOT = { this = @A } }
+	ai = { is_rival_of = @A government_power > 50 }
+	best = { value = army_size }
+	do = { @T = { add_government_power = -25 add_country_modifier = { modifier = talk years = 10 mode = replace } } }
+	price = { @A = { add_government_power = -12 add_country_modifier = { modifier = talk_half years = 10 mode = replace } } }
+	mod = {
+		talk = { category = country nobles_estate_target_satisfaction = -0.15 }
+		talk_half = { category = country nobles_estate_target_satisfaction = -0.07 }
+	}
+	look = { value = @T.government_power } goes = down
+}
+false_nostalgia = {
+	kind = province list = foreign_provinces
+	ok = { exists = owner }
+	ai = { owner ?= { is_rival_of = @A } }
+	best = { value = 1 subtract = province_average_control }
+	do = { fu_little_boats = yes }
+	look = { value = @T.owner.num_rebels } goes = up
+}
+shame = {
+	kind = country list = known_countries
+	ok = { gold > @A.gold gold > 0 }
+	ai = { is_rival_of = @A gold > { value = monthly_income_total multiply = 24 } }
+	best = { value = gold }
+	do = {
+		@T = {
+			set_local_variable = { name = fu_alms value = { value = gold multiply = 0.5 max = { value = monthly_income_total multiply = 24 min = 1 } } }
+			set_gold = { value = gold subtract = local_var:fu_alms }
+			add_gold_to_estate = { estate_type = estate_type:peasants_estate value = local_var:fu_alms }
+			add_estate_satisfaction = { type = estate_type:peasants_estate value = 0.1 }
+		}
+	}
+	look = { value = @T.gold } goes = down
+}
+secondhand_embarrassment = {
+	kind = country list = known_countries
+	ok = { NOT = { has_country_modifier = poems } }
+	ai = { is_rival_of = @A }
+	best = { value = num_of_diplomats }
+	do = { @T = { add_diplomats = { value = 0 subtract = num_of_diplomats } add_country_modifier = { modifier = poems years = 2 mode = replace } } }
+	mod = { poems = { category = country monthly_diplomats = -10 } }
+	look = { value = @T.num_of_diplomats } goes = down
+}
+causeless_anxiety = {
+	kind = country list = known_countries
+	ok = { at_war = no num_regiments > 0 NOT = { has_variable = fu_listeners } }
+	ai = { is_rival_of = @A }
+	best = { value = 0 subtract = gold }
+	do = { @T = { fu_hire_listeners = yes } }
+	look = { value = @T.num_regiments add = { value = @T.gold multiply = -0.001 } } goes = up later = 2
+}
+despair = {
+	kind = area list = own_areas
+	ok = { @A = { any_rebel = { rebel_progress > 0 } } }
+	ai = { @A = { any_rebel = { rebel_progress > 0.5 } } }
+	best = { value = population_in_area }
+	second = { kind = area list = foreign_areas best = { value = population_in_area } }
+	do = {
+		fu_front = { type = front from = @T.capital to = @U.capital }
+		fu_carry_grief = yes
+	}
+	look = { @A = { every_rebel = { add = rebel_progress } } } goes = down
+}
+relief_after_dream = {
+	kind = country list = subjects
+	ai = { always = no }
+	do = { @A = { cancel_subject = @T add_stability = 20 } }
+	look = { value = @A.stability } goes = up
+}
+relief_after_dream.core = {
+	kind = location list = { @A = { every_core_location = { limit = { has_owner = yes NOT = { owner = @A } } ADD } } }
+	ai_asks = { stability < 0 }
+	ai = { owner = { army_size > { value = @A.army_size multiply = 2 } } }
+	do = { @T = { remove_core = @A } @A = { add_stability = 20 } }
+	look = { value = @A.stability } goes = up
+}
+relief_after_dream.claim = {
+	kind = country list = { @A = { every_casus_belli_target = { ONCE } } }
+	ai_asks = { stability < 0 }
+	ai = { army_size > { value = @A.army_size multiply = 2 } }
+	do = { @A = { remove_all_casus_belli = @T add_stability = 10 } }
+	look = { value = @A.stability } goes = up
+}
+five_more_minutes = {
+	kind = country list = known_countries
+	ok = { @A = { has_truce_with = prev } }
+	ai = { army_size > @A.army_size }
+	do = { @A = { add_truce_with = { target = @T years = 5 mutual = yes } fu_note_truce = { with = @T years = 5 } } }
+	look = { if = { limit = { @A = { has_variable_map = fu_truces } } if = { limit = { @A = { is_key_in_variable_map = { name = fu_truces target = @T } } } add = @A."variable_map(fu_truces|@T)" } } } goes = up
+}
+five_more_minutes.regency = {
+	kind = none
+	asks = { has_regent = yes heir ?= { age_in_years >= 14 is_adult = no } }
+	do = { @A = { extend_regency = 5 } }
+	look = { if = { limit = { @A = { has_regent = yes } } add = 1 } } goes = same
+}
+five_more_minutes.loan = {
+	kind = loan list = { @A = { every_loan = { ADD } } }
+	ok = { months_left <= 12 }
+	ai = { remaining_debt > { value = @A.gold multiply = 0.5 } }
+	best = { value = remaining_debt }
+	do = { fu_later_loan = yes }
+	look = { @A = { every_loan = { add = months_left } } } goes = up
+}
+inappropriate_laughter = {
+	kind = unit list = enemy_armies
+	ok = { has_commander = yes }
+	ai = { leader ?= { mil > 70 } }
+	best = { value = leader.mil }
+	do = { @T = { remove_commander = leader } }
+	look = { if = { limit = { @T = { has_commander = yes } } add = 1 } } goes = down
+}
+moment_of_waking = {
+	kind = character list = own_court
+	ok = { num_of_traits > 0 }
+	ai = { OR = { is_ruler = yes is_heir = yes } num_of_traits >= 2 total_abilities < 120 }
+	do = { @T = { fu_wake_up = yes } }
+	look = { if = { limit = { @T = { has_variable = fu_woken } } add = 1 } } goes = up
+}
+
+# ------------------------------------------------------------------ faith
+doubts_of_gods = {
+	kind = god list = fu_hostile_gods
+	do = { @A = { set_local_variable = { name = fu_until value = { value = current_year add = 20 } } add_to_variable_map = { name = fu_resting key = @T value = local_var:fu_until } } }
+	look = { if = { limit = { @A = { has_variable_map = fu_resting } } if = { limit = { @A = { is_key_in_variable_map = { name = fu_resting target = @T } } } add = 1 } } } goes = up
+}
+vacant_aspect = {
+	kind = none
+	do = { fu_somebody_answers = yes }
+	look = { value = @A.fu_answers } goes = up
+}
+weariness_of_infinity = {
+	kind = none
+	asks = { NOT = { "global_variable_map(fu_busy|@A.var:fu_patron)" > current_year } }
+	ai_asks = { NOT = { any_cabinet_character = { OR = { adm > 60 dip > 60 mil > 60 } } } }
+	do = { fu_god_in_person = yes }
+	price = { remove_from_global_variable_map = { name = fu_busy key = scope:fu_god } set_local_variable = { name = fu_until value = { value = current_year add = 10 } } add_to_global_variable_map = { name = fu_busy key = scope:fu_god value = local_var:fu_until } }
+	look = { value = @A.num_characters } goes = up
+}
+translation_losses = {
+	kind = location list = own_places
+	second = {
+		kind = location list = foreign_places
+		ok = { "religion_percentage(@A.religion)" < 0.5 }
+		best = { value = population }
+	}
+	best = { value = 0 subtract = "distance_to_squared(@A.capital)" }
+	do = { fu_front = { type = front from = @T to = @U } fu_rain_prayers = yes }
+	look = { value = @U."religion_percentage(@A.religion)" } goes = up
+}
+belief_in_other_gods = {
+	kind = god list = fu_friendly_gods
+	do = { fu_borrow = yes }
+	look = { value = @A.fu_answers } goes = up
+}

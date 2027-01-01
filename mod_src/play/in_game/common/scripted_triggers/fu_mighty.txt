@@ -1,0 +1,32 @@
+# Conditions of the mighty miracles (data/mighty_script.txt). fu_field is written by tools/mightybook.py.
+
+# --- this = location ---
+fu_knows_winter = { OR = { climate = continental climate = subpolar climate = arctic climate = oceanic climate = cold_arid climate = cold_semi_arid } }
+fu_same_part = { owner ?= scope:fu_first.owner is_capital = no NOT = { this = scope:fu_first } }
+
+# --- this = province_definition: a "province" of the script is only the part of one owner ---
+fu_divided = { any_location_in_province_definition = { has_owner = yes owner = scope:actor } any_location_in_province_definition = { has_owner = yes NOT = { owner = scope:actor } } }
+fu_mostly_ours = {
+	any_location_in_province_definition = { percent > 0.5 owner ?= scope:actor }
+	any_location_in_province_definition = { has_owner = yes is_capital = no NOT = { owner = scope:actor } }
+}
+
+# --- this = country ---
+fu_may_sit_at_table = {
+	num_locations > 0
+	is_real_country = yes
+	is_subject = no
+	NOT = { this = scope:actor }
+	NOT = { is_member_of_international_organization_of_type = { type = fu_long_table } }
+}
+fu_vampires = { culture = { any_culture_group = { this = culture_group:fu_vampire_group } } }
+fu_has_lost_a_war = { has_variable = fu_lost_year var:fu_lost_year >= { value = current_year subtract = 20 } }
+
+# --- this = anything ---
+fu_place_of_actor = { exists = owner owner = scope:actor raw_material = { exists = yes } }
+
+# --- this = war ---
+fu_war_at_table = {
+	any_war_participant = { is_member_of_international_organization = scope:fu_table is_war_leader_of = scope:fu_war }
+}
+fu_saves_for_mighty = { has_variable = fu_hero NOT = { has_global_variable = fu_mighty_done } }		# this = country

@@ -1,0 +1,19 @@
+# What a task counts, at its start and once a month (this = country)
+fu_count_for_task = {
+	value = 0
+	if = { limit = { var:fu_task = flag:building } add = fu_buildings_of_task }
+	else_if = { limit = { var:fu_task = flag:road } every_owned_location = { limit = { num_roads >= 1 } add = 1 } }
+	else_if = { limit = { var:fu_task = flag:ship } add = navy_size }
+	else_if = { limit = { var:fu_task = flag:alliance } every_known_country = { limit = { is_allied_with = { target = root } } add = 1 } }
+	else_if = {				# buildings and towns of the wild province
+		limit = { var:fu_task = flag:wild has_variable = fu_task_place }
+		var:fu_task_place.province = {
+			every_location_in_province = {
+				if = { limit = { NOT = { location_rank = location_rank:rural_settlement } } add = 100 }
+				every_buildings_in_location = { add = building_level }
+			}
+		}
+	}
+}
+fu_number_of_allies = { value = 0 every_known_country = { limit = { is_allied_with = { target = root } } add = 1 } }		# root = country
+fu_chance_to_be_caught = { value = 10 if = { limit = { fu_dislike_secrecy_1 = yes } add = 10 } }		# per cent a year, for a country that pretends

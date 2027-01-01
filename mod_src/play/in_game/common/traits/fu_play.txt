@@ -1,0 +1,20 @@
+# Persons who are not quite persons (data/miracle_script.txt). The game never gives these traits by itself. Texts: data/play_texts.yaml.
+
+fu_shadow = {				# sourceless_shadows
+	category = health
+	chance = { base = 0 }
+	modifier = {
+		is_immortal = yes
+		blocked_from_being_ruler = yes
+		blocked_from_being_leader = yes
+		blocked_from_marriage = yes
+	}
+}
+fu_knows_all_hymns = {		# weariness_of_infinity: a god for ten years
+	category = health
+	chance = { base = 0 }
+	modifier = {
+		is_immortal = yes
+		blocked_from_being_ruler = yes
+	}
+}

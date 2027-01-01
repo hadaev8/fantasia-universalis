@@ -1,0 +1,17 @@
+# Common weather opens no window: this law answers it once for all (PLAN 6.5e). What it does stands in fu_law_answers_weather.
+fu_weather_law = {
+	law_category = socioeconomic
+	potential = { always = yes }
+	fu_everybody_in = {
+		country_modifier = { global_peasants_estate_power = -0.02 }
+		years = 1
+	}
+	fu_only_water = {
+		country_modifier = { global_peasants_estate_power = 0.02 }
+		years = 1
+	}
+	fu_buckets_out = {
+		country_modifier = { global_burghers_estate_power = 0.02 }
+		years = 1
+	}
+}

@@ -1,0 +1,125 @@
+# Magical weather (PLAN 6.5e): never made, only moved. fu_front sends it. Three ways in: a miracle, by chance ("wild"), and a battle whose dead lie there.
+# Each place on the way feels it once and does what the law of its country says; a window only at the capital, at a siege and at sea.
+
+# this = location that a front has reached
+fu_feels_weather = {
+	set_variable = { name = fu_felt value = yes days = 50 }
+	save_scope_as = fu_wet_place
+	owner ?= { save_scope_as = fu_wet_country }
+	if = {
+		limit = { is_land = no }
+		random_unit_in_location = {
+			limit = { is_army = no NOT = { has_variable = fu_rode_it_out } }
+			save_scope_as = fu_wet_fleet
+			set_variable = { name = fu_rode_it_out value = yes months = 12 }
+			owner = { fu_weather_question = { number = 3 } }
+		}
+	}
+	else_if = {
+		limit = { has_owner = yes }
+		fu_law_answers_weather = yes
+		if = { limit = { has_siege = yes } siege ?= { random_besieging_unit = { owner = { save_scope_as = fu_besieger fu_weather_question = { number = 2 } } } } }
+		if = { limit = { is_capital = yes } owner = { fu_weather_question = { number = 1 } } }
+	}
+	if = {
+		limit = { has_global_variable = fu_testing }
+		set_global_variable = { name = fu_place value = this }
+		scope:fu_wet_country ?= { debug_log = "FU_FELT|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_place').GetLocation.GetTag]" }
+	}
+}
+# The computer answers without a window: number 1 capital, 2 siege, 3 fleet
+fu_weather_question = {
+	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_weather.$number$ } }
+	else = { fu_weather_answer_$number$ = yes }
+}
+fu_weather_answer_1 = { random_list = { 50 = { fu_weather_speech = yes } 50 = { fu_weather_cellar = yes } } }
+fu_weather_answer_2 = { random_list = { 50 = { fu_weather_ladders = yes } 50 = { fu_weather_tents = yes } } }
+fu_weather_answer_3 = { random_list = { 50 = { fu_weather_ride_out = yes } 50 = { fu_weather_run = yes } } }
+fu_weather_speech = { add_prestige = 5 random = { chance = 20 add_stability = -5 } }
+fu_weather_cellar = { add_prestige = -3 }
+fu_weather_ladders = {			# one try on the wet wall: the wall gives way or the ladders do
+	random_list = {
+		40 = { scope:fu_wet_place = { siege ?= { add_breach = 1 } } }
+		60 = { scope:fu_wet_place = { siege ?= { every_besieging_unit = { limit = { owner = scope:fu_besieger } damage_unit_percent = 0.1 } } } }
+	}
+}
+fu_weather_tents = { scope:fu_wet_place = { siege ?= { every_besieging_unit = { limit = { owner = scope:fu_besieger } damage_unit_percent = 0.02 } } } }
+fu_weather_ride_out = { scope:fu_wet_fleet = { damage_unit_percent = 0.1 } add_prestige = 3 }
+fu_weather_run = { scope:fu_wet_fleet = { damage_unit_morale_percent = 0.5 } }
+
+# this = location: what the law says about rain (laws/fu_weather.txt), without a window
+fu_law_answers_weather = {
+	if = { limit = { owner = { has_policy = fu_everybody_in } } add_location_modifier = { modifier = fu_weather_in months = 3 mode = replace } }
+	else_if = {
+		limit = { owner = { has_policy = fu_only_water } }
+		every_pop = { limit = { pop_type = pop_type:peasants } add_pop_size = { value = pop_size multiply = -0.003 } }
+	}
+	else_if = { limit = { owner = { has_policy = fu_buckets_out } } add_location_modifier = { modifier = fu_weather_buckets months = 3 mode = replace } }
+	else = { add_location_modifier = { modifier = fu_weather_no_rule months = 3 mode = replace } }
+}
+
+# Once a month for the world. Seldom one gets loose by itself, about one a year.
+fu_weather_gets_loose = { random = { chance = 8 fu_wild_weather = yes } }
+fu_wild_weather = {
+	random_country = {
+		limit = { is_real_country = yes num_locations > 3 }
+		save_scope_as = actor
+		clear_saved_scope = target
+		clear_saved_scope = target_2
+		set_local_variable = { name = fu_wild value = flag:none }
+		random_list = {
+			30 = { fu_pick_water = yes if = { limit = { fu_can_water = yes } fu_work_water = yes set_local_variable = { name = fu_wild value = flag:harvest } } }
+			25 = { fu_pick_wind = yes if = { limit = { fu_can_wind = yes } fu_work_wind = yes set_local_variable = { name = fu_wild value = flag:people } } }
+			25 = { fu_pick_despair = yes if = { limit = { fu_can_despair = yes } fu_work_despair = yes set_local_variable = { name = fu_wild value = flag:grief } } }
+			20 = { fu_pick_translation_losses = yes if = { limit = { fu_can_translation_losses = yes } fu_work_translation_losses = yes set_local_variable = { name = fu_wild value = flag:prayers } } }
+		}
+		if = {
+			limit = { NOT = { local_var:fu_wild = flag:none } }
+			set_global_variable = { name = fu_log_m value = local_var:fu_wild }
+			debug_log = "FU_WEATHER|[GetDateString]|[THIS.GetCountry.GetTag]|wild|[GetGlobalVariable('fu_log_m').GetFlagName]"
+			if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_weather.4 } }
+			if = {
+				limit = { exists = scope:fu_place scope:fu_place = { exists = owner owner = { is_ai = no NOT = { this = scope:actor } } } }
+				scope:fu_place.owner = { trigger_event_non_silently = { id = fu_weather.5 } }
+			}
+		}
+	}
+}
+
+# --- left by a deed: a great battle whose dead nobody has buried ---
+# root = who won, scope:actor = its unit. The winner buries them for 25 gold, or something rises from the field after two months.
+fu_dead_lie_there = {
+	scope:actor.unit_location = { save_scope_as = fu_field_of_dead }
+	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_weather.6 } }
+	else_if = { limit = { gold >= 100 } random_list = { 60 = { fu_bury_them = yes } 40 = { fu_leave_them = yes } } }
+	else = { fu_leave_them = yes }
+}
+fu_bury_them = { add_gold = -25 add_prestige = 2 }
+fu_leave_them = {
+	scope:fu_field_of_dead = {
+		set_variable = { name = fu_unburied value = yes years = 1 }
+		add_location_modifier = { modifier = fu_weather_unburied months = 2 mode = replace }
+	}
+	trigger_event_silently = { id = fu_weather.7 days = 60 }
+}
+# What lay over the field goes to a place nearby, and the field is free of it
+fu_dead_go_visiting = {
+	clear_saved_scope = fu_visited
+	scope:fu_field_of_dead = {
+		remove_location_modifier = fu_weather_unburied
+		remove_variable = fu_unburied
+		area = {
+			random_location_in_area = {
+				limit = { has_owner = yes NOT = { this = scope:fu_field_of_dead } }
+				save_scope_as = fu_visited
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_visited }
+		fu_front = { type = front from = scope:fu_field_of_dead to = scope:fu_visited }
+		scope:fu_visited = { add_location_modifier = { modifier = fu_weather_visitors years = 1 mode = replace } }
+		debug_log = "FU_WEATHER|[GetDateString]|[THIS.GetCountry.GetTag]|deed|battle"
+		scope:fu_visited.owner = { if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_weather.8 } } }
+	}
+}

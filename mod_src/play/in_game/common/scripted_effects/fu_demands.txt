@@ -1,0 +1,307 @@
+# What the patron demands, and what a country does about it (SPEC 5.4, data/behaviour.yaml). Which demands there are: fu_demands_world.txt
+# (tools/demandbook.py). Variables of a country: fu_next_demand (year), fu_demand (flag of the aspect), fu_task (flag of the kind), fu_task_n,
+# fu_task_thing, fu_demand_half (a bargain), fu_task_running, fu_task_time (gone when the time is over), fu_task_base (count at the start),
+# fu_task_place, fu_task_goal, fu_pretends (for five years), and the list fu_demands_had: an aspect comes back only after all others.
+
+# --- this = country, once a year ---
+fu_demands_of_year = {
+	if = {
+		limit = { has_variable = fu_pretends has_variable = fu_patron }
+		random = {
+			chance = fu_chance_to_be_caught
+			remove_variable = fu_pretends
+			fu_tear_out = { what = fulfilled }
+			fu_write_in_book = { what = caught favour = -1 years = 20 }
+			fu_log_demand = { what = caught }
+			fu_say_about_demand = { what = caught }
+		}
+	}
+	if = {
+		limit = { has_variable = fu_patron NOT = { has_variable = fu_demand } }
+		if = { limit = { NOT = { has_variable = fu_next_demand } } fu_plan_demand = { early = 2 } }
+		else_if = {
+			limit = {
+				var:fu_next_demand <= current_year
+				trigger_if = { limit = { has_variable = fu_patron_year } var:fu_patron_year <= { value = current_year subtract = 2 } }
+			}
+			fu_new_demand = yes
+		}
+	}
+}
+fu_plan_demand = {				# in 4 to 8 years, the first one up to two years earlier
+	random_list = {
+		1 = { set_variable = { name = fu_next_demand value = { value = current_year add = 4 subtract = $early$ } } }
+		1 = { set_variable = { name = fu_next_demand value = { value = current_year add = 5 subtract = $early$ } } }
+		1 = { set_variable = { name = fu_next_demand value = { value = current_year add = 6 subtract = $early$ } } }
+		1 = { set_variable = { name = fu_next_demand value = { value = current_year add = 7 subtract = $early$ } } }
+		1 = { set_variable = { name = fu_next_demand value = { value = current_year add = 8 subtract = $early$ } } }
+	}
+	set_global_variable = { name = fu_log_a value = var:fu_next_demand }
+	debug_log = "FU_NEXT|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_a').GetValue]"
+}
+fu_new_demand = {
+	var:fu_patron = { save_scope_as = fu_god }
+	clear_local_variable_list = fu_can_be_asked
+	fu_look_for_demands = yes
+	if = {						# all have been asked: from the beginning
+		limit = { NOT = { has_local_variable_list = fu_can_be_asked } has_variable_list = fu_demands_had }
+		clear_variable_list = fu_demands_had
+		fu_look_for_demands = yes
+	}
+	if = {
+		limit = { has_local_variable_list = fu_can_be_asked }
+		random_in_local_list = { variable = fu_can_be_asked save_scope_as = fu_which }
+		set_variable = { name = fu_demand value = scope:fu_which }
+		add_to_variable_list = { name = fu_demands_had target = scope:fu_which }
+		fu_note_task = yes
+		fu_log_demand = { what = asked }
+		if = { limit = { is_ai = no } fu_ask_the_player = yes }
+		else = { fu_computer_answers = yes }
+	}
+	else = { set_variable = { name = fu_next_demand value = { value = current_year add = 1 } } }
+}
+fu_log_demand = {
+	set_global_variable = { name = fu_log_m value = flag:$what$ }
+	set_global_variable = { name = fu_log_a value = 0 }
+	set_global_variable = { name = fu_log_b value = 0 }
+	set_global_variable = { name = fu_log_n value = flag:no_task }
+	if = {
+		limit = { has_variable = fu_demand has_variable = fu_task }
+		set_global_variable = { name = fu_log_n value = var:fu_task }
+		set_global_variable = { name = fu_log_a value = var:fu_task_n }
+		if = { limit = { has_variable = fu_demand_half } set_global_variable = { name = fu_log_b value = 1 } }
+	}
+	debug_log = "FU_DEMAND|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_n').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]"
+}
+
+# --- the four answers ---
+fu_comply = {
+	remove_variable = fu_demand_half
+	fu_log_demand = { what = comply }
+	fu_begin_task = yes
+}
+fu_bargain = {
+	set_variable = { name = fu_demand_half value = yes }
+	set_variable = { name = fu_task_n value = { value = var:fu_task_n divide = 2 } }
+	if = { limit = { OR = { var:fu_task = flag:road var:fu_task = flag:ship } } set_variable = { name = fu_task_n value = { value = var:fu_task_n ceiling = yes min = 1 } } }
+	fu_log_demand = { what = bargain }
+	fu_begin_task = yes
+}
+fu_refuse_demand = {
+	fu_log_demand = { what = refuse }
+	fu_demand_ends = { what = refused favour = -0.5 }
+}
+fu_pretend = {
+	fu_log_demand = { what = pretend }
+	set_variable = { name = fu_pretends value = yes years = 5 }
+	fu_demand_ends = { what = fulfilled favour = 0.5 }
+}
+
+# --- a task begins. What can be done today is done today ---
+fu_begin_task = {
+	if = { limit = { var:fu_task = flag:gold } fu_pay_months = { months = var:fu_task_n } fu_task_is_done = yes }
+	else_if = {
+		limit = { var:fu_task = flag:feast }
+		fu_pay_months = { months = var:fu_task_n }
+		add_estate_satisfaction = { type = estate_type:nobles_estate value = 0.05 }
+		if = {
+			limit = { NOT = { has_variable = fu_demand_half } }
+			add_estate_satisfaction = { type = estate_type:clergy_estate value = 0.05 }
+			add_estate_satisfaction = { type = estate_type:burghers_estate value = 0.05 }
+			add_estate_satisfaction = { type = estate_type:peasants_estate value = 0.05 }
+		}
+		fu_task_is_done = yes
+	}
+	else_if = { limit = { var:fu_task = flag:court } add_prestige = { value = 0 subtract = var:fu_task_n } fu_task_is_done = yes }
+	else_if = { limit = { var:fu_task = flag:estate } fu_task_of_estate = yes fu_task_is_done = yes }
+	else_if = { limit = { var:fu_task = flag:rite } fu_task_of_rite = yes fu_task_is_done = yes }
+	else_if = {
+		limit = { var:fu_task = flag:minister }
+		clear_saved_scope = fu_leaves
+		random_cabinet = { limit = { exists = cabinet_member } cabinet_member = { save_scope_as = fu_leaves } }
+		if = { limit = { exists = scope:fu_leaves } remove_from_cabinet = scope:fu_leaves }
+		add_country_modifier = { modifier = fu_task_empty_chair months = { value = var:fu_task_n multiply = 12 } mode = add_and_extend }
+		fu_task_is_done = yes
+	}
+	else_if = { limit = { var:fu_task = flag:law has_variable = fu_demand_half } fu_pay_months = { months = 2 } fu_task_is_done = yes }
+	else_if = { limit = { var:fu_task = flag:building has_variable = fu_demand_half } add_gold = -25 fu_task_is_done = yes }
+	else_if = { limit = { var:fu_task = flag:debt has_variable = fu_demand_half } fu_pay_months = { months = 1.5 } fu_task_is_done = yes }
+	else_if = { limit = { var:fu_task = flag:debt num_loans < 1 } fu_pay_months = { months = 3 } fu_task_is_done = yes }
+	else = {
+		set_variable = { name = fu_task_running value = yes }
+		set_variable = { name = fu_task_base value = fu_count_for_task }
+		if = { limit = { var:fu_task = flag:law } set_variable = { name = fu_task_time value = yes years = 2 } }
+		else_if = { limit = { var:fu_task = flag:road } set_variable = { name = fu_task_time value = yes years = 5 } }
+		else_if = {
+			limit = { OR = { var:fu_task = flag:peace var:fu_task = flag:wild var:fu_task = flag:tolerate AND = { var:fu_task = flag:alliance var:fu_task_base >= 1 } } }
+			fu_start_task_time = yes
+			set_variable = { name = fu_task_keeps value = yes }		# it is done when the time is over
+		}
+		else = { set_variable = { name = fu_task_time value = yes years = 3 } }
+		if = {
+			limit = { var:fu_task = flag:wild }
+			random_owned_location = {
+				limit = { location_rank = location_rank:rural_settlement fu_wild_wood = yes }
+				save_scope_as = fu_wild_place
+			}
+			if = {
+				limit = { exists = scope:fu_wild_place }
+				set_variable = { name = fu_task_place value = scope:fu_wild_place }
+				scope:fu_wild_place.province = {
+					every_location_in_province = {
+						add_location_modifier = { modifier = fu_task_wild months = { value = root.var:fu_task_n multiply = 12 } mode = add_and_extend }
+					}
+				}
+			}
+			set_variable = { name = fu_task_base value = fu_count_for_task }
+		}
+		if = {
+			limit = { var:fu_task = flag:war NOT = { has_variable = fu_demand_half } }
+			ordered_neighbor_country = {
+				limit = { fu_may_be_attacked = yes }
+				order_by = army_size
+				save_scope_as = fu_strongest
+			}
+			if = { limit = { exists = scope:fu_strongest } set_variable = { name = fu_task_goal value = scope:fu_strongest } }
+		}
+		if = { limit = { is_ai = yes } fu_computer_works = yes }
+	}
+}
+fu_pay_months = { add_gold = { value = monthly_income_total multiply = $months$ multiply = -1 } }
+
+# --- the end of a demand ---
+fu_tear_out = {					# one page of that kind leaves the book
+	if = { limit = { has_variable = fu_book_a has_variable = fu_book_a_what var:fu_book_a_what = flag:$what$ } remove_variable = fu_book_a }
+	else_if = { limit = { has_variable = fu_book_b has_variable = fu_book_b_what var:fu_book_b_what = flag:$what$ } remove_variable = fu_book_b }
+	else_if = { limit = { has_variable = fu_book_c has_variable = fu_book_c_what var:fu_book_c_what = flag:$what$ } remove_variable = fu_book_c }
+}
+fu_task_is_done = {
+	if = { limit = { has_variable = fu_demand_half } fu_demand_ends = { what = bargained favour = 0.25 } }
+	else = {
+		fu_demand_ends = { what = fulfilled favour = 0.5 }
+		fu_count = { sphere = faith add = 1 of = 3 }
+	}
+}
+fu_demand_ends = {
+	fu_write_in_book = { what = $what$ favour = $favour$ years = 10 }
+	fu_log_demand = { what = $what$ }
+	fu_forget_demand = yes
+	fu_plan_demand = { early = 0 }
+	fu_say_about_demand = { what = $what$ }
+}
+fu_forget_demand = {			# also when another god becomes the patron
+	if = {
+		limit = { has_variable = fu_task_place }
+		var:fu_task_place.province = { every_location_in_province = { remove_location_modifier = fu_task_wild } }
+	}
+	remove_variable = fu_demand
+	remove_variable = fu_demand_half
+	remove_variable = fu_task
+	remove_variable = fu_task_n
+	remove_variable = fu_task_thing
+	remove_variable = fu_task_running
+	remove_variable = fu_task_time
+	remove_variable = fu_task_keeps
+	remove_variable = fu_task_did
+	remove_variable = fu_task_failed
+	remove_variable = fu_task_base
+	remove_variable = fu_task_place
+	remove_variable = fu_task_goal
+}
+
+# --- once a month, for a country with a task under way ---
+fu_look_at_task = {
+	if = { limit = { fu_task_broken = yes } fu_demand_ends = { what = refused favour = -0.5 } }
+	else_if = { limit = { NOT = { has_variable = fu_task_keeps } fu_task_done = yes } fu_task_is_done = yes }
+	else_if = {
+		limit = { NOT = { has_variable = fu_task_time } }
+		if = { limit = { has_variable = fu_task_keeps } fu_task_is_done = yes }
+		else = { fu_demand_ends = { what = refused favour = -0.5 } }
+	}
+}
+
+# --- the computer ---
+# It does what costs little, bargains about the rest, and starts no wars and changes no laws while the country is shaken. A smooth ruler pretends.
+fu_computer_answers = {
+	if = {
+		limit = { has_ruler = yes ruler = { dip > 70 } }
+		random = { chance = 25 set_local_variable = { name = fu_lies value = yes } }
+	}
+	if = { limit = { has_local_variable = fu_lies } remove_local_variable = fu_lies fu_pretend = yes }
+	else_if = { limit = { OR = { var:fu_task = flag:war var:fu_task = flag:law } stability < 0 } fu_refuse_demand = yes }
+	else_if = { limit = { var:fu_task = flag:war fu_can_win_demanded_war = no } if = { limit = { religious_influence >= 20 } fu_bargain = yes } else = { fu_refuse_demand = yes } }
+	else_if = { limit = { at_war = no fu_can_pay_for_task = yes } fu_comply = yes }
+	else_if = { limit = { religious_influence >= 20 } fu_bargain = yes }
+	else = { fu_refuse_demand = yes }
+}
+# What it promised it does at once, and pays for it
+fu_computer_works = {
+	if = { limit = { var:fu_task = flag:building gold >= 50 } fu_computer_builds = yes }
+	else_if = { limit = { var:fu_task = flag:law } fu_change_a_law = yes set_variable = { name = fu_task_did value = yes } }
+	else_if = {
+		limit = { var:fu_task = flag:road }
+		ordered_owned_location = {
+			limit = { fu_without_road = yes any_neighbor_location = { owner ?= root is_land = yes } }
+			order_by = population
+			max = 10
+			check_range_bounds = no
+			save_scope_as = fu_lonely_place
+			if = {
+				limit = { root = { fu_count_for_task < { value = var:fu_task_base add = var:fu_task_n } gold >= 10 } }
+				clear_saved_scope = fu_next_place
+				random_neighbor_location = { limit = { owner ?= root is_land = yes } save_scope_as = fu_next_place }
+				if = {
+					limit = { exists = scope:fu_next_place }
+					fu_road = { from = scope:fu_lonely_place to = scope:fu_next_place }
+					root = { add_gold = -10 }
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { var:fu_task = flag:ship }
+		random_port_in_country = { save_scope_as = fu_wharf }
+		set_local_variable = { name = fu_n value = var:fu_task_n }
+		while = {
+			count = 4
+			limit = { local_var:fu_n >= 1 gold >= 20 }
+			scope:fu_wharf = { create_sub_unit_of_category = sub_unit_category:navy_light_ship }
+			add_gold = -20
+			change_local_variable = { name = fu_n subtract = 1 }
+		}
+	}
+	else_if = {
+		limit = { var:fu_task = flag:spies }
+		random_neighbor_country = { limit = { num_locations > 0 } save_scope_as = fu_watched }
+		if = {
+			limit = { exists = scope:fu_watched gold >= 20 }
+			add_spy_network = { target = scope:fu_watched value = var:fu_task_n }
+			add_gold = -20
+		}
+	}
+	else_if = {
+		limit = { var:fu_task = flag:war at_war = no }
+		if = {
+			limit = { has_variable = fu_task_goal }
+			declare_war_with_cb = { target = var:fu_task_goal type = casus_belli:cb_conquer_province }
+		}
+		else = {
+			ordered_neighbor_country = {
+				limit = { fu_may_be_attacked = yes army_size < root.army_size }
+				order_by = { value = 0 subtract = army_size }
+				save_scope_as = fu_weakest
+			}
+			if = { limit = { exists = scope:fu_weakest } declare_war_with_cb = { target = scope:fu_weakest type = casus_belli:cb_conquer_province } }
+		}
+	}
+	else_if = {
+		limit = { var:fu_task = flag:debt }
+		random_loan = { limit = { root.gold >= loan_amount } save_scope_as = fu_old_loan }
+		if = {
+			limit = { exists = scope:fu_old_loan }
+			add_gold = { value = 0 subtract = scope:fu_old_loan.loan_amount }
+			cancel_loan = scope:fu_old_loan
+			set_variable = { name = fu_task_did value = yes }
+		}
+	}
+}

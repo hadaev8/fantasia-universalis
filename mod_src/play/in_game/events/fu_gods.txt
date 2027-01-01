@@ -1,0 +1,34 @@
+# What a god answers when it does not do what was asked. No reason is given, only a voice (SPEC 5.3).
+namespace = fu_gods
+
+fu_gods.1 = {
+	type = country_event
+	title = fu_refused_title
+	desc = {
+		random_valid = {
+			triggered_desc = { trigger = { always = yes } desc = fu_refused_1 }
+			triggered_desc = { trigger = { always = yes } desc = fu_refused_2 }
+			triggered_desc = { trigger = { always = yes } desc = fu_refused_3 }
+			triggered_desc = { trigger = { always = yes } desc = fu_refused_4 }
+			triggered_desc = { trigger = { always = yes } desc = fu_refused_5 }
+			triggered_desc = { trigger = { always = yes } desc = fu_refused_6 }
+		}
+	}
+	outcome = negative
+	illustration_tags = { 10 = exterior }
+	option = {
+		name = fu_refused_well
+		custom_tooltip = fu_refused_effect
+	}
+}
+fu_gods.2 = {
+	type = country_event
+	title = fu_no_target_title
+	desc = fu_no_target_desc
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	option = {
+		name = fu_told_so
+		custom_tooltip = fu_no_target_effect
+	}
+}

@@ -1,0 +1,42 @@
+# Numbers of the mighty miracles (data/mighty_script.txt). fu_size_<sphere>: tools/mightybook.py
+# --- this = country ---
+# how many workers' places the fields won since they moved, in whole thousands
+fu_places_won = { value = 0 every_owned_location = { limit = { has_variable = fu_field_moved } add = max_rgo_workers subtract = var:fu_field_moved } round = yes }
+fu_divided_provinces = { value = 0 every_province = { limit = { province_definition = { fu_divided = yes } } add = 1 } }
+fu_places_in_long_winter = { value = 0 every_area_with_owned_province = { limit = { has_extended_winter = yes } add = 1 } }
+fu_armies_that_stand_up = { value = 0 every_army = { limit = { has_variable = fu_again } add = 1 } }
+# --- this = location: the people of the part that would change places (paths) ---
+fu_people_of_part = {
+	value = population
+	if = {
+		limit = { fu_size_paths = 5 }
+		save_temporary_scope_as = fu_first
+		area = { every_location_in_area = { limit = { fu_same_part = yes } add = population } }
+	}
+	else_if = {
+		limit = { fu_size_paths > 2 }
+		save_temporary_scope_as = fu_first
+		province_definition = { every_location_in_province_definition = { limit = { fu_same_part = yes } add = population } }
+	}
+}
+fu_places_of_owner_here = {
+	value = 0
+	save_temporary_scope_as = fu_one
+	province_definition = { every_location_in_province_definition = { limit = { owner ?= scope:fu_one.owner } add = 1 } }
+}
+# What the price of a twist changes, for the log: this = country
+fu_twist_look = {
+	value = 0
+	if = { limit = { var:fu_mighty_twist = flag:secret } add = prestige }
+	else_if = { limit = { var:fu_mighty_twist = flag:gold } add = gold }
+	else_if = { limit = { var:fu_mighty_twist = flag:crown } add = ruler_reign_in_days }
+	else_if = { limit = { var:fu_mighty_twist = flag:oath } if = { limit = { has_variable = fu_vow_of_peace } add = 1 } }
+	else_if = { limit = { var:fu_mighty_twist = flag:silence } if = { limit = { has_variable = fu_god_rests } add = 1 } }
+	else_if = { limit = { var:fu_mighty_twist = flag:neighbour } if = { limit = { exists = scope:fu_pays } add = 1 } }
+	else_if = { limit = { var:fu_mighty_twist = flag:shame } add = prestige }
+	else_if = { limit = { var:fu_mighty_twist = flag:people } if = { limit = { exists = scope:fu_new_home } add = 1 } }
+	else_if = { limit = { var:fu_mighty_twist = flag:envy } every_country = { limit = { has_variable = fu_patron var:fu_patron = scope:fu_god } add = religious_influence } }
+	else_if = { limit = { var:fu_mighty_twist = flag:unrest } add = stability }
+	else_if = { limit = { var:fu_mighty_twist = flag:heir } if = { limit = { has_variable = fu_next_one_pays } add = 1 } }
+	else_if = { limit = { var:fu_mighty_twist = flag:trophy } add = { value = country_art_quality multiply = 100 } add = prestige }
+}

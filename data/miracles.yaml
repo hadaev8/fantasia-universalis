@@ -695,11 +695,11 @@ miracles:
     tier: medium
     target: own town
     effects: [building_up]
-    does: "One workshop of a town +2 levels, up to its usual maximum"
+    does: "The workshop of a town with the highest profit +2 levels, up to its usual maximum"
     needs: "An own town with a workshop below its maximum"
     ai: "The workshop with the highest profit"
     unasked: help
-    text: "It hammered under the bedroom window all night. Then it is quiet, and a workshop of your choice is two levels larger, with the tools hung up in order."
+    text: "It hammered under the bedroom window all night. Then it is quiet, and a workshop in the town of your choice is two levels larger, with the tools hung up in order."
   trade:
     name: {en: "All Right, One", ru: "Ладно, один"}
     tier: great
@@ -1158,11 +1158,11 @@ miracles:
     tier: medium
     target: foreign town, and a country to blame
     effects: [building_down, opinion]
-    does: "One chosen building in a foreign town is destroyed. Opinion of its owner towards a country that the player names −100 for 10 years"
+    does: "The largest ordinary building in a foreign town is destroyed. Opinion of its owner towards a country that the player names −100 for 10 years"
     needs: "A foreign town with a building"
     ai: "A rival; it names another rival"
     unasked: harm
-    text: "On Monday a large building in a foreign town falls down. On Thursday it is found out why it would. You choose the building and whose fault it was."
+    text: "On Monday a large building in a foreign town falls down. On Thursday it is found out why it would. You choose the town and whose fault it was."
   number_seven:
     name: {en: "Seven Good Years", ru: "Семь хороших лет"}
     tier: great
@@ -1295,7 +1295,7 @@ miracles:
     target: a god that dislikes you
     effects: [gods_rest]
     does: "One chosen god does no unasked harm to the country for 20 years"
-    needs: "A god that has harmed the country, or whose head of the pantheon hates its own"
+    needs: "A god whose relation to the patron is −30 or less"
     ai: "The country was harmed within 5 years"
     unasked: help
     text: "Your god prays for you, and does not say to whom. One hostile god looks elsewhere for twenty years and does nothing against you."
@@ -1336,7 +1336,7 @@ miracles:
     target: a god that is a friend of yours
     effects: [borrow]
     does: "One minor or medium miracle of another god happens. That god pays the power; the country pays only the favour of this miracle"
-    needs: "A god whose relation to this god is 60 or more"
+    needs: "A god whose relation to this god is 30 or more"
     ai: "That miracle's own rule is met"
     unasked: no
     text: "Your god takes you by the hand to another temple and waits outside. You get a miracle of a friendly god, up to a medium one, and that god pays for it."

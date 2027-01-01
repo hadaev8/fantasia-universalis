@@ -1,0 +1,19 @@
+# The Long Table (mighty miracle of Concord): a league for 100 years, whether its members want or not
+fu_long_table = {
+	has_target = no
+	unique = no
+	has_leader_country = yes
+	leader_type = country
+	show_on_diplomatic_map = yes
+	can_declare_war = { NOT = { scope:defender ?= { is_member_of_international_organization = scope:recipient } } }
+	modifier = { diplomatic_reputation = 0.1 }
+	leader_modifier = { monthly_prestige = 0.5 }
+	create_visible_trigger = { always = no }
+	invite_visible_trigger = { always = no }
+	can_join_trigger = { is_rebel_country = no }
+	can_leave_trigger = { always = no }
+	auto_leave_trigger = { always = no }
+	auto_disband_trigger = { total_members < 2 }
+	ai_desire_to_join = { add = { desc = "WE_WANT_THE_ORGANIZATION_TO_GROW" value = 20 } }
+	ai_desire_to_allow_new_member = { add = { desc = "WE_WANT_THE_ORGANIZATION_TO_GROW" value = 20 } }
+}

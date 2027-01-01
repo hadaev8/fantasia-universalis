@@ -1,0 +1,117 @@
+# How a god speaks when nobody asked (PLAN 6.6, 6.6a; SPEC 5.4, 5.6), by its heaviest sphere. A proposal [P] for the author.
+# fulfilled, bargained, refused, caught: the answer to what a country did with a demand. counted: the count of the god is full.
+# help, harm: the god acted by itself. The window says beside it who the god is, what happened and for which reason.
+
+voices:
+  growth:
+    fulfilled: {en: "Good. Something has already come up where you walked. Do not pull it out until you know what it is.", ru: "Хорошо. Там, где ты прошёл, уже что-то взошло. Не дёргай, пока не узнаешь что."}
+    bargained: {en: "Half a sack is still a sack, if you do not shake it.", ru: "Полмешка тоже мешок, если его не трясти."}
+    refused: {en: "I had already told the seeds. Now go and explain it to them yourself.", ru: "Я уже сказал семенам. Теперь иди и объясняй им сам."}
+    caught: {en: "I dug where you said that you had sown. There was a spoon.", ru: "Я копнул там, где ты якобы посеял. Там лежала ложка."}
+    counted: {en: "Ten years, and not one empty barn. The mice have written to me to say thank you.", ru: "Десять лет, и ни одного пустого амбара. Мыши прислали благодарность."}
+    help: {en: "You looked thin, so I left something at the door. Bring back the pot.", ru: "Ты исхудал, и я оставил кое-что у двери. Горшок верни."}
+    harm: {en: "Everything grows, if you let it. So does a grievance.", ru: "Всё растёт, если не мешать. Обида тоже."}
+  death:
+    fulfilled: {en: "Thank you. I am in no hurry with you, and I tell that to very few.", ru: "Спасибо. С тобой я не тороплюсь, а это я говорю немногим."}
+    bargained: {en: "Half. Well, I also sometimes come only to have a look.", ru: "Половина. Что ж, я тоже иногда захожу только посмотреть."}
+    refused: {en: "As you wish. We will go over it again, and then you will have more time than you like.", ru: "Как хочешь. Мы к этому ещё вернёмся, и времени у тебя будет больше, чем нужно."}
+    caught: {en: "People lie to me quite often, and always in the last minute. You began early.", ru: "Мне часто врут, но обычно в последнюю минуту. Ты начал рано."}
+    counted: {en: "Three rulers, and each closed the door quietly. I wish all houses were like that.", ru: "Трое правителей, и каждый тихо прикрыл за собой дверь. Все бы дома так."}
+    help: {en: "I was in the neighbourhood and took nobody. Take it as a present.", ru: "Я был по соседству и никого не взял. Считай, что это подарок."}
+    harm: {en: "Do not get up. I only came to measure.", ru: "Не вставай. Я только снять мерку."}
+  elements:
+    fulfilled: {en: "The rain asked who you are. I said: one of ours.", ru: "Дождь спросил, кто ты такой. Я сказал: свой."}
+    bargained: {en: "Half a storm only spoils the washing. But let it be.", ru: "Половина грозы только бельё портит. Но пусть."}
+    refused: {en: "Listen to the chimney tonight. That will be about you.", ru: "Послушай сегодня трубу. Это она про тебя."}
+    caught: {en: "The wind goes through every keyhole you have. Did you really think that nobody would tell me?", ru: "Ветер ходит во все твои замочные скважины. Ты правда думал, что мне не расскажут?"}
+    counted: {en: "Ten years, and not one new town. The owls have stopped whispering.", ru: "Десять лет, и ни одного нового города. Совы перестали говорить шёпотом."}
+    help: {en: "I moved the cloud. It was no trouble, it was going that way.", ru: "Я подвинул тучу. Не стоит благодарности, ей было по пути."}
+    harm: {en: "I warned you with the first drop. You put up your collar.", ru: "Я предупреждал первой каплей. Ты поднял воротник."}
+  paths:
+    fulfilled: {en: "I walked it from end to end. It creaks in one place only, and I like it there.", ru: "Я прошёл из конца в конец. Скрипит только в одном месте, и там мне нравится."}
+    bargained: {en: "Half of the way is the worst place to stop. But there is a bench.", ru: "Полпути, хуже места для остановки нет. Но там есть скамейка."}
+    refused: {en: "Then stay at home. Your doors will open where they please.", ru: "Тогда сиди дома. А двери твои пусть открываются, куда хотят."}
+    caught: {en: "I followed your footprints. They go round the house and back into bed.", ru: "Я пошёл по твоим следам. Они обходят дом и возвращаются в постель."}
+    counted: {en: "Ten roads. I got lost twice and was happy both times.", ru: "Десять дорог. Я дважды заблудился и оба раза был счастлив."}
+    help: {en: "There was a shorter way. I put it where you will find it.", ru: "Есть путь короче. Я положил его на видное место."}
+    harm: {en: "Third turning on the left. It was not there yesterday, and tomorrow you will wish that it still was not.", ru: "Третий поворот налево. Вчера его не было, а завтра ты пожалеешь, что он есть."}
+  order:
+    fulfilled: {en: "Received, counted, entered. You may smile now, up to the line.", ru: "Получено, сочтено, записано. Можете улыбнуться, до черты."}
+    bargained: {en: "One half. It has been put on the shelf for halves, and there it annoys everybody.", ru: "Одна половина. Положена на полку для половин и всех там раздражает."}
+    refused: {en: "Your refusal has been given a number. It is not a small number.", ru: "Вашему отказу присвоен номер. Номер не маленький."}
+    caught: {en: "On page four you have signed with the left hand. Sit down. We begin again with page one.", ru: "На четвёртой странице вы расписались левой рукой. Садитесь. Начнём с первой."}
+    counted: {en: "Ten years in a straight line. I laid a ruler against it and could not take it away for a long time.", ru: "Десять лет по прямой. Я приложил линейку и долго не мог её убрать."}
+    help: {en: "There was something crooked at your place. I put it straight. A receipt is enclosed.", ru: "У вас там было криво. Я поправил. Расписка прилагается."}
+    harm: {en: "This is not a punishment. This is the second column.", ru: "Это не наказание. Это второй столбец."}
+  change:
+    fulfilled: {en: "Lovely! I would have wanted something else today, but yesterday I would have been delighted.", ru: "Прелесть! Сегодня я хотел бы другого, но вчера был бы в восторге."}
+    bargained: {en: "Half? I meant to ask for half. Or double. It was one of the two.", ru: "Половина? Я и хотел половину. Или вдвое больше. Что-то из двух."}
+    refused: {en: "No? How fresh. I will think of something for you, and then of something else.", ru: "Нет? Как свежо. Придумаю тебе что-нибудь, а потом передумаю."}
+    caught: {en: "You lied so well that I believed it, forgot it and found it out all over again. Twice the insult.", ru: "Ты соврал так хорошо, что я поверил, забыл и узнал заново. Обидно вдвойне."}
+    counted: {en: "Five new laws! I no longer know the place. Do it again.", ru: "Пять новых законов! Я уже ничего тут не узнаю. Давай ещё."}
+    help: {en: "Try it like this. If you do not like it, wait.", ru: "Попробуй вот так. Не понравится, подожди."}
+    harm: {en: "You had got used to it, had you not?", ru: "А ты уже привык, да?"}
+  war:
+    fulfilled: {en: "I heard the drums and got up from the table. Good drums.", ru: "Я услышал барабаны и встал из-за стола. Хорошие барабаны."}
+    bargained: {en: "A small one? Everybody begins with a small one.", ru: "Небольшая? Все начинают с небольшой."}
+    refused: {en: "A sword that is never drawn grows into the sheath. So does the hand.", ru: "Меч, который не вынимают, прирастает к ножнам. Рука тоже."}
+    caught: {en: "The battle you told me about has no dead. I asked them.", ru: "В битве, о которой ты рассказывал, нет мёртвых. Я их спрашивал."}
+    counted: {en: "Five victories. I have cut five notches in the table. The table is not mine.", ru: "Пять побед. Я вырезал на столе пять зарубок. Стол не мой."}
+    help: {en: "Your left flank was open. I stood there for a while.", ru: "У тебя левый фланг был открыт. Я там немного постоял."}
+    harm: {en: "Get up. I have not finished being angry.", ru: "Вставай. Я ещё не досердился."}
+  concord:
+    fulfilled: {en: "I have put out one more plate. It is yours, sit down.", ru: "Я поставил ещё одну тарелку. Твоя, садись."}
+    bargained: {en: "Half a promise. Well, we will share it between us.", ru: "Полслова. Ничего, поделим на двоих."}
+    refused: {en: "I am not angry. I am only going to be quiet at supper.", ru: "Я не сержусь. Просто помолчу за ужином."}
+    caught: {en: "You could have told me the truth. I had already warmed the milk.", ru: "Ты мог сказать правду. Я уже согрел молоко."}
+    counted: {en: "Twenty years, and nobody has left the table. My soup is cold and I do not mind at all.", ru: "Двадцать лет, и никто не вышел из-за стола. Суп остыл, а мне всё равно хорошо."}
+    help: {en: "I put a blanket over you. Sleep on.", ru: "Я укрыл тебя одеялом. Спи дальше."}
+    harm: {en: "I only told them what you said about them. Word for word.", ru: "Я только передал им, что ты о них говорил. Слово в слово."}
+  prosperity:
+    fulfilled: {en: "A clean piece of work. I weighed it with the wrapping and without. It agrees.", ru: "Чистая работа. Взвесил с обёрткой и без. Сходится."}
+    bargained: {en: "Half the price, half the goods. No complaints on either side.", ru: "Полцены, полтовара. Претензий ни у кого."}
+    refused: {en: "Then I will put it on the bill. I have a long bill.", ru: "Тогда запишу на твой счёт. Счёт у меня длинный."}
+    caught: {en: "I bit the coin that you gave me. Now I am one tooth short, and you are worse off.", ru: "Я попробовал твою монету на зуб. Зуба у меня больше нет, а у тебя дела похуже."}
+    counted: {en: "Ten workshops, and I know every hammer by its voice. Number seven has a cold.", ru: "Десять мастерских, и я знаю каждый молот по голосу. Седьмой простужен."}
+    help: {en: "It lay about in my shop. You will find a use for it.", ru: "У меня в лавке завалялось. Тебе пригодится."}
+    harm: {en: "I have come for the interest.", ru: "Я за процентами."}
+  knowledge:
+    fulfilled: {en: "Correct. I have underlined you, in ink.", ru: "Верно. Я подчеркнул тебя, чернилами."}
+    bargained: {en: "An incomplete answer. But the handwriting is good.", ru: "Ответ неполный. Зато почерк хороший."}
+    refused: {en: "I will note that you did not know. It is kinder than the truth.", ru: "Запишу, что ты не знал. Это добрее, чем правда."}
+    caught: {en: "In your report there are three errors in one date. I read reports.", ru: "В твоём отчёте три ошибки в одной дате. Я читаю отчёты."}
+    counted: {en: "Ten discoveries. I knew them all, but it was so nice to hear them from you.", ru: "Десять открытий. Я всё это знал, но от тебя услышать было приятно."}
+    help: {en: "A page has fallen out of my book. No, do not give it back. Read it.", ru: "Из моей книги выпала страница. Нет, не возвращай. Прочти."}
+    harm: {en: "You will understand it later. That is the punishment.", ru: "Поймёшь потом. В этом и наказание."}
+  secrecy:
+    fulfilled: {en: "Nobody saw it. I did. Well done.", ru: "Никто не видел. Я видел. Молодец."}
+    bargained: {en: "Half the truth is my favourite size.", ru: "Половина правды, мой любимый размер."}
+    refused: {en: "Good. I will not tell anybody. Only those who ask, and those who do not.", ru: "Хорошо. Я никому не скажу. Только тем, кто спросит, и тем, кто нет."}
+    caught: {en: "You lied to me? To me? I am a little moved, and very cross.", ru: "Ты соврал мне? Мне? Я слегка тронут и очень зол."}
+    counted: {en: "For ten years you have listened at one and the same door. By now they put out a chair for you.", ru: "Десять лет ты слушаешь под одной и той же дверью. Тебе там уже ставят стул."}
+    help: {en: "Do not look behind the curtain. But if you do, it is for you.", ru: "Не смотри за штору. А если посмотришь, то это тебе."}
+    harm: {en: "Somebody has told. I will not say who, but it was me.", ru: "Кто-то проболтался. Не скажу кто, но это я."}
+  fate:
+    fulfilled: {en: "I knew that you would. All the same I held my breath.", ru: "Я знал, что ты это сделаешь. И всё равно затаил дыхание."}
+    bargained: {en: "The coin has fallen on its edge. It happens. Leave it standing.", ru: "Монета встала на ребро. Бывает. Не трогай её."}
+    refused: {en: "That too is written. In the margin, and in red.", ru: "Это тоже записано. На полях, красным."}
+    caught: {en: "It was to come out on a Thursday. Today is Thursday.", ru: "Это должно было открыться в четверг. Сегодня четверг."}
+    counted: {en: "Three times against all odds. I have lost a bet on you and am glad.", ru: "Трижды вопреки всему. Я проспорил на тебе и рад."}
+    help: {en: "You were to be unlucky today. I turned over two pages at once.", ru: "Сегодня тебе должно было не повезти. Я перевернул сразу две страницы."}
+    harm: {en: "Do not look for a reason. It comes the day after tomorrow.", ru: "Не ищи причину. Она придёт послезавтра."}
+  feelings:
+    fulfilled: {en: "Oh! No, no, I am not crying. It is the smoke. There is no smoke, I know.", ru: "Ой! Нет-нет, я не плачу. Это дым. Знаю, что дыма нет."}
+    bargained: {en: "Half. So half of me is happy. Guess which.", ru: "Половина. Значит, половина меня рада. Угадай какая."}
+    refused: {en: "Fine. It is all fine. I said that it is fine.", ru: "Нормально. Всё нормально. Я же сказал, нормально."}
+    caught: {en: "I told everybody how good you are. Everybody!", ru: "Я всем рассказал, какой ты хороший. Всем!"}
+    counted: {en: "Five works, and I stood before each until the guard coughed.", ru: "Пять творений, и перед каждым я стоял, пока сторож не кашлянет."}
+    help: {en: "I thought of you today, for no reason. Here.", ru: "Я сегодня вспомнил о тебе, просто так. Держи."}
+    harm: {en: "You know very well what this is for. And if you do not, so much the worse.", ru: "Ты прекрасно знаешь, за что. А если не знаешь, тем хуже."}
+  faith:
+    fulfilled: {en: "So somebody does listen. I had begun to wonder.", ru: "Значит, кто-то всё-таки слушает. А я уже засомневался."}
+    bargained: {en: "I believe in you by half. For a god that is a lot.", ru: "Я верю в тебя наполовину. Для бога это много."}
+    refused: {en: "You doubt me? Good. Now I will doubt you, and we will see who is better at it.", ru: "Сомневаешься во мне? Хорошо. Теперь я усомнюсь в тебе, посмотрим, у кого выйдет лучше."}
+    caught: {en: "I believed you. Do you understand what that means, for me?", ru: "Я тебе поверил. Ты понимаешь, что это значит, для меня?"}
+    counted: {en: "Three times you did as I asked. I went to a temple of mine and lit a candle for you.", ru: "Трижды ты сделал, как я просил. Я зашёл в свой храм и поставил за тебя свечку."}
+    help: {en: "Nobody prayed for it. I thought that somebody would, and did not wait.", ru: "Об этом никто не молился. Я подумал, что помолятся, и не стал ждать."}
+    harm: {en: "It is a test. No, not of you. Hold still.", ru: "Это испытание. Нет, не твоё. Стой смирно."}

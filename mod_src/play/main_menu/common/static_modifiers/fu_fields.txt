@@ -1,0 +1,3 @@
+# Workers' places that a miracle moved (data/miracle_script.txt, data/mighty_script.txt). The size is their number in thousands.
+fu_more_room = { game_data = { category = location } local_max_rgo_size = 1 }
+fu_less_room = { game_data = { category = location } local_max_rgo_size = -1 }

@@ -91,6 +91,6 @@ def test_texts_of_play_are_in_both_languages():
     texts = content.load("play_texts")
     assert all(set(v) == {"en", "ru"} and all(v.values()) for v in texts.values())
     script = "\n".join(f.read_text(encoding="utf-8") for f in WRITTEN.rglob("*.txt"))
-    named = set(re.findall(r'(?:text|custom_tooltip) = "?(fu_[a-z_]+)"?', script)) | set(re.findall(r"^\t\tname = \"(fu_\w+)\"", script, re.M))
+    named = set(re.findall(r'(?:text|custom_tooltip) = "?(fu_\w+)"?', script)) | set(re.findall(r"^\t\tname = \"(fu_\w+)\"", script, re.M))
     named |= {k for k in re.findall(r"^(fu_\w+) = \{", (WRITTEN / "generic_actions/fu_gods.txt").read_text(encoding="utf-8"), re.M)}
     assert named and not named - set(texts), sorted(named - set(texts))

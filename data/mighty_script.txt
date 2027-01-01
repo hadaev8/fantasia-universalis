@@ -1,0 +1,141 @@
+# Script of the 14 mighty miracles (data/mighty.yaml, SPEC 5.3, PLAN 6.5c). tools/mightybook.py writes the files of the game.
+# Fields as in miracle_script.txt, and sizes: the number of each age, which the script reads as @S. STEPS { ... #S ... } repeats a line for the
+# commands that take only a plain number. No reach is needed: any known place or country can be chosen.
+
+growth = {
+	sizes = { 1 2 3 5 8 }
+	kind = country list = known_countries
+	ok = { any_owned_location = { fu_field = yes NOT = { has_variable = fu_field_moved } } }
+	asks = { any_owned_location = { fu_field = yes NOT = { has_variable = fu_field_moved } } }
+	ai = { is_rival_of = @A }
+	best = { value = total_population }
+	do = { fu_fields_walk = yes }
+	look = { value = @A.fu_places_won subtract = @T.fu_places_won } goes = up later = 32
+}
+death = {
+	sizes = { 1 2 3 4 5 }
+	kind = location list = { every_in_global_list = { variable = fu_fallen_places ADD } }
+	ok = { has_variable = fu_fallen has_owner = yes is_capital = no owner = { num_locations > 1 } }
+	ai = { owner = { is_rival_of = @A } }
+	best = { value = development }
+	do = { fu_dead_country_returns = yes }
+	look = { if = { limit = { @T.owner = { is_subject_of = @A } } add = 1 } } goes = up
+}
+elements = {
+	sizes = { 2 2 3 3 4 }
+	kind = country list = known_countries
+	ok = { any_owned_location = { percent >= 0.5 fu_knows_winter = yes } }
+	ai = { is_rival_of = @A }
+	best = { value = total_population if = { limit = { is_at_war_with = @A } multiply = 3 } }
+	do = {
+		@T = {
+			fu_long_winter = yes
+			STEPS { add_country_modifier = { modifier = winter years = #S mode = replace } trigger_event_silently = { id = fu_mighty.11 years = #S } }
+		}
+		@A = { trigger_event_silently = { id = fu_mighty.12 years = 10 } }
+	}
+	mod = { winter = { category = country global_monthly_food_modifier = -0.3 global_supply_limit_modifier = -0.5 } }
+	look = { value = @T.fu_places_in_long_winter } goes = up
+}
+paths = {
+	sizes = { 1 2 3 4 5 }
+	kind = location list = own_places
+	ok = { is_capital = no }
+	best = { value = 0 subtract = population }
+	second = {
+		kind = location list = border_places
+		ok = { has_owner = yes is_capital = no NOT = { owner = @A } owner = { NOT = { is_at_war_with = @A } } fu_people_of_part <= { value = @T.fu_people_of_part multiply = 2 } }
+		best = { value = population }
+	}
+	do = { fu_land_changes_places = yes }
+	look = { if = { limit = { @U.owner = @A } add = 1 } } goes = up
+}
+order = {
+	sizes = { 2 4 8 15 30 }
+	kind = none
+	asks = { save_temporary_scope_as = actor any_province = { province_definition = { fu_mostly_ours = yes } } }
+	do = { fu_correct_the_map = yes }
+	look = { value = @A.fu_divided_provinces } goes = down
+}
+change = {
+	sizes = { 0.2 0.25 0.3 0.35 0.4 }
+	kind = country list = known_countries
+	ok = { has_ruler = yes in_civil_war = no num_locations > 2 total_population > @A.total_population }
+	ai = { is_rival_of = @A }
+	best = { value = army_size }
+	do = { fu_who_is_in_charge = yes }
+	look = { if = { limit = { @T = { in_civil_war = yes } } add = 1 } } goes = up
+}
+war = {
+	sizes = { 1 2 3 5 1000 }
+	kind = none
+	asks = { at_war = yes any_army = { count >= 1 } }
+	do = { fu_that_day_again = yes }
+	look = { value = @A.fu_armies_that_stand_up } goes = up
+}
+concord = {
+	sizes = { 3 5 8 12 20 }
+	kind = none
+	asks = { save_temporary_scope_as = actor any_known_country = { count >= 3 fu_may_sit_at_table = yes } }
+	do = { fu_long_table_is_laid = yes }
+	look = { if = { limit = { @A = { is_member_of_international_organization_of_type = { type = fu_long_table } } } add = 1 } } goes = up
+}
+prosperity = {
+	sizes = { 0.5 0.75 1 1.5 2 }
+	kind = location list = own_places
+	ok = { max_rgo_workers > 0 NOT = { raw_material = goods:goods_gold } NOT = { raw_material = goods:silver } }
+	best = { value = max_rgo_workers }
+	do = {
+		@T = {
+			set_local_variable = { name = fu_more value = { value = max_rgo_workers multiply = { value = @S subtract = 1 } } }
+			set_local_variable = { name = fu_levels value = { value = rgo_level multiply = { value = @S subtract = 1 } round = yes } }
+			change_raw_material = goods:goods_gold
+			change_max_raw_material_workers = local_var:fu_levels
+			if = { limit = { local_var:fu_more > 0 } add_location_modifier = { modifier = fu_more_room size = local_var:fu_more years = -1 mode = replace } }
+			if = { limit = { local_var:fu_more < 0 } add_location_modifier = { modifier = fu_less_room size = { value = 0 subtract = local_var:fu_more } years = -1 mode = replace } }
+		}
+	}
+	look = { if = { limit = { @T = { raw_material = goods:goods_gold } } add = 1 } } goes = up
+}
+knowledge = {
+	sizes = { 1 2 3 4 5 }
+	kind = none
+	asks = { NOT = { has_variable = fu_one_more } }
+	do = { fu_one_more = yes }
+	look = { value = @A.num_of_advances_researched } goes = up
+}
+secrecy = {
+	sizes = { 0.5 0.75 1 1.5 3 }
+	kind = country list = known_countries
+	ok = { has_ruler = yes is_subject = no NOT = { is_at_war_with = @A } total_population <= { value = @A.total_population multiply = @S } }
+	ai = { is_neighbor_of = @A NOT = { is_allied_with = { target = @A } } }
+	best = { value = total_population }
+	second = { kind = character list = own_court ok = { fu_free_to_go = yes } best = { value = 0 subtract = total_abilities } }
+	do = { fu_our_man = yes }
+	look = { if = { limit = { @T = { ruler ?= @U } } add = 1 } } goes = up
+}
+fate = {
+	sizes = { 1 2 3 5 7 }
+	kind = location list = own_towns
+	best = { value = location_max_population subtract = population }
+	do = { fu_every_seventh = yes }
+	look = { value = @T.fu_counted_people } goes = up later = 3
+}
+feelings = {
+	sizes = { 1 2 3 5 1000 }
+	kind = country list = known_countries
+	ok = { any_army = { count >= 1 } }
+	ai = { OR = { is_at_war_with = @A is_rival_of = @A } }
+	best = { value = army_size if = { limit = { is_at_war_with = @A } multiply = 10 } }
+	do = { fu_go_home = yes }
+	look = { value = @T.num_regiments } goes = down later = 2
+}
+faith = {
+	sizes = { 0.5 0.75 1 1.5 3 }
+	kind = country list = known_countries
+	ok = { NOT = { religion = @A.religion } fu_of_the_dead = no fu_vampires = no total_population <= { value = @A.total_population multiply = @S } }
+	ai = { is_neighbor_of = @A }
+	best = { value = total_population }
+	do = { fu_always_prayed_like_this = yes }
+	look = { if = { limit = { @T.religion = @A.religion } add = 1 } } goes = up
+}

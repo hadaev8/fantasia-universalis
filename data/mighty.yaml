@@ -26,7 +26,7 @@ spheres:
     state: game
   death:
     name: {en: "The Dead Country Returns", ru: "Мёртвая страна возвращается"}
-    does: "A fallen country of the history rises as a subject, with its old name and its last people. It gets its old capital and around it {size}, whoever owns them; capitals of living countries stay out. The owners get a reason for war against the winner for 20 years"
+    does: "A fallen country of the history rises as a subject, with the name of its capital and its last people. It gets its old capital and around it {size}, whoever owns them; capitals of living countries stay out. The owners get a reason for war against the winner for 20 years"
     sizes: ["no other place", "its whole province", "2 provinces", "3 provinces", "its whole area"]
     needs: "A country that has fallen, whose old capital is no capital of a living country"
     ai: "The fallen country whose old capital lies in the land of a rival"
@@ -58,7 +58,7 @@ spheres:
     state: tried
   change:
     name: {en: "Who Is in Charge Here?", ru: "А кто тут главный?"}
-    does: "A civil war begins in a foreign country. {size} of its people follow the rebels, first those of the provinces with the lowest satisfaction"
+    does: "A civil war begins in a foreign country. {size} of its people follow the rebels, first where the state is weakest"
     sizes: ["20%", "25%", "30%", "35%", "40%"]
     needs: "A country with more people than the own one, without a civil war"
     ai: "Its strongest rival"
@@ -74,7 +74,7 @@ spheres:
     state: game
   concord:
     name: {en: "The Long Table", ru: "Длинный стол"}
-    does: "The winner names {size} known countries. They and the winner are one league for 100 years, whether they want or not. Wars between members end today, and no member can declare war on another. When one is attacked, all are asked to help. The winner leads it: prestige +0.1 a month for each member"
+    does: "The winner and {size} known countries are one league for 100 years, whether they want or not: first the strongest neighbours, then the strongest others. Wars between members end today, and no member can declare war on another. The winner leads it: prestige +0.5 a month"
     sizes: ["3", "5", "8", "12", "20"]
     needs: "At least 3 known countries that are no subjects"
     ai: "Its neighbours, the strongest first, but no rival whose land it claims"
@@ -147,9 +147,9 @@ twists:
   crown:     {kind: price, name: {en: "One of us is enough", ru: "Одного хватит"}, does: "The ruler abdicates, and the heir takes the throne; a republic elects at once"}
   oath:      {kind: price, name: {en: "And no more wars", ru: "И больше никаких войн"}, does: "The country declares no war for 15 years. If it does, its favour falls to 0 and its stability by 50"}
   silence:   {kind: price, name: {en: "The god is resting", ru: "Бог отдыхает"}, does: "The favour of the country does not grow for 10 years"}
-  neighbour: {kind: price, name: {en: "Put it on the neighbour's bill", ru: "Запишите на соседа"}, does: "A chosen neighbour loses gold for 12 months of its income. It has opinion −100 of the winner and a reason for war against it for 20 years"}
+  neighbour: {kind: price, name: {en: "Put it on the neighbour's bill", ru: "Запишите на соседа"}, does: "The richest neighbour loses gold for 12 months of its income. It has opinion −100 of the winner and a reason for war against it for 20 years"}
   shame:     {kind: price, name: {en: "Everybody watched", ru: "Все смотрели"}, does: "Prestige −50, and the ruler gets a nickname for life"}
-  people:    {kind: price, name: {en: "Somebody has to go", ru: "Кому-то придётся уйти"}, does: "5% of the people of the own capital leave for the capitals of other countries of the faith"}
+  people:    {kind: price, name: {en: "Somebody has to go", ru: "Кому-то придётся уйти"}, does: "5% of the people of the own capital leave for the capital of another country of the faith"}
   envy:      {kind: price, name: {en: "A round for everybody", ru: "Всем за мой счёт"}, does: "Every other country with the same patron gets 20 favour, 50 at most"}
   unrest:    {kind: price, name: {en: "People talk", ru: "Народ волнуется"}, does: "Stability −50"}
   heir:      {kind: price, name: {en: "The next one pays", ru: "Заплатит следующий"}, does: "Nothing today. When the ruler changes, stability −40 and legitimacy −30"}
@@ -284,3 +284,60 @@ aspects:
   weariness_of_infinity: later
   translation_losses: secret
   belief_in_other_gods: envy
+
+# What the player reads in Russian; the English texts are `does` and `needs` above.
+texts_ru:
+  sizes:
+    death: ["ничего больше", "вся его провинция", "2 провинции", "3 провинции", "вся его область"]
+    paths: ["1 место", "2 места рядом", "1 провинция", "2 провинции рядом", "1 область"]
+    order: ["2 места", "4 места", "8 мест", "15 мест", "30 мест"]
+    war: ["1 армия", "2 армии", "3 армии", "5 армий", "все армии"]
+    knowledge: ["место для реформы или признанный народ", "место для реформы, признанный народ или обычай", "место для реформы, признанный народ или обычай", "место для реформы, 2 признанных народа или обычай", "2 места для реформ, 3 признанных народа или обычай"]
+    fate: ["крупнейшего чужого города", "2 крупнейших чужих городов", "3 крупнейших чужих городов", "5 крупнейших чужих городов", "7 крупнейших чужих городов"]
+    feelings: ["1 армия", "2 армии", "3 армии", "5 армий", "все"]
+  does:
+    growth: "Половина рабочих мест чужих полей ({size}) навсегда переходит на свои поля: чужой предел ×0,5, свой выше на столько же. Каждое место может потерять или получить только раз"
+    death: "Павшая страна из истории встаёт вассалом, под именем своей столицы и со своим последним народом. Она получает старую столицу и вокруг неё: {size}, кто бы этим ни владел. Столицы живых стран не трогают. У владельцев 20 лет есть повод к войне против победителя"
+    elements: "У одной страны, которая знает зиму, {size} зимы подряд без лета между ними: еда −30%, снабжение армий −50% на всей земле. Через 10 лет одна такая зима придёт к победителю"
+    paths: "Своя и чужая земля меняются местами: {size} на столько же у другой страны. Обе стороны получают ядра. В чужой земле может быть не больше чем вдвое больше людей"
+    order: "Провинций по частям больше нет. Где у победителя больше половины мест, он получает остальные, всего не больше чем {size}. Где меньше половины, его места уходят стране, у которой их больше всего. Столицы остаются. Новые владельцы получают ядра"
+    change: "В чужой стране начинается гражданская война. За мятежниками идёт {size} людей, сначала там, где власть слабее всего"
+    war: "Павшие встают: 12 месяцев подряд первого числа у страны снова полны {size}. Люди берутся ниоткуда. Потом каждая из этих армий теряет 25% людей"
+    concord: "Победитель и ещё {size} известных стран на 100 лет становятся одним союзом, хотят они того или нет: сначала сильнейшие соседи. Войны между ними кончаются сегодня, и никто из них не может объявить войну другому. Победитель во главе: престиж +0,5 в месяц"
+    prosperity: "Сырьё одного своего места навсегда становится золотом. У нового рудника {size} рабочих мест прежнего промысла. Что там росло, пропало"
+    knowledge: "Страна узнаёт то, чего не узнает никто другой. Это даёт на одно больше, чем положено: {size}"
+    secrecy: "Один взрослый своего двора становится правителем чужой страны, прежний уезжает. Она союзник победителя и верит ему, а у победителя там сеть шпионов 100. В стране может быть не больше {size} людей победителя"
+    fate: "Каждый седьмой житель {size} известного мира просыпается в выбранном своём городе и остаётся. Сословие, народ и вера у них прежние"
+    feelings: "Солдаты чужой страны складывают оружие. Распущено: {size}, сначала крупнейшие, и люди снова крестьяне у себя дома. Новые армии можно набрать сразу, за обычную цену"
+    faith: "Чужая страна принимает веру победителя: государство, правитель, наследник и 30% людей каждого места. В стране может быть не больше {size} людей победителя"
+  needs:
+    growth: "Известная чужая страна с полями и свои поля"
+    death: "Павшая страна, чья старая столица не столица живой страны"
+    elements: "Страна, у которой не меньше половины мест знает зиму"
+    paths: "Своя и чужая земля такого размера без столицы; между странами нет войны"
+    order: "Хотя бы одна разделённая провинция, где у страны больше половины мест"
+    change: "Страна, где людей больше, чем у нас, и нет гражданской войны"
+    war: "Война и своя армия"
+    concord: "Не меньше 3 известных стран, которые никому не подданные"
+    prosperity: "Своё место, которое не даёт золота"
+    knowledge: "Такого знания у нас ещё нет"
+    secrecy: "Взрослый своего двора, не правитель и не наследник; чужая страна с правителем, никому не подданная"
+    fate: "Свой город"
+    feelings: "Чужая страна с армией"
+    faith: "Чужая страна другой веры, не мертвецы и не вампиры"
+  twists:
+    later: "Больше ничего не стоит, но случится только через 5 лет после выбора. Цель и день с сегодняшнего дня знают все"
+    blind: "Больше ничего не стоит, но бог показывает 3 цели наугад, и берут одну из них"
+    beaten: "Больше ничего не стоит, но выбрать может только страна, которая за последние 20 лет проиграла войну"
+    secret: "Мир узнает, что случилось, но не узнает, кто это сделал. Престиж −20"
+    gold: "Стоит дохода за 24 месяца; чего не хватит, станет займом"
+    crown: "Правитель отрекается, трон занимает наследник"
+    oath: "15 лет страна не объявляет войн. Если объявит, милость упадёт до 0, а стабильность на 50"
+    silence: "10 лет милость страны не растёт"
+    neighbour: "Самый богатый сосед теряет доход за 12 месяцев. Его мнение о нас −100, и 20 лет у него есть повод к войне"
+    shame: "Престиж −50, а правитель получает прозвище на всю жизнь"
+    people: "5% жителей столицы уезжают в столицу другой страны той же веры"
+    envy: "Каждая другая страна с тем же покровителем получает 20 милости, всего не больше 50"
+    unrest: "Стабильность −50"
+    heir: "Сегодня ничего. Когда сменится правитель, стабильность −40 и легитимность −30"
+    trophy: "3 лучших произведения искусства уходят 3 крупнейшим соседям, по одному. За каждое недостающее престиж −15"

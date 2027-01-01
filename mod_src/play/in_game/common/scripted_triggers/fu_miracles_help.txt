@@ -1,0 +1,159 @@
+# Conditions that the miracles share (data/miracle_script.txt).
+
+# --- this = location ---
+fu_town = { has_owner = yes NOT = { location_rank = location_rank:rural_settlement } }
+# What a holy building of the country covers beyond its own land (data/holy_places.yaml): the province of a house, the area of a monastery.
+fu_covers = {
+	OR = {
+		any_buildings_in_location = { building_type = building_type:fu_order_house owner = scope:actor }
+		AND = { owner ?= scope:actor OR = { fu_holy_place = yes fu_site_of_ours = yes } }
+	}
+}
+fu_covers_area = {
+	OR = {
+		AND = { owner ?= scope:actor has_building = building_type:fu_monastery }
+		AND = { owner ?= scope:actor fu_site_of_ours = yes var:fu_site_worth >= 3 }
+		any_buildings_in_location = { building_type = building_type:fu_monastery_abroad owner = scope:actor }
+	}
+}
+fu_deaf = { has_location_modifier = fu_place_deaf_forest }
+fu_outbreak_here = {
+	OR = {
+		disease_has_outbreak_here = disease:bubonic_plague
+		disease_has_outbreak_here = disease:great_pestilence
+		disease_has_outbreak_here = disease:influenza
+		disease_has_outbreak_here = disease:malaria
+		disease_has_outbreak_here = disease:measles
+		disease_has_outbreak_here = disease:smallpox
+		disease_has_outbreak_here = disease:typhus
+	}
+}
+# Own land, land of subjects, a province that touches own land, and what a holy building covers (SPEC 5.8). scope:actor asks
+fu_in_reach = {
+	OR = {
+		owner ?= scope:actor
+		owner ?= { is_subject_of = scope:actor }
+		province_definition = {			# "province" is only the part of one owner
+			any_location_in_province_definition = {
+				OR = {
+					any_neighbor_location = { owner ?= scope:actor }
+					fu_covers = yes
+				}
+			}
+		}
+		area ?= { any_location_in_area = { fu_covers_area = yes } }
+	}
+}
+fu_has_fort = {
+	OR = {
+		has_building_with_at_least_one_level = castle
+		has_building_with_at_least_one_level = bastion
+		has_building_with_at_least_one_level = star_fort
+		has_building_with_at_least_one_level = fortress
+	}
+}
+fu_wild_wood = { OR = { vegetation = woods vegetation = forest vegetation = jungle } }
+fu_was_ours = { has_variable = fu_former var:fu_former ?= scope:actor }
+
+fu_lost_people_lived_here = { area ?= { any_location_in_area = { has_variable = fu_lost_people } } }
+
+# --- this = area ---
+fu_army_here = { any_location_in_area = { any_unit_in_location = { is_army = yes } } }
+fu_near_first_area = {
+	OR = {
+		this = scope:target
+		any_neighbor_area = {
+			OR = {
+				this = scope:target
+				any_neighbor_area = { OR = { this = scope:target any_neighbor_area = { this = scope:target } } }
+			}
+		}
+	}
+}
+
+# --- this = country ---
+fu_of_the_dead = { culture = { any_culture_group = { this = culture_group:fu_undead_group } } }
+fu_has_treaty = { OR = { is_subject = yes any_subject = { count >= 1 } any_known_country = { is_allied_with = { target = prev } } } }
+fu_bound_to_first = {
+	NOT = { this = scope:target }
+	OR = {
+		is_allied_with = { target = scope:target }
+		is_subject_of = scope:target
+		has_royal_marriage_with = scope:target
+		scope:target = { is_subject_of = prev }
+	}
+}
+fu_free_neighbour_of_actor = {
+	num_locations > 0
+	NOT = { is_at_war_with = scope:actor }
+	NOT = { is_allied_with = { target = scope:actor } }
+	NOT = { is_subject_of = scope:actor }
+	NOT = { has_truce_with = scope:actor }
+	scope:actor = { NOT = { is_subject_of = prev } }
+}
+fu_has_a_free_neighbour = { any_neighbor_country = { fu_free_neighbour_of_actor = yes } }
+fu_won_lately = { has_variable = fu_won_year var:fu_won_year >= { value = current_year subtract = 5 } }
+fu_can_change_a_law = {
+	save_temporary_scope_as = fu_judge
+	any_current_law = { any_policy_in_law = { count >= 1 fu_another_policy = yes } }
+}
+fu_another_policy = {
+	is_available_for = scope:fu_judge
+	is_implementable_in = scope:fu_judge
+	save_temporary_scope_as = fu_rule
+	scope:fu_judge = { NOT = { any_current_policy = { this = scope:fu_rule } } }
+}		# this = policy
+fu_lacks_an_institution = {
+	save_temporary_scope_as = fu_pupil
+	any_known_institution = {
+		save_temporary_scope_as = fu_lesson
+		scope:fu_pupil = {
+			NOT = { has_embraced_institution = scope:fu_lesson }
+			fu_most_know_it = yes
+		}
+	}
+}
+# Nothing holy happens in a capital with an epidemic, and a country asks for one thing at a time
+fu_may_ask = {
+	fu_may_ask_for_health = yes
+	custom_tooltip = { text = fu_epidemic_at_home NOT = { capital ?= { fu_outbreak_here = yes } } }
+}
+fu_may_ask_for_health = {
+	custom_tooltip = { text = fu_asked_already NOT = { has_variable = fu_request } }
+}
+
+# --- this = character ---
+fu_free_to_go = { is_adult = yes is_alive = yes is_ruler = no is_heir = no is_regent = no is_consort = no NOT = { has_trait = fu_shadow } }
+
+# --- this = building ---
+fu_workshop = {
+	building_type = { is_foreign = no }
+	OR = {
+		building_category = basic_industry_category
+		building_category = weapons_industry_category
+		building_category = consumer_goods_category
+	}
+}
+fu_ordinary_building = { building_type = { is_special_building = no } NOT = { building_category = defense_category } }
+
+# --- scope:fu_god ---
+fu_god_is_free = { "global_variable_map(fu_busy|scope:fu_god)" <= current_year }		# a god that serves at a court does nothing for ten years
+
+# A computer that loses a war or starves does not go on saving
+fu_in_need = {
+	OR = {
+		is_in_losing_war = yes
+		any_province = { is_starving = yes }
+	}
+}
+fu_no_epidemic_at_home = { NOT = { capital ?= { fu_outbreak_here = yes } } }
+fu_year_not_had = { NOT = { is_target_in_variable_list = { name = fu_good_years target = flag:$year$ } } }
+# this = country, scope:fu_lesson = institution. In a trial it is enough that somebody knows it: no institution spreads in three years.
+fu_most_know_it = {
+	OR = {
+		any_known_country = { percent > 0.5 has_embraced_institution = scope:fu_lesson }
+		AND = { has_global_variable = fu_testing any_known_country = { has_embraced_institution = scope:fu_lesson } }
+	}
+}
+# this = country: the actions with a target are for players; the computer asks in fu_computer_asks. A trial can play the player.
+fu_points_by_hand = { OR = { is_ai = no has_variable = fu_by_hand } }

@@ -1,0 +1,45 @@
+# The gods act by themselves, and count (scripted_effects/fu_unasked.txt)
+
+weather_monthly_pulse = { on_actions = { fu_unasked_month } }
+yearly_country_pulse = { on_actions = { fu_count_of_year } }
+on_road_built = { on_actions = { fu_count_road } }
+on_building_built = { on_actions = { fu_count_workshop } }
+on_policy_changed = { on_actions = { fu_count_law } }
+on_reform_change = { on_actions = { fu_count_reform } }
+on_battle_won = { on_actions = { fu_count_battle } }
+on_work_of_art_created = { on_actions = { fu_count_art } }
+on_new_ruler = { on_actions = { fu_count_heir } }
+
+fu_unasked_month = { effect = { fu_gods_act = yes } }
+fu_count_of_year = {
+	trigger = { is_real_country = yes is_rebel_country = no num_locations > 0 }
+	effect = { fu_count_year = yes }
+}
+fu_count_road = { effect = { fu_count = { sphere = paths add = 1 of = 10 } } }
+fu_count_workshop = {			# root = building
+	trigger = { has_global_variable = fu_under_way fu_workshop = yes exists = owner }
+	effect = { owner = { fu_count = { sphere = prosperity add = 1 of = 10 } } }
+}
+fu_count_law = { trigger = { has_global_variable = fu_under_way } effect = { fu_count = { sphere = change add = 1 of = 5 } } }
+fu_count_reform = { trigger = { has_global_variable = fu_under_way } effect = { root = { fu_count = { sphere = change add = 1 of = 5 } } } }
+fu_count_battle = {
+	trigger = { exists = scope:actor exists = scope:target }
+	effect = {
+		fu_count = { sphere = war add = 1 of = 5 }
+		if = { limit = { scope:target.unit_strength > scope:actor.unit_strength } fu_count = { sphere = fate add = 1 of = 3 } }
+	}
+}
+fu_count_art = {
+	trigger = { exists = location exists = location.owner }
+	effect = { location.owner = { fu_count = { sphere = feelings add = 1 of = 5 } } }
+}
+# A ruler died on the throne, and somebody of the family follows (death)
+fu_count_heir = {
+	trigger = { has_variable = fu_ruler_died has_ruler = yes ruler = { exists = dynasty dynasty = root.var:fu_ruler_died } }
+	effect = { fu_count = { sphere = death add = 1 of = 3 } }
+}
+on_ruler_death = { on_actions = { fu_remember_house } }
+fu_remember_house = {
+	trigger = { exists = scope:old_ruler scope:old_ruler = { exists = dynasty } }
+	effect = { set_variable = { name = fu_ruler_died value = scope:old_ruler.dynasty months = 2 } }
+}

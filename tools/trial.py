@@ -4,9 +4,14 @@
 
 It only calls the effects of the mod itself, for countries of world 1, and nobody plays with it. steps(...) returns {month after the start: lines}.
 """
+import castbook
+import content
 import export
+import mightybook
 import playworld
-from blocks import block
+import religion
+import sites
+from blocks import block, join
 
 START = 4                                    # the game begins in April 1337
 
@@ -33,16 +38,309 @@ def patrons(data, world):
     return out
 
 
+def queue(data):
+    """Four countries of one patron ask at once, and the god can pay for two: the two with the most favour (SPEC 5.3)."""
+    groups, out = {}, []
+    for t, c in data["countries"].items():
+        if c.get("patron"):
+            groups.setdefault(c["patron"], []).append(t)
+    for god, tags in sorted(groups.items()):
+        for tag, favour in zip(sorted(tags)[:4], (65, 95, 75, 85)):
+            out.append(f"c:{tag} ?= {{ if = {{ limit = {{ num_locations > 0 var:fu_patron ?= god:fu_{god} NOT = {{ has_variable = fu_request }} }} save_scope_as = actor "
+                       f"set_religious_influence = {favour} fu_pick_mark_the_spot = yes if = {{ limit = {{ fu_can_mark_the_spot = yes }} "
+                       f"fu_ask = {{ miracle = mark_the_spot favour = 40 }} }} }} }}")
+        out.append(f"god:fu_{god} = {{ save_scope_as = fu_god }}")
+        out.append('set_local_variable = { name = fu_more value = { value = 85 subtract = "global_variable_map(fu_power|scope:fu_god)" } } fu_add_power = { amount = local_var:fu_more }')
+    return out
+
+
+# --- every miracle once --------------------------------------------------------------------------
+
+# Some miracles need a situation that is rare in a run of three years. WHO: where the country is looked for; STAGE: what is done to it before.
+SIEGE = "at_war = yes any_country_at_war_with = { any_owned_location = { has_siege = yes } }"
+WHO = {"unopened_doors": SIEGE, "bad_ideas_that_worked": SIEGE, "almost": "at_war = yes any_owned_location = { has_siege = yes }",
+       "respect_for_enemy": "any_army = { has_prisoners = yes }", "death.army": "any_neighbor_country = { fu_of_the_dead = yes }", "exists_unseen": "at_war = yes num_locations > 2", "hope": "at_war = yes", "love": "any_subject = { liberty_desire > 0 }"}
+STAGE = {"death.army": "random_neighbor_country = { limit = { fu_of_the_dead = yes } random_owned_location = { limit = { any_neighbor_location = { owner ?= scope:actor } } "
+                       "create_sub_unit = unit_type:a_light_cavalry create_sub_unit = unit_type:a_light_cavalry } }",
+         "exists_unseen": "random_country_at_war_with = { save_scope_as = fu_foe } random_owned_location = { limit = { is_capital = no } change_location_controller = scope:fu_foe }",
+         "memory": "random_owned_location = { set_variable = { name = fu_best_year value = { value = development add = 10 } } }",
+         "five_more_minutes.loan": "create_estate_loan = { amount = 50 interest = 5 months = 10 }"}
+
+
+def try_all(rounds=3):
+    """({month: lines}, scripted effects): in each round every miracle is tried with 25 countries by chance, until it has worked once.
+
+    Whose god grants it plays no part here, and the choice of the computer (ai) neither: what counts is that the effect does what its text says.
+    """
+    script, effects = castbook.read(), []
+    names = list(script)
+    for name, e in script.items():
+        k = castbook.key(name)
+        effects.append(block(f"fu_trial_{k}", block("if", f"limit = {{ has_global_variable = fu_tried_{k} }}", f"remove_global_variable = fu_tried_{k}"), block(
+            "while", f"count = {100 if name in WHO else 25}", f"limit = {{ NOT = {{ has_global_variable = fu_tried_{k} }} }}",
+            block("random_country", f"limit = {{ is_real_country = yes num_locations > 1 has_variable = fu_patron {WHO.get(name, '')} {'' if name in STAGE else e.get('asks', '')} }}",
+                  "save_scope_as = actor", "var:fu_patron = { save_scope_as = fu_god }", STAGE.get(name, ""), *castbook.pick(name, e),
+                  block("if", f"limit = {{ fu_can_{k} = yes }}", "set_local_variable = { name = fu_paid value = yes }", f"fu_work_{k} = yes",
+                        "remove_local_variable = fu_paid", f"set_global_variable = {{ name = fu_tried_{k} value = yes }}"))),
+            block("if", f"limit = {{ NOT = {{ has_global_variable = fu_tried_{k} }} }}", f'debug_log = "FU_UNTRIED|[GetDateString]|{name}"')))
+    months, each = {}, 14
+    parts = [names[i:i + each] for i in range(0, len(names), each)]
+    for n in range(rounds * len(parts)):
+        months[4 + n] = [f"fu_trial_{castbook.key(m)} = yes" for m in parts[n % len(parts)]]
+    return months, join(effects)
+
+
+def wars(data):
+    """The largest countries attack a neighbour, so there are armies, sieges and prisoners to try miracles on."""
+    out = []
+    for tag in sorted(data["countries"], key=lambda t: -sum(v.get("owner") == t for v in data["locations"].values()))[:40]:
+        out.append(f"c:{tag} = {{ if = {{ limit = {{ at_war = no }} random_neighbor_country = {{ limit = {{ at_war = no num_locations > 2 is_subject = no }} save_scope_as = fu_prey }} "
+                   f"if = {{ limit = {{ exists = scope:fu_prey }} declare_war_with_cb = {{ target = scope:fu_prey type = casus_belli:cb_humiliate }} raise_all_levies = {{ type = army instant = yes }} }} }} }}")
+    return out
+
+
+def great(data):
+    """One country of each patron has saved for a great miracle, and its god can pay (SPEC 5.3)."""
+    first = {}
+    for t, c in sorted(data["countries"].items()):
+        if c.get("patron"):
+            first.setdefault(c["patron"], []).append(t)
+    return [f"c:{t} ?= {{ if = {{ limit = {{ num_locations > 0 has_variable = fu_patron NOT = {{ has_variable = fu_request }} }} set_religious_influence = 100 "
+            "set_variable = { name = fu_saving value = 3 } var:fu_patron = { save_scope_as = fu_god } fu_add_power = { amount = 160 } fu_computer_asks = yes } }"
+            for tags in first.values() for t in tags[4:8]]
+
+
 def steps(data, world):
-    return {2: patrons(data, world)}
+    months, _ = try_all()
+    out = {1: ["set_global_variable = { name = fu_testing value = yes }"], 2: patrons(data, world), 3: wars(data)}
+    for m, lines in months.items():
+        out.setdefault(m, []).extend(lines)
+    out.setdefault(9, []).extend(queue(data))
+    out.setdefault(15, []).extend(great(data))
+    return out
+
+
+def on_action(made):
+    """The months of a trial: {month after the start: lines}."""
+    return "\n".join([block("weather_monthly_pulse", "on_actions = { fu_trial_month }"),
+                      block("fu_trial_month", block(
+                          "effect", "if = { limit = { NOT = { has_global_variable = fu_trial } } set_global_variable = { name = fu_trial value = 0 } }",
+                          "change_global_variable = { name = fu_trial add = 1 }",
+                          *(block("if", f"limit = {{ global_var:fu_trial = {month} }}", *lines) for month, lines in sorted(made.items()))))]) + "\n"
 
 
 def generate():
     data = export.load(1)
-    made = steps(data, playworld.world_now(data))
-    return {"in_game/common/on_action/fu_trial.txt": "\n".join([
-        block("weather_monthly_pulse", "on_actions = { fu_trial_month }"),
-        block("fu_trial_month", block(
-            "effect", "if = { limit = { NOT = { has_global_variable = fu_trial } } set_global_variable = { name = fu_trial value = 0 } }",
-            "change_global_variable = { name = fu_trial add = 1 }",
-            *(block("if", f"limit = {{ global_var:fu_trial = {month} }}", *lines) for month, lines in sorted(made.items()))))]) + "\n"}
+    return {"in_game/common/scripted_effects/fu_trial.txt": try_all()[1],
+            "in_game/common/on_action/fu_trial.txt": on_action(steps(data, playworld.world_now(data)))}
+
+
+# --- mighty miracles and the reach (validate.py miracles --mighty) --------------------------------
+
+def reach_of(data, most=8):
+    """Countries whose reach is counted: large ones with a few neighbours, one with houses abroad, and the smallest."""
+    land = {}
+    for v in data["locations"].values():
+        if "owner" in v:
+            land[v["owner"]] = land.get(v["owner"], 0) + 1
+    houses = [o for kind, o, _, _ in data["buildings"] if kind == "fu_order_house" and o in land]
+    order = sorted(land, key=lambda t: (-land[t], t))
+    return [*dict.fromkeys([*order[30:33], *order[len(order) // 2:len(order) // 2 + 3], *order[-2:], *houses[:2]])][:most]
+
+
+def mighty():
+    data, d, script, effects = export.load(1), content.load("mighty"), mightybook.ready(), []
+    spheres, twists = list(script), list(d["twists"])
+    pairs = [(spheres[i % len(spheres)], twists[(i + shift) % len(twists)]) for shift in (0, 6) for i in range(len(twists))]
+    for n, (s, t) in enumerate(pairs):
+        effects.append(block(f"fu_trial_{n}", "remove_local_variable = fu_done", block(
+            "while", "count = 40", "limit = { NOT = { has_local_variable = fu_done } }",
+            block("random_country", f"limit = {{ is_real_country = yes num_locations > 3 is_ai = yes has_variable = fu_patron NOT = {{ has_variable = fu_tried_mighty }} NOT = {{ has_variable = fu_late_sphere }} {script[s].get('asks', '')} }}",
+                  "save_scope_as = actor", "var:fu_patron = { save_scope_as = fu_god }",
+                  f"set_variable = {{ name = fu_mighty_sphere value = flag:{s} }}", f"set_variable = {{ name = fu_mighty_twist value = flag:{t} }}",
+                  *(["fu_mighty_deal = yes"] if t == "blind" and script[s]["kind"] != "none" else []), f"fu_mighty_pick_any_{s} = yes",
+                  block("if", f"limit = {{ fu_mighty_can_{s} = yes }}", "set_variable = { name = fu_tried_mighty value = yes }",
+                        "set_local_variable = { name = fu_done value = yes }", "set_religious_influence = 100", "fu_mighty_begin = yes"))),
+            block("if", "limit = { NOT = { has_local_variable = fu_done } }", f'debug_log = "FU_UNTRIED|[GetDateString]|mighty_{s} {t}"')))
+    months = {1: ["set_global_variable = { name = fu_testing value = yes }"], 2: wars(data)}
+    for tag in reach_of(data):
+        months[1].append(f"c:{tag} = {{ save_scope_as = actor clear_local_variable_list = fu_candidates {castbook.candidates('foreign_places', 'fu_candidates')} "
+                         "set_global_variable = { name = fu_log_a value = 0 } every_in_local_list = { variable = fu_candidates change_global_variable = { name = fu_log_a add = 1 } "
+                         "if = { limit = { fu_in_reach = no } change_global_variable = { name = fu_log_a add = 100000 } } } "
+                         "debug_log = \"FU_REACH|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_a').GetValue]\" }")
+    # Two pairs a month; the first half with the numbers of the first age, the second half with those of the fifth
+    half = len(pairs) // 2
+    for n in range(len(pairs)):
+        months.setdefault(4 + n // 2 + (n >= half), []).append(f"fu_trial_{n} = yes")
+    months[3] = ["set_global_variable = { name = fu_age value = 1 }"]
+    months.setdefault(4 + half // 2, []).insert(0, "set_global_variable = { name = fu_age value = 5 }")
+    # The race: an age begins, and three of the chosen countries get their 100 favour
+    start = 5 + len(pairs) // 2
+    for i, month in enumerate((start, start + 3)):
+        months.setdefault(month, []).extend([
+            f"set_global_variable = {{ name = fu_age value = {i} }}", "fu_mighty_age = yes", "set_local_variable = { name = fu_n value = 0 }",
+            "every_in_global_list = { variable = fu_heroes if = { limit = { local_var:fu_n < 3 } set_religious_influence = 100 change_local_variable = { name = fu_n add = 1 } } }"])
+    months[2].append("random_country = { limit = { num_locations > 20 is_ai = yes has_variable = fu_patron any_rival = { count >= 1 } } add_gold = 1000 fu_computer_founds = yes fu_computer_founds = yes }")
+    months[2].append("random_country = { limit = { num_locations > 20 is_ai = yes has_variable = fu_patron any_rival = { count >= 1 } } add_gold = 1000 fu_computer_founds = yes fu_computer_founds = yes }")
+    return {"in_game/common/scripted_effects/fu_trial.txt": join(effects), "in_game/common/on_action/fu_trial.txt": on_action(months)}
+
+
+# --- holy sites (validate.py sites) ----------------------------------------------------------------
+
+def say(kind, *values):
+    """Lines that write FU_<kind>|date|tag of this country|values. A value is a script value, or "=text" for a plain word."""
+    lines, shown = [], []
+    for letter, v in zip("abcde", values):
+        if v.startswith("="):
+            shown.append(v[1:])
+        else:
+            lines.append(f"set_global_variable = {{ name = fu_log_{letter} value = {{ value = {v} }} }}")
+            shown.append(f"[GetGlobalVariable('fu_log_{letter}').GetValue]")
+    return " ".join([*lines, f'debug_log = "FU_{kind}|[GetDateString]|[THIS.GetCountry.GetTag]|{"|".join(shown)}"'])
+
+
+def sites_trial():
+    data = export.load(1)
+    world = playworld.world_now(data)
+    known, gods, all_sites = religion.aspects(), {g["id"]: g for g in world["gods"]}, sites.of_history(data, world)
+    numbers = content.load("religious_modifiers")["spheres"]
+    months = {1: ["set_global_variable = { name = fu_testing value = yes }"], 2: [], 3: [], 4: [], 5: [], 6: [], 8: []}
+    for one in all_sites:
+        s = sites.sphere(gods[one["god"]], known)
+        months[2].append(f"location:{one['place']} = {{ save_scope_as = fu_here owner = {{ "
+                         + say("SITEAT", f"={one['place']}", "scope:fu_here.location_num_holy_sites", "scope:fu_here.location_holy_site_importance", "scope:fu_here.var:fu_site_worth") + " } }")
+        # A country without this god takes the place, and gives it back three months later
+        m = numbers[s]["number"][0]
+        here = f"location:{one['place']} = {{ save_scope_as = fu_here if = {{ limit = {{ has_variable = fu_site_god }} var:fu_site_god = {{ save_scope_as = fu_site_of }} }} "
+        months[3].append(here + "owner = { save_scope_as = fu_was } random_country = { limit = { is_neighbor_of = scope:fu_was fu_has_this_god = no num_locations > 2 NOT = { has_variable = fu_took } } save_scope_as = fu_taker } "
+                         f"if = {{ limit = {{ has_variable = fu_site_god exists = scope:fu_taker is_capital = no fu_site_of_ours = yes scope:fu_was = {{ num_locations > 1 }} }} set_variable = {{ name = fu_first_owner value = scope:fu_was }} "
+                         f"scope:fu_taker = {{ set_variable = {{ name = fu_took value = yes }} }} set_variable = {{ name = fu_second_owner value = scope:fu_taker }} "
+                         f"scope:fu_was = {{ {say('TAKEN', f'={one["place"]}', '=before', f'modifier:{m}', 'fu_reasons_against_taker', 'fu_neighbours_who_care')} }} "
+                         "change_location_owner = scope:fu_taker } clear_saved_scope = fu_taker }")
+        for month, when in ((5, "after"), (8, "back")):
+            months[month].append(here + "if = { limit = { has_variable = fu_site_god has_variable = fu_first_owner exists = var:fu_first_owner exists = var:fu_second_owner } var:fu_second_owner = { save_scope_as = fu_taker } var:fu_first_owner = { "
+                                 + say("TAKEN", f"={one['place']}", f"={when}", f"modifier:{m}", "fu_reasons_against_taker", "fu_neighbours_who_care") + " } } }")
+        months[6].append(here + "if = { limit = { has_variable = fu_first_owner exists = var:fu_first_owner } change_location_owner = var:fu_first_owner } }")
+    # New sites of every god, one of them twice at one place: the more important one stays
+    for g in gods:
+        # two months between them: a site made today is not yet in the list of the country (every_holy_site_in_country)
+        months[2] = months.get(2, []) + [f"god:fu_{g} = {{ save_scope_as = fu_god }} random_country = {{ limit = {{ num_locations > 5 has_variable = fu_patron var:fu_patron = scope:fu_god NOT = {{ any_owned_location = {{ has_variable = fu_site_god }} }} }} "
+                         "random_owned_location = { limit = { fu_town = yes } save_scope_as = fu_spot } } "
+                         f"if = {{ limit = {{ exists = scope:fu_spot }} fu_make_site = {{ place = scope:fu_spot importance = 1 }} set_global_variable = {{ name = fu_spot_{g} value = scope:fu_spot }} }} clear_saved_scope = fu_spot"]
+        months[4].append(f"if = {{ limit = {{ has_global_variable = fu_spot_{g} }} god:fu_{g} = {{ save_scope_as = fu_god }} global_var:fu_spot_{g} = {{ save_scope_as = fu_spot }} "
+                         "fu_make_site = { place = scope:fu_spot importance = 5 } fu_make_site = { place = scope:fu_spot importance = 2 } "
+                         "scope:fu_spot = { save_scope_as = fu_here owner = { " + say("SITEAT", f"=new_{g}", "scope:fu_here.location_num_holy_sites", "scope:fu_here.location_holy_site_importance", "scope:fu_here.var:fu_site_worth") + " } } clear_saved_scope = fu_spot }")
+    # The computer builds at its sites, and one site is destroyed by a country that does not believe in it
+    for month in range(9, 15):
+        months.setdefault(month, []).append("every_in_global_list = { variable = fu_holy_places limit = { has_owner = yes OR = { fu_site_is_order = yes fu_site_is_prosperity = yes } } save_scope_as = fu_here "
+                                            "owner = { add_gold = 500 while = { count = 10 fu_computer_and_sites = yes } " + say("BUILT", "scope:fu_here.fu_court_levels", "scope:fu_here.fu_workshop_levels", "scope:fu_here.var:fu_site_worth") + " } }")
+    months[7] = ["random_country = { limit = { any_owned_location = { has_variable = fu_site_god fu_site_of_ours = no } } save_scope_as = actor random_owned_location = { limit = { has_variable = fu_site_god fu_site_of_ours = no } save_scope_as = target } "
+                 + say("GONE", "=before", "stability", "scope:target.location_num_holy_sites") + " fu_destroy_site = yes " + say("GONE", "=after", "stability", "scope:target.location_num_holy_sites") + " }"]
+    values = """# of all countries, scope:fu_taker = who took the place, scope:fu_site_of = its god
+fu_reasons_against_taker = { value = 0 every_country = { limit = { has_casus_belli_of_type_on = { target = scope:fu_taker type = casus_belli:fu_holy_site_lost } } add = 1 } }
+fu_neighbours_who_care = { value = 0 every_country = { limit = { num_locations > 0 is_neighbor_of = scope:fu_taker fu_has_this_god = yes } add = 1 } }
+"""
+    return {"in_game/common/on_action/fu_trial.txt": on_action(months), "in_game/common/script_values/fu_trial.txt": values}
+
+
+# --- weather (validate.py weather) ----------------------------------------------------------------
+
+def weather():
+    """Fronts sent by countries of the computer, wild ones, and those that a battle leaves; one a month, so that their ways do not mix."""
+    data = export.load(1)
+    months = {1: ["set_global_variable = { name = fu_testing value = yes }"], 2: wars(data)}
+    names = [castbook.key(m) for m, e in castbook.read().items() if "fu_front" in e["do"] and "@U" in e["do"]]
+    for month in range(3, 15):
+        months[month] = ["fu_wild_weather = yes"] if month % 4 == 0 else [
+            "set_local_variable = { name = fu_n value = 0 }",
+            *(f"random_country = {{ limit = {{ is_ai = yes num_locations > 3 has_variable = fu_patron NOT = {{ has_variable = fu_request }} fu_grants_{k.split('__')[0]} = yes }} save_scope_as = actor "
+              f"var:fu_patron = {{ save_scope_as = fu_god }} set_religious_influence = 100 fu_add_power = {{ amount = 200 }} fu_try_{k} = yes }}" for k in names)]
+        months[month].append("random_country = { limit = { at_war = yes any_army = { exists = unit_location unit_location = { has_owner = yes } } } random_army = { limit = { exists = unit_location unit_location = { has_owner = yes } } "
+                             "save_scope_as = actor } fu_leave_dead_of_trial = yes }")
+    text = "fu_leave_dead_of_trial = { scope:actor.unit_location = { save_scope_as = fu_field_of_dead } fu_leave_them = yes }\n"
+    return {"in_game/common/on_action/fu_trial.txt": on_action(months), "in_game/common/scripted_effects/fu_trial.txt": text}
+
+
+# --- casting by hand (validate.py casting) --------------------------------------------------------
+
+def casting():
+    """Countries of the computer play the player: a miracle is pointed at a place in reach, twice, at one out of reach, and without the favour for it."""
+    data = export.load(1)
+    world = playworld.world_now(data)
+    granted, script, tiers = castbook.grants(world), castbook.read(), content.load("power")["tiers"]
+    names = [m for m, e in script.items() if e["kind"] == "location" and "second" not in e and "asks" not in e and granted[castbook.base(m)]
+             and e["list"] in ("foreign_places", "places_in_reach", "border_places", "towns_in_reach", "own_places")]
+    months = {1: ["set_global_variable = { name = fu_testing value = yes }"]}
+    for n, m in enumerate(names * 2):
+        k, e = castbook.key(m), script[m]
+        price = tiers[castbook.table()[castbook.base(m)]["tier"]]["favour"]
+        can = lambda case, at: (  # noqa: E731
+            f"set_global_variable = {{ name = fu_log_a value = 0 }} if = {{ limit = {{ can_do_generic_action = {{ generic_action = generic_action:fu_m_{k} recipient = scope:actor.religion target = scope:{at} }} }} "
+            f"set_global_variable = {{ name = fu_log_a value = 1 }} }} set_global_variable = {{ name = fu_log_b value = religious_influence }} "
+            f"debug_log = \"FU_CAST|[GetDateString]|[THIS.GetCountry.GetTag]|{m}|{case}|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|{price}\" ")
+        months.setdefault(3 + n % 6, []).append(
+            f"random_country = {{ limit = {{ is_ai = yes num_locations > 3 has_variable = fu_patron NOT = {{ has_variable = fu_by_hand }} NOT = {{ has_variable = fu_request }} fu_may_ask = yes fu_grants_{castbook.base(m)} = yes }} "
+            "save_scope_as = actor clear_saved_scope = fu_far clear_saved_scope = target set_variable = { name = fu_by_hand value = yes } set_religious_influence = 90 "
+            "var:fu_patron = { save_scope_as = fu_god fu_add_power = { amount = 200 } } "
+            f"fu_pick_any_{k} = yes if = {{ limit = {{ exists = scope:target fu_can_{k} = yes }} scope:target = {{ save_scope_as = fu_near }} "
+            "random_country = { limit = { num_locations > 3 NOT = { is_neighbor_of = scope:actor } NOT = { this = scope:actor } NOT = { is_subject_of = scope:actor } } random_owned_location = { limit = { fu_in_reach = no } save_scope_as = fu_far } } "
+            + can("near", "fu_near") + "if = { limit = { exists = scope:fu_far } " + can("far", "fu_far") + "} "
+            "set_religious_influence = 10 " + can("poor", "fu_near") + "set_religious_influence = 90 "
+            f"fire_generic_action = {{ type = fu_m_{k} actor = scope:actor recipient = scope:actor.religion target = scope:fu_near }} " + can("again", "fu_near") + "} }")
+    picks = [block(f"fu_pick_any_{castbook.key(m)}", *castbook.pick(m, script[m])) for m in names]
+    return {"in_game/common/on_action/fu_trial.txt": on_action(months), "in_game/common/scripted_effects/fu_trial.txt": join(picks)}
+
+
+# --- demands (validate.py demands) ------------------------------------------------------------------
+
+def demands():
+    """Each kind of task, whole and by half, for countries that can do it; every window once; and many countries whose demand is due this year."""
+    import demandbook
+    asks, months = demandbook.table(), {1: ["set_global_variable = { name = fu_testing value = yes }"]}
+    kinds = {}
+    for a, (task, _, thing) in asks.items():
+        kinds.setdefault((task, "" if task != "building" else thing), a)
+    who = lambda extra: (f"random_country = {{ limit = {{ is_real_country = yes is_ai = yes num_locations > 5 at_war = no gold > 100 has_variable = fu_patron NOT = {{ has_variable = fu_demand }} {extra} }} ")  # noqa: E731
+    for n, ((task, thing), a) in enumerate(kinds.items()):
+        can = demandbook.possible(task, thing)
+        for m, answer in enumerate(("fu_comply", "fu_bargain")):
+            extra = {"debt": "any_loan = { loan_amount < 100 }", "war": "fu_can_win_demanded_war = yes", "road": "any_owned_location = { count >= 9 fu_without_road = yes }",
+                     "alliance": "any_known_country = { is_allied_with = { target = prev } }"}.get(task, can)
+            months.setdefault(2 + (n + m) % 4, []).append(
+                who(extra) + f"save_scope_as = actor var:fu_patron = {{ save_scope_as = fu_god }} add_gold = 300 set_variable = {{ name = fu_demand value = flag:{a} }} fu_note_task = yes {answer} = yes "
+                "if = { limit = { has_variable = fu_task_keeps } set_variable = { name = fu_task_time value = yes months = 4 } } }")
+    # What is broken: a war during a promised peace, a building in the woods, a war that never came
+    begin = lambda a: f"var:fu_patron = {{ save_scope_as = fu_god }} set_variable = {{ name = fu_demand value = flag:{a} }} fu_note_task = yes fu_comply = yes "  # noqa: E731
+    months[3].append(who("fu_can_win_demanded_war = yes") + begin("peace") + "random_neighbor_country = { limit = { fu_may_be_attacked = yes } save_scope_as = fu_prey } declare_war_with_cb = { target = scope:fu_prey type = casus_belli:cb_conquer_province } }")
+    months[3].append(who("any_owned_location = { location_rank = location_rank:rural_settlement fu_wild_wood = yes }") + begin("nature") + "if = { limit = { has_variable = fu_task_place } var:fu_task_place = { change_location_rank = location_rank:town } } }")
+    months[3].append(who("any_port_in_country = { count >= 1 }") + begin("water") + "set_variable = { name = fu_task_base value = 1000 } set_variable = { name = fu_task_time value = yes months = 3 } }")
+    # Every window, answered by the computer as it likes
+    for n, a in enumerate(asks):
+        months.setdefault(6 + n % 4, []).append(who("") + f"var:fu_patron = {{ save_scope_as = fu_god }} set_variable = {{ name = fu_demand value = flag:{a} }} fu_note_task = yes fu_ask_the_player = yes }}")
+    for n in range(1, 6):
+        months[7].append(who("") + f"var:fu_patron = {{ save_scope_as = fu_god }} fu_find_voice = yes trigger_event_non_silently = {{ id = fu_voice.{n} }} }}")
+    # Many at once: a demand is due, or the country has lied
+    months[1].append("every_country = { limit = { has_variable = fu_patron is_ai = yes num_locations > 0 } random_list = { 1 = { set_variable = { name = fu_next_demand value = 1337 } } "
+                     "1 = { set_variable = { name = fu_pretends value = yes years = 5 } fu_write_in_book = { what = fulfilled favour = 0.5 years = 10 } fu_log_demand = { what = lies } } 1 = { } } }")
+    return {"in_game/common/on_action/fu_trial.txt": on_action(months)}
+
+
+# --- deeds (validate.py deeds) ----------------------------------------------------------------------
+
+def deeds():
+    """Six months in which every god has much to spend, then a year as it is; books with entries, counts that are nearly full."""
+    counts = {k: v["counts"]["number"] for k, v in religion.load("behaviour")["spheres"].items()}
+    entry = lambda what, favour: f"1 = {{ fu_write_in_book = {{ what = {what} favour = {favour} years = 10 }} }}"  # noqa: E731
+    months = {1: ["set_global_variable = { name = fu_testing value = yes }",
+                  "every_country = { limit = { has_variable = fu_patron num_locations > 0 } random_list = { 8 = { } " + " ".join(
+                      entry(*x) for x in (("refused", -0.5), ("caught", -1), ("fulfilled", 0.5), ("counted", 0.5))) + " } " + " ".join(
+                      f"if = {{ limit = {{ has_variable = fu_sphere var:fu_sphere = flag:{s} }} set_variable = {{ name = fu_counter value = {n - 1} }} }}" for s, n in counts.items()) + " }",
+                  "every_country = { limit = { has_variable = fu_patron num_locations > 3 } random = { chance = 3 add_to_variable_list = { name = fu_sites_destroyed target = var:fu_patron years = 20 } } }"]}
+    for m in range(2, 8):
+        months[m] = ["every_in_global_list = { variable = fu_gods save_scope_as = fu_god fu_add_own = { amount = 60 } }"]
+    for n, way in ((1, "help"), (2, "harm")):       # the windows too, answered by the computer
+        months[8] = months.get(8, []) + [f"random_country = {{ limit = {{ has_variable = fu_why has_variable = fu_did }} var:fu_patron ?= {{ save_scope_as = fu_god }} fu_find_voice = yes trigger_event_non_silently = {{ id = fu_deed.{n} }} }}"]
+    return {"in_game/common/on_action/fu_trial.txt": on_action(months)}
+
+
+TOPICS = {"deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)

@@ -86,6 +86,16 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - Paradox's notes on file formats are the `readme.txt` files in the game's folders, mostly `game/in_game/common/<type>/readme.txt`.
 - `religious_influence` and `purity` stop at their limits by themselves; script does not have to check.
 - A faith's modifier protects only its own followers. A minority that converts to its ruler's faith gets the modifier of the new faith, so the speed of assimilation has to be set in **every** faith: -1.9 in ordinary ones, because assimilation is on (SPEC 3.2), and -10, which blocks it, only in those of vampires and necromancers (`data/peoples.yaml`).
+- **A `province` is only the part of one owner.** The province on the map is `province_definition`, with `every_location_in_province_definition` and `every_province_in_province_definition`. When all its land goes to somebody else, the `province` object is gone (30.12.2026).
+- **A building without workers but with a production method crashes the game** at the start of a month ("Invalid Element Index", then an access violation). Give every building `pop_type` and `employment_size` (30.12.2026; three crashes, none since).
+- **Numbers that are brought up to date later:** `population`, `province_population`, `province_average_control`, `max_rgo_workers`. To see at once what an effect did, add up `pop_size` over `every_pop` or `local_control` over the places. There is no `control` for a location, only `local_control`.
+- Numbers in script have at most five digits after the point: `0.142857` is not read, `0.14286` is.
+- `"variable_map(x|y)"` and `is_key_in_variable_map` write an error when the map does not exist: ask `has_variable_map = x` in an `if` around it. The same for `global_variable_list_size` and `has_global_variable_list`.
+- In the `limit` of `random_country`, before `scope:actor` is saved, use `save_temporary_scope_as = actor`. A missing scope there wrote half a million errors in two years and slowed the run.
+- Bare names, no scopes: `can_research_advance`, `has_advance`, `has_policy`, `is_subject_type`, `has_building_with_at_least_one_level`, `vegetation`. The current policy is found with `any_current_policy = { this = scope:x }`.
+- `destroy_unit = yes` stands in the scope of the unit; `destroy_building_forcefully = scope:building` in that of the place.
+- Saved scopes go with an event that is triggered with a delay, so it can finish what an action began.
+- A foreign building needs `need_good_relation = yes` or one of its relatives, and `pop_size_created`: its people come from the capital of the builder.
 
 ## Interface and debug tools
 
@@ -402,3 +412,13 @@ python tools/validate.py pools         also favour, modifiers --religion; they r
 - `on_reform_change` also fires while the world is set up, before `fu_under_way` is there.
 - A generic action of the type `religious` wants a religion as its recipient, and `show_message = no` or message types of its own.
 - **Do not add script that asks every country about every known country each year.** The gods made a day of the game slower, from 0.09 to 0.12 seconds at worst.
+- **A script can press the button of a generic action:** `fire_generic_action = { type = x actor = … recipient = … target = … }`, and ask first with `can_do_generic_action = { generic_action = generic_action:x … }`. The word is `type`, and `actor` has to be there.
+- **The size of a raw good:** `change_max_raw_material_workers` adds levels that are built (`rgo_level`). The maximum moves with a location modifier `local_max_rgo_size`, given with `size =`.
+- **A duration cannot be a formula** in `set_variable`; write a ladder of `if`s (`fu_start_task_time`). In `add_location_modifier` and `add_country_modifier` a script value is read.
+- A holy site made today is not in `every_holy_site_in_country` of the same day.
+- `marry_character_ignore_blocks` does nothing for a person who is not `is_eligible_for_marriage`.
+- Every static modifier needs the texts `STATIC_MODIFIER_NAME_x` and `STATIC_MODIFIER_DESC_x`; a price needs the modifier type `<price>_cost_modifier`.
+- `on_road_built`: the scope is the country; `on_building_built`: the building; `on_loan_repaid`: the country, with `scope:target` the loan; `on_ruler_death`: the country, with `scope:old_ruler`.
+- **One bracket too many spoils everything that follows in the folder,** and the game starts all the same. `tests/test_castbook.py` counts the brackets of every file; run it before a run of the game.
+
+What to try the parts of M6 with (run name, trial layer, months; then the command of `validate.py`): `miracles` fu_trial 36; `casting` fu_trial_casting 12; `mighty` fu_trial_mighty 27; `sites` fu_trial_sites 17; `weather` fu_trial_weather 17; `demands` fu_trial_demands 14; `deeds` fu_trial_deeds 20.

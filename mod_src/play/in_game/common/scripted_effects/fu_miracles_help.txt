@@ -1,0 +1,413 @@
+# Parts of the miracles that need more than a line (data/miracle_script.txt). scope:actor, scope:target, scope:target_2, scope:fu_god as there.
+
+# --- armies: this = unit ---
+fu_lose_heart = { damage_unit_morale_percent = 0.95 }
+
+# --- places ---
+fu_no_disease = {
+	if = { limit = { disease_has_outbreak_here = disease:bubonic_plague } set_disease_presence = { disease_outbreak = disease:bubonic_plague.original_outbreak value = 0 } }
+	if = { limit = { disease_has_outbreak_here = disease:great_pestilence } set_disease_presence = { disease_outbreak = disease:great_pestilence.original_outbreak value = 0 } }
+	if = { limit = { disease_has_outbreak_here = disease:influenza } set_disease_presence = { disease_outbreak = disease:influenza.original_outbreak value = 0 } }
+	if = { limit = { disease_has_outbreak_here = disease:malaria } set_disease_presence = { disease_outbreak = disease:malaria.original_outbreak value = 0 } }
+	if = { limit = { disease_has_outbreak_here = disease:measles } set_disease_presence = { disease_outbreak = disease:measles.original_outbreak value = 0 } }
+	if = { limit = { disease_has_outbreak_here = disease:smallpox } set_disease_presence = { disease_outbreak = disease:smallpox.original_outbreak value = 0 } }
+	if = { limit = { disease_has_outbreak_here = disease:typhus } set_disease_presence = { disease_outbreak = disease:typhus.original_outbreak value = 0 } }
+}
+# The kinds of fortress follow one another, each has one level
+fu_lower_fort = {
+	if = { limit = { has_building = building_type:fortress } fu_swap_fort = { old = fortress new = star_fort } }
+	else_if = { limit = { has_building = building_type:star_fort } fu_swap_fort = { old = star_fort new = bastion } }
+	else_if = { limit = { has_building = building_type:bastion } fu_swap_fort = { old = bastion new = castle } }
+	else = { change_building_level_in_location = { building = building_type:castle value = -1 } }
+}
+fu_raise_fort = {
+	if = { limit = { has_building = building_type:castle } fu_swap_fort = { old = castle new = bastion } }
+	else_if = { limit = { has_building = building_type:bastion } fu_swap_fort = { old = bastion new = star_fort } }
+	else_if = { limit = { has_building = building_type:star_fort } fu_swap_fort = { old = star_fort new = fortress } }
+}
+fu_swap_fort = {
+	change_building_level_in_location = { building = building_type:$old$ value = -1 }
+	change_building_level_in_location = { building = building_type:$new$ value = 1 owner = owner }
+}
+# Weather goes from one place to the other. It carries nothing by itself; what it does stands in the miracle
+fu_front = {
+	start_weather_system = { width = 120 length = 60 strength = 0.8 speed = 20 type = $type$ location = $from$ location = $to$ save_scope_as = fu_storm }
+	if = {
+		limit = { has_global_variable = fu_testing }
+		$from$ = { set_global_variable = { name = fu_from value = this } }
+		$to$ = { set_global_variable = { name = fu_place value = this } }
+		scope:actor ?= { debug_log = "FU_FRONT|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_from').GetLocation.GetTag]|[GetGlobalVariable('fu_place').GetLocation.GetTag]" }
+	}
+	set_global_variable = { name = fu_weather_out value = yes months = 2 }		# each place on the way feels it once (fu_weather.txt)
+}
+fu_road = {
+	$from$ = { save_scope_as = fu_road_from }
+	$to$ = { save_scope_as = fu_road_to }
+	find_route = {
+		start = scope:fu_road_from
+		end = { this = scope:fu_road_to }
+		limit = { is_land = yes is_passable = yes }
+		effect = {
+			if = {
+				limit = { exists = scope:from exists = scope:to NOT = { scope:from = scope:to } }
+				scope:from = { add_road_to = { target = scope:to type = gravel_road } }
+			}
+		}
+	}
+}
+# The demand of a market for one raw good, for five years; on the last day the same amount lies there unsold
+fu_everybody_wants_it = {
+	set_variable = { name = fu_horses value = { value = raw_material_output min = 5 } }
+	fu_demand_for_good = yes
+	trigger_event_silently = { id = fu_later.10 years = 5 }
+}
+# 40 names that nobody has used yet, one after the other
+fu_another_name = {
+	if = { limit = { NOT = { has_global_variable = fu_names_given } } set_global_variable = { name = fu_names_given value = 0 } }
+	change_global_variable = { name = fu_names_given add = 1 }
+	if = { limit = { global_var:fu_names_given > 40 } set_global_variable = { name = fu_names_given value = 1 } }
+	fu_take_a_name = yes
+}
+fu_bring_an_institution = {
+	save_scope_as = fu_town
+	scope:actor = {
+		ordered_known_institution = {
+			limit = {
+				save_temporary_scope_as = fu_lesson
+				scope:actor = {
+					NOT = { has_embraced_institution = scope:fu_lesson }
+					fu_most_know_it = yes
+				}
+				scope:fu_town = { NOT = { has_institution = scope:fu_lesson } }
+			}
+			order_by = 1
+			save_scope_as = fu_institution
+		}
+	}
+	if = { limit = { exists = scope:fu_institution } change_institution_progress = { type = scope:fu_institution value = 100 } }
+}
+
+# --- this = country ---
+fu_change_a_law = {
+	save_scope_as = fu_judge
+	clear_saved_scope = fu_new_policy
+	random_current_law = {
+		limit = { any_policy_in_law = { count >= 1 fu_another_policy = yes } }
+		random_policy_in_law = { limit = { fu_another_policy = yes } save_scope_as = fu_new_policy }
+	}
+	if = { limit = { exists = scope:fu_new_policy } add_policy = scope:fu_new_policy }
+}
+# remove_ruler alone leaves the throne empty, so somebody takes it at once
+fu_ruler_leaves = {
+	ruler ?= { save_scope_as = fu_old_ruler set_variable = { name = fu_tired_of_it value = yes } }
+	clear_saved_scope = fu_next
+	if = { limit = { has_heir = yes heir = { is_adult = yes } } heir = { save_scope_as = fu_next } }
+	else = { ordered_character = { limit = { fu_free_to_go = yes } order_by = total_abilities save_scope_as = fu_next } }
+	if = { limit = { exists = scope:fu_next } set_new_ruler = scope:fu_next }
+}
+fu_heir_is_doubted = {
+	heir ?= { save_scope_as = fu_old_heir set_variable = { name = fu_wrong_ears value = yes } }
+	clear_saved_scope = fu_next
+	ordered_character = {
+		limit = { is_alive = yes is_ruler = no NOT = { this = scope:fu_old_heir } NOT = { has_variable = fu_wrong_ears } dynasty ?= scope:fu_old_heir.dynasty }
+		order_by = age_in_days
+		save_scope_as = fu_next
+	}
+	if = {
+		limit = { NOT = { exists = scope:fu_next } }
+		ordered_character = { limit = { is_adult = yes fu_free_to_go = yes NOT = { has_variable = fu_wrong_ears } } order_by = total_abilities save_scope_as = fu_next }
+	}
+	if = { limit = { exists = scope:fu_next } set_as_designated_heir = scope:fu_next }
+}
+fu_minister_leaves = {
+	save_scope_as = fu_left_court
+	ordered_cabinet_character = { limit = { is_ruler = no } order_by = total_abilities save_scope_as = fu_minister }
+	random_neighbor_country = { save_scope_as = fu_new_court }
+	if = {
+		limit = { exists = scope:fu_minister }
+		remove_from_cabinet = scope:fu_minister
+		if = { limit = { exists = scope:fu_new_court } scope:fu_minister = { move_country = scope:fu_new_court } }
+	}
+}
+fu_rude_nickname = {			# this = character
+	random_list = {
+		1 = { set_nickname = fu_nick_1 }
+		1 = { set_nickname = fu_nick_2 }
+		1 = { set_nickname = fu_nick_3 }
+		1 = { set_nickname = fu_nick_4 }
+		1 = { set_nickname = fu_nick_5 }
+		1 = { set_nickname = fu_nick_6 }
+		1 = { set_nickname = fu_nick_7 }
+		1 = { set_nickname = fu_nick_8 }
+		1 = { set_nickname = fu_nick_9 }
+		1 = { set_nickname = fu_nick_10 }
+	}
+}
+fu_forget_what_they_did = {		# this = country that forgets, scope:actor = whose deeds
+	add_antagonism = { target = scope:actor modifier = fu_forgotten scale = { value = 0 subtract = "antagonism(scope:actor)" } }
+}
+fu_hire_listeners = {
+	set_variable = { name = fu_listeners value = yes years = 2 }
+	save_scope_as = fu_afraid
+	if = { limit = { num_regiments >= 40 } fu_make_company = { men = 20 } }
+	else_if = { limit = { num_regiments >= 24 } fu_make_company = { men = 12 } }
+	else_if = { limit = { num_regiments >= 12 } fu_make_company = { men = 6 } }
+	else = { fu_make_company = { men = 3 } }
+	hire_mercenary = scope:fu_company
+	add_gold = { value = monthly_income_total multiply = -3 }
+}
+fu_make_company = {
+	create_mercenary = {
+		name = fu_listening_company
+		home = capital
+		categories = { army_light_infantry = $men$ }
+		save_scope_as = fu_company
+	}
+}
+fu_note_truce = {
+	set_local_variable = { name = fu_until value = { value = current_year add = $years$ } }
+	if = {
+		limit = { has_variable_map = fu_truces }
+		if = { limit = { is_key_in_variable_map = { name = fu_truces target = $with$ } } remove_from_variable_map = { name = fu_truces key = $with$ } }
+	}
+	add_to_variable_map = { name = fu_truces key = $with$ value = local_var:fu_until }
+}
+# Gold on the throw of a coin
+fu_coin = {
+	scope:actor = {
+		set_local_variable = { name = fu_stake value = { value = monthly_income_total multiply = $months$ } }
+		random_list = {
+			50 = { fu_say = { what = coin_won } add_gold = local_var:fu_stake }
+			50 = { fu_say = { what = coin_lost } add_gold = { value = 0 subtract = local_var:fu_stake } }
+		}
+	}
+}
+# What has come of it: read by the window of the miracle
+fu_say = { scope:actor = { set_variable = { name = fu_said value = flag:$what$ days = 40 } if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_choice.9 days = 1 } } } }
+
+# --- learning ---
+# fu_learn_random, fu_learn_from_target, fu_offer_one and fu_open_door go through all common advances: tools/castworld.py
+fu_learn_an_advance = {
+	save_scope_as = actor
+	if = { limit = { is_ai = yes } fu_learn_random = yes }
+	else = {
+		remove_variable = fu_door_1
+		remove_variable = fu_door_2
+		remove_variable = fu_door_3
+		remove_variable = fu_door_4
+		fu_offer_one = { n = 1 }
+		fu_offer_one = { n = 2 }
+		fu_offer_one = { n = 3 }
+		fu_offer_one = { n = 4 }
+		trigger_event_non_silently = { id = fu_choice.4 }
+	}
+}
+fu_steal_an_advance = { fu_learn_from_target = yes }
+fu_answer_gold = { add_gold = { value = monthly_income_total multiply = 6 } }
+fu_answer_learning = { add_research_progress = 0.5 }
+fu_answer_person = {
+	random_list = {
+		1 = { create_character = { age = { 25 40 } adm = 80 dip = 30 mil = 30 save_scope_as = fu_person } }
+		1 = { create_character = { age = { 25 40 } adm = 30 dip = 80 mil = 30 save_scope_as = fu_person } }
+		1 = { create_character = { age = { 25 40 } adm = 30 dip = 30 mil = 80 save_scope_as = fu_person } }
+	}
+}
+
+# --- persons ---
+fu_make_shadow = {
+	scope:actor = {
+		create_character = { age = 40 adm = $adm$ dip = $dip$ mil = $mil$ estate = estate_type:crown_estate save_scope_as = fu_person }
+		scope:fu_person = { add_trait = trait:fu_shadow }
+		random_cabinet = { limit = { NOT = { exists = cabinet_member } } add_to_cabinet = scope:fu_person }
+	}
+}
+fu_god_in_person = {
+	scope:actor = {
+		create_character = { age = 50 adm = 90 dip = 90 mil = 90 estate = estate_type:clergy_estate save_scope_as = fu_person }
+		scope:fu_person = { add_trait = trait:fu_knows_all_hymns }
+		trigger_event_silently = { id = fu_later.9 years = 10 }
+		random_cabinet = { limit = { NOT = { exists = cabinet_member } } add_to_cabinet = scope:fu_person }
+	}
+}
+fu_swap_shoes = {
+	set_local_variable = { name = fu_adm value = { value = scope:target_2.adm subtract = scope:target.adm } }
+	set_local_variable = { name = fu_dip value = { value = scope:target_2.dip subtract = scope:target.dip } }
+	set_local_variable = { name = fu_mil value = { value = scope:target_2.mil subtract = scope:target.mil } }
+	scope:target = { add_adm = local_var:fu_adm add_dip = local_var:fu_dip add_mil = local_var:fu_mil }
+	scope:target_2 = {
+		add_adm = { value = 0 subtract = local_var:fu_adm }
+		add_dip = { value = 0 subtract = local_var:fu_dip }
+		add_mil = { value = 0 subtract = local_var:fu_mil }
+	}
+}
+# All traits go, but no mark of a god (those are of the category health or stand beside); others of the same kinds come
+fu_wake_up = {
+	set_variable = { name = fu_woken value = yes }
+	fu_other_traits = { category = ruler }
+	fu_other_traits = { category = general }
+	fu_other_traits = { category = admiral }
+	fu_other_traits = { category = artist }
+	fu_other_traits = { category = explorer }
+	fu_other_traits = { category = child }
+}
+fu_other_traits = {
+	if = {
+		limit = { has_trait_category = $category$ }
+		remove_traits_of_category = $category$
+		add_random_trait_from_category = $category$
+	}
+}
+# A long way there and back. What it brings: fu_later.11
+fu_set_out = {
+	scope:target = {
+		set_variable = { name = fu_away value = yes years = 3 }
+		add_character_modifier = { modifier = fu_on_the_way years = 2 mode = replace }
+	}
+	scope:actor = { trigger_event_silently = { id = fu_later.11 days = { 400 700 } } }
+}
+
+# --- land and rebels ---
+fu_country_that_was_not = {
+	scope:target = {
+		owner = { save_scope_as = fu_loser }
+		dominant_culture = { save_scope_as = fu_their_people }
+		dominant_religion = { save_scope_as = fu_their_faith }
+		ordered_location_in_province = { limit = { owner ?= scope:fu_loser } order_by = population save_scope_as = fu_seat }
+	}
+	scope:fu_seat = { create_country_from_location = { save_scope_as = fu_new_country } }
+	scope:fu_new_country = {
+		set_variable = { name = fu_never_was value = yes }
+		change_culture = scope:fu_their_people
+		change_religion = scope:fu_their_faith
+	}
+	scope:target = {
+		every_location_in_province = {
+			limit = { owner ?= scope:fu_loser }
+			change_location_owner = scope:fu_new_country
+			add_core = scope:fu_new_country
+		}
+	}
+}
+# Rebels of the province want to belong to the country that asked
+fu_little_boats = {
+	scope:target = { dominant_culture = { save_scope_as = fu_their_people } dominant_religion = { save_scope_as = fu_their_faith } }
+	scope:target.owner = {
+		create_rebel = {
+			category = nationalist
+			name = fu_boat_rebels
+			culture = scope:fu_their_people
+			religion = scope:fu_their_faith
+			save_scope_as = fu_rebels
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_rebels }
+		scope:fu_rebels = { set_variable = { name = fu_home value = scope:actor } add_rebel_progress = 0.5 }
+		scope:actor = { support_rebel = scope:fu_rebels }
+	}
+}
+fu_carry_grief = {
+	set_local_variable = { name = fu_grief value = 0 }
+	scope:actor = {
+		every_rebel = {
+			limit = { rebel_progress > 0 any_pops_supporting_rebel = { location.area = scope:target } }
+			if = { limit = { local_var:fu_grief < rebel_progress } set_local_variable = { name = fu_grief value = rebel_progress } }
+			add_rebel_progress = -1
+		}
+	}
+	scope:target_2 = { random_location_in_area = { limit = { has_owner = yes NOT = { owner = scope:actor } } owner = { save_scope_as = fu_far_home } } }
+	if = {
+		limit = { exists = scope:fu_far_home }
+		scope:fu_far_home = {
+			create_rebel = { category = estate estate = peasants_estate save_scope_as = fu_rebels }
+			if = { limit = { exists = scope:fu_rebels } scope:fu_rebels = { add_rebel_progress = local_var:fu_grief } }
+		}
+	}
+}
+# The term of a loan cannot be changed, so it is taken anew: the same sum, five years more
+fu_later_loan = {
+	scope:target = { set_local_variable = { name = fu_sum value = remaining_debt } set_local_variable = { name = fu_term value = { value = months_left add = 60 } } }
+	scope:actor = {
+		cancel_loan = scope:target
+		create_estate_loan = { amount = local_var:fu_sum interest = 5 months = local_var:fu_term }
+		add_gold = { value = 0 subtract = local_var:fu_sum }
+	}
+}
+# People of the way take the faith of the country: the far end at once, the places between when the front reaches them (fu_storm_passes)
+fu_rain_prayers = {
+	scope:target_2 = { fu_prayers_here = yes }
+	set_global_variable = { name = fu_prayers_of value = scope:actor months = 2 }
+	set_global_variable = { name = fu_prayers_region value = scope:target.region months = 2 }
+}
+fu_prayers_here = {
+	set_variable = { name = fu_heard_prayers value = yes months = 3 }
+	every_pop = { limit = { NOT = { religion = scope:actor.religion } } split_pop = { fraction = 0.03 religion = scope:actor.religion } }
+}
+
+# --- a good year ---
+fu_wait_for_seventh_july = { add_to_global_variable_list = { name = fu_wait_for_july target = this } }
+
+# --- somebody else's miracle ---
+# One that suits the case of the country: fu_lend_minor and fu_lend_of_friend are written by tools/castbook.py
+fu_somebody_answers = {
+	scope:actor = {
+		remove_local_variable = fu_done
+		fu_lend_minor = yes			# no "while" here: inside another one it does nothing
+		if = { limit = { NOT = { has_local_variable = fu_done } } fu_lend_minor = yes }
+		if = { limit = { NOT = { has_local_variable = fu_done } } fu_lend_minor = yes }
+		if = { limit = { NOT = { has_local_variable = fu_done } } fu_lend_minor = yes }
+		if = { limit = { NOT = { has_local_variable = fu_done } } fu_lend_minor = yes }
+		if = { limit = { NOT = { has_local_variable = fu_done } } fu_lend_minor = yes }
+		if = { limit = { NOT = { has_local_variable = fu_done } } fu_lend_minor = yes }
+		if = { limit = { NOT = { has_local_variable = fu_done } } fu_lend_minor = yes }
+		fu_or_give_back = yes
+	}
+}
+fu_borrow = {
+	scope:fu_god = { save_scope_as = fu_own_god }
+	scope:target = { save_scope_as = fu_god }		# it is this one who works now, and pays
+	scope:actor = {
+		remove_local_variable = fu_done
+		while = { count = 8 limit = { NOT = { has_local_variable = fu_done } } fu_lend_of_friend = yes }
+		fu_or_give_back = yes
+	}
+	scope:fu_own_god = { save_scope_as = fu_god }
+}
+fu_or_give_back = {
+	if = {
+		limit = { has_local_variable = fu_done }
+		if = { limit = { NOT = { has_variable = fu_answers } } set_variable = { name = fu_answers value = 0 } }
+		change_variable = { name = fu_answers add = 1 }
+	}
+	else_if = {
+		limit = { has_variable = fu_request_paid }
+		add_religious_influence = var:fu_request_paid		# nobody answered, so nothing is owed
+	}
+}
+
+# --- memory ---
+fu_remember_offender = {		# beaten, insulted or betrayed: for ten years
+	if = {
+		limit = { is_target_in_variable_list = { name = fu_offenders target = $who$ } }
+		remove_list_variable = { name = fu_offenders target = $who$ }
+	}
+	add_to_variable_list = { name = fu_offenders target = $who$ years = 10 }
+}
+fu_good_year = {
+	add_to_variable_list = { name = fu_good_years target = flag:$year$ }
+	debug_log = "FU_LATER|seventh july|$year$"
+}
+
+# --- vanished peoples: var:fu_lost_people of a place, from the history (tools/castworld.py) ---
+fu_lost_people_return = {			# this = location
+	save_scope_as = fu_new_home
+	area = {
+		random_location_in_area = {
+			limit = { has_variable = fu_lost_people }
+			save_scope_as = fu_old_home
+		}
+	}
+	scope:fu_old_home.var:fu_lost_people = { save_scope_as = fu_people }
+	add_pop = { culture = scope:fu_people religion = scope:actor.religion type = pop_type:peasants size = 0.5 }
+	scope:fu_old_home = { remove_variable = fu_lost_people }
+}

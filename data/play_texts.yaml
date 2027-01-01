@@ -10,3 +10,342 @@ fu_new_patron_effect: {en: "Half of our favour is lost. The secondary religious 
 # --- asking for a miracle (SPEC 5.3)
 fu_epidemic_at_home: {en: "No epidemic rages in our capital", ru: "В нашей столице нет эпидемии"}
 fu_asked_already: {en: "We are not waiting for an answer to another request", ru: "Мы не ждём ответа на другую просьбу"}
+fu_costs_minor: {en: "We have 20 favour. It is paid at once", ru: "У нас есть 20 милости. Платим сразу"}
+fu_costs_medium: {en: "We have 40 favour. It is paid at once", ru: "У нас есть 40 милости. Платим сразу"}
+fu_costs_great: {en: "We have 80 favour. It is paid at once", ru: "У нас есть 80 милости. Платим сразу"}
+fu_choose_estate: {en: "Choose an estate", ru: "Выберите сословие"}
+fu_choose_location: {en: "Choose a place", ru: "Выберите место"}
+fu_choose_province: {en: "Choose a province", ru: "Выберите провинцию"}
+fu_choose_area: {en: "Choose an area", ru: "Выберите область"}
+fu_choose_region: {en: "Choose a region", ru: "Выберите регион"}
+fu_choose_unit: {en: "Choose an army", ru: "Выберите армию"}
+fu_choose_country: {en: "Choose a country", ru: "Выберите страну"}
+fu_choose_character: {en: "Choose a person", ru: "Выберите человека"}
+fu_choose_building: {en: "Choose a building", ru: "Выберите здание"}
+fu_choose_war: {en: "Choose a war", ru: "Выберите войну"}
+fu_choose_god: {en: "Choose a god", ru: "Выберите бога"}
+fu_choose_culture: {en: "Choose a people", ru: "Выберите народ"}
+fu_choose_work_of_art: {en: "Choose a work of art", ru: "Выберите произведение искусства"}
+fu_choose_estate_privilege: {en: "Choose a privilege", ru: "Выберите привилегию"}
+fu_choose_rebels: {en: "Choose rebels", ru: "Выберите мятежников"}
+fu_choose_loan: {en: "Choose a loan", ru: "Выберите заём"}
+fu_nothing_to_choose: {en: "@trigger_no! Nothing here is in reach, or nothing suits this miracle", ru: "@trigger_no! В пределах досягаемости ничего подходящего"}
+fu_told_well: {en: "Thank you. We think", ru: "Спасибо. Наверное"}
+fu_told_so: {en: "So be it", ru: "Пусть так"}
+fu_told_from_outside: {en: "Something happened to us that has no reason. Somebody abroad is looking very innocent.", ru: "С нами что-то случилось, и причины у этого нет. Кто-то за границей смотрит очень невинно."}
+fu_refused_title: {en: "An Answer of Sorts", ru: "Своего рода ответ"}
+fu_refused_1: {en: "The candle leans to the left, although there is no draught. The priests agree that this is an answer, and disagree about which.", ru: "Свеча клонится влево, хотя сквозняка нет. Жрецы согласны, что это ответ, и не согласны, какой."}
+fu_refused_2: {en: "The god says: it has already happened, only not here.", ru: "Бог говорит: это уже случилось, только не здесь."}
+fu_refused_3: {en: "A voice asks whether we have tried it without a miracle.", ru: "Голос спрашивает, пробовали ли мы без чуда."}
+fu_refused_4: {en: "In the morning the offering is back on the table, washed and with a quarter missing.", ru: "Утром подношение снова на столе, вымытое, и четверти не хватает."}
+fu_refused_5: {en: "The god has heard us. It has also heard something else, and it was more interesting.", ru: "Бог нас услышал. Он услышал и ещё кое-что, и оно было интереснее."}
+fu_refused_6: {en: "The oracle was told to say that nobody is at home, and says so.", ru: "Оракулу велели передать, что никого нет дома. Он передаёт."}
+fu_refused_well: {en: "We will ask again", ru: "Мы ещё спросим"}
+fu_refused_effect: {en: "Nothing happens. Three quarters of the favour come back", ru: "Ничего не происходит. Возвращается три четверти милости"}
+fu_no_target_title: {en: "Too Late", ru: "Слишком поздно"}
+fu_no_target_desc: {en: "The god came with everything it needed, and what we had asked for was no longer there. It says that this happens to it often.", ru: "Бог пришёл со всем, что нужно, а того, о чём мы просили, уже нет. Он говорит, что с ним такое часто."}
+fu_no_target_effect: {en: "Nothing happens. All of the favour comes back", ru: "Ничего не происходит. Вся милость возвращается"}
+fu_riddle_title: {en: "Three Right Answers", ru: "Три верных ответа"}
+fu_riddle: {en: "What stands in the corner and is always late?", ru: "Что стоит в углу и всегда опаздывает?"}
+fu_riddle_a: {en: "A broom", ru: "Метла"}
+fu_riddle_b: {en: "The wind", ru: "Ветер"}
+fu_riddle_c: {en: "My brother-in-law", ru: "Мой шурин"}
+fu_riddle_blind: {en: "The god nods slowly", ru: "Бог медленно кивает"}
+fu_pauses_title: {en: "Nothing but Pauses", ru: "Одни паузы"}
+fu_pauses: {en: "This is what the ruler of [SCOPE.sCountry('fu_silent').GetName] has never said to anybody.", ru: "Вот чего правитель страны [SCOPE.sCountry('fu_silent').GetName] никому никогда не говорил."}
+fu_pauses_rival_1: {en: "Cannot stand: [SCOPE.sCountry('fu_rival_1').GetName]", ru: "Терпеть не может: [SCOPE.sCountry('fu_rival_1').GetName]"}
+fu_pauses_rival_2: {en: "Cannot stand either: [SCOPE.sCountry('fu_rival_2').GetName]", ru: "И этих тоже: [SCOPE.sCountry('fu_rival_2').GetName]"}
+fu_pauses_ally_1: {en: "Would call: [SCOPE.sCountry('fu_ally_1').GetName]", ru: "Позовёт: [SCOPE.sCountry('fu_ally_1').GetName]"}
+fu_pauses_ally_2: {en: "Would call too: [SCOPE.sCountry('fu_ally_2').GetName]", ru: "Позовёт ещё: [SCOPE.sCountry('fu_ally_2').GetName]"}
+fu_pauses_prey: {en: "Has a reason for war against: [SCOPE.sCountry('fu_prey').GetName]", ru: "Держит повод к войне против: [SCOPE.sCountry('fu_prey').GetName]"}
+fu_pauses_numbers: {en: "Gold: [SCOPE.sCountry('fu_silent').MakeScope.GetVariable('fu_seen_gold').GetValue|0]. Men under arms: [SCOPE.sCountry('fu_silent').MakeScope.GetVariable('fu_seen_army').GetValue|0]", ru: "Золото: [SCOPE.sCountry('fu_silent').MakeScope.GetVariable('fu_seen_gold').GetValue|0]. Под ружьём: [SCOPE.sCountry('fu_silent').MakeScope.GetVariable('fu_seen_army').GetValue|0]"}
+fu_doors_title: {en: "They Close the Doors More Quietly Now", ru: "Стали тише закрывать двери"}
+fu_doors: {en: "There are several doors. What is behind one of them we shall have known all our lives by the morning.", ru: "Дверей несколько. Что за одной из них, к утру мы будем знать всю жизнь."}
+fu_doors_1: {en: "The first door", ru: "Первая дверь"}
+fu_doors_2: {en: "The one with the draught", ru: "Та, откуда дует"}
+fu_doors_3: {en: "The low one", ru: "Низкая"}
+fu_doors_4: {en: "The one that was not there", ru: "Та, которой не было"}
+fu_choice_page_title: {en: "The Blank Page", ru: "Чистый лист"}
+fu_choice_page: {en: "The page about one thing is empty. Which one?", ru: "Страница об одной вещи пуста. О какой?"}
+fu_choice_page_2: {en: "And what shall be written there?", ru: "И что там написать?"}
+fu_page_left: {en: "The first of the two, and clearly", ru: "Первое из двух, и твёрдо"}
+fu_page_middle: {en: "Neither the one nor the other", ru: "Ни то ни другое"}
+fu_page_right: {en: "The second of the two, and clearly", ru: "Второе из двух, и твёрдо"}
+fu_said_title: {en: "What Came of It", ru: "Что из этого вышло"}
+fu_said_desc: {en: "[ROOT.GetCountry.Custom('GetFuSaid')]", ru: "[ROOT.GetCountry.Custom('GetFuSaid')]"}
+fu_said_coin_won: {en: "The coin comes down on its edge, thinks and falls our way. The stake is doubled.", ru: "Монета встаёт на ребро, думает и падает в нашу пользу. Ставка удвоилась."}
+fu_said_coin_lost: {en: "The coin has not come down. The god says that this counts as a no.", ru: "Монета так и не упала. Бог говорит, что это считается за нет."}
+fu_said_riddle_gold: {en: "The answer was right. It was gold.", ru: "Ответ верный. Это было золото."}
+fu_said_riddle_learning: {en: "The answer was right. The scholars have stopped sleeping.", ru: "Ответ верный. Учёные перестали спать."}
+fu_said_riddle_person: {en: "The answer was right. Somebody clever is standing in the hall and cannot say who let them in.", ru: "Ответ верный. В передней стоит кто-то умный и не знает, кто его впустил."}
+fu_said_journey_skill: {en: "The traveller is back and can do something that nobody here has a name for. It is useful all the same.", ru: "Путник вернулся и умеет то, чему здесь нет названия. Но пользу приносит."}
+fu_said_journey_gold: {en: "The traveller is back with a chest and asks not to be asked.", ru: "Путник вернулся с сундуком и просит не спрашивать."}
+fu_said_journey_maimed: {en: "The traveller is back. Not quite all of him: a finger liked it there.", ru: "Путник вернулся. Правда, не весь: одному пальцу там понравилось."}
+fu_said_conspiracy_gold: {en: "The conspirators emptied a third of the treasury and forgot why.", ru: "Заговорщики вынесли треть казны и забыли зачем."}
+fu_said_conspiracy_ruler: {en: "The ruler was so frightened by the false beard that somebody else rules now.", ru: "Правитель так испугался фальшивой бороды, что правит теперь другой."}
+fu_said_conspiracy_heir: {en: "The sham wedding was a real one. The heir is somebody else now.", ru: "Поддельная свадьба оказалась настоящей. Наследник теперь другой."}
+fu_said_conspiracy_stability: {en: "Nobody knows who is on whose side any more. The country is upset.", ru: "Никто уже не знает, кто на чьей стороне. В стране смятение."}
+fu_said_conspiracy_rebels: {en: "The peasants found the cipher and took it for a call to arms.", ru: "Крестьяне нашли шифр и приняли его за призыв к оружию."}
+fu_said_conspiracy_minister: {en: "A minister has left in green stockings. Everybody is very satisfied.", ru: "Министр ушёл в зелёных чулках. Все очень довольны."}
+fu_said_conspiracy_prestige: {en: "The whole world knows about it and laughs.", ru: "Об этом знает и смеётся весь мир."}
+fu_said_catapult_yes: {en: "The catapult has landed inside. The fortress is ours.", ru: "Катапульта приземлилась внутри. Крепость наша."}
+fu_said_catapult_no: {en: "The idea was that nobody should repeat it. A third of the army is somewhere else.", ru: "Идея была такая, что повторять её не стоит. Треть армии где-то в другом месте."}
+fu_said_nothing: {en: "Nothing that anybody would admit to.", ru: "Ничего такого, в чём бы кто-нибудь сознался."}
+fu_shadow: {en: "Shadow", ru: "Тень"}
+desc_fu_shadow: {en: "Paid at noon. Does not age, does not marry, does not command, and nobody has seen whose it is.", ru: "Жалованье получает в полдень. Не стареет, не женится, не командует, и никто не видел, чья она."}
+fu_knows_all_hymns: {en: "Knows All the Hymns", ru: "Знает все гимны"}
+desc_fu_knows_all_hymns: {en: "Down to the cough in the third row. Stays exactly ten years.", ru: "Вплоть до кашля в третьем ряду. Останется ровно на десять лет."}
+fu_grudge: {en: "Something Dreadful, Once", ru: "Что-то ужасное, когда-то"}
+fu_grudge_PROV: {en: "Something dreadful, in $PROVINCE$", ru: "Что-то ужасное, случившееся в $PROVINCE$"}
+fu_grudge_desc: {en: "Nobody can say what it was, but it was them.", ru: "Никто не помнит, что это было, но это были они."}
+fu_forgotten: {en: "Something was here", ru: "Здесь что-то было"}
+fu_boat_rebels: {en: "Friends of the Little Boats", ru: "Друзья лодочек"}
+fu_listening_company: {en: "Listening Company", ru: "Рота слухачей"}
+fu_unfinished_tower: {en: "Unfinished Tower", ru: "Недостроенная башня"}
+fu_unfinished_tower_desc: {en: "It will be finished in spring. People come to see how far it has got.", ru: "Достроят весной. Люди приходят посмотреть, далеко ли продвинулись."}
+fu_nick_1: {en: "the Chair", ru: "Табуретка"}
+fu_nick_2: {en: "the Damp", ru: "Сырость"}
+fu_nick_3: {en: "Who Again", ru: "Кто-Кто"}
+fu_nick_4: {en: "the Hiccup", ru: "Икота"}
+fu_nick_5: {en: "Half a Crown", ru: "Полкороны"}
+fu_nick_6: {en: "the Second Sock", ru: "Второй Носок"}
+fu_nick_7: {en: "the Spilt", ru: "Пролитое"}
+fu_nick_8: {en: "Not You", ru: "Не Вы"}
+fu_nick_9: {en: "the Creak", ru: "Скрип"}
+fu_nick_10: {en: "Backwards", ru: "Задом Наперёд"}
+fu_renamed_1: {en: "Nothing Here", ru: "Ничего Здесь"}
+fu_renamed_2: {en: "Not That One", ru: "Не То"}
+fu_renamed_3: {en: "New Same", ru: "Новое Прежнее"}
+fu_renamed_4: {en: "Beg Your Pardon", ru: "Простите"}
+fu_renamed_5: {en: "Behind the Bend", ru: "За Углом"}
+fu_renamed_6: {en: "Keep Walking", ru: "Идите Дальше"}
+fu_renamed_7: {en: "Spoons", ru: "Ложки"}
+fu_renamed_8: {en: "Three Chairs", ru: "Три Стула"}
+fu_renamed_9: {en: "Wrong Side", ru: "Не Та Сторона"}
+fu_renamed_10: {en: "Damp Socks", ru: "Сырые Носки"}
+fu_renamed_11: {en: "Yesterday", ru: "Вчера"}
+fu_renamed_12: {en: "Somewhere Else", ru: "Другое Место"}
+fu_renamed_13: {en: "Mind the Step", ru: "Осторожно Ступенька"}
+fu_renamed_14: {en: "Left Boot", ru: "Левый Сапог"}
+fu_renamed_15: {en: "Aunt's Place", ru: "У Тёти"}
+fu_renamed_16: {en: "Almost There", ru: "Почти Приехали"}
+fu_renamed_17: {en: "Lower Upper", ru: "Нижнее Верхнее"}
+fu_renamed_18: {en: "Upper Lower", ru: "Верхнее Нижнее"}
+fu_renamed_19: {en: "Goat's Opinion", ru: "Мнение Козы"}
+fu_renamed_20: {en: "Quiet Please", ru: "Тише"}
+fu_renamed_21: {en: "Second Kettle", ru: "Второй Чайник"}
+fu_renamed_22: {en: "Under the Table", ru: "Под Столом"}
+fu_renamed_23: {en: "Good Enough", ru: "Сойдёт"}
+fu_renamed_24: {en: "Old Newton", ru: "Старый Новый"}
+fu_renamed_25: {en: "Buttons", ru: "Пуговицы"}
+fu_renamed_26: {en: "Late Again", ru: "Опять Поздно"}
+fu_renamed_27: {en: "Soup", ru: "Суп"}
+fu_renamed_28: {en: "Four Corners", ru: "Пять Углов"}
+fu_renamed_29: {en: "Who Is Asking", ru: "А Кто Спрашивает"}
+fu_renamed_30: {en: "Not on the Map", ru: "Нет на Карте"}
+fu_renamed_31: {en: "Sneeze", ru: "Чих"}
+fu_renamed_32: {en: "Long Bench", ru: "Длинная Скамья"}
+fu_renamed_33: {en: "Warm Side", ru: "Тёплая Сторона"}
+fu_renamed_34: {en: "Lost Glove", ru: "Потерянная Перчатка"}
+fu_renamed_35: {en: "Bread and So On", ru: "Хлеб и Прочее"}
+fu_renamed_36: {en: "The Other Bridge", ru: "Другой Мост"}
+fu_renamed_37: {en: "Turnip's Rest", ru: "Покой Репы"}
+fu_renamed_38: {en: "Do Not Wake", ru: "Не Будить"}
+fu_renamed_39: {en: "Nobody's Hat", ru: "Ничья Шляпа"}
+fu_renamed_40: {en: "Where Was I", ru: "О Чём Это Я"}
+fu_only_by_miracle: {en: "Only a god can leave a thing so unfinished", ru: "Так не достроить может только бог"}
+fu_shadow_die_desc: {en: "Left as quietly as they had come.", ru: "Исчез так же тихо, как появился."}
+fu_shadow_born_with: {en: "was like this from the first day.", ru: "был таким с первого дня."}
+fu_knows_all_hymns_die_desc: {en: "Left as quietly as they had come.", ru: "Исчез так же тихо, как появился."}
+fu_knows_all_hymns_born_with: {en: "was like this from the first day.", ru: "был таким с первого дня."}
+fu_boat_rebels_country: {en: "Land of the Little Boats", ru: "Земля лодочек"}
+fu_boat_rebels_country_adjective: {en: "Boatish", ru: "Лодочная"}
+fu_unfinished_tower_upkeep: {en: "It Will Be Finished in Spring", ru: "Достроят весной"}
+fu_door_1_is: {en: "Behind it: [ROOT.GetCountry.Custom('GetFuDoor1')]", ru: "За ней: [ROOT.GetCountry.Custom('GetFuDoor1')]"}
+fu_door_2_is: {en: "Behind it: [ROOT.GetCountry.Custom('GetFuDoor2')]", ru: "За ней: [ROOT.GetCountry.Custom('GetFuDoor2')]"}
+fu_door_3_is: {en: "Behind it: [ROOT.GetCountry.Custom('GetFuDoor3')]", ru: "За ней: [ROOT.GetCountry.Custom('GetFuDoor3')]"}
+fu_door_4_is: {en: "Behind it: [ROOT.GetCountry.Custom('GetFuDoor4')]", ru: "За ней: [ROOT.GetCountry.Custom('GetFuDoor4')]"}
+
+# --- mighty miracles: one an age (SPEC 5.3)
+fu_mighty_1_title: {en: "The God Is Looking at Us", ru: "Бог смотрит на нас"}
+fu_mighty_1_desc: {en: "A new age has begun, and each god has chosen one country to look at. Ours has chosen us. Whoever reaches 100 favour first gets a mighty miracle. There is one in the whole world, and the next one comes with the next age.", ru: "Началась новая эпоха, и каждый бог выбрал одну страну, на которую будет смотреть. Наш выбрал нас. Кто первым дойдёт до 100 милости, получит могучее чудо. Оно одно на весь мир, следующее будет в следующей эпохе."}
+fu_mighty_1_well: {en: "We shall sit up straight", ru: "Сядем ровно"}
+fu_mighty_1_effect: {en: "The first of the chosen countries with 100 favour gets the mighty miracle of this age", ru: "Первая из избранных стран, у которой будет 100 милости, получит могучее чудо этой эпохи"}
+fu_mighty_2_title: {en: "Anything at All", ru: "Что угодно"}
+fu_mighty_2_desc: {en: "We were first. The god says: anything at all, but once. It takes all our favour and everything the god has, and each aspect wants something of its own besides. After the choice we point at the target among the religious actions.", ru: "Мы были первыми. Бог говорит: что угодно, но один раз. Это забирает всю нашу милость и всё, что есть у бога, и у каждого аспекта есть своё условие. После выбора цель указывают среди религиозных действий."}
+fu_mighty_2_wait: {en: "We have to sleep on it", ru: "С этой мыслью надо переспать"}
+fu_mighty_2_wait_effect: {en: "The god asks again in a month", ru: "Бог спросит снова через месяц"}
+fu_mighty_3_title: {en: "Somebody Was Faster", ru: "Кто-то успел раньше"}
+fu_mighty_3_desc: {en: "The god clears its throat and says that the mighty miracle of this age has gone to somebody else. It says that it was close. It says this to everybody.", ru: "Бог откашливается и говорит, что могучее чудо этой эпохи досталось другим. Говорит, что не хватило чуть-чуть. Он всем так говорит."}
+fu_mighty_3_effect: {en: "Our favour stays. The next race begins with the next age", ru: "Милость остаётся у нас. Следующая гонка начнётся со следующей эпохой"}
+fu_mighty_4_title: {en: "It Was Seen Everywhere", ru: "Это видели все"}
+fu_mighty_4_desc: {en: "A mighty miracle has happened, the only one of this age. [SCOPE.sCountry('actor').GetName] asked for it. Those who were there have stopped talking about it, and those who were not have started.", ru: "Случилось могучее чудо, единственное в этой эпохе. Просила о нём страна [SCOPE.sCountry('actor').GetName]. Кто был там, перестали о нём говорить, а кто не был, начали."}
+fu_mighty_5_title: {en: "In Five Years", ru: "Через пять лет"}
+fu_mighty_5_desc: {en: "[SCOPE.sCountry('actor').GetName] has asked for a mighty miracle, and the god has agreed: in five years, to the day. Everybody has written the date down. Nobody has written down what to do about it.", ru: "Страна [SCOPE.sCountry('actor').GetName] попросила о могучем чуде, и бог согласился: через пять лет, день в день. Дату записали все. Что с этим делать, не записал никто."}
+fu_mighty_6_desc: {en: "There were exactly as many as there are allowed to be. Then somebody counted again, and there was one more. It would be rude to send it away.", ru: "Их было ровно столько, сколько положено. Потом кто-то пересчитал, и оказался ещё один. Прогонять невежливо."}
+fu_mighty_6_reform: {en: "One more reform", ru: "Ещё одна реформа"}
+fu_mighty_6_people: {en: "One more people among us", ru: "Ещё один народ среди своих"}
+fu_long_table: {en: "The Long Table", ru: "Длинный стол"}
+fu_long_table_desc: {en: "A league for 100 years. Nobody was asked.", ru: "Союз на 100 лет. Никого не спросили."}
+fu_table_cleared: {en: "A hundred years are over, and the table has been cleared", ru: "Сто лет прошли, со стола убрали"}
+fu_one_more_reform: {en: "One More Reform", ru: "Ещё одна реформа"}
+fu_one_more_reform_desc: {en: "There was no room for it. Now there is.", ru: "Места для неё не было. Теперь есть."}
+fu_one_more_reform_2: {en: "And One More", ru: "И ещё одна"}
+fu_one_more_reform_2_desc: {en: "It came along with the first.", ru: "Пришла вместе с первой."}
+fu_one_more_people: {en: "One More People", ru: "Ещё один народ"}
+fu_one_more_people_desc: {en: "They have always sat at this end of the table.", ru: "Они всегда сидели на этом краю стола."}
+fu_one_more_people_2: {en: "And Their Cousins", ru: "И их родня"}
+fu_one_more_people_2_desc: {en: "They were told that there would be room.", ru: "Им сказали, что место найдётся."}
+fu_one_more_people_3: {en: "And Whoever Came With Them", ru: "И кто пришёл с ними"}
+fu_one_more_people_3_desc: {en: "Nobody knows them, and nobody asks.", ru: "Никто их не знает, и никто не спрашивает."}
+
+# --- monasteries (SPEC 5.8)
+fu_monastery: {en: "Monastery", ru: "Монастырь"}
+fu_monastery_desc: {en: "They get up at three in the morning to be awake when the god is not. At home it brings favour, and miracles reach over its whole area.", ru: "Они встают в три часа ночи, чтобы не спать, когда бог спит. Дома приносит милость, а чудеса достают до всей его области."}
+fu_monastery_abroad: {en: "Monastery Abroad", ru: "Монастырь за границей"}
+fu_monastery_abroad_desc: {en: "Quiet people with a garden. Our miracles reach over the whole area around it.", ru: "Тихие люди с огородом. Наши чудеса достают до всей области вокруг."}
+fu_monastery_upkeep: {en: "Habits and Beer", ru: "Рясы и пиво"}
+fu_monastery_abroad_upkeep: {en: "Habits and Beer", ru: "Рясы и пиво"}
+fu_only_by_founding: {en: "Is founded by an action of the faith", ru: "Основывается действием веры"}
+fu_has_200_gold: {en: "We have 200 gold", ru: "У нас есть 200 золота"}
+fu_monastery_abroad_limit: {en: "We have fewer monasteries abroad than the age allows: 1 at first, 1 more with each age", ru: "Монастырей за границей у нас меньше, чем позволяет эпоха: сначала 1, с каждой эпохой ещё 1"}
+fu_found_at_home: {en: "Found a Monastery", ru: "Основать монастырь"}
+fu_found_at_home_desc: {en: "One in each area. 100 clergy from the capital move there and at once ask for a wall.", ru: "Один на область. 100 духовных лиц из столицы переезжают туда и сразу просят стену."}
+fu_found_at_home_effect: {en: "200 gold. In two years a monastery: favour +0.25 a year for each of the first two, and our miracles reach over the whole area", ru: "200 золота. Через два года монастырь: милость +0,25 в год за каждый из первых двух, и наши чудеса достают до всей области"}
+fu_found_abroad: {en: "Found a Monastery Abroad", ru: "Основать монастырь за границей"}
+fu_found_abroad_desc: {en: "In the land of a neighbour or a rival who does not think badly of us. They will know what it is for, but it is hard to be against a garden.", ru: "На земле соседа или соперника, который не думает о нас плохо. Они поймут, зачем он, но против огорода трудно возражать."}
+fu_found_abroad_effect: {en: "200 gold. In two years a monastery. No favour, but our miracles reach over the whole area", ru: "200 золота. Через два года монастырь. Милости не даёт, но наши чудеса достают до всей области"}
+fu_send_monks_away: {en: "Send the Monks Away", ru: "Выслать монахов"}
+fu_send_monks_away_desc: {en: "A foreign monastery in our land is closed. They leave the garden in good order.", ru: "Чужой монастырь на нашей земле закрывается. Огород они оставляют в порядке."}
+fu_send_monks_away_effect: {en: "The monastery is gone. The country that built it has opinion −50 of us for 20 years", ru: "Монастыря больше нет. Мнение страны, которая его строила, о нас −50 на 20 лет"}
+
+# --- holy sites (SPEC 5.8)
+fu_pilgrims_market: {en: "Pilgrims' Market", ru: "Рынок паломников"}
+fu_pilgrims_market_desc: {en: "They came to pray and need new shoes.", ru: "Они пришли помолиться, и им нужны новые башмаки."}
+fu_court_at_the_stone: {en: "Court at the Stone", ru: "Суд у камня"}
+fu_court_at_the_stone_desc: {en: "Judgement is given next to the stone. The stone has never disagreed.", ru: "Судят рядом с камнем. Камень ещё ни разу не возразил."}
+fu_court_at_the_stone_upkeep: {en: "Paper and a Dry Corner", ru: "Бумага и сухой угол"}
+fu_votive_workshop: {en: "Votive Workshop", ru: "Мастерская обетов"}
+fu_votive_workshop_desc: {en: "Small wooden legs, hands and cows, gilded, for those who promised one.", ru: "Маленькие деревянные ноги, руки и коровы, с позолотой, для тех, кто обещал."}
+fu_votive_workshop_work: {en: "Gilded Legs", ru: "Золочёные ноги"}
+fu_built_at_a_site: {en: "Building at a holy site", ru: "Постройка у святого места"}
+fu_holy_site_lost: {en: "Holy Place Lost", ru: "Потерянное святое место"}
+fu_holy_site_lost_PROV: {en: "The holy place in $PROVINCE$", ru: "Святое место в $PROVINCE$"}
+fu_holy_site_lost_desc: {en: "They own it now, and they hang their washing there.", ru: "Теперь оно принадлежит им, и они сушат там бельё."}
+fu_destroy_holy_site: {en: "Destroy a Holy Place", ru: "Разрушить святое место"}
+fu_destroy_holy_site_desc: {en: "It is holy, though not to us. It is also in the way.", ru: "Оно святое, но не для нас. И стоит поперёк дороги."}
+fu_destroy_holy_site_effect: {en: "Stability −10. All countries with this god have opinion −50 of us for 20 years, and the god does not like us for as long", ru: "Стабильность −10. Мнение всех стран с этим богом о нас −50 на 20 лет, и бог не любит нас столько же"}
+a_fu_guard_of_the_place_1: {en: "Guard of the Place", ru: "Стража места"}
+a_fu_guard_of_the_place_1_desc: {en: "They do not know what they guard. They were told not to look.", ru: "Они не знают, что охраняют. Им велели не смотреть."}
+a_fu_guard_of_the_place_2: {en: "Second Guard of the Place", ru: "Вторая стража места"}
+a_fu_guard_of_the_place_2_desc: {en: "They do not know what they guard. They were told not to look.", ru: "Они не знают, что охраняют. Им велели не смотреть."}
+a_fu_guard_of_the_place_3: {en: "Third Guard of the Place", ru: "Третья стража места"}
+a_fu_guard_of_the_place_3_desc: {en: "They do not know what they guard. They were told not to look.", ru: "Они не знают, что охраняют. Им велели не смотреть."}
+a_fu_guard_of_the_place_4: {en: "Fourth Guard of the Place", ru: "Четвёртая стража места"}
+a_fu_guard_of_the_place_4_desc: {en: "They do not know what they guard. They were told not to look.", ru: "Они не знают, что охраняют. Им велели не смотреть."}
+a_fu_guard_of_the_place_5: {en: "Fifth Guard of the Place", ru: "Пятая стража места"}
+a_fu_guard_of_the_place_5_desc: {en: "They do not know what they guard. They were told not to look.", ru: "Они не знают, что охраняют. Им велели не смотреть."}
+a_fu_guard_of_the_place_6: {en: "Last Guard of the Place", ru: "Последняя стража места"}
+a_fu_guard_of_the_place_6_desc: {en: "They do not know what they guard. They were told not to look.", ru: "Они не знают, что охраняют. Им велели не смотреть."}
+diplomatic_status_fu_long_table_name: {en: "The Long Table", ru: "Длинный стол"}
+diplomatic_status_fu_long_table_tooltip: {en: "They sit at the Long Table and cannot attack each other", ru: "Они сидят за Длинным столом и не могут нападать друг на друга"}
+fu_long_table_list_who_tt: {en: "Who sits at the table", ru: "Кто сидит за столом"}
+# --- why others think of us as they do
+fu_m_mighty_bill: {en: "They sent us the bill for their miracle", ru: "Нам прислали счёт за их чудо"}
+fu_m_mighty_ours: {en: "Our ruler comes from there", ru: "Наш правитель родом оттуда"}
+io_opinion_fu_long_table: {en: "We sit at the same table", ru: "Сидим за одним столом"}
+fu_monks_expelled: {en: "Sent our monks away", ru: "Выслали наших монахов"}
+fu_site_destroyed: {en: "Destroyed a holy place", ru: "Разрушили святое место"}
+
+# --- weather: never made, only moved (PLAN 6.5e)
+fu_weather_law: {en: "When It Rains", ru: "Когда льёт"}
+fu_weather_law_desc: {en: "What everybody does when the weather comes. It comes either way.", ru: "Что все делают, когда приходит непогода. Она приходит в любом случае."}
+fu_everybody_in: {en: "Everybody In", ru: "Все по домам"}
+fu_everybody_in_desc: {en: "In a place that weather passes, raw goods −10% for 3 months. Nobody dies.", ru: "В месте, где прошла непогода, сырья на 10% меньше 3 месяца. Никто не гибнет."}
+fu_only_water: {en: "It Is Only Water", ru: "Это просто вода"}
+fu_only_water_desc: {en: "In a place that weather passes, work goes on, and 3 of 1,000 peasants do not come home.", ru: "В месте, где прошла непогода, работают как обычно, и 3 из 1000 крестьян не приходят домой."}
+fu_buckets_out: {en: "Buckets Out", ru: "Все с вёдрами"}
+fu_buckets_out_desc: {en: "In a place that weather passes, food +10% and raw goods −5% for 3 months.", ru: "В месте, где прошла непогода, 3 месяца еды на 10% больше, а сырья на 5% меньше."}
+fu_weather_in: {en: "Everybody Is In", ru: "Все по домам"}
+fu_weather_buckets: {en: "Buckets Everywhere", ru: "Всюду вёдра"}
+fu_weather_no_rule: {en: "Nobody Had Thought of Rain", ru: "О дожде никто не подумал"}
+fu_weather_unburied: {en: "Somebody Lies There", ru: "Там кто-то лежит"}
+fu_weather_visitors: {en: "Heavy Air", ru: "Тяжёлый воздух"}
+fu_weather_1_title: {en: "It Is Raining on the Palace", ru: "Над дворцом льёт"}
+fu_weather_1_desc: {en: "The weather has reached the capital. The crowd in the square is waiting for somebody to say something to it.", ru: "Непогода дошла до столицы. На площади ждут, что кто-нибудь ей что-нибудь скажет."}
+fu_weather_1_a: {en: "We shall say it", ru: "Скажем"}
+fu_weather_1_a_does: {en: "Prestige +5. 20%: the weather answers, stability −5", ru: "Престиж +5. 20%: непогода отвечает, стабильность −5"}
+fu_weather_1_b: {en: "To the cellar", ru: "В погреб"}
+fu_weather_2_title: {en: "Water in the Trenches", ru: "В окопах вода"}
+fu_weather_2_desc: {en: "The weather has reached our siege. The walls are slippery, but on the other side they are slippery too.", ru: "Непогода дошла до нашей осады. Стены скользкие, но с той стороны они тоже скользкие."}
+fu_weather_2_a: {en: "Ladders, now", ru: "Лестницы, сейчас же"}
+fu_weather_2_a_does: {en: "40%: a breach in the wall. 60%: our besiegers lose 10% of their men", ru: "40%: брешь в стене. 60%: осаждающие теряют 10% людей"}
+fu_weather_2_b: {en: "Everybody stays in the tents", ru: "Все сидят в палатках"}
+fu_weather_2_b_does: {en: "Our besiegers lose 2% of their men", ru: "Осаждающие теряют 2% людей"}
+fu_weather_3_title: {en: "The Sea Has Stood Up", ru: "Море встало"}
+fu_weather_3_desc: {en: "The weather has reached our fleet. The admiral asks for orders and is already green.", ru: "Непогода дошла до нашего флота. Адмирал просит приказа и уже зелёный."}
+fu_weather_3_a: {en: "Straight through", ru: "Напролом"}
+fu_weather_3_a_does: {en: "The fleet loses 10% of its strength. Prestige +3", ru: "Флот теряет 10% силы. Престиж +3"}
+fu_weather_3_b: {en: "Run", ru: "Удираем"}
+fu_weather_3_b_does: {en: "The fleet loses half of its morale", ru: "Флот теряет половину боевого духа"}
+fu_weather_4_title: {en: "Somebody Else's Weather", ru: "Чужая непогода"}
+fu_weather_4_desc: {en: "Nobody sent it, nobody ordered it. It came over the border with everything that it had picked up there.", ru: "Её никто не присылал и не заказывал. Она перешла границу со всем, что там прихватила."}
+fu_weather_4_a: {en: "Say thank you, somebody", ru: "Скажите кто-нибудь спасибо"}
+fu_weather_4_a_does: {en: "What it took there, it leaves here", ru: "Что взяла там, оставит здесь"}
+fu_weather_5_title: {en: "The Weather Has Left", ru: "Непогода ушла"}
+fu_weather_5_desc: {en: "It packed at night and went over the border. In the morning something was missing.", ru: "Собралась ночью и ушла за границу. Утром чего-то не хватило."}
+fu_weather_5_a: {en: "Count the spoons", ru: "Пересчитать ложки"}
+fu_weather_5_a_does: {en: "What was ours is over there now", ru: "Что было нашим, теперь там"}
+fu_weather_6_title: {en: "The Field Is Ours, With Everybody on It", ru: "Поле наше, и все, кто на нём"}
+fu_weather_6_desc: {en: "We won, and more than five thousand lie there. The carter says that he only takes the living, they get off by themselves.", ru: "Мы победили, и там лежат больше пяти тысяч. Возчик говорит, что берёт только живых: те слезают сами."}
+fu_weather_6_a: {en: "Bury them", ru: "Похоронить"}
+fu_weather_6_b: {en: "They have time", ru: "Им не к спеху"}
+fu_weather_6_b_does: {en: "The place suffers for two months. Then what lies over it goes to a place nearby, whoever owns it", ru: "Месту плохо два месяца. Потом то, что над ним висит, уйдёт в другое место рядом, чьё бы оно ни было"}
+fu_weather_8_title: {en: "Heavy Air", ru: "Тяжёлый воздух"}
+fu_weather_8_desc: {en: "It came from the old battlefield and settled over the roofs. It knows names.", ru: "Он пришёл с поля боя и сел на крыши. Он знает имена."}
+fu_weather_8_a: {en: "Keep the windows shut", ru: "Окна не открывать"}
+fu_weather_8_a_does: {en: "Unrest +5% and food −10% there for a year", ru: "Там год недовольство +5% и еды на 10% меньше"}
+MODIFIER_TYPE_NAME_fu_built_at_a_site_cost_modifier: {en: "Price of buildings at holy sites", ru: "Цена построек у святых мест"}
+MODIFIER_TYPE_DESC_fu_built_at_a_site_cost_modifier: {en: "Price of buildings at holy sites", ru: "Цена построек у святых мест"}
+STATIC_MODIFIER_NAME_fu_more_room: {en: "Room for More Hands", ru: "Место для новых рук"}
+STATIC_MODIFIER_DESC_fu_more_room: {en: "This was somewhere else yesterday.", ru: "Вчера это было в другом месте."}
+STATIC_MODIFIER_NAME_fu_less_room: {en: "Something Is Missing Here", ru: "Тут чего-то не хватает"}
+STATIC_MODIFIER_DESC_fu_less_room: {en: "The soil left at night and did not say where to.", ru: "Земля ушла ночью и не сказала куда."}
+STATIC_MODIFIER_NAME_fu_weather_in: {en: "Everybody Is In", ru: "Все по домам"}
+STATIC_MODIFIER_DESC_fu_weather_in: {en: "The weather was here.", ru: "Тут прошла погода."}
+STATIC_MODIFIER_NAME_fu_weather_buckets: {en: "Buckets Everywhere", ru: "Всюду вёдра"}
+STATIC_MODIFIER_DESC_fu_weather_buckets: {en: "The weather was here.", ru: "Тут прошла погода."}
+STATIC_MODIFIER_NAME_fu_weather_no_rule: {en: "Nobody Had Thought of Rain", ru: "О дожде никто не подумал"}
+STATIC_MODIFIER_DESC_fu_weather_no_rule: {en: "The weather was here.", ru: "Тут прошла погода."}
+STATIC_MODIFIER_NAME_fu_weather_unburied: {en: "Somebody Lies There", ru: "Там кто-то лежит"}
+STATIC_MODIFIER_DESC_fu_weather_unburied: {en: "The weather was here.", ru: "Тут прошла погода."}
+STATIC_MODIFIER_NAME_fu_weather_visitors: {en: "Heavy Air", ru: "Тяжёлый воздух"}
+STATIC_MODIFIER_DESC_fu_weather_visitors: {en: "The weather was here.", ru: "Тут прошла погода."}
+
+# --- demands (SPEC 5.4)
+fu_demand_title: {en: "The God Demands", ru: "Бог требует"}
+fu_demand_comply: {en: "It will be done.", ru: "Будет сделано."}
+fu_demand_bargain: {en: "Would half be enough?", ru: "А половины не хватит?"}
+fu_demand_refuse: {en: "No.", ru: "Нет."}
+fu_demand_pretend: {en: "It is done already. Honestly.", ru: "Уже сделано. Честно."}
+fu_demand_comply_does: {en: "Done in time: +0.5 to our deeds a year for 10 years. Not done in time: refused", ru: "Успеем: +0,5 к нашим делам в год на 10 лет. Не успеем: это отказ"}
+fu_demand_bargain_does: {en: "Done in time: +0.25 to our deeds a year for 10 years. Not done in time: refused", ru: "Успеем: +0,25 к нашим делам в год на 10 лет. Не успеем: это отказ"}
+fu_demand_refuse_does: {en: "−0.5 to our deeds a year for 10 years. The god may act against us", ru: "−0,5 к нашим делам в год на 10 лет. Бог может выступить против нас"}
+fu_demand_pretend_does: {en: "As if it had been done. For 5 years the god finds out with a chance of 10% a year, 20% with a strong foreign spy network in our country. Then −1 a year for 20 years", ru: "Будто всё сделано. 5 лет подряд бог узнаёт правду с вероятностью 10% в год, 20% при сильной чужой сети шпионов у нас. Тогда −1 в год на 20 лет"}
+fu_voice_title_fulfilled: {en: "The God Is Pleased", ru: "Бог доволен"}
+fu_voice_title_bargained: {en: "The God Takes Half", ru: "Бог берёт половину"}
+fu_voice_title_refused: {en: "The God Has Heard", ru: "Бог услышал"}
+fu_voice_title_caught: {en: "The God Has Found Out", ru: "Бог узнал"}
+fu_voice_title_counted: {en: "The Count Is Full", ru: "Счёт полон"}
+fu_voice_fulfilled_does: {en: "+0.5 to our deeds a year for 10 years", ru: "+0,5 к нашим делам в год на 10 лет"}
+fu_voice_bargained_does: {en: "+0.25 to our deeds a year for 10 years", ru: "+0,25 к нашим делам в год на 10 лет"}
+fu_voice_refused_does: {en: "−0.5 to our deeds a year for 10 years", ru: "−0,5 к нашим делам в год на 10 лет"}
+fu_voice_caught_does: {en: "What we had for the demand is gone; −1 to our deeds a year for 20 years", ru: "Того, что дало требование, больше нет; −1 к нашим делам в год на 20 лет"}
+fu_voice_counted_does: {en: "+0.5 to our deeds a year for 10 years", ru: "+0,5 к нашим делам в год на 10 лет"}
+STATIC_MODIFIER_NAME_fu_task_wild: {en: "Nobody Builds Here", ru: "Здесь не строят"}
+STATIC_MODIFIER_DESC_fu_task_wild: {en: "A god asked for it. Somebody has put up a sign, and the sign counts too.", ru: "Так попросил бог. Кто-то поставил табличку, и её тоже засчитают."}
+
+# --- the gods act by themselves (SPEC 5.6)
+fu_deed_title_help: {en: "A Present from a God", ru: "Подарок от бога"}
+fu_deed_title_harm: {en: "A God Has Noticed Us", ru: "Бог нас заметил"}
+fu_deed_who: {en: "[SCOPE.sGod('fu_god').GetNameWithNoTooltip] did it by itself. It cost us no favour", ru: "[SCOPE.sGod('fu_god').GetNameWithNoTooltip] сделал это по своей воле. Милости это нам не стоило"}

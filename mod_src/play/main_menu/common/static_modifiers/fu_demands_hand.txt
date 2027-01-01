@@ -1,0 +1,2 @@
+# The mark on a province where nothing may be built (fu_demands.txt)
+fu_task_wild = { game_data = { category = location } local_monthly_food_modifier = 0.01 }

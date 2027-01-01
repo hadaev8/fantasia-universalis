@@ -1,0 +1,60 @@
+# The Guard of the Place: only where a holy site of War stands, a regiment for each point of importance (data/holy_places.yaml, opens). One type for each age.
+a_fu_guard_of_the_place_1 = {
+	copy_from = a_age_1_traditions_heavy_infantry
+	is_special = yes
+	buildable = yes
+	upgrades_to = a_fu_guard_of_the_place_2
+	morale_damage_taken = -0.2
+	morale_damage_done = 0.1
+	limit = fu_guards_allowed
+	location_potential = { fu_site_is_war = yes }
+}
+a_fu_guard_of_the_place_2 = {
+	copy_from = a_age_2_renaissance_heavy_infantry
+	is_special = yes
+	buildable = yes
+	upgrades_to = a_fu_guard_of_the_place_3
+	morale_damage_taken = -0.2
+	morale_damage_done = 0.1
+	limit = fu_guards_allowed
+	location_potential = { fu_site_is_war = yes }
+}
+a_fu_guard_of_the_place_3 = {
+	copy_from = a_age_3_discovery_heavy_infantry
+	is_special = yes
+	buildable = yes
+	upgrades_to = a_fu_guard_of_the_place_4
+	morale_damage_taken = -0.2
+	morale_damage_done = 0.1
+	limit = fu_guards_allowed
+	location_potential = { fu_site_is_war = yes }
+}
+a_fu_guard_of_the_place_4 = {
+	copy_from = a_age_4_reformation_heavy_infantry
+	is_special = yes
+	buildable = yes
+	upgrades_to = a_fu_guard_of_the_place_5
+	morale_damage_taken = -0.2
+	morale_damage_done = 0.1
+	limit = fu_guards_allowed
+	location_potential = { fu_site_is_war = yes }
+}
+a_fu_guard_of_the_place_5 = {
+	copy_from = a_age_5_absolutism_heavy_infantry
+	is_special = yes
+	buildable = yes
+	upgrades_to = a_fu_guard_of_the_place_6
+	morale_damage_taken = -0.2
+	morale_damage_done = 0.1
+	limit = fu_guards_allowed
+	location_potential = { fu_site_is_war = yes }
+}
+a_fu_guard_of_the_place_6 = {
+	copy_from = a_age_6_revolutions_heavy_infantry
+	is_special = yes
+	buildable = yes
+	morale_damage_taken = -0.2
+	morale_damage_done = 0.1
+	limit = fu_guards_allowed
+	location_potential = { fu_site_is_war = yes }
+}

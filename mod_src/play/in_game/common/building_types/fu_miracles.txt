@@ -1,0 +1,115 @@
+# Buildings that only a miracle makes (data/miracle_script.txt).
+
+fu_unfinished_tower = {				# unfinished_works: it will be finished in spring
+	audio_tier = 2
+	audio_category = culture
+	is_special = yes
+	is_foreign = no
+	max_levels = 1
+	pop_type = laborers				# without workers the game crashes at the end of the month
+	employment_size = 0.1
+	category = cultural_category
+	town = yes
+	city = yes
+	megalopolis = yes
+	allow = { custom_tooltip = { text = fu_only_by_miracle always = no } }
+	build_time = cultural_building_time
+	unique_production_methods = {
+		fu_unfinished_tower_upkeep = { stone = 0.05 category = building_maintenance }
+	}
+	modifier = { local_migration_attraction = 0.05 }		# the prestige is a modifier of the country: fu_m_unfinished_works_visitors
+}
+
+# The monastery (SPEC 5.8, data/holy_places.yaml): at home it gives favour, abroad it carries the reach of the miracles over the whole area.
+fu_monastery = {
+	audio_tier = 1
+	is_foreign = no
+	max_levels = 1
+	pop_type = clergy
+	employment_size = large_religious_building_employment
+	category = religious_category
+	rural_settlement = yes
+	town = yes
+	city = yes
+	megalopolis = yes
+	build_time = religious_building_time
+	graphical_tags = { medium_religious }
+	allow = { custom_tooltip = { text = fu_only_by_founding always = no } }		# founded by an action, so that its rules hold
+	unique_production_methods = {
+		fu_monastery_upkeep = { icon_type = building_type icon = fu_monastery cloth = 0.05 beer = 0.05 category = building_maintenance }
+	}
+	construction_demand = town_building_construction
+	modifier = {
+		local_clergy_food_consumption = 0.1
+		local_clergy_max_literacy = 10
+		local_max_literacy = 2.5
+	}
+}
+
+fu_monastery_abroad = {
+	audio_tier = 1
+	is_foreign = yes
+	need_good_relation = yes
+	pop_size_created = 0.1			# 100 clergy from the capital
+	max_levels = 1
+	pop_type = clergy
+	employment_size = large_religious_building_employment
+	category = religious_category
+	rural_settlement = yes
+	town = yes
+	city = yes
+	megalopolis = yes
+	build_time = religious_building_time
+	graphical_tags = { medium_religious }
+	allow = { custom_tooltip = { text = fu_only_by_founding always = no } }		# founded by an action, so that its rules hold
+	unique_production_methods = {
+		fu_monastery_abroad_upkeep = { icon_type = building_type icon = fu_monastery_abroad cloth = 0.05 beer = 0.05 category = building_maintenance }
+	}
+	construction_demand = town_building_construction
+	modifier = {
+		local_clergy_food_consumption = 0.1
+		local_clergy_max_literacy = 10
+		local_max_literacy = 2.5
+	}
+}
+
+# What stands at a holy site of Order and of Prosperity (data/holy_places.yaml, opens): a level for each point of importance.
+fu_court_at_the_stone = {
+	audio_tier = 1
+	is_foreign = no
+	pop_type = nobles
+	max_levels = fu_levels_of_site
+	employment_size = 0.1
+	category = government_category
+	rural_settlement = yes
+	town = yes
+	city = yes
+	megalopolis = yes
+	location_potential = { fu_site_is_order = yes }
+	build_time = government_build_time
+	price = fu_built_at_a_site
+	unique_production_methods = {
+		fu_court_at_the_stone_upkeep = { icon_type = building_type icon = fu_court_at_the_stone paper = 0.05 stone = 0.05 category = building_maintenance }
+	}
+	construction_demand = town_building_construction
+	modifier = { local_proximity_source = 10 }
+}
+fu_votive_workshop = {
+	audio_tier = 1
+	is_foreign = no
+	pop_type = laborers
+	max_levels = fu_levels_of_site
+	employment_size = 1
+	category = basic_industry_category
+	rural_settlement = yes
+	town = yes
+	city = yes
+	megalopolis = yes
+	location_potential = { fu_site_is_prosperity = yes }
+	build_time = government_build_time
+	price = fu_built_at_a_site
+	unique_production_methods = {
+		fu_votive_workshop_work = { icon_type = building_type icon = fu_votive_workshop lumber = 0.5 produced = jewelry output = 0.2 category = building_maintenance }
+	}
+	construction_demand = town_building_construction
+}

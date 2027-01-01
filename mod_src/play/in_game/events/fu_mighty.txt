@@ -1,0 +1,76 @@
+# The race for the mighty miracle, the choice of the winner, and what the world hears (SPEC 5.3). The choice itself (fu_mighty.2): tools/mightybook.py
+namespace = fu_mighty
+
+fu_mighty.1 = {
+	type = country_event
+	title = fu_mighty_1_title
+	desc = fu_mighty_1_desc
+	outcome = positive
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_mighty_1_well custom_tooltip = fu_mighty_1_effect }
+}
+fu_mighty.3 = {
+	type = country_event
+	title = fu_mighty_3_title
+	desc = fu_mighty_3_desc
+	outcome = negative
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_told_so custom_tooltip = fu_mighty_3_effect }
+}
+fu_mighty.4 = {
+	type = country_event
+	title = fu_mighty_4_title
+	desc = fu_mighty_4_desc
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_told_so }
+}
+fu_mighty.5 = {
+	type = country_event
+	title = fu_mighty_5_title
+	desc = fu_mighty_5_desc
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_told_so }
+}
+fu_mighty.6 = {			# One More: what shall it be?
+	type = country_event
+	title = fu_m_mighty_knowledge
+	desc = fu_mighty_6_desc
+	outcome = positive
+	illustration_tags = { 10 = interior }
+	option = { name = fu_mighty_6_reform fu_one_more_slot = yes }
+	option = { name = fu_mighty_6_people fu_one_more_people = yes }
+}
+fu_mighty.10 = {			# Not yet: five years later
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	immediate = {
+		save_scope_as = actor
+		if = {
+			limit = { has_variable = fu_late_sphere }
+			set_variable = { name = fu_mighty_sphere value = var:fu_late_sphere }
+			if = { limit = { fu_mighty_can = yes } fu_mighty_work = yes fu_mighty_leaves_a_place = yes fu_mighty_news = { event = fu_mighty.4 } }
+			remove_variable = fu_late_sphere
+			remove_variable = fu_mighty_sphere
+		}
+	}
+}
+fu_mighty.11 = { type = country_event hidden = yes title = fu_told_so immediate = { fu_winter_ends = yes } }		# root = who had the winter
+fu_mighty.12 = {			# the loan is paid back: one winter without a summer
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	immediate = {
+		fu_long_winter = yes
+		add_country_modifier = { modifier = fu_m_mighty_elements_winter years = 1 mode = replace }
+		trigger_event_silently = { id = fu_mighty.11 years = 1 }
+	}
+}
+fu_mighty.13 = {			# the Long Table is cleared after 100 years
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	immediate = { if = { limit = { exists = scope:fu_table } destroy_international_organization = { target = scope:fu_table reason = fu_table_cleared } } }
+}

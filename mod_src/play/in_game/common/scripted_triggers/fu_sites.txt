@@ -1,0 +1,26 @@
+# Holy sites (SPEC 5.8). fu_site_is_<sphere> and fu_has_this_god: tools/sites.py
+
+# this = location
+fu_site_of_ours = { has_variable = fu_site_god var:fu_site_god = { save_temporary_scope_as = fu_site_of } owner ?= { fu_has_this_god = yes } }
+# scope:fu_new_site = location, scope:fu_god = the god: nothing of the same worth is there, and none of this god in the province
+fu_worth_a_site = {
+	scope:fu_new_site = {
+		NOT = { AND = { has_variable = fu_site_worth var:fu_site_worth >= $worth$ } }
+		province_definition = {
+			NOT = {
+				any_location_in_province_definition = { NOT = { this = scope:fu_new_site } has_variable = fu_site_worth var:fu_site_god = scope:fu_god var:fu_site_worth >= $worth$ }
+			}
+		}
+	}
+}
+# this = sub_unit
+fu_is_guard = {
+	OR = {
+		sub_unit_type = unit_type:a_fu_guard_of_the_place_1
+		sub_unit_type = unit_type:a_fu_guard_of_the_place_2
+		sub_unit_type = unit_type:a_fu_guard_of_the_place_3
+		sub_unit_type = unit_type:a_fu_guard_of_the_place_4
+		sub_unit_type = unit_type:a_fu_guard_of_the_place_5
+		sub_unit_type = unit_type:a_fu_guard_of_the_place_6
+	}
+}

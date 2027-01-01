@@ -1,0 +1,11 @@
+# Feelings between countries that a miracle leaves (data/miracle_script.txt). Their size comes from the script.
+
+fu_forgotten = {
+	value = 1
+	months = 600
+}
+fu_m_mighty_bill = { value = -100 months = 240 }		# mighty miracles: the neighbour who paid, and the country with our man on the throne
+fu_m_mighty_ours = { value = 100 }
+io_opinion_fu_long_table = { value = 25 }
+fu_monks_expelled = { value = -50 months = 240 }
+fu_site_destroyed = { value = -50 months = 240 }

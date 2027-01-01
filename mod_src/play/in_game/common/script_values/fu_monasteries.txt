@@ -1,0 +1,10 @@
+# this = country
+fu_monasteries_abroad = {
+	value = 0
+	save_temporary_scope_as = fu_founder
+	every_owned_foreign_building_location = {
+		limit = { any_buildings_in_location = { building_type = building_type:fu_monastery_abroad owner = scope:fu_founder } }
+		add = 1
+	}
+}
+fu_most_abroad = { value = 1 if = { limit = { has_global_variable = fu_age } add = global_var:fu_age } max = 6 }		# one more with each age

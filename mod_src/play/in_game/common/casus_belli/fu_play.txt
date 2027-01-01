@@ -1,0 +1,19 @@
+# A reason for war that a god has found, with the usual rules for taking land. Texts: data/play_texts.yaml.
+
+fu_grudge = {
+	years = 10
+	create_visible = { always = no }
+	create_enabled = { always = no }
+	province = { always = yes }
+	war_goal_type = conquer_province
+}
+
+# A holy site belongs to somebody of another pantheon (SPEC 5.8). Given and taken away by fu_site_changes_hands.
+fu_holy_site_lost = {
+	years = 200
+	can_expire = no
+	create_visible = { always = no }
+	create_enabled = { always = no }
+	province = { always = yes }
+	war_goal_type = conquer_province
+}

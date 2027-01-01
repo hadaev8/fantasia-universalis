@@ -1,0 +1,19 @@
+# Destroying a holy site of another pantheon (SPEC 5.8)
+fu_destroy_holy_site = {
+	type = religious
+	icon = favor_god
+	show_message = no
+	sound = UI_action_religion_generic
+	potential = { scope:actor = { is_ai = no any_owned_location = { has_variable = fu_site_god fu_site_of_ours = no } } }
+	select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }
+	select_trigger = {
+		looking_for_a = location
+		interaction_source_list = { scope:actor = { every_owned_location = { limit = { has_variable = fu_site_god fu_site_of_ours = no } add_to_list = source } } }
+		target_flag = target
+		name = "fu_choose_location"
+		none_available_msg_key = "fu_nothing_to_choose"
+		column = { data = name }
+	}
+	ai_tick = never
+	effect = { scope:actor = { custom_tooltip = fu_destroy_holy_site_effect } hidden_effect = { fu_destroy_site = yes } }
+}

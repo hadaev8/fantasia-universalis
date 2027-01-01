@@ -154,6 +154,9 @@ def incomes(data, world):
 
 def first_day(data, world):
     """Effects: the maps of the gods, the marks of the faiths and the patrons of the countries."""
+    import castworld
+    import mightybook
+    import sites
     p, lives = content.load("power")["power"], content.load("lifestyles")["lifestyles"]
     out = ["set_global_variable = { name = fu_first_year value = current_year }"]
     income = incomes(data, world)
@@ -161,7 +164,7 @@ def first_day(data, world):
         i = g["id"]
         out += [f"add_to_global_variable_list = {{ name = fu_gods target = {key(i)} }}", put("fu_ids", i, f"flag:{i}"),
                 put("fu_power", i, round(max(p["least_pool"] / 2, income[i] * p["years_at_start"]), 2)), put("fu_income", i, 0), put("fu_gifts", i, 0),
-                put("fu_last_income", i, round(income[i], 2)), put("fu_own", i, 0), put("fu_audience", i, round(100 * g["audience"], 2))]
+                put("fu_last_income", i, round(income[i], 2)), put("fu_own", i, 0), put("fu_busy", i, 0), put("fu_holiness", i, 0), put("fu_audience", i, round(100 * g["audience"], 2))]
         if g["esoteric"]:
             out.append(f"add_to_global_variable_list = {{ name = fu_esoteric target = {key(i)} }}")
         out += [put(f"fu_opinion_{number(i)}", other, round(v)) for other, v in world["relations"][i].items()]
@@ -172,12 +175,19 @@ def first_day(data, world):
                          "set_variable = { name = fu_temple_life value = yes }" if "monthly_religious_influence" in lives[f["lifestyle"]]["modifiers"] else ""))
     out += [f"religion:fu_{f} = {{ set_variable = {{ name = fu_id value = flag:{f} }} }}" for f in content.load("outcasts")["faiths"]]
     out += [f"c:{tag} = {{ fu_set_patron = {{ god = {key(c['patron'])} }} }}" for tag, c in data["countries"].items() if c.get("patron")]
-    return out
+    return out + castworld.first_day(data) + mightybook.first_day(data) + sites.first_day(data, world)
 
 
 def files(data, world):
+    import castbook
+    import castworld                        # both use this module
+    import deedbook
+    import demandbook
+    import mightybook
+    import sites
     gods = {g["id"]: g for g in world["gods"]}
     script, texts = modifiers(gods)
     return {EFFECTS: effects(gods), TRIGGERS: triggers(gods), "in_game/common/script_values/fu_gods.txt": values(),
             "main_menu/common/static_modifiers/fu_patrons.txt": script, **loc_file("fu_patrons", texts),
+            **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world),
             **loc_file("fu_play", content.load("play_texts"))}

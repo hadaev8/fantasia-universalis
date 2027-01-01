@@ -8,10 +8,12 @@ import re
 from collections import Counter, defaultdict
 from functools import cache
 
+import castbook
 import content
 import errorlog
 import export
 import godplay
+import mapdata
 import playworld
 import religion
 from eventlog import read_copied
@@ -19,6 +21,7 @@ from paths import MOD_DIR, RESULTS
 from worldread import World, bare, fixed
 
 RUN = "gods"
+MONTHS = "January February March April May June July August September October November December".split()
 # Errors of script and texts. The rest are notices about the state in which the history left the world; validate.py setup judges that.
 SCRIPT = ("Script", "Failed to", "Unknown", "Invalid", "Unexpected", "Targetted", "missing", "invalid", "not found", "Could not", "Error")
 CLOSE = 0.002                                # of a number: the log has five digits, the game rounds each step
@@ -218,3 +221,348 @@ def variables_of(country):
 
 def patron_of(country):
     return bare(variables_of(country).get("fu_patron"))
+
+
+# --- miracles ------------------------------------------------------------------------------------
+
+def check_requests(name="miracles", seed=1):
+    """Who had most favour is answered first, a refusal gives 75% back, and each tier takes its favour and its power (SPEC 5.3)."""
+    tiers, log, errors, wrong = content.load("power")["tiers"], rows(name), [], []
+    asked, answers = {}, Counter()
+    by_price = {t["favour"]: (k, t["power"]) for k, t in tiers.items()}
+
+    if not log["ANSWER"]:
+        return ["nobody asked for anything"], ""
+    order = defaultdict(list)
+    for date, tag, miracle, favour in log["ASK"]:
+        asked.setdefault(tag, []).append((miracle, float(favour)))
+    turn = Counter()
+    for date, tag, answer, god, power, had, now, paid in log["ANSWER"]:
+        power, had, now, paid = map(float, (power, had, now, paid))
+        tier, cost = by_price.get(round(paid), (None, None))
+        if tier is None or turn[tag] >= len(asked.get(tag, [])):
+            wrong.append(f"{tag} {date}: an answer without a request, paid {paid}")
+            continue
+        miracle, favour = asked[tag][turn[tag]]
+        turn[tag] += 1
+        if castbook.table()[castbook.base(miracle.lower().replace("__", "."))]["tier"] != tier:       # "Hope": a flag that is also a word of the game
+            wrong.append(f"{tag} {date}: {miracle} cost {paid}")
+        if paid > had + 0.01:
+            wrong.append(f"{tag} {date}: paid {paid} of {had}")
+        back = {"GRANTED": 0, "REFUSED": 0.75, "BUSY": 0.75, "NOTARGET": 1}[answer]
+        # Between the two days there may be a yearly gain, a change of the patron or the miracle itself
+        if answer != "GRANTED" and not had - paid + back * paid - 0.02 <= now <= had - paid + back * paid + 4.6:
+            wrong.append(f"{tag} {date}: {answer} left {now} of {had}, price {paid}")
+        if answer == "REFUSED" and power >= cost:
+            wrong.append(f"{tag} {date}: refused {cost}, though {god} had {power:.0f}")
+        answers[answer, tier] += 1
+        order[date, god].append(had)
+    for (date, god), had in order.items():
+        if had != sorted(had, reverse=True):
+            wrong.append(f"{god} {date}: did not begin with the highest favour: {had[:5]}")
+    errors += [f"{len(wrong)} answers are wrong"] + wrong[:6] if wrong else []
+    errors += [f"no {tier} miracle was granted" for tier in tiers if not answers["GRANTED", tier]]
+    if not any(a == "REFUSED" for a, _ in answers):
+        errors.append("no request was refused")
+    prices = [m for m, e in castbook.read().items() if "price" in e]
+    for lang in ("english", "russian"):
+        words = (MOD_DIR / f"fu_play/main_menu/localization/{lang}/fu_miracles_l_{lang}.yml").read_text(encoding="utf-8-sig")
+        errors += [f"{m}: the price cannot be read in {lang}" for m in prices if f" fu_m_{castbook.base(m)}_price: \"" not in words]
+    total = {a: sum(n for (x, _), n in answers.items() if x == a) for a in ("GRANTED", "REFUSED", "BUSY", "NOTARGET")}
+    return errors, (f"{sum(total.values())} answers: {total['GRANTED']} granted ({', '.join(f'{t} {answers['GRANTED', t]}' for t in tiers)}), "
+                    f"{total['REFUSED']} refused, {total['BUSY']} while the god was busy, {total['NOTARGET']} without a target; {len(order)} times a god had to choose the order")
+
+
+def check_miracles(name, wanted):
+    """Each miracle in `wanted` has a script and texts, and in the run it changed what it should."""
+    script, texts, log = castbook.read(), castbook.texts(), rows(name)
+    errors, seen, good = castbook.problems(), defaultdict(list), set()
+    for date, miracle, goes, a, b in log["LOOK"]:
+        seen[miracle].append((goes, float(a), float(b)))
+    does = {"up": lambda a, b: b > a, "down": lambda a, b: b < a, "change": lambda a, b: a != b, "same": lambda a, b: a == b}
+    for m in script:
+        if castbook.base(m) not in wanted:
+            continue
+        looks = seen.get(m, [])
+        right = [x for x in looks if does[x[0]](*x[1:])]
+        if not looks:
+            errors.append(f"{m}: did not happen in the run")
+        elif not right:
+            errors.append(f"{m}: happened {len(looks)} times without the effect it should have ({looks[0][0]}): {[x[1:] for x in looks[:3]]}")
+        else:
+            good.add(m)
+    said = Counter(texts[m]["text"][lang] for m in texts for lang in ("en", "ru")) + Counter(
+        v for m, row in castbook.table().items() for v in row["name"].values())
+    errors += [f"two miracles share a name or a text: {t[:60]}" for t, n in said.items() if n > 1]
+    return errors, f"{len(good)} ways of {len(wanted)} miracles did what they should"
+
+
+def first_miracles():
+    return {*castbook.COMMON, "dreams"}
+
+
+def miracles_of_world(seed):
+    return {m for m, gods in castbook.grants(world(seed)[1]).items() if gods}
+
+
+def other_miracles(seed):
+    return set(castbook.table()) - miracles_of_world(seed)
+
+
+# --- mighty miracles and the reach (SPEC 5.3, 5.8) ------------------------------------------------
+
+PRICE = {"secret": "down", "gold": "down", "crown": "down", "oath": "up", "silence": "up", "neighbour": "up", "shame": "down", "people": "up",
+         "envy": "up", "unrest": "down", "heir": "up", "trophy": "down"}                      # the others cost nothing
+
+
+def reach(data, tag, straits, holy=()):
+    """Number of foreign places in reach of a country on the first day (data/holy_places.yaml)."""
+    land = mapdata.locations()
+    owner = {p: v.get("owner") for p, v in data["locations"].items() if p in land}
+    provinces = defaultdict(set)
+    for p in owner:
+        provinces[land[p]["province"]].add(p)
+    edge = {q for p, o in owner.items() if o == tag for q in [*land[p]["neighbours"], *(land[p]["straits"] if straits else [])] if owner.get(q) not in (None, tag)}
+    edge |= {at for kind, o, at, _ in data["buildings"] if kind == "fu_order_house" and o == tag and at in owner}
+    wide = {land[s["place"]]["area"] for s in holy if s["worth"] >= 3 and owner.get(s["place"]) == tag}      # such a site reaches over its area
+    near_by = {x for p in edge for x in provinces[land[p]["province"]]} | {p for p in owner if land[p]["area"] in wide}
+    return len({x for x in near_by if owner[x] not in (None, tag)})
+
+
+def check_mighty(name="mighty", seed=1):
+    """Each sphere and each price works, one country wins an age, it takes all favour, and nothing beyond the reach is offered."""
+    import mightybook
+    log, errors, d = rows(name), mightybook.problems(), content.load("mighty")
+    does = {"up": lambda a, b: b > a, "down": lambda a, b: b < a}
+    good, sizes = set(), defaultdict(set)
+    seen = defaultdict(list)
+    for _, m, goes, a, b in log["LOOK"]:
+        if m.startswith("mighty_"):
+            seen[m.removeprefix("mighty_")].append((goes, float(a), float(b)))
+    for s in d["spheres"]:
+        right = [x for x in seen[s] if does[x[0]](*x[1:])]
+        if right:
+            good.add(s)
+        else:
+            errors.append(f"{s}: " + (f"happened {len(seen[s])} times without its effect: {seen[s][:3]}" if seen[s] else "did not happen"))
+    for _, tag, god, sphere, twist, age, favour in log["MIGHTY"]:
+        sizes[sphere].add(int(float(age)))
+        if float(favour) < 100:
+            errors.append(f"{tag} got {sphere} with {favour} favour")
+    paid = defaultdict(list)
+    for _, tag, twist, a, b in log["PAID"]:
+        twist = {"ducats": "gold"}.get(twist.lower(), twist.lower())       # a flag that is also a text of the game is written as the text
+        paid[twist].append((float(a), float(b)))
+    for t, goes in PRICE.items():
+        if not any(does[goes](*x) for x in paid[t]):
+            errors.append(f"price {t}: {paid[t][:3] or 'never paid'}")
+    first, heroes = log["FIRST"], defaultdict(list)
+    for date, tag, god, favour, age in log["HERO"]:
+        heroes[date].append((tag, god))
+    if len(heroes) < 2 or len(first) != len(heroes):
+        errors.append(f"{len(heroes)} ages began, {len(first)} had a winner")
+    for date, chosen in heroes.items():
+        if len({g for _, g in chosen}) != len(chosen):
+            errors.append(f"{date}: a god chose twice")
+    import sites
+    data, made = world(seed)
+    holy = sites.of_history(data, made)
+    for _, tag, n in log["REACH"]:
+        n, least, most = float(n), reach(data, tag, False, holy), reach(data, tag, True, holy)
+        if not least * 0.97 - 1 <= n <= most * 1.03 + 1:          # a few places may have changed their owner in the first month
+            errors.append(f"{tag}: {n:.0f} foreign places in reach, by the map {least} to {most}")
+    if not log["REACH"]:
+        errors.append("the reach was not written")
+    if not log["MONASTERY"]:
+        errors.append("nobody founded a monastery")
+    return errors, (f"{len(good)} of {len(d['spheres'])} spheres work, {sum(any(does[g](*x) for x in paid[t]) for t, g in PRICE.items())} of {len(PRICE)} prices; "
+                    f"{len(first)} winners in {len(heroes)} ages; reach as on the map for {len(log['REACH'])} countries; {len(log['MONASTERY'])} monasteries")
+
+
+# --- holy sites (SPEC 5.8) ------------------------------------------------------------------------
+
+def check_sites(name="sites", seed=1):
+    """Every faith with land has a site that it can explain; the owner has the bonus as long as the place, and who lost it has a reason for war."""
+    import sites
+    data, made = world(seed)
+    log, errors, start, tree = rows(name), [], sites.of_history(data, made), mapdata.hierarchy()
+    holy = {f["id"]: [s for s in start if s["god"] in f["gods"]] for f in made["faiths"]}
+    with_land = Counter(c["faith"] for c in data["countries"].values())
+    errors += [f"{f} has {n} countries and no holy site" for f, n in with_land.items() if f in holy and not holy[f]]
+    for f, mine in holy.items():
+        where = Counter(tuple(tree[s["place"]]) for s in mine)
+        errors += [f"{f} has {n} sites in {p[-1]}" for p, n in where.items() if n > 1]
+    at = {x[2]: tuple(map(float, x[3:6])) for x in log["SITEAT"]}
+    for s in start:
+        if at.get(s["place"]) != (1, s["worth"], s["worth"]):
+            errors.append(f"{s['place']}: number, importance and note are {at.get(s['place'])}, not 1, {s['worth']}, {s['worth']}")
+    new = {k: v for k, v in at.items() if k.startswith("new_")}
+    errors += [f"{k}: a mighty miracle left {v}, not one site of importance 5" for k, v in new.items() if v != (1, 5, 5)]
+    if not new:
+        errors.append("no site was made in play")
+    taken = defaultdict(dict)
+    for _, tag, place, when, bonus, reasons, care in log["TAKEN"]:
+        taken[place][when] = float(bonus), float(reasons), float(care)
+    whole = {p: x for p, x in taken.items() if len(x) == 3}
+    lost = [p for p, x in whole.items() if x["after"][0] != x["before"][0]]
+    won = [p for p, x in whole.items() if x["back"][0] != x["after"][0]]
+    wanted = [p for p, x in whole.items() if x["before"][1] == x["back"][1] == 0 and (x["after"][1] >= 1) == (x["after"][2] >= 1)]
+    if len(whole) < 5 or min(len(won), len(lost), len(wanted)) < 0.7 * len(whole):
+        errors.append(f"of {len(whole)} sites that changed hands and came back {len(lost)} took their bonus with them, {len(won)} brought it back, "
+                      f"{len(wanted)} were a reason for war as they should: {dict(list(whole.items())[:4])}")
+    gone = {x[2]: tuple(map(float, x[3:5])) for x in log["GONE"]}
+    if len(gone) != 2 or gone["after"][1] != 0 or not near(gone["before"][0] - gone["after"][0], 10, 0, 0.2):
+        errors.append(f"destroying a site: {gone}")
+    built = [tuple(map(float, x[2:5])) for x in log["BUILT"]]
+    known, gods = religion.aspects(), {g["id"]: g for g in made["gods"]}
+    there = {sites.sphere(gods[s["god"]], known) for s in start}
+    if ("order" in there and not any(b[0] for b in built)) or ("prosperity" in there and not any(b[1] for b in built)) or any(max(b[:2]) > b[2] for b in built):
+        errors.append(f"courts, workshops and importance: {sorted(set(built))[-5:]}")
+    return errors, (f"{len(start)} sites in 1337 for {sum(1 for f in with_land if holy.get(f))} faiths with land, {len(new)} new ones; {len(whole)} changed hands: "
+                    f"{len(lost)} took their bonus with them, {len(won)} brought it back, {len(wanted)} were a reason for war as they should, until they were back")
+
+
+# --- weather that is moved (PLAN 6.5e) ------------------------------------------------------------
+
+def check_weather(name="weather"):
+    """Weather goes from one place to another, each place on its way feels it once, both ends change, and the computer sends it too."""
+    log, errors, land = rows(name), [], mapdata.locations()
+    days = lambda date: (year(date) - 1337) * 365 + MONTHS.index(date.split()[1].strip(",")) * 30 + int(date.split()[0])  # noqa: E731
+    fronts = [(days(d), a, b) for d, _, a, b in log["FRONT"]]
+    felt = defaultdict(list)
+    for d, _, place in log["FELT"]:
+        felt[place].append(days(d))
+    if len(fronts) < 8 or len(felt) < 100:
+        return [f"{len(fronts)} fronts, {len(felt)} places felt them"], ""
+    twice = [p for p, x in felt.items() if any(b - a < 48 for a, b in zip(sorted(x), sorted(x)[1:]))]
+    errors += [f"{len(twice)} places felt a front twice: {twice[:5]}"] if twice else []
+    near_to = lambda a, b: a == b or b in land[a]["neighbours"] or land[a]["area"] == land[b]["area"]  # noqa: E731
+    came = [any(0 <= x - d <= 45 for p, x2 in felt.items() if p in land and near_to(b, p) for x in x2) for d, _, b in fronts if b in land]
+    if sum(came) < 0.7 * len(came):
+        errors.append(f"only {sum(came)} of {len(came)} fronts were felt where they should end")
+    asked = {(tag, m.lower()) for _, tag, m, *_ in log["ASK"]}
+    script, sent = castbook.read(), set()
+    names = [m for m, e in script.items() if "fu_front" in e["do"] and "@U" in e["do"]]
+    does = {"up": lambda a, b: b > a, "down": lambda a, b: b < a}
+    for _, m, goes, a, b in log["LOOK"]:
+        if m in names and does[goes](float(a), float(b)):
+            sent.add(m)
+    errors += [f"{m}: nobody sent it with success" for m in names if m not in sent]
+    kinds = Counter(x[2] for x in log["WEATHER"])
+    errors += [f"no {k} weather" for k in ("wild", "deed") if not kinds[k]]
+    return errors, (f"{len(fronts)} fronts passed {sum(map(len, felt.values()))} places, each once; {sum(came)} of {len(came)} came to their end; "
+                    f"{len(sent)} of {len(names)} miracles of weather sent by {len({t for t, _ in asked})} countries of the computer, {kinds['wild']} wild, {kinds['deed']} from battlefields")
+
+
+# --- casting by hand (PLAN 6.5b) ------------------------------------------------------------------
+
+def check_casting(name="casting"):
+    """What a player points at happens once and at its price, only within reach; the computer asks for miracles too."""
+    log, errors = rows(name), []
+    cases, favour = defaultdict(dict), {}
+    for _, tag, m, case, can, has, price in log["CAST"]:
+        cases[tag, m][case] = float(can)
+        favour[tag, m, case] = float(has), float(price)
+    want = {"near": 1, "far": 0, "poor": 0, "again": 0}
+    for case, right in want.items():
+        wrong = [f"{m} of {t}" for (t, m), c in cases.items() if case in c and c[case] != right]
+        n = sum(case in c for c in cases.values())
+        if wrong or n < 5:
+            errors.append(f"{case}: {len(wrong)} of {n} times the action was {'open' if right == 0 else 'closed'}: {wrong[:5]}")
+    by_hand = {t for t, _ in cases}
+    asked, others = Counter(), set()
+    for _, tag, m, *_ in log["ASK"]:
+        if tag in by_hand:
+            asked[tag, m.lower().replace("__", ".")] += 1
+        else:
+            others.add(tag)
+    fired = [k for k in cases if asked[k] == 1]
+    paid = [k for k in cases if near(favour[(*k, "again")][0], 90 - favour[(*k, "again")][1], 0.01, 0.01)]
+    if len(fired) < len(cases) or len(paid) < len(cases):
+        errors.append(f"of {len(cases)} miracles {len(fired)} were asked for once, {len(paid)} at their price")
+    came = {tag for _, tag, answer, *_ in log["ANSWER"] if answer == "GRANTED"}
+    if len(by_hand & came) < 0.8 * len(by_hand):
+        errors.append(f"only {len(by_hand & came)} of {len(by_hand)} were granted, though their gods can pay")
+    if len(others) < 20:
+        errors.append(f"only {len(others)} countries of the computer asked by themselves")
+    return errors, (f"{len(cases)} miracles pointed at a place by hand: open in reach, closed out of reach, without favour and while one waits; "
+                    f"{len(fired)} asked for once and paid; {len(others)} countries of the computer asked by themselves")
+
+
+# --- demands (SPEC 5.4) ---------------------------------------------------------------------------
+
+def check_demands(name="demands"):
+    """Every aspect has a demand; each kind of task can be fulfilled and bargained, some fail; all four answers happen, and the next demand is 4 to 8 years away."""
+    import demandbook
+    log, errors = rows(name), demandbook.problems()
+    asks, voices, spheres = demandbook.table(), content.load("voices")["voices"], religion.load("behaviour")["spheres"]
+    errors += [f"voices: {s} has no {w}" for s in spheres for w in (*demandbook.SAYS, "help", "harm") if set(voices.get(s, {}).get(w) or {}) != {"en", "ru"}]
+    open_, ends, said = {}, defaultdict(Counter), Counter()
+    fold = lambda t: t.lower().replace(" ", "_")  # noqa: E731
+    for date, tag, what, task, n, half in log["DEMAND"]:
+        what, task = fold(what), fold(task)
+        said[what] += 1
+        if what in ("fulfilled", "bargained", "refused") and task != "no_task":
+            ends[task][what] += 1
+    kinds = {t for t, _, _ in asks.values()}
+    for t in sorted(kinds):
+        for what in ("fulfilled", "bargained"):
+            if not ends[t][what]:
+                errors.append(f"{t}: never {what}")
+    for a in ("asked", "comply", "bargain", "refuse", "pretend", "caught"):
+        if not said[a]:
+            errors.append(f"nobody came to: {a}")
+    if not any(ends[t]["refused"] for t in ("peace", "wild")) or not ends["ship"]["refused"]:
+        errors.append("a broken or late task did not count as refused")
+    lies = said["lies"]
+    if lies and not 0.05 <= said["caught"] / lies <= 0.20:
+        errors.append(f"of {lies} that lied {said['caught']} were caught within a year, not 10 to 20 in a hundred")
+    wait = [float(y) - int(d.split()[-1]) for d, _, y in log["NEXT"]]
+    if not wait or min(wait) < 2 or max(wait) > 8 or max(wait) < 7:
+        errors.append(f"the next demand comes in {min(wait, default=0)} to {max(wait, default=0)} years")
+    return errors, (f"{len(asks)} aspects, {len(kinds)} kinds of tasks; {said['asked']} demands: {said['comply']} complied, {said['bargain']} bargained, {said['refuse']} refused, "
+                    f"{said['pretend']} pretended, {said['caught']} of {lies} liars caught; ends " + ", ".join(f"{t} {sum(ends[t].values())}" for t in sorted(kinds)))
+
+
+# --- what the gods do by themselves (SPEC 5.6) ------------------------------------------------------
+
+def check_deeds(name="deeds", seed=1):
+    """For a reason, minor and medium ones only, no country twice, about seven a year; every god has a voice for every answer; the counts fill the book."""
+    import castbook
+    import deedbook
+    _, made = world(seed)
+    log, errors, data = rows(name), [], castbook.table()
+    voices, spheres = content.load("voices")["voices"], religion.load("behaviour")["spheres"]
+    errors += [f"no voice of {s} for {w}" for s in spheres for w in ("fulfilled", "bargained", "refused", "caught", "counted", "help", "harm")
+               if set(voices.get(s, {}).get(w) or {}) != {"en", "ru"}]
+    ways, whys, seen, by_year = Counter(), Counter(), Counter(), Counter()
+    grants = castbook.grants(made)
+    for date, tag, god, way, why, m, _ in log["DEED"]:
+        way, why, m = way.lower(), why.lower().replace(" ", "_"), castbook.base(m.lower().replace("__", ".").replace(" ", "_"))
+        ways[way] += 1
+        whys[why] += 1
+        seen[tag] += 1
+        by_year[date.split()[-1]] += 1
+        if (way == "help") != (why in deedbook.LIKED):
+            errors.append(f"{date}: {god} did {m} to {tag}: {way}, because {why}")
+        if m in data and (data[m]["tier"] == "great" or data[m]["unasked"] != way):
+            errors.append(f"{m} is {data[m]['tier']} and may {data[m]['unasked']}, the god used it to {way}")
+        if m in grants and god not in grants[m]:
+            errors.append(f"{god} has no {m}")
+    n = sum(ways.values())
+    if n < 30 or min(ways["help"], ways["harm"]) < 0.25 * n:
+        errors.append(f"{ways['help']} acts help, {ways['harm']} harm")
+    errors += [f"{t}: touched {k} times" for t, k in seen.items() if k > 1]
+    for why in ("good_deeds", "refused", "caught", "fulfilled", "counted"):
+        if not whys[why]:
+            errors.append(f"never a deed because of: {why}")
+    # What the gods put by in a year is enough for so many
+    a_year = by_year[max(by_year)] if by_year else 0
+    if not 3 <= a_year <= 20:
+        errors.append(f"{a_year} acts in the last year, not about 7")
+    counted = {s.lower() for _, _, s in log["COUNTED"]}
+    there = {religion.two_spheres(g["aspects"], religion.aspects())[0] for g in made["gods"] if not g["esoteric"]}
+    missing = there - counted - {"death", "feelings"}          # a death with an heir and a work of art are rare
+    if missing:
+        errors.append(f"no count was full for {sorted(missing)}")
+    return errors, f"{n} acts: {dict(ways)}, because of {dict(whys)}; {a_year} in the last year; counts full for {len(counted)} spheres of {len(there)} in this world"

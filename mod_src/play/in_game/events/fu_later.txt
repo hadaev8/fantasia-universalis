@@ -1,0 +1,176 @@
+# What a miracle does later. No windows.
+namespace = fu_later
+
+fu_later.1 = {			# nature: scope:target = army
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { exists = scope:target scope:target = { has_variable = fu_supper exists = unit_location unit_location = { fu_wild_wood = yes } } }
+	immediate = {
+		scope:target = {
+			damage_unit_percent = 0.1
+			change_variable = { name = fu_supper add = -1 }
+			if = { limit = { var:fu_supper <= 0 } remove_variable = fu_supper }
+		}
+		if = { limit = { scope:target = { has_variable = fu_supper } } trigger_event_silently = { id = fu_later.1 days = 30 } }
+	}
+}
+fu_later.2 = {			# thunderstorms: a small storm above the army, begun anew each month where it stands
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { exists = scope:target scope:target = { has_variable = fu_cloud exists = unit_location } }
+	immediate = {
+		scope:target = {
+			unit_location = {
+				save_scope_as = fu_here
+				random_neighbor_location = { limit = { is_ownable = yes } save_scope_as = fu_next_place }
+				add_location_modifier = { modifier = fu_m_thunderstorms_washed years = 1 mode = replace }
+			}
+			change_variable = { name = fu_cloud add = -1 }
+			if = { limit = { var:fu_cloud <= 0 } remove_variable = fu_cloud }
+		}
+		if = {
+			limit = { exists = scope:fu_next_place }
+			start_weather_system = { width = 60 length = 60 strength = 0.8 speed = 2 type = cyclone location = scope:fu_here location = scope:fu_next_place }
+		}
+		if = { limit = { scope:target = { has_variable = fu_cloud } } trigger_event_silently = { id = fu_later.2 days = 30 } }
+	}
+}
+fu_later.3 = {			# lightning_interval: this = location
+	type = location_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { has_variable = fu_bolt }
+	immediate = {
+		remove_variable = fu_bolt
+		random_list = {
+			50 = { change_raw_material = goods:iron debug_log = "FU_LATER|bolt|iron" }
+			50 = { add_location_modifier = { modifier = fu_m_lightning_interval_hole years = 10 mode = replace } debug_log = "FU_LATER|bolt|hole" }
+		}
+	}
+}
+fu_later.4 = {			# useful_emptiness: full once the cellar is there
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { exists = scope:fu_cellar }
+	immediate = { scope:fu_cellar = { change_province_food_percentage = 1 } }
+}
+fu_later.5 = {			# debt: the god comes to collect
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { has_variable = fu_owed }
+	immediate = {
+		if = {
+			limit = { gold >= var:fu_owed }
+			add_gold = { value = 0 subtract = var:fu_owed }
+		}
+		else = {
+			set_local_variable = { name = fu_missing value = { value = var:fu_owed subtract = { value = gold min = 0 } } }
+			set_gold = 0
+			create_estate_loan = { amount = local_var:fu_missing interest = 5 months = 60 }
+			add_gold = { value = 0 subtract = local_var:fu_missing }
+		}
+		remove_variable = fu_owed
+	}
+}
+fu_later.6 = {			# names_before_given
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { has_variable = fu_child_expected has_ruler = yes }
+	immediate = {
+		remove_variable = fu_child_expected
+		ruler = { save_scope_as = fu_parent }
+		if = {
+			limit = { scope:fu_parent = { is_female = yes } }
+			create_character = { age = 0 mother = scope:fu_parent culture = culture religion = religion save_scope_as = fu_child }
+		}
+		else = { create_character = { age = 0 father = scope:fu_parent culture = culture religion = religion save_scope_as = fu_child } }
+	}
+}
+fu_later.7 = {			# inevitability
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	immediate = { add_stability = -40 }
+}
+fu_later.8 = {			# number_seven: 7 July
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { has_variable = fu_seven }
+	immediate = {
+		if = {
+			limit = { var:fu_seven >= 7 }
+			if = { limit = { has_variable = fu_eighth } add_stability = -20 remove_variable = fu_eighth }
+			remove_variable = fu_seven
+			remove_list_global_variable = { name = fu_wait_for_july target = root }
+			clear_variable_list = fu_good_years
+		}
+		else = {
+			change_variable = { name = fu_seven add = 1 }
+			random_list = {
+				1 = { trigger = { fu_year_not_had = { year = gold } } fu_good_year = { year = gold } add_gold = { value = monthly_income_total multiply = 3 } }
+				1 = { trigger = { fu_year_not_had = { year = calm } } fu_good_year = { year = calm } add_stability = 10 }
+				1 = { trigger = { fu_year_not_had = { year = fame } } fu_good_year = { year = fame } add_prestige = 10 }
+				1 = { trigger = { fu_year_not_had = { year = food } } fu_good_year = { year = food } every_province = { change_province_food_percentage = 1 } }
+				1 = { trigger = { fu_year_not_had = { year = estates } } fu_good_year = { year = estates } every_estate = { save_scope_as = fu_content root = { add_estate_satisfaction = { type = scope:fu_content.estate_type value = 0.1 } } } }
+				1 = { trigger = { fu_year_not_had = { year = learning } } fu_good_year = { year = learning } add_research_progress = 0.25 }
+				1 = { trigger = { fu_year_not_had = { year = heir } } fu_good_year = { year = heir } heir ?= { fu_give_mark_of_patron = yes } }
+			}
+		}
+	}
+}
+fu_later.9 = {			# weariness_of_infinity: content, after exactly ten years
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { exists = scope:fu_person scope:fu_person = { is_alive = yes } }
+	immediate = { kill_character = scope:fu_person }
+}
+fu_later.10 = {			# suspiciously_good_deals: the market is full of it. this = location
+	type = location_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { has_variable = fu_glut exists = market }
+	immediate = {
+		save_scope_as = fu_place
+		raw_material = { save_scope_as = fu_good }
+		remove_variable = fu_glut
+		market = { add_goods_supply = { goods = scope:fu_good amount = { value = scope:fu_place.var:fu_horses multiply = 12 } } }
+	}
+}
+fu_later.11 = {			# curiosity: back again
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { exists = scope:target scope:target = { is_alive = yes } }
+	immediate = {
+		save_scope_as = actor
+		scope:target = { remove_variable = fu_away }
+		random_list = {
+			50 = {
+				scope:target = {
+					random_list = {
+						1 = { add_adm = 25 }
+						1 = { add_dip = 25 }
+						1 = { add_mil = 25 }
+					}
+				}
+				fu_say = { what = journey_skill }
+			}
+			35 = { add_gold = { value = monthly_income_total multiply = 6 } fu_say = { what = journey_gold } }
+			15 = { scope:target = { add_trait = trait:maimed } fu_say = { what = journey_maimed } }
+		}
+	}
+}
+fu_later.20 = {			# the monks arrive (fu_found_monastery): root = scope:actor
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { exists = scope:target scope:target = { has_owner = yes } num_locations >= 0 }
+	immediate = { save_scope_as = actor fu_monks_arrive = yes }
+}

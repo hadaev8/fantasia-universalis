@@ -1,0 +1,157 @@
+# Holy sites (SPEC 5.8, data/holy_places.yaml). Written from the world by tools/sites.py: fu_make_site, fu_site_is_<sphere>, fu_has_this_god.
+# A place with a site has the variables fu_site_god and fu_site_worth (its importance) and stands in the global list fu_holy_places.
+# Texts: data/play_texts.yaml.
+
+# this = location: the site of the engine is there, this is what the script has to know of it
+fu_note_site = {
+	set_variable = { name = fu_site_god value = $god$ }
+	set_variable = { name = fu_site_worth value = $worth$ }
+	add_to_global_variable_list = { name = fu_holy_places target = this }
+	set_global_variable = { name = fu_log_a value = $worth$ }
+	$god$ = { save_scope_as = fu_site_of }
+	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_site_of)" }
+	if = {
+		limit = { has_owner = yes has_global_variable = fu_under_way }
+		owner = { fu_count_sites = yes debug_log = "FU_SITE|[GetDateString]|[THIS.GetCountry.GetTag]|MADE|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]" }
+	}
+	fu_open_market = yes
+}
+# The Pilgrims' Market is a right that nobody has to buy (Paths). A village gets it when it becomes a town.
+fu_open_market = {
+	if = {
+		limit = { fu_site_is_paths = yes fu_town = yes NOT = { has_town_rights = town_rights_type:fu_pilgrims_market } }
+		grant_town_rights = town_rights_type:fu_pilgrims_market
+	}
+}
+# this = location: nothing holy is left here
+fu_unmake_site = {
+	save_scope_as = fu_old_site
+	if = { limit = { has_town_rights = town_rights_type:fu_pilgrims_market } revoke_town_rights_of_type = town_rights_type:fu_pilgrims_market }
+	every_buildings_in_location = {
+		limit = { OR = { building_type = building_type:fu_court_at_the_stone building_type = building_type:fu_votive_workshop } }
+		add_to_local_variable_list = { name = fu_ruins target = this }
+	}
+	if = {
+		limit = { has_local_variable_list = fu_ruins }
+		every_in_local_list = { variable = fu_ruins save_scope_as = fu_ruin scope:fu_old_site = { destroy_building_forcefully = scope:fu_ruin } }
+		clear_local_variable_list = fu_ruins
+	}
+	if = { limit = { fu_site_is_war = yes } owner = { fu_guard_goes_home = yes } }
+	fu_take_stones_away = yes
+	remove_variable = fu_site_god
+	remove_variable = fu_site_worth
+	remove_list_global_variable = { name = fu_holy_places target = this }
+	owner = { fu_count_sites = yes }
+}
+# this = location: the sites of the game that stand here
+fu_take_stones_away = {
+	save_scope_as = fu_stones_here
+	owner ?= { every_holy_site_in_country = { limit = { location = scope:fu_stones_here } add_to_local_variable_list = { name = fu_stones target = this } } }
+	if = {
+		limit = { has_local_variable_list = fu_stones }
+		every_in_local_list = { variable = fu_stones destroy_holy_site = this }
+		clear_local_variable_list = fu_stones
+	}
+}
+# this = country: a guard without its place is dissolved
+fu_guard_goes_home = {
+	every_army = {
+		every_sub_unit = { limit = { fu_is_guard = yes } destroy_subunit = yes }
+	}
+}
+# this = country: sites whose god is in its pantheon
+fu_count_sites = {
+	set_variable = {
+		name = fu_sites
+		value = {
+			value = 0
+			every_owned_location = { limit = { fu_site_of_ours = yes } add = 1 }
+		}
+	}
+}
+# Once a year for the world: the income of a god is higher by 1% for each point of the sites that countries of its pantheon own, 20% at most.
+fu_weigh_sites = {
+	every_in_global_list = {
+		variable = fu_gods
+		save_scope_as = fu_god
+		set_local_variable = {
+			name = fu_new
+			value = {
+				value = 0
+				every_in_global_list = {
+					variable = fu_holy_places
+					limit = { has_owner = yes var:fu_site_god = scope:fu_god fu_site_of_ours = yes }
+					add = var:fu_site_worth
+				}
+				max = 20
+			}
+		}
+		if = { limit = { is_key_in_global_variable_map = { name = fu_holiness target = scope:fu_god } } remove_from_global_variable_map = { name = fu_holiness key = scope:fu_god } }
+		add_to_global_variable_map = { name = fu_holiness key = scope:fu_god value = local_var:fu_new }
+	}
+}
+
+# root = location with a site that has a new owner; scope:loser and scope:winner
+fu_site_changes_hands = {
+	save_scope_as = fu_lost_site
+	var:fu_site_god = { save_scope_as = fu_site_of }
+	province = { save_scope_as = fu_lost_province }
+	scope:loser = {
+		fu_count_sites = yes
+		if = { limit = { scope:fu_lost_site = { fu_site_is_war = yes } } fu_guard_goes_home = yes }
+	}
+	scope:winner = { fu_count_sites = yes }
+	if = {
+		limit = { scope:winner = { fu_has_this_god = no } }
+		every_country = {
+			limit = { num_locations > 0 fu_has_this_god = yes is_neighbor_of = scope:winner }
+			add_casus_belli = { target = scope:winner type = casus_belli:fu_holy_site_lost province = scope:fu_lost_province months = -1 }
+			add_to_variable_list = { name = fu_wants_back target = scope:fu_lost_site }
+			debug_log = "FU_SITE|[GetDateString]|[THIS.GetCountry.GetTag]|WANTED||"
+		}
+	}
+	else = {			# it is back: nobody has a reason any more
+		every_country = {
+			limit = { has_variable_list = fu_wants_back is_target_in_variable_list = { name = fu_wants_back target = scope:fu_lost_site } }
+			remove_list_variable = { name = fu_wants_back target = scope:fu_lost_site }
+			if = {
+				limit = { NOT = { any_in_list = { variable = fu_wants_back owner ?= scope:loser } } }
+				remove_casus_belli = { target = scope:loser type = casus_belli:fu_holy_site_lost }
+			}
+		}
+	}
+}
+# scope:actor = the owner, scope:target = location. Nobody says who gave the order.
+fu_destroy_site = {
+	scope:target = { var:fu_site_god = { save_scope_as = fu_site_of } }
+	scope:actor = {
+		add_stability = -10
+		add_to_variable_list = { name = fu_sites_destroyed target = scope:fu_site_of years = 20 }
+		if = { limit = { has_variable = fu_patron var:fu_patron = scope:fu_site_of } fu_write_in_book = { what = destroyed favour = -1 years = 20 } }
+		debug_log = "FU_SITE|[GetDateString]|[THIS.GetCountry.GetTag]|DESTROYED||"
+	}
+	every_country = {
+		limit = { num_locations > 0 NOT = { this = scope:actor } fu_has_this_god = yes }
+		add_opinion = { target = scope:actor modifier = fu_site_destroyed }
+	}
+	scope:target = { fu_unmake_site = yes }
+}
+# this = country, once a year: the computer builds a level of the court and of the workshop, and seldom destroys what it does not believe in
+fu_computer_and_sites = {
+	save_scope_as = actor
+	every_owned_location = {
+		limit = { has_variable = fu_site_god }
+		if = {
+			limit = { fu_site_is_order = yes fu_court_levels < var:fu_site_worth "distance_to(scope:actor.capital)" > 100 owner = { gold >= 150 } }
+			random = { chance = 10 owner = { add_gold = -75 } change_building_level_in_location = { building = building_type:fu_court_at_the_stone value = 1 owner = scope:actor } }
+		}
+		else_if = {
+			limit = { fu_site_is_prosperity = yes fu_workshop_levels < var:fu_site_worth owner = { gold >= 150 } }
+			random = { chance = 10 owner = { add_gold = -75 } change_building_level_in_location = { building = building_type:fu_votive_workshop value = 1 owner = scope:actor } }
+		}
+		if = {
+			limit = { fu_site_of_ours = no owner = { stability >= 50 } }
+			random = { chance = 2 save_scope_as = target fu_destroy_site = yes }
+		}
+	}
+}

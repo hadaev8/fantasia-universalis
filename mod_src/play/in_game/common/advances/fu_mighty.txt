@@ -1,0 +1,36 @@
+# One More (mighty miracle of Knowledge): advances that nobody else can ever have. They are given by script.
+fu_one_more_reform = {
+	age = age_1_traditions
+	icon = cultural_acceptance_advance
+	potential = { has_variable = fu_one_more }
+	ai_weight = { value = 0 }
+	government_reform_slots = 1
+}
+fu_one_more_reform_2 = {
+	age = age_1_traditions
+	icon = cultural_acceptance_advance
+	potential = { has_variable = fu_one_more }
+	ai_weight = { value = 0 }
+	government_reform_slots = 1
+}
+fu_one_more_people = {
+	age = age_1_traditions
+	icon = cultural_acceptance_advance
+	potential = { has_variable = fu_one_more }
+	ai_weight = { value = 0 }
+	cultures_capacity = 1
+}
+fu_one_more_people_2 = {
+	age = age_1_traditions
+	icon = cultural_acceptance_advance
+	potential = { has_variable = fu_one_more }
+	ai_weight = { value = 0 }
+	cultures_capacity = 1
+}
+fu_one_more_people_3 = {
+	age = age_1_traditions
+	icon = cultural_acceptance_advance
+	potential = { has_variable = fu_one_more }
+	ai_weight = { value = 0 }
+	cultures_capacity = 1
+}

@@ -1,0 +1,401 @@
+"""The miracles in the game: script and texts from data/miracles.yaml, data/miracle_script.txt and data/miracle_texts.yaml (SPEC 5.3; PLAN 6.3 to 6.5a).
+
+files(world) returns {path in the mod: text}. For each block of miracle_script.txt it writes
+    an action of the player               fu_m_<key>              generic_actions/fu_miracles.txt
+    the choice of a target               fu_pick_<key>           scripted_effects/fu_miracles.txt
+    whether it can happen                fu_can_<key>            scripted_triggers/fu_miracles.txt
+    the miracle                          fu_work_<key>
+    the answer to a request              fu_answer_<key>         takes the power, or gives the favour back
+    what the player reads                events fu_told.<n>
+The rules that are the same for all are by hand in mod_src/play (fu_requests.txt).
+"""
+import re
+from functools import cache
+
+import yaml
+
+import content
+from blocks import block, join, loc_file, static_modifiers
+from paths import ROOT
+
+SCRIPT = ROOT / "data/miracle_script.txt"
+TEXTS = ROOT / "data/miracle_texts.yaml"
+FIELDS = {"kind", "list", "ok", "asks", "ai", "ai_asks", "best", "second", "do", "price", "mod", "bias", "look", "goes", "later"}
+GOES = {"up", "down", "change", "same"}
+SHORT = {"@A": "scope:actor", "@T": "scope:target", "@U": "scope:target_2"}
+COMMON = ("put_in_a_word", "mark_the_spot")
+
+# Where candidates come from: script with ADD where one is found (this = candidate), ONCE where the same one may come twice.
+OWN = "@A = { every_owned_location = { %s } }"
+BORDER = ("@A = { every_political_border_location = { every_neighbor_location = { limit = { has_owner = yes NOT = { owner = @A } } %s } }\n"
+          "every_owned_foreign_building_location = { limit = { fu_covers = yes NOT = { owner ?= @A } } %s }\n"
+          # a monastery reaches over its whole area
+          "every_owned_foreign_building_location = { limit = { fu_covers_area = yes } area = { every_location_in_area = { limit = { has_owner = yes NOT = { owner = @A } } %s } } }\n"
+          "every_owned_location = { limit = { fu_covers_area = yes } area = { every_location_in_area = { limit = { has_owner = yes NOT = { owner = @A } } %s } } } }")
+LISTS = {
+    "own_places": OWN % "ADD",
+    "own_towns": OWN % "limit = { NOT = { location_rank = location_rank:rural_settlement } } ADD",
+    "own_provinces": "@A = { every_province = { ADD } }",
+    "own_areas": "@A = { every_area_with_owned_province = { ADD } }",
+    "own_regions": "@A = { every_area_with_owned_province = { region = { ONCE } } }",
+    "border_places": BORDER % (("ONCE",) * 4),
+    "foreign_places": BORDER % (("province_definition = { every_location_in_province_definition = { limit = { has_owner = yes NOT = { owner = @A } } ONCE } }",) * 4),
+    "foreign_provinces": BORDER % (("province_definition = { every_province_in_province_definition = { limit = { NOT = { owner ?= @A } } ONCE } }",) * 4),
+    "foreign_areas": BORDER % (("area = { ONCE }",) * 4),
+    "places_in_reach": "@A = { every_owned_location = { ADD } every_subject = { every_owned_location = { ADD } } }\n"
+                       + BORDER % (("province_definition = { every_location_in_province_definition = { limit = { has_owner = yes NOT = { owner = @A } } ONCE } }",) * 4),
+    "towns_in_reach": "@A = { every_owned_location = { limit = { fu_town = yes } ADD } every_subject = { every_owned_location = { limit = { fu_town = yes } ADD } } }\n"
+                      + BORDER % (("province_definition = { every_location_in_province_definition = { limit = { has_owner = yes fu_town = yes NOT = { owner = @A } } ONCE } }",) * 4),
+    "areas_in_reach": "@A = { every_area_with_owned_province = { ONCE } }\n" + BORDER % (("area = { ONCE }",) * 4),
+    "besieged_by_us": "@A = { every_country_at_war_with = { every_owned_location = { limit = { has_siege = yes siege = { any_besieging_unit = { owner = @A } } } ADD } } }",
+    "enemy_armies": "@A = { every_country_at_war_with = { every_army = { limit = { exists = unit_location unit_location = { fu_in_reach = yes } } ADD } } }",
+    "armies_in_reach": "@A = { every_neighbor_country = { every_army = { limit = { exists = unit_location unit_location = { fu_in_reach = yes } } ADD } }\n"
+                       "every_country_at_war_with = { limit = { NOT = { is_neighbor_of = @A } } every_army = { limit = { exists = unit_location unit_location = { fu_in_reach = yes } } ADD } } }",
+    "own_armies": "@A = { every_army = { ADD } }",
+    "known_countries": "@A = { every_known_country = { limit = { is_real_country = yes num_locations > 0 NOT = { this = @A } } ADD } }",
+    "neighbours": "@A = { every_neighbor_country = { limit = { num_locations > 0 } ADD } }",
+    "allies": "@A = { every_known_country = { limit = { is_allied_with = { target = @A } } ADD } }",
+    "subjects": "@A = { every_subject = { ADD } }",
+    "enemies": "@A = { every_country_at_war_with = { ADD } }",
+    "own_court": "@A = { every_character = { limit = { is_alive = yes } ADD } }",
+    "own_house": "@A = { every_character = { limit = { is_alive = yes OR = { is_ruler = yes AND = { exists = @A.ruler.dynasty dynasty ?= @A.ruler.dynasty } } } ADD } }",
+    "own_estates": "@A = { every_estate = { ADD } }",
+    "own_rebels": "@A = { every_rebel = { ADD } }",
+    "fu_hostile_gods": "every_in_global_list = { variable = fu_gods limit = { fu_hates_the_patron = yes } ADD }",
+    "fu_friendly_gods": "every_in_global_list = { variable = fu_gods limit = { fu_likes_the_patron = yes } ADD }",
+}
+# What of a country a god may harm by itself, by the kind of the target (SPEC 5.6). The victim is in scope:fu_victim.
+HARM = {
+    "location": "scope:fu_victim = { every_owned_location = { ADD } }", "province": "scope:fu_victim = { every_province = { ADD } }",
+    "unit": "scope:fu_victim = { every_army = { limit = { exists = unit_location } ADD } }", "country": "scope:fu_victim = { ADD }",
+    "area": "scope:fu_victim = { every_area_with_owned_province = { ADD } }", "rebels": "scope:fu_victim = { every_rebel = { ADD } }",
+    "estate_privilege": "scope:fu_victim = { every_estate_privilege = { ADD } }",
+}
+
+
+DEAF = {"location": "scope:{} = {{ fu_deaf = no }}",
+        "unit": "NOT = {{ scope:{}.unit_location ?= {{ fu_deaf = yes }} }}"}
+
+
+# --- reading -------------------------------------------------------------------------------------
+
+def blocks(text):
+    """[(key, raw text or word)] of the assignments on the top level of a piece of script."""
+    out, i, n = [], 0, len(text)
+    word = re.compile(r"\s*([\w.:@]+)\s*=\s*")
+    while m := word.match(text, i):
+        i = m.end()
+        if i < n and text[i] == "{":
+            depth, start = 0, i
+            while True:
+                depth += {"{": 1, "}": -1}.get(text[i], 0)
+                i += 1
+                if not depth:
+                    break
+            out.append((m[1], text[start + 1:i - 1].strip()))
+        else:
+            v = re.compile(r"\"[^\"]*\"|\S+").match(text, i)
+            i = v.end()
+            out.append((m[1], v[0]))
+    if text[i:].strip():
+        raise ValueError(f"cannot read: {text[i:i + 80].strip()!r}")
+    return out
+
+
+def base(name):
+    return name.split(".")[0]
+
+
+def key(name):
+    return name.replace(".", "__")
+
+
+def tidy(text, name, own=()):
+    """@A.. to scopes, "chain.function(argument)" as one quoted string, and the modifiers of the miracle to their names."""
+    text = re.sub(r"(@[ATU](?:\.[\w:]+)*)\.\"", r'"\1.', text)
+    text = re.sub(r"@[ATU]", lambda m: SHORT[m[0]], text)
+    if own:
+        text = re.sub(rf"\b(\w*modifier) = ({'|'.join(own)})\b", lambda m: f"{m[1]} = fu_m_{base(name)}_{m[2]}", text)
+    return "\n".join(line.strip() for line in text.split("\n") if line.strip())
+
+
+@cache
+def read(file=SCRIPT, prefix=""):
+    """{name: {field: script}} of miracle_script.txt; the names of modifiers begin with fu_m_<prefix><miracle>."""
+    text = re.sub(r"#(?!S).*", "", file.read_text(encoding="utf-8"))
+    out = {}
+    for name, body in blocks(text):
+        if name in out:
+            raise ValueError(f"{name} stands twice")
+        entry = dict(blocks(body))
+        own = [k for part in ("mod", "bias") for k, _ in blocks(entry.get(part, ""))]
+        for part in ("mod", "bias"):
+            if part in entry:
+                entry[part] = {k: dict(blocks(v)) for k, v in blocks(entry[part])}
+        for part, v in entry.items():
+            if part in ("list", "ok", "asks", "ai", "ai_asks", "best", "do", "price", "look"):
+                entry[part] = tidy(v, prefix + name, own)
+        if "second" in entry:
+            entry["second"] = {k: tidy(v, prefix + name, own) for k, v in blocks(entry["second"])}
+        out[name] = entry
+    return out
+
+
+@cache
+def table():
+    data = content.load("miracles")
+    return {**data["common"], **data["miracles"]}
+
+
+@cache
+def texts():
+    """{miracle: {text, does, needs, price: {en, ru}, ways: {way: {en, ru}}}}: English from miracles.yaml, Russian from miracle_texts.yaml."""
+    given, out = yaml.safe_load(TEXTS.read_text(encoding="utf-8")), {}
+    for m, row in table().items():
+        t = given.get(m, {})
+        out[m] = {part: {"en": t.get("en", {}).get(part) or row[part], "ru": t.get(part)} for part in ("text", "does", "needs", "price") if row.get(part)}
+        out[m]["ways"] = t.get("ways", {})
+    return out
+
+
+def problems():
+    """What is wrong with the script of the miracles, as a list of sentences."""
+    out, script, data, said = [], read(), table(), texts()
+    out += [f"{m}: no script" for m in data if m not in script] + [f"{m}: no such miracle" for m in script if base(m) not in data]
+    for name, e in script.items():
+        if "building" in (e.get("kind"), e.get("second", {}).get("kind")):      # a building in a variable or a list crashed the game (30.12.2026)
+            out.append(f"{name}: a building cannot be a target")
+        out += [f"{name}: unknown field {k}" for k in e.keys() - FIELDS]
+        out += [f"{name}: no {k}" for k in ("kind", "do", "look", "goes") if k not in e]
+        if e.get("goes") not in GOES:
+            out.append(f"{name}: goes {e.get('goes')}")
+        if (e.get("kind") != "none") != ("list" in e):
+            out.append(f"{name}: a target needs a list, and only a target")
+        for part in (e, e.get("second", {})):
+            if "list" in part and "ADD" not in part["list"] and "ONCE" not in part["list"] and part["list"] not in LISTS:
+                out.append(f"{name}: unknown list {part['list']}")
+        if ("price" in e) != ("price" in data.get(base(name), {})) and base(name) == name:
+            out.append(f"{name}: the price stands only in one of the two files")
+        everything = " ".join(str(v) for v in e.values())
+        if everything.count("{") != everything.count("}"):
+            out.append(f"{name}: brackets do not match")
+        if "scope:target_2" in everything and "second" not in e:
+            out.append(f"{name}: uses a second target that nobody chooses")
+        for lang in ("en", "ru"):
+            t = said.get(base(name), {})
+            out += [f"{name}: no {part} in {lang}" for part in ("text", "does", *(["price"] if "price" in e else []), *(["needs"] if e.get("asks") or e.get("ok") else []))
+                    if not t.get(part, {}).get(lang)]
+            if "." in name and not t.get("ways", {}).get(name.split(".")[1], {}).get(lang):
+                out.append(f"{name}: no name for this way in {lang}")
+    return out
+
+
+# --- writing -------------------------------------------------------------------------------------
+
+def candidates(text, variable=None):
+    """A list of LISTS or script of its own, for a window (variable None) or for a choice by script."""
+    text = tidy(LISTS.get(text, text), "")
+    if variable is None:
+        add, inside = "add_to_list = source", "is_in_list = source"
+    else:
+        add = f"add_to_local_variable_list = {{ name = {variable} target = this }}"
+        inside = f"is_target_in_local_variable_list = {{ name = {variable} target = this }}"
+    return text.replace("ONCE", f"if = {{ limit = {{ NOT = {{ {inside} }} }} {add} }}").replace("ADD", add)
+
+
+def choose(part, variable, save, extra=""):
+    """The best candidate of a list, saved as a scope."""
+    limit = " ".join(x for x in (part.get("ok", ""), extra) if x)
+    lines = [f"limit = {{ {limit} }}"] if limit else []
+    order = [f"order_by = {{ {part['best']} }}"] if part.get("best") else []
+    kind = "ordered" if order else "random"
+    return [f"clear_local_variable_list = {variable}", f"clear_saved_scope = {save}", candidates(part["list"], variable),
+            block(f"{kind}_in_local_list", f"variable = {variable}", *lines, *order, f"save_scope_as = {save}")]
+
+
+def pick(name, e, lists=None, extra=""):
+    if e["kind"] == "none":
+        return ["clear_saved_scope = target", "clear_saved_scope = target_2"]
+    first = {**e, **({"list": lists} if lists else {})}
+    out = choose(first, "fu_candidates", "target", extra)
+    if "second" in e:
+        out.append(block("if", "limit = { exists = scope:target }", *choose(e["second"], "fu_candidates_2", "target_2")))
+    else:
+        out.append("clear_saved_scope = target_2")
+    return out
+
+
+def can(e, asked=True):
+    """Trigger, this = the country."""
+    out = [e["asks"]] if asked and e.get("asks") else []
+    for scope, part in (("target", e), ("target_2", e.get("second"))):
+        if part and part["kind"] != "none":
+            out.append(f"exists = scope:{scope}")
+            if part["kind"] in DEAF:                # no miracle in the Deaf Forest (SPEC 5.3)
+                out.append(DEAF[part["kind"]].format(scope))
+            if part.get("ok") and part["kind"] not in ("god", "estate_privilege"):
+                out.append(f"scope:{scope} = {{ {part['ok']} }}")
+    return out or ["always = yes"]
+
+
+def select(e, which, name):
+    """A step of the window in which the player chooses."""
+    ok = [f"visible = {{ {e['ok']} }}"] if e.get("ok") else []
+    source = candidates(e["list"])
+    order = [f"pre_evaluation_sort_value = {{ {e['best']} }}", "pre_evaluation_number_to_evaluate_fully = 400", "max_targets_for_ui = 400"] if e.get("best") else []
+    return block("select_trigger", f"looking_for_a = {e['kind']}", block("interaction_source_list", source), f"target_flag = {which}",
+                 f'name = "fu_choose_{e["kind"]}"', 'none_available_msg_key = "fu_nothing_to_choose"', "column = { data = name }", *order, *ok)
+
+
+def action(name, e, tiers):
+    tier, k = table()[base(name)]["tier"], key(name)
+    needs = [f"custom_tooltip = {{ text = fu_m_{base(name)}_needs {e['asks']} }}"] if e.get("asks") else []
+    steps = [select(e, "target", name)] if e["kind"] != "none" else []
+    if "second" in e:
+        steps.append(select(e["second"], "target_2", name))
+    return block(
+        f"fu_m_{k}", "type = religious", "icon = favor_god", "show_message = no", "sound = UI_action_religion_generic",
+        f"potential = {{ scope:actor = {{ fu_points_by_hand = yes has_variable = fu_patron fu_grants_{base(name)} = yes }} }}",
+        block("allow", block("scope:actor", f"custom_tooltip = {{ text = fu_costs_{tier} religious_influence >= {tiers[tier]['favour']} }}",
+                             "fu_may_ask = yes" if base(name) != "life" else "fu_may_ask_for_health = yes", *needs)),
+        # The window of a religious action wants a religion as its recipient
+        'select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }',
+        *steps, "ai_tick = never",
+        block("effect", block("scope:actor", f"custom_tooltip = fu_m_{base(name)}_does",
+                              *([f"custom_tooltip = fu_m_{base(name)}_price"] if "price" in e else []),
+                              f"hidden_effect = {{ fu_ask = {{ miracle = {k} favour = {tiers[tier]['favour']} }} }}")))
+
+
+def place(e):
+    """Where it happens, for the log: lines that save scope:fu_place."""
+    t = "scope:target"
+    return {"location": [f"{t} = {{ save_scope_as = fu_place }}"], "province": [f"{t}.province_capital ?= {{ save_scope_as = fu_place }}"],
+            "unit": [f"{t}.unit_location ?= {{ save_scope_as = fu_place }}"], "country": [f"{t}.capital ?= {{ save_scope_as = fu_place }}"],
+            "area": [f"{t}.capital ?= {{ save_scope_as = fu_place }}"],
+            }.get(e["kind"], ["scope:actor.capital ?= { save_scope_as = fu_place }"])
+
+
+def work(name, e, n):
+    """The miracle itself. Its price only where somebody asked for it (local variable fu_paid)."""
+    look = e.get("look")
+    see = lambda v: block("set_global_variable", f"name = fu_look_{v}", f"value = {{ {look} }}")  # noqa: E731
+    say = f'debug_log = "FU_LOOK|[GetDateString]|{name}|{e["goes"]}|[GetGlobalVariable(\'fu_look_a\').GetValue]|[GetGlobalVariable(\'fu_look_b\').GetValue]"'
+    testing = "limit = { has_global_variable = fu_testing }"
+    after = (block("if", testing, see("b"), say) if "later" not in e else block(
+        "if", testing, "set_variable = { name = fu_look_before value = global_var:fu_look_a }", f"trigger_event_silently = {{ id = fu_look.{n} days = {e['later']} }}"))
+    body = [block("if", testing, see("a")), e["do"], *([block("if", "limit = { has_local_variable = fu_paid }", e["price"])] if "price" in e else []), after]
+    event = "" if "later" not in e else block(
+        f"fu_look.{n}", "type = country_event", "hidden = yes", "title = fu_told_so", block(
+            "immediate", block("if", "limit = { has_variable = fu_look_before }", "set_global_variable = { name = fu_look_a value = var:fu_look_before }", see("b"), say)))
+    return block(f"fu_work_{key(name)}", *place(e), *body), event
+
+
+def told(name, e, n):
+    """Two windows: for whoever asked, and for whoever it hit."""
+    b = base(name)
+    return [block(f"fu_told.{n}", "type = country_event", f"title = fu_m_{b}", f"desc = fu_told_{b}", "outcome = positive",
+                  "illustration_tags = { 10 = exterior }", f"option = {{ name = fu_told_well custom_tooltip = fu_m_{b}_does }}"),
+            block(f"fu_told.{n + 1000}", "type = country_event", f"title = fu_m_{b}", "desc = fu_told_from_outside", "outcome = negative",
+                  "illustration_tags = { 10 = exterior }", f"option = {{ name = fu_told_so custom_tooltip = fu_m_{b}_does }}")]
+
+
+def grants(world):
+    """{miracle: gods of this world that grant it}; the common ones are granted by all."""
+    out = {m: [] for m in table()}
+    for g in world["gods"]:
+        for a in [*g["aspects"], *COMMON]:
+            out[a].append(g["id"])
+    return out
+
+
+def files(world):
+    script, data, said, tiers = read(), table(), texts(), content.load("power")["tiers"]
+    granted, names = grants(world), list(script)
+    number = {name: i + 1 for i, name in enumerate(names)}
+    head = "# Written by tools/castbook.py from data/miracles.yaml and data/miracle_script.txt."
+    is_it = lambda k: f"limit = {{ var:fu_request = flag:{k} }}"  # noqa: E731
+    triggers = [head, "# this = country: does its patron grant this miracle?"]
+    for m, gods in granted.items():
+        triggers.append(block(f"fu_grants_{m}", "always = yes" if m in COMMON else "always = no" if not gods else
+                              block("OR", *(f"var:fu_patron = god:fu_{g}" for g in gods))))
+    triggers += [block(f"fu_can_{key(n)}", *can(e)) for n, e in script.items()]
+    effects, events, looks = [head], ["namespace = fu_told"], ["namespace = fu_look"]
+    for name, e in script.items():
+        k, m = key(name), data[base(name)]
+        tier = tiers[m["tier"]]
+        limits = " ".join(x for x in (e.get("ai", ""),) if x)
+        effects.append(block(f"fu_pick_{k}", *pick(name, e, extra=limits)))
+        asks = " ".join(x for x in (e.get("asks", ""), e.get("ai_asks", "")) if x)
+        # The computer: this = country, scope:actor too
+        effects.append(block(f"fu_try_{k}", f"fu_pick_{k} = yes", block(
+            "if", f"limit = {{ fu_can_{k} = yes }}", f"fu_ask = {{ miracle = {k} favour = {tier['favour']} }}")))
+        text, event = work(name, e, number[name])
+        effects.append(text)
+        looks += [event] if event else []
+        effects.append(block(f"fu_answer_{k}", block(
+            "if", f"limit = {{ fu_can_{k} = yes }}",
+            block("if", f'limit = {{ "global_variable_map(fu_power|scope:fu_god)" >= {tier["power"]} fu_god_is_free = yes }}',
+                  f"fu_add_power = {{ amount = -{tier['power']} }}", "set_local_variable = { name = fu_paid value = yes }", f"fu_work_{k} = yes",
+                  "remove_local_variable = fu_paid", f"fu_tell = {{ miracle = {k} number = {number[name]} other = {number[name] + 1000} }}"),
+            block("else", f"fu_refuse = {{ favour = {tier['favour']} }}")), block("else", f"fu_no_target = {{ favour = {tier['favour']} }}")))
+        e["_ai"] = asks
+        events += told(name, e, number[name])
+        if m["unasked"]:
+            effects.append(block(f"fu_unasked_{k}", *(
+                pick(name, e) if m["unasked"] == "help" else pick(name, e, HARM.get(e["kind"]))), block(
+                "if", f"limit = {{ fu_can_{k} = yes }}" if m["unasked"] == "help" else f"limit = {{ {' '.join(can(e, asked=False))} }}",
+                f"fu_add_own = {{ amount = -{tier['power']} }}", f"fu_work_{k} = yes", "set_local_variable = { name = fu_done value = yes }",
+                f"fu_tell_unasked = {{ miracle = {k} }}")))
+    effects.append("# this = country, with var:fu_request")
+    effects.append(block("fu_answer", *(f"{'else_' if i else ''}{block('if', is_it(key(n)), f'fu_answer_{key(n)} = yes')}" for i, n in enumerate(names))))
+    effects.append("# The computer looks for a miracle that it can pay. this = country; local variable fu_tier: 1 minor, 2 medium, 3 great")
+    effects.append(block("fu_look_for_a_miracle", block("random_list", *(
+        block("10", block("trigger", f"local_var:fu_tier = {list(tiers).index(data[base(n)]['tier']) + 1}", f"fu_grants_{base(n)} = yes", script[n]["_ai"]),
+              f"fu_try_{key(n)} = yes") for n in names))))
+    for what in ("help", "harm"):
+        effects.append(block(f"fu_unasked_{what}", block("random_list", *(
+            block("10", block("trigger", f"fu_god_grants_{base(n)} = yes", f'"global_variable_map(fu_own|scope:fu_god)" >= {tiers[data[base(n)]["tier"]]["power"]}',
+                              *([script[n]["_ai"]] if what == "help" else [])), f"fu_unasked_{key(n)} = yes")
+            for n in names if data[base(n)]["unasked"] == what))))
+    # A god does the miracle of somebody: vacant_aspect (anybody's) and belief_in_other_gods (of scope:fu_god, who pays)
+    lend = lambda n: [  # noqa: E731
+        f"fu_pick_{key(n)} = yes", block("if", f"limit = {{ fu_can_{key(n)} = yes }}", "set_local_variable = { name = fu_done value = yes }",
+                                         f"fu_work_{key(n)} = yes", f"fu_note_miracle = {{ miracle = {key(n)} }}", f"fu_say = {{ what = m_{key(n)} }}")]
+    plain = [n for n in names if base(n) not in ("vacant_aspect", "belief_in_other_gods")]
+    effects.append(block("fu_lend_minor", block("random_list", *(
+        block("10", block("trigger", script[n]["_ai"]) if script[n]["_ai"] else "", *lend(n)) for n in plain if data[base(n)]["tier"] == "minor"))))
+    effects.append(block("fu_lend_of_friend", block("random_list", *(
+        block("10", block("trigger", f"fu_god_grants_{base(n)} = yes", f'"global_variable_map(fu_power|scope:fu_god)" >= {tiers[data[base(n)]["tier"]]["power"]}',
+                          script[n]["_ai"]), *lend(n), block("if", "limit = { has_local_variable = fu_done }", f"fu_add_power = {{ amount = -{tiers[data[base(n)]['tier']]['power']} }}"))
+        for n in plain if data[base(n)]["tier"] != "great"))))
+    triggers.append("# Does scope:fu_god grant it?")
+    triggers += [block(f"fu_god_grants_{m}", "always = yes" if m in COMMON else "always = no" if not gods else
+                       block("OR", *(f"scope:fu_god = god:fu_{g}" for g in gods))) for m, gods in granted.items()]
+    actions = [head, *(action(n, e, tiers) for n, e in script.items())]
+    modifiers, bias, words = {}, {}, {}
+    for name, e in script.items():
+        b, m = base(name), data[base(name)]
+        say = said.get(b, {})
+        for mod, lines in e.get("mod", {}).items():
+            category = lines["category"]
+            modifiers[f"fu_m_{b}_{mod}"] = (category, m["name"], say.get("text", {"en": "", "ru": ""}), {x: v for x, v in lines.items() if x != "category"})
+        for mod, lines in e.get("bias", {}).items():
+            bias[f"fu_m_{b}_{mod}"] = {x: v for x, v in lines.items() if x != "trust"}
+            words[f"fu_m_{b}_{mod}"] = m["name"]
+        way = say.get("ways", {}).get(name.split(".")[1]) if "." in name else say.get("ways", {}).get("first")
+        words[f"fu_m_{key(name)}"] = {lang: m["name"][lang] + (f": {way[lang]}" if way else "") for lang in ("en", "ru")}
+        words[f"fu_m_{key(name)}_desc"] = {lang: "\\n".join(x for x in (say.get("text", {}).get(lang), say.get("does", {}).get(lang),
+                                           say.get("price", {}).get(lang) and {"en": "Price: ", "ru": "Цена: "}[lang] + say["price"][lang]) if x) for lang in ("en", "ru")}
+        if name == b:
+            words[f"fu_told_{b}"] = {lang: say.get("text", {}).get(lang, "") for lang in ("en", "ru")}
+            words[f"fu_m_{b}_does"] = {lang: say.get("does", {}).get(lang, "") for lang in ("en", "ru")}
+            if "price" in e:
+                words[f"fu_m_{b}_price"] = {lang: {"en": "Price: ", "ru": "Цена: "}[lang] + say.get("price", {}).get(lang, "") for lang in ("en", "ru")}
+        if e.get("asks"):
+            words[f"fu_m_{b}_needs"] = say["needs"]
+    text, names_of = static_modifiers(modifiers)
+    c = "in_game/common"
+    return {f"{c}/scripted_effects/fu_miracles.txt": join(effects), f"{c}/scripted_triggers/fu_miracles.txt": join(triggers),
+            f"{c}/generic_actions/fu_miracles.txt": join(actions), "in_game/events/fu_told.txt": join(events), "in_game/events/fu_look.txt": join(looks),
+            f"{c}/biases/fu_miracles.txt": join([head, *(block(k, *(f"{x} = {v}" for x, v in b.items())) for k, b in bias.items())]),
+            "main_menu/common/static_modifiers/fu_miracles.txt": text, **loc_file("fu_miracles", {**words, **names_of})}

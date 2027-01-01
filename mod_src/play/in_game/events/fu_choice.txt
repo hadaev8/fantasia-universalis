@@ -1,0 +1,76 @@
+# Miracles in which the player chooses something after asking. Values of a society: fu_pages.txt (tools/castworld.py).
+namespace = fu_choice
+
+fu_choice.1 = {				# riddles: the options do not say what they give
+	type = country_event
+	title = fu_riddle_title
+	desc = fu_riddle
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_riddle_a custom_tooltip = fu_riddle_blind hidden_effect = { fu_answer_gold = yes save_scope_as = actor fu_say = { what = riddle_gold } } }
+	option = { name = fu_riddle_b custom_tooltip = fu_riddle_blind hidden_effect = { fu_answer_learning = yes save_scope_as = actor fu_say = { what = riddle_learning } } }
+	option = { name = fu_riddle_c custom_tooltip = fu_riddle_blind hidden_effect = { fu_answer_person = yes save_scope_as = actor fu_say = { what = riddle_person } } }
+}
+
+fu_choice.3 = {				# unspoken_words
+	type = country_event
+	title = fu_pauses_title
+	desc = fu_pauses
+	outcome = neutral
+	illustration_tags = { 10 = interior }
+	trigger = { exists = scope:target }
+	immediate = {
+		scope:target = {
+			save_scope_as = fu_silent
+			set_variable = { name = fu_seen_gold value = gold months = 2 }
+			set_variable = { name = fu_seen_army value = army_size months = 2 }
+			ordered_known_country = { limit = { is_rival_of = scope:fu_silent } order_by = army_size save_scope_as = fu_rival_1 }
+			ordered_known_country = { limit = { is_rival_of = scope:fu_silent NOT = { this = scope:fu_rival_1 } } order_by = army_size save_scope_as = fu_rival_2 }
+			ordered_known_country = { limit = { is_allied_with = { target = scope:fu_silent } } order_by = army_size save_scope_as = fu_ally_1 }
+			ordered_known_country = { limit = { is_allied_with = { target = scope:fu_silent } NOT = { this = scope:fu_ally_1 } } order_by = army_size save_scope_as = fu_ally_2 }
+			random_casus_belli_target = { save_scope_as = fu_prey }
+		}
+	}
+	option = {
+		name = fu_told_so
+		if = { limit = { exists = scope:fu_rival_1 } custom_tooltip = fu_pauses_rival_1 }
+		if = { limit = { exists = scope:fu_rival_2 } custom_tooltip = fu_pauses_rival_2 }
+		if = { limit = { exists = scope:fu_ally_1 } custom_tooltip = fu_pauses_ally_1 }
+		if = { limit = { exists = scope:fu_ally_2 } custom_tooltip = fu_pauses_ally_2 }
+		if = { limit = { exists = scope:fu_prey } custom_tooltip = fu_pauses_prey }
+		custom_tooltip = fu_pauses_numbers
+	}
+}
+
+fu_choice.4 = {				# knowledge: one of up to four
+	type = country_event
+	title = fu_doors_title
+	desc = fu_doors
+	outcome = positive
+	illustration_tags = { 10 = interior }
+	option = { name = fu_doors_1 trigger = { has_variable = fu_door_1 } custom_tooltip = fu_door_1_is hidden_effect = { fu_open_door = { n = 1 } } }
+	option = { name = fu_doors_2 trigger = { has_variable = fu_door_2 } custom_tooltip = fu_door_2_is hidden_effect = { fu_open_door = { n = 2 } } }
+	option = { name = fu_doors_3 trigger = { has_variable = fu_door_3 } custom_tooltip = fu_door_3_is hidden_effect = { fu_open_door = { n = 3 } } }
+	option = { name = fu_doors_4 trigger = { has_variable = fu_door_4 } custom_tooltip = fu_door_4_is hidden_effect = { fu_open_door = { n = 4 } } }
+}
+
+fu_choice.5 = {				# blank_pages: which value stands in var:fu_page
+	type = country_event
+	title = fu_choice_page_title
+	desc = fu_choice_page_2
+	outcome = neutral
+	illustration_tags = { 10 = interior }
+	option = { name = fu_page_left fu_write_value = { value = -60 } remove_variable = fu_page }
+	option = { name = fu_page_middle fu_write_value = { value = 0 } remove_variable = fu_page }
+	option = { name = fu_page_right fu_write_value = { value = 60 } remove_variable = fu_page }
+}
+
+fu_choice.9 = {				# what has come of a miracle with chance in it (fu_say)
+	type = country_event
+	title = fu_said_title
+	desc = "fu_said_desc"
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	trigger = { has_variable = fu_said }
+	option = { name = fu_told_so }
+}

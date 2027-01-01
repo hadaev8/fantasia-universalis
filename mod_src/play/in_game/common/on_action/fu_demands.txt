@@ -1,0 +1,37 @@
+# The demands of the gods: when they come, and what fulfils or breaks them (scripted_effects/fu_demands.txt)
+
+yearly_country_pulse = { on_actions = { fu_demands_year } }
+monthly_country_pulse = { on_actions = { fu_demands_month } }
+on_war_declared = { on_actions = { fu_demanded_war } }
+on_policy_changed = { on_actions = { fu_demanded_law } }
+on_loan_repaid = { on_actions = { fu_demanded_loan } }
+
+fu_demands_year = {
+	trigger = { is_real_country = yes is_rebel_country = no num_locations > 0 }
+	effect = { fu_demands_of_year = yes }
+}
+fu_demands_month = {
+	trigger = { has_variable = fu_task_running }
+	effect = { fu_look_at_task = yes }
+}
+fu_demanded_war = {			# root = both sides, scope:actor declared it, scope:recipient or the other side was attacked
+	trigger = { root = scope:actor has_variable = fu_task_running }
+	effect = {
+		if = { limit = { var:fu_task = flag:peace } set_variable = { name = fu_task_failed value = yes } }
+		else_if = {
+			limit = {
+				var:fu_task = flag:war
+				trigger_if = { limit = { has_variable = fu_task_goal exists = var:fu_task_goal } is_at_war_with = var:fu_task_goal }
+			}
+			set_variable = { name = fu_task_did value = yes }
+		}
+	}
+}
+fu_demanded_law = {
+	trigger = { has_global_variable = fu_under_way has_variable = fu_task_running var:fu_task = flag:law }
+	effect = { set_variable = { name = fu_task_did value = yes } }
+}
+fu_demanded_loan = {			# scope:owner = who gave it, scope:target = the loan
+	trigger = { has_variable = fu_task_running var:fu_task = flag:debt }
+	effect = { set_variable = { name = fu_task_did value = yes } }
+}

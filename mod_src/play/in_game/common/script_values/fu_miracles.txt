@@ -1,0 +1,16 @@
+# Numbers for the miracles (data/miracle_script.txt).
+
+fu_fort_value = {			# this = location
+	value = 0
+	if = { limit = { has_building_with_at_least_one_level = castle } add = 1 }
+	if = { limit = { has_building_with_at_least_one_level = bastion } add = 2 }
+	if = { limit = { has_building_with_at_least_one_level = star_fort } add = 3 }
+	if = { limit = { has_building_with_at_least_one_level = fortress } add = 4 }
+}
+fu_answers = { value = 0 if = { limit = { has_variable = fu_answers } add = var:fu_answers } }
+fu_law_count = { value = 0 if = { limit = { exists = scope:fu_new_policy any_current_policy = { this = scope:fu_new_policy } } add = 1 } }
+fu_counted_people = { value = 0 every_pop = { add = pop_size } }		# this = location; "population" is brought up to date later
+fu_health_of_state = { value = gold add = { value = stability multiply = 1000 } add = { value = prestige multiply = 1000 } add = { value = num_characters multiply = 1000 } add = { value = num_rebels multiply = 1000 } add = ruler_reign_in_days }
+fu_institutions_here = { value = 0 owner = { every_known_institution = { save_temporary_scope_as = fu_lesson if = { limit = { scope:target = { has_institution = scope:fu_lesson } } add = 1 } } } }
+fu_given_back = 0.75			# of the favour, when the god refuses
+fu_workshops_earn = { value = 0 every_buildings_in_location = { limit = { fu_workshop = yes is_max_level = no } add = building_profit } }	# this = location

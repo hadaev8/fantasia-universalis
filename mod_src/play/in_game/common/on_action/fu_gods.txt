@@ -18,7 +18,7 @@ on_work_of_art_created = { on_actions = { fu_seen_art } }
 fu_gods_month = {
 	effect = {
 		if = { limit = { NOT = { has_global_variable = fu_under_way } } set_global_variable = { name = fu_under_way value = yes } }
-		if = { limit = { current_month = 1 } fu_close_year = yes }
+		if = { limit = { current_month = 1 } fu_close_year = yes fu_weigh_sites = yes }
 	}
 }
 fu_gods_year = {
@@ -29,7 +29,7 @@ fu_gods_year = {
 		fu_gain_favour = yes
 	}
 }
-fu_gods_age = { effect = { fu_enter_age = yes } }
+fu_gods_age = { effect = { fu_enter_age = yes fu_mighty_age = yes } }
 
 fu_seen_law = { trigger = { has_global_variable = fu_under_way } effect = { set_variable = { name = fu_law_year value = current_year } } }
 fu_seen_reform = {
