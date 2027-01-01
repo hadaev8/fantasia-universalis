@@ -33,13 +33,10 @@ fails:
   another: 20                                   # another miracle of the same tier, never one that harms the asker (but see mishap)
   stronger: 15                                  # the next tier for the same price, if its power is enough; else another
 
-# Once or twice in a game it goes wrong at home (author, 1.1.2027: fun when rare, annoying when not): a harmful miracle, weaker or stronger
-# than what was asked for, on a place of the asker. All of the favour comes back.
-mishap:
-  chance: 5                 # of a hundred requests to a god with the whim needed; rolled before everything else
-  whim: 10                  # gods with less never do it
-  pause: 150                # years before the same country can have another
-  most: 2                   # for a country in the whole game
-  not_before: 25            # years after the start
-  spares: [capital]
-  tiers: {weaker: 70, stronger: 30}             # parts of a hundred; a minor one has only the same tier or a stronger one, never a great one
+# Now and then it goes wrong at home (author, 1.1.2027: 0 to 2 times in a campaign, by chance alone, without limits): a harmful miracle, weaker or
+# stronger than what was asked for, on a place of the asker. All of the favour comes back. A country asks about 30 times in 500 years, so 3 in a
+# hundred give 0.9 on average: none in 40 campaigns of 100, one in 37, two in 17, more in 6. Count again after 6.11.
+mishap: {chance: 3, weaker: 70, stronger: 30}   # not for a god with a whim of 0
+
+# The price of a great miracle once this is built (author, 1.1.2027): all of the favour, from 100 to 0. Today 80 (power.yaml)
+great: 100

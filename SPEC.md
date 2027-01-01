@@ -345,7 +345,9 @@ Examples with a whim of 20 and 60 favour: a harvest at home 87%; a curse on a co
 
 **When the chance fails:** the god refuses and says why (35 of 100; 75% of the favour comes back), bargains for one more thing (30; declined, all of it comes back), works another miracle of the same tier (20), or a stronger one for the same price (15). What it does instead never harms the asker, except for a mishap. A god that fails only because it likes the target refuses or bargains.
 
-**A mishap [D]** (author, 1.1.2027: fun once or twice in a game, otherwise annoying): a harmful miracle, weaker or stronger than what was asked for, hits a place of the asker. 5 of 100 requests to a god with a whim of 10 or more, not in the first 25 years, never the capital, never a great one, at least 150 years apart and at most twice in a game for each country **[P]**. All of the favour comes back, and the player reads what the god had in mind.
+**A mishap [D]** (author, 1.1.2027: none to two in a campaign, by chance alone): a harmful miracle, weaker or stronger than what was asked for, hits a place of the asker. 3 of 100 requests **[P]**, which is about one in a campaign of 30 requests; never from a god with a whim of 0. All of the favour comes back, and the player reads what the god had in mind.
+
+**A great miracle takes all of the favour, from 100 to 0 [D]** (author, 1.1.2027), instead of 80. Whoever has 100 chooses between a great miracle and the race for the mighty one.
 
 **The player sees the chance and its parts before paying,** on the place under the cursor if the game can do it (`tooltip_msg_key`, not tried), else in the list of targets.
 
