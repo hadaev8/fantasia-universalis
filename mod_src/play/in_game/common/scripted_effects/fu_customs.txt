@@ -1,4 +1,4 @@
-# Customs (SPEC 5.9): what the three actions of the game do besides, once a year, and the six customs that open a thing of their own.
+# Customs (SPEC 5.9): what the three actions of the game do besides, once a year, and the ten customs that open a thing of their own.
 # What goes through all 86: fu_customs_world.txt (tools/custombook.py).
 
 fu_take_custom = {				# this = country
@@ -27,6 +27,13 @@ fu_customs_year = {
 	fu_open_by_custom = yes
 	if = { limit = { has_policy = fu_both_laws } add_stability = -5 }
 	fu_draw_lots = yes
+	fu_hear_the_travellers = yes
+	if = {					# who reigns for 10 years is remembered when the next one comes
+		limit = { has_ruler = yes ruler_reign >= 10 }
+		set_variable = { name = fu_reign_adm value = ruler.adm }
+		set_variable = { name = fu_reign_dip value = ruler.dip }
+		set_variable = { name = fu_reign_mil value = ruler.mil }
+	}
 }
 # A privilege, a new law and an order of succession are taken by no computer, so the script gives them, and takes them back with the custom
 fu_open_by_custom = {
@@ -50,6 +57,27 @@ fu_open_by_custom = {
 		remove_law = law:fu_which_of_the_two
 		remove_variable = fu_law_chosen
 	}
+	if = {					# the remembered ruler, for whoever takes the custom later
+		limit = { has_religious_aspect = religious_aspect:fu_cu_the_last_one_was_better has_variable = fu_last_adm NOR = { has_variable = fu_praised has_variable = fu_praise_asked } }
+		fu_choose_what_to_praise = yes
+	}
+	else_if = {
+		limit = { NOT = { has_religious_aspect = religious_aspect:fu_cu_the_last_one_was_better } has_variable = fu_praised }
+		fu_praise_nobody = yes
+	}
+	if = {					# no computer builds a special building by itself
+		limit = {
+			is_ai = yes
+			has_religious_aspect = religious_aspect:fu_cu_door_kin
+			NOT = { any_owned_location = { has_building = building_type:fu_little_door } }
+			any_owned_location = { fu_far_from_capital = yes }
+		}
+		ordered_owned_location = {
+			limit = { fu_far_from_capital = yes }
+			order_by = population
+			construct_building = { building_type = building_type:fu_little_door instant = yes }
+		}
+	}
 	if = {
 		limit = { fu_draws_lots = yes NOT = { succession_law ?= heir_selection:fu_cradle_lots } }
 		fu_draw_lots = yes
@@ -60,6 +88,72 @@ fu_open_by_custom = {
 		if = { limit = { government_type = government_type:monarchy } change_heir_selection = heir_selection:cognatic_primogeniture }
 		else = { fu_forget_women = yes }
 	}
+}
+
+# The Telling Bench: once a year, what a spy network of 50 hears in a country with more advances
+fu_hear_the_travellers = {
+	if = {
+		limit = {
+			has_religious_aspect = religious_aspect:fu_cu_the_telling_bench
+			any_known_country = {
+				num_of_advances_researched > root.num_of_advances_researched
+				save_temporary_scope_as = fu_abroad
+				root = { spy_network = { target = scope:fu_abroad value >= 50 } }
+			}
+		}
+		add_research_progress = 5
+	}
+}
+
+# A Stone Each: this = the country that lost, scope:winner
+fu_lay_a_stone = {
+	add_casus_belli = { target = scope:winner type = casus_belli:fu_stones_in_the_road years = 30 }
+	if = {
+		limit = { is_target_in_variable_list = { name = fu_stones target = scope:winner } }
+		remove_list_variable = { name = fu_stones target = scope:winner }
+	}
+	add_to_variable_list = { name = fu_stones target = scope:winner years = 30 }
+}
+fu_carry_the_stones = {			# at the start of a war and each month
+	if = {
+		limit = {
+			has_religious_aspect = religious_aspect:fu_cu_a_stone_each
+			any_in_list = { variable = fu_stones is_at_war_with = root }
+		}
+		add_country_modifier = { modifier = fu_stones_on_the_carts months = 2 mode = replace }
+	}
+}
+
+# The Last One Was Better: the three abilities of the last ruler of 10 years or more are kept in fu_last_adm, fu_last_dip and fu_last_mil
+fu_remember_the_last = {
+	set_variable = { name = fu_last_adm value = var:fu_reign_adm }
+	set_variable = { name = fu_last_dip value = var:fu_reign_dip }
+	set_variable = { name = fu_last_mil value = var:fu_reign_mil }
+	remove_variable = fu_reign_adm
+	remove_variable = fu_reign_dip
+	remove_variable = fu_reign_mil
+	if = { limit = { has_religious_aspect = religious_aspect:fu_cu_the_last_one_was_better } fu_choose_what_to_praise = yes }
+}
+fu_choose_what_to_praise = {
+	if = {
+		limit = { is_ai = no }
+		set_variable = { name = fu_praise_asked value = yes months = 6 }
+		trigger_event_non_silently = { id = fu_customs.2 }
+	}
+	else_if = { limit = { var:fu_last_adm >= var:fu_last_dip var:fu_last_adm >= var:fu_last_mil } fu_praise = { what = adm } }
+	else_if = { limit = { var:fu_last_dip >= var:fu_last_mil } fu_praise = { what = dip } }
+	else = { fu_praise = { what = mil } }
+}
+fu_praise = {					# the numbers of the modifier are those of an ability of 100
+	fu_praise_nobody = yes
+	set_variable = { name = fu_praised value = { value = var:fu_last_$what$ divide = 100 } }
+	add_country_modifier = { modifier = fu_praised_$what$ years = -1 mode = replace size = var:fu_praised }
+}
+fu_praise_nobody = {
+	if = { limit = { has_country_modifier = fu_praised_adm } remove_country_modifier = fu_praised_adm }
+	if = { limit = { has_country_modifier = fu_praised_dip } remove_country_modifier = fu_praised_dip }
+	if = { limit = { has_country_modifier = fu_praised_mil } remove_country_modifier = fu_praised_mil }
+	if = { limit = { has_variable = fu_praised } remove_variable = fu_praised }
 }
 
 # Cradle Lots: everybody draws once and keeps the lot, so whoever has the highest stays the heir
@@ -78,7 +172,11 @@ fu_whispers = {
 		ordered_known_country = { limit = { spy_network = { target = root value > 0 } } order_by = { value = "spy_network(root)" } save_scope_as = fu_spy }
 		if = {
 			limit = { exists = scope:fu_spy }
-			scope:fu_spy = { add_spy_network = { target = root value = { value = "spy_network(root)" multiply = -1 } } }
+			scope:fu_spy = {			# the network changes sides: the country has one of the same size there
+				set_local_variable = { name = fu_turned value = "spy_network(root)" }
+				add_spy_network = { target = root value = { value = local_var:fu_turned multiply = -1 } }
+			}
+			add_spy_network = { target = scope:fu_spy value = local_var:fu_turned }
 			set_global_variable = { name = fu_who value = scope:fu_spy }
 			debug_log = "FU_WHISPER|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetCountry.GetTag]"
 			if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_customs.1 } }

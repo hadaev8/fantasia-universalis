@@ -4,9 +4,10 @@
 #   pulls    each moves its societal value by `pull` a month. Those in `later` begin when their value opens
 #   gives    the first is the main gain. No two customs of a group have the same one, no more than 4 of all 86, and none has the number
 #   costs    of the religious modifier of its own sphere. Many customs have one bad number, 9 have none
-#            small and medium: see `sizes`, about a half and a whole of what one entry of the unmodded game gives
+#            small, medium and large: see `sizes`, about a half, a whole and the double of what one entry of the unmodded game gives
 #   opens    in place of the main gain: a thing of its own instead of a number (second pass, 30.12.2026). The kinds are in data/kinds_of_rewards.yaml;
-#            6 of the 86 have one. All conditions by a custom were tried with experiments/unlocks/
+#            10 of the 86 have one. All conditions by a custom were tried with experiments/unlocks/. `tells` is what the player reads about it
+#   11 customs got a new gain or price on 02.01.2027 (experiments/customs/weak_customs.md): tradition and spying were too weak, as gains and as prices
 #   deeds    favour a year, added to the deeds of behaviour.yaml, so that small countries gain little by it. By script, not by a modifier
 #   opinions between countries, by the numbers of the customs: both ways for `excludes`, `dislike` and `like`, one way for `dislikes`
 #
@@ -33,7 +34,7 @@ opinions:
   like: [[9, 41], [6, 24], [37, 19], [29, 60], [47, 49], [31, 77], [62, 86], [30, 48]]
 
 sizes:
-  # modifier: [small, medium] as a gain; a cost is the same with the other sign
+  # modifier: [small, medium, large if there is one] as a gain; a cost is the same with the other sign
   antagonism_received_modifier: [-0.05, -0.1]
   army_maintenance_efficiency: [0.05, 0.1]
   army_tradition_from_battle: [0.25, 0.5]
@@ -55,7 +56,7 @@ sizes:
   expand_rgo_farming_cost_modifier: [-0.1, -0.2]
   global_build_buildings_efficiency: [0.05, 0.1]
   global_construction_speed: [0.05, 0.1]
-  global_crown_estate_power: [0.05, 0.1]
+  global_crown_estate_power: [0.05, 0.1, 0.2]
   global_defensive: [0.05, 0.1]
   global_disease_resistance: [0.025, 0.05]
   global_distance_from_capital_speed_propagation: [0.05, 0.1]
@@ -275,8 +276,15 @@ customs:
     group: paths
     name: {en: "Door Kin", ru: "Родня порога"}
     pulls: [defensive, communalism]
-    gives: {counter_espionage: medium}
-    costs: {global_migration_attraction: small}
+    gives: {}
+    opens:
+      kind: building
+      does: "Another governor: the building House of the Little Door, one in the country, in any place but the capital with a road to it, also in a town or a village: local_proximity_source +80, as the local governor of the game. It comes on top of the usual number of governors and goes with the custom"
+      ai: "The script builds it at once, in the most populous place with proximity below 40. A computer without such a place does not take the custom, and in 1337 only countries with land 4 places or more from the capital can have it"
+      tells:
+        en: "You may build the House of the Little Door: one more governor, in any place with a road to the capital, even a village."
+        ru: "Можно построить Дом с маленькой дверью: ещё один наместник, в любом месте с дорогой в столицу, даже в деревне."
+    costs: {global_crown_estate_power: large}
     text:
       en: "To be let in you need someone's little door on your belt, and they answer for you. The innkeeper has a rack of costly ones. The plain one is for people he trusts."
       ru: "Войдёшь, только если кто-то из дома повесит тебе на пояс маленькую дверь и за тебя ответит. У меня три двери, а ночую под небом. Все три от лавок."
@@ -296,7 +304,7 @@ customs:
     name: {en: "Straight Through", ru: "Право насквозь"}
     pulls: [decentralization, free_subjects]
     gives: {trade_land_efficiency: medium}
-    costs: {counter_espionage: medium}
+    costs: {global_defensive: medium}
     text:
       en: "If a house has a way out at the back, anyone may walk straight through. The shortest road to the palace runs between my parents. They have slept apart for years."
       ru: "Кто видит выход напротив, вправе пройти дом насквозь. Мимо меня дважды пронесли один и тот же шкаф. На третий раз попросил поставить. Купил."
@@ -315,7 +323,14 @@ customs:
     group: paths
     name: {en: "The Telling Bench", ru: "Скамья у ворот"}
     pulls: [traditionalist, inward]
-    gives: {cultural_tradition_modifier: medium, spy_network_construction: small}
+    gives: {spy_network_construction: medium}
+    opens:
+      kind: rule
+      does: "On 1 January, if the country has a spy network of 50 or more in a country with more advances: progress of the current research +5 of 100. The network stays"
+      ai: "By script, for every country with the custom"
+      tells:
+        en: "Each January, if you have a spy network of 50 or more in a country with more advances than you: +5% progress of the current research."
+        ru: "Каждый январь, если у вас есть шпионская сеть от 50 в стране, где открыто больше достижений, чем у вас: +5% к ходу текущего исследования."
     costs: {global_institution_growth_modifier: small}
     text:
       en: "A returning traveller sits on the gate bench and tells all he saw abroad until sunset. Then he goes in and never speaks of it again. The clerk beside him writes fast."
@@ -431,6 +446,13 @@ customs:
     name: {en: "A Stone Each", ru: "По камню с каждого"}
     pulls: [offensive, quantity]
     gives: {casus_belli_creation_speed_modifier: medium}
+    opens:
+      kind: casus_belli
+      does: "A lost war gives a reason for war against its winner for 30 years. In every war against that country within the 30 years: global_levy_size_modifier +20%"
+      ai: "By script, for every country with the custom"
+      tells:
+        en: "A lost war gives a reason for war against the winner for 30 years, and levies are 20% larger in wars against that country."
+        ru: "Проигранная война даёт на 30 лет повод к войне с победителем, и в войнах с ним ополчение больше на 20%."
     costs: {trade_land_efficiency: small}
     text:
       en: "For each raid left unanswered, every house lays a stone in the road. We have made peace six times with the far bank. The road is now level with the upstairs windows."
@@ -605,7 +627,7 @@ customs:
     name: {en: "Guest's Page", ru: "Гостевая страница"}
     pulls: [innovative, outward]
     gives: {global_institution_growth_modifier: medium}
-    costs: {counter_espionage: small}
+    costs: {clergy_estate_target_satisfaction: small}
     text:
       en: "Before the bread, a guest writes in the house book one thing the host does not know. A guest with nothing new sits hungry and thinks."
       ru: "Прежде хлеба гость пишет в домовую книгу то, чего хозяин не знает. Кому нечего написать, сидит голодный и думает."
@@ -656,7 +678,7 @@ customs:
     name: {en: "Courtesy Thunder", ru: "Вежливый грохот"}
     pulls: [individualism, free_subjects]
     gives: {burghers_estate_target_satisfaction: medium}
-    costs: {counter_espionage: small}
+    costs: {country_cabinet_efficiency: small}
     text:
       en: "When two people whisper, everyone near makes a noise so as not to hear. The ambassador leaned in to tell me he was hard of hearing. I think that was it."
       ru: "Где двое шепчутся, остальные гремят, чтобы не слышать. В доме напротив помолвка. Вторую ночь гремим посудой. Скорей бы уж обо всём договорились."
@@ -666,7 +688,7 @@ customs:
     name: {en: "The Listening Wage", ru: "Плата за подслух"}
     pulls: [centralization]
     gives: {}
-    opens: {kind: task, does: "The cabinet task Pay for Whispers, by diplomacy. As long as it runs: counter_espionage +30%, and on the first of each month a chance of 10% that one foreign spy network in the country falls to 0 and its owner is named", ai: "Runs it with a rival whose network here is above 30"}
+    opens: {kind: task, does: "The cabinet task Pay for Whispers, by diplomacy. As long as it runs: counter_espionage +50%, and on the first of each month a chance of 10% that the largest foreign spy network in the country falls to 0, its owner is named, and the own spy network in the owner's country grows by as much", ai: "Runs it with a rival whose network here is above 30"}
     costs: {global_estate_target_satisfaction: small}
     text:
       en: "The palace pays for any whisper it has not heard yet. Grandmother earns enough from the couple next door to pay their rent. She does. She likes them there."
@@ -677,7 +699,7 @@ customs:
     name: {en: "Agreed Forgetting", ru: "Уговор забвения"}
     pulls: [conciliatory]
     gives: {monthly_war_exhaustion: medium}
-    costs: {cultural_tradition_modifier: medium}
+    costs: {global_monthly_literacy: medium}
     text:
       en: "Once a year the village names one matter, drowns the tablet and never speaks of it again. Children learn the past from the pauses."
       ru: "Раз в год община называет одно дело, топит табличку и больше о нём не говорит. Прошлое дети узнают по заминкам взрослых."
@@ -769,7 +791,14 @@ customs:
     group: feelings
     name: {en: "The Last One Was Better", ru: "Прежний был лучше"}
     pulls: [traditionalist, decentralization]
-    gives: {cultural_tradition_modifier: medium}
+    gives: {}
+    opens:
+      kind: rule
+      does: "The last ruler who reigned 10 years or more is remembered for one ability, chosen when the next one comes. At 100 it gives: administration, global_build_buildings_efficiency +10% and country_cabinet_efficiency +5%; diplomacy, diplomatic_reputation +2 and global_estate_target_satisfaction +5%; military, discipline +5% and land_morale_modifier +5%; less in proportion to the ability"
+      ai: "Takes the highest ability. In 1337 the last such ruler of the history is remembered"
+      tells:
+        en: "The last ruler who reigned 10 years or more keeps helping: you choose which ability is remembered, and the higher it was, the more it gives."
+        ru: "Последний правитель, который правил 10 лет или дольше, помогает и дальше: вы выбираете, какую его способность помнят, и чем она была выше, тем больше она даёт."
     costs: {global_crown_estate_power: small}
     text:
       en: "It is only polite to tell a ruler that the last one was better. The last one heard it too. Be patient, sire. You will be adored in time."
@@ -863,7 +892,7 @@ customs:
     name: {en: "The Thing's Last Day", ru: "Срок вещи"}
     pulls: [capital_economy, innovative]
     gives: {global_production_efficiency: medium}
-    costs: {cultural_tradition_modifier: medium}
+    costs: {global_build_buildings_efficiency: small}
     text:
       en: "The maker stamps each thing with the day it must die. On that day you break it, however sound. The maker comes to pay his respects and take the next order."
       ru: "Мастер ставит на вещи день её смерти. Пришёл срок — разбей, даже если хороша. Мастер придёт на похороны и примет заказ на новую."
@@ -905,7 +934,7 @@ customs:
     name: {en: "Where the Doors Look", ru: "Куда смотрят двери"}
     pulls: [offensive, quantity]
     gives: {regiment_recruit_speed: medium}
-    costs: {counter_espionage: medium}
+    costs: {antagonism_received_modifier: small}
     text:
       en: "The whole camp pitches its tents with the doors facing where it will go next. This morning they face you. A gift has been known to turn them."
       ru: "Весь стан ставит шатры дверями туда, куда двинется дальше. Сегодня двери глядят на вас. Бывает, что подарки помогают их развернуть."

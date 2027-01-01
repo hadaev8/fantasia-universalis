@@ -1,4 +1,4 @@
-"""The 86 customs as religious aspects of the game (SPEC 5.9, PLAN 6.9a). Numbers and texts: data/customs.yaml; the six things that a custom can open
+"""The 86 customs as religious aspects of the game (SPEC 5.9, PLAN 6.9a). Numbers and texts: data/customs.yaml; the ten things that a custom can open
 and what happens once a year: mod_src/play/.../fu_customs.txt.
 
 The window and the three actions are those of the game; mod_src/play/vanilla rules in mod_src/common/vanilla.yaml (category `customs`) give them our prices and conditions.
@@ -7,6 +7,7 @@ import random
 from functools import cache
 
 import content
+import mapdata
 import religion
 from blocks import block, join, loc_file
 
@@ -14,6 +15,7 @@ NONE = {"faith_apostate"}               # necromancers have movements instead
 BLOOD = "faith_blood"
 SATISFACTION = {"nobles", "clergy", "burghers", "peasants"}
 C = "in_game/common"
+FAR = 4                                 # so many places from the capital must the land reach before a governor is worth it
 
 
 @cache
@@ -70,19 +72,46 @@ def may_have(key, government):
     return key != "cradle_lots" or government == "monarchy"
 
 
+def wide(data):
+    """Countries whose own land reaches FAR places or more from the capital."""
+    land, own, out = mapdata.locations(), {}, set()
+    for place, v in data["locations"].items():
+        own.setdefault(v.get("owner"), set()).add(place)
+    for tag, c in data["countries"].items():
+        edge = seen = {c["capital"]} & own.get(tag, set())
+        for _ in range(FAR):
+            edge = {b for a in edge if a in land for b in land[a]["neighbours"]} & own.get(tag, set()) - seen
+            seen = seen | edge
+        if edge:
+            out.add(tag)
+    return out
+
+
 def at_start(data, world):
     """{tag: the custom of 1337}"""
-    can, customs, out = offers(world), table()["customs"], {}
+    can, customs, out, large = offers(world), table()["customs"], {}, wide(data)
     for tag, c in data["countries"].items():
-        keys = [k for k in can.get(c["faith"], []) if may_have(k, c["government"]["type"])]
+        keys = [k for k in can.get(c["faith"], []) if may_have(k, c["government"]["type"]) and (k != "door_kin" or tag in large)]
         if keys:
             rng = random.Random(f"{data['seed']} custom of {tag}")
             out[tag] = rng.choices(keys, [weight(customs[k], c["government"]["values"]) for k in keys])[0]
     return out
 
 
+def remembered(data):
+    """{tag: [administration, diplomacy, military]} of the last ruler of the history who reigned 10 years or more."""
+    year, out = lambda date: int(str(date).split(".")[0]), {}
+    for tag, c in data["countries"].items():
+        for term in c["government"].get("terms", []):
+            skills = data["characters"].get(term.get("character"), {}).get("skills")
+            if skills and term.get("start") and term.get("end") and year(term["end"]) - year(term["start"]) >= 10:
+                out[tag] = skills
+    return out
+
+
 def first_day(data, world):
-    return [f"c:{tag} = {{ fu_take_custom = {{ custom = {ref(k)} }} }}" for tag, k in at_start(data, world).items()]
+    memory = [f"c:{tag} = {{ {' '.join(f'set_variable = {{ name = fu_last_{a} value = {n} }}' for a, n in zip(('adm', 'dip', 'mil'), skills))} }}" for tag, skills in remembered(data).items()]
+    return memory + [f"c:{tag} = {{ fu_take_custom = {{ custom = {ref(k)} }} }}" for tag, k in at_start(data, world).items()]
 
 
 def opinions():
@@ -146,7 +175,7 @@ def script(world):
         if c["pulls"] and any(v in data["later"] for v in c["pulls"]):
             factors = [f for f, v in zip(factors, [v for v in c["pulls"] for _ in "ab"]) if v not in data["later"]]
             against = []
-        bad = lacks(c)
+        bad = lacks(c) + (["NOT = { any_owned_location = { fu_far_from_capital = yes } }"] if key == "door_kin" else [])
         weights.append(block("if", f"limit = {{ scope:target = {ref(key)} }}", "add = 10", *factors, block("if", f"limit = {{ {block('OR', *bad)} }}", "multiply = 0") if bad else ""))
         if len(against) == 2:
             drops.append(block("AND", f"scope:existing_religious_aspect = {ref(key)}", *against))
@@ -176,5 +205,6 @@ def problems():
 def files(world):
     texts = {}
     for key, c in table()["customs"].items():
-        texts |= {f"fu_cu_{key}": c["name"], f"fu_cu_{key}_desc": {lang: c["text"][lang].strip() for lang in ("en", "ru")}}
+        tells = c.get("opens", {}).get("tells")
+        texts |= {f"fu_cu_{key}": c["name"], f"fu_cu_{key}_desc": {lang: c["text"][lang].strip() + (f"\\n\\n{tells[lang]}" if tells else "") for lang in ("en", "ru")}}
     return {f"{C}/religious_aspects/fu_customs.txt": aspects(world), **{f"{C}/{folder}/fu_customs_world.txt": text for folder, text in script(world).items()}, **loc_file("fu_customs", texts)}

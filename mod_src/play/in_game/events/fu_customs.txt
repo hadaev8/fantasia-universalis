@@ -7,3 +7,13 @@ fu_customs.1 = {			# Pay for Whispers: whose spies they were
 	illustration_tags = { 10 = interior }
 	option = { name = fu_customs_1_a }
 }
+fu_customs.2 = {			# The Last One Was Better: for what the last great ruler is remembered
+	type = country_event
+	title = fu_customs_2_title
+	desc = fu_customs_2_desc
+	outcome = positive
+	illustration_tags = { 10 = interior }
+	option = { name = fu_customs_2_a fu_praise = { what = adm } }
+	option = { name = fu_customs_2_b fu_praise = { what = dip } }
+	option = { name = fu_customs_2_c fu_praise = { what = mil } }
+}

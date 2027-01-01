@@ -897,7 +897,7 @@ def check_customs(name="customs"):
     if len(took) < 10:
         errors.append(f"the computers took only {len(took)} different customs")
     opened = Counter(x[2].lower() for x in log["OPENED"])
-    errors += [f"never seen: {k}" for k in ("chorus", "lots", "task", "two") if not opened[k]] + ([] if log["WHISPER"] else ["nobody bought a whisper that was worth it"])
+    errors += [f"never seen: {k}" for k in ("chorus", "lots", "task", "two", "door", "praise") if not opened[k]] + ([] if log["WHISPER"] else ["nobody bought a whisper that was worth it"])
     return errors, (f"{len(last[days[0]])} countries with a custom at the start, {len({c for _, _, c in last[days[0]]})} different ones; later the computers took {took.total()} of {len(took)} kinds; "
                     f"{len(last[days[-1]])} countries have one at the end; opened: {dict(opened)}, lessons {len(log['LESSON'])}, whispers {len(log['WHISPER'])}")
 

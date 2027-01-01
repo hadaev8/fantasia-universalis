@@ -590,6 +590,8 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
     - The price is stability, not favour, which answers the question above. The game knows such prices already: `add_religious_aspect_inti`.
     - Replaced: The Old Answer by Two Laws for Everything. Renamed: Second Apprenticeship, too near to the apprentices of the humans, to Halfway Through; Every Seventh, which is also a mighty miracle, to Every Seventh Goes Free.
     - Three customs made the people grow faster, which stays forbidden; they got other bonuses.
+  - **Eleven customs that were not worth their slot** (asked for by the author, 01.01.2027; written 02.01.2027, `experiments/customs/weak_customs.md`): tradition and spying as gains and prices are gone. New: one more governor for 20% of the crown's power, a remembered ruler, research from travellers, a reason for war after a lost one, caught spy networks that change sides. **Nothing of it was tested**, by wish of the author: neither the tests of the tools nor the game.
+  - Ideas of the author (02.01.2027), not built: the governor that every country may have should be of use, perhaps from the second age on; new customs that open with certain advances. Proposals **[P]**: an advance of age 2 lets the local governor of the game stand in a town or a village; the second and the third slot come with an advance of age 3 and of age 5 instead of 1437 and 1637.
   - Result: countries of one faith pick different customs, and the AI picks them too.
   - Verify: `python tools/validate.py customs`
 - [ ] **6.10 🎮 100-year observation**

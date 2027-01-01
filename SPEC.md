@@ -425,8 +425,11 @@ For the first version **[D]** (author, 26.12.2026): habits that make countries o
 - **How many:** one from the start, a second from 1437, a third from 1637; vampires two. At most one from each sphere and one from the way of life.
 - **The price is stability, not favour:** 10 for a custom in an empty slot, 40 more to drop one, and at least 50 years between two changes. Favour stays for miracles.
 - **Other customs:** 19 pairs exclude each other; countries also like or dislike each other for their customs, by 5 or 10 points of opinion.
-- **Six customs open a thing of their own** in place of the main bonus: an order of succession, a law, a privilege, a cabinet task, a levy and an ability of the army. All of them were tried in the game as kinds.
-- **Limits:** the way of life, two gods and all customs together give at most +5% discipline, +10% morale and +15% food, taxes or production. No custom makes the people grow faster.
+- **Ten customs open a thing of their own** in place of the main bonus or beside it: an order of succession, a law, a privilege, a cabinet task, a levy, an ability of the army, one more governor, a reason for war after a lost one, research from what travellers tell, and a remembered ruler. The first six were tried in the game; the last four are written and not yet seen there.
+- **One more governor** (Door Kin; idea of the author, 02.01.2027) costs 20% of the crown's power **[D]**. It is a building of our own, because the governor of the game needs a city and only 89 of 1,732 countries have one beside the capital.
+- **The remembered ruler** (chosen by the author, 02.01.2027): the last one who reigned 10 years or more helps with one ability, chosen by the country.
+- **Tradition and spying are too weak** to be a main bonus or the price of a custom (author, 01.01.2027).
+- **Limits:** the way of life, two gods and all customs together give at most +5% discipline, +10% morale and +15% food, taxes or production; the remembered ruler comes on top, up to +5% discipline and morale. No custom makes the people grow faster.
 
 ---
 

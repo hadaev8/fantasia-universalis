@@ -475,13 +475,13 @@ fu_after_dawn_desc: {en: "Work goes better when one can see it.", ru: "Рабо�
 fu_both_laws: {en: "Both", ru: "Оба"}
 fu_both_laws_desc: {en: "Everybody is guilty and everybody is open. Stability falls by 5 each year.", ru: "Виноваты все, и открыты все. Каждый год стабильность падает на 5."}
 fu_pay_for_whispers: {en: "Pay for Whispers", ru: "Плата за подслушанное"}
-fu_pay_for_whispers_desc: {en: "Each month there is a chance of 10% that the largest foreign spy network here is gone and its owner named.", ru: "Каждый месяц с вероятностью 10% исчезает самая большая чужая шпионская сеть, и становится известно, чья она."}
+fu_pay_for_whispers_desc: {en: "Each month there is a chance of 10% that the largest foreign spy network here changes sides: it is gone, and we have one of the same size in the country that paid for it.", ru: "Каждый месяц с вероятностью 10% самая большая чужая шпионская сеть переходит к нам: здесь она исчезает, а в стране, которая её содержала, у нас появляется такая же."}
 fu_pay_for_whispers_action: {en: "Pay for Whispers", ru: "Платить за подслушанное"}
 fu_pay_for_whispers_active: {en: "Paying for Whispers", ru: "Платит за подслушанное"}
 fu_pay_for_whispers_action_progress: {en: "Listening", ru: "Слушают"}
 fu_pay_for_whispers_action_progress_wordier: {en: "The queue at the side door is long and quiet", ru: "Очередь у боковой двери длинная и тихая"}
 fu_pay_for_whispers_action_progress_long_wordier: {en: "The queue at the side door is long and quiet", ru: "Очередь у боковой двери длинная и тихая"}
-fu_pay_for_whispers_action_progress_tooltip: {en: "Each month there is a chance of 10% that the largest foreign spy network here is gone.", ru: "Каждый месяц с вероятностью 10% исчезает самая большая чужая шпионская сеть."}
+fu_pay_for_whispers_action_progress_tooltip: {en: "Each month there is a chance of 10% that the largest foreign spy network here changes sides: it is gone, and we have one of the same size in the country that paid for it.", ru: "Каждый месяц с вероятностью 10% самая большая чужая шпионская сеть переходит к нам: здесь она исчезает, а в стране, которая её содержала, у нас появляется такая же."}
 MODIFIER_TYPE_NAME_fu_custom_taken_cost_modifier: {en: "Price of a new custom", ru: "Цена нового обычая"}
 MODIFIER_TYPE_DESC_fu_custom_taken_cost_modifier: {en: "Price of a new custom", ru: "Цена нового обычая"}
 MODIFIER_TYPE_NAME_fu_custom_dropped_cost_modifier: {en: "Price of giving up a custom", ru: "Цена отказа от обычая"}
@@ -489,10 +489,30 @@ MODIFIER_TYPE_DESC_fu_custom_dropped_cost_modifier: {en: "Price of giving up a c
 MODIFIER_TYPE_NAME_fu_custom_exchanged_cost_modifier: {en: "Price of changing a custom", ru: "Цена замены обычая"}
 MODIFIER_TYPE_DESC_fu_custom_exchanged_cost_modifier: {en: "Price of changing a custom", ru: "Цена замены обычая"}
 fu_customs_1_title: {en: "Worth Every Coin", ru: "Не зря платили"}
-fu_customs_1_desc: {en: "A laundress sold us a whisper about shirts that were sent abroad with too many buttons. The buttons were letters. They were written to [SCOPE.sCountry('fu_spy').GetName]. Nobody writes any more.", ru: "Прачка продала нам рассказ о рубашках, которые уходили за границу с лишними пуговицами. В пуговицах были письма. Получатель: [SCOPE.sCountry('fu_spy').GetName]. Больше никто не пишет."}
+fu_customs_1_desc: {en: "A laundress sold us a whisper about shirts that were sent abroad with too many buttons. The buttons were letters. They were written to [SCOPE.sCountry('fu_spy').GetName]. We do the sewing now.", ru: "Прачка продала нам рассказ о рубашках, которые уходили за границу с лишними пуговицами. В пуговицах были письма. Получатель: [SCOPE.sCountry('fu_spy').GetName]. Теперь пуговицы пришиваем мы."}
 fu_customs_1_a: {en: "Pay her twice", ru: "Заплатите ей дважды"}
 fu_lesson_from_losers: {en: "Lesson from the Losers", ru: "Урок от побеждённых"}
 fu_lesson_from_losers_desc: {en: "For 90 days an army that holds prisoners and stands still learns from them. Once in 2 years.", ru: "90 дней армия, у которой есть пленные и которая стоит на месте, учится у них. Раз в 2 года."}
+fu_customs_2_title: {en: "What Was So Good About the Last One?", ru: "Чем же был хорош прежний?"}
+fu_customs_2_desc: {en: "Everybody agrees that the last one was better. Nobody has said at what. The clerk has sharpened a pen and would like an answer before supper.", ru: "Все согласны, что прежний был лучше. В чём именно, никто не сказал. Писец очинил перо и просит решить до ужина."}
+fu_customs_2_a: {en: "The accounts were in order", ru: "При прежнем сходились счета"}
+fu_customs_2_b: {en: "The neighbours came to visit", ru: "При прежнем соседи ездили в гости"}
+fu_customs_2_c: {en: "The neighbours did not dare to visit", ru: "При прежнем соседи боялись ездить в гости"}
+STATIC_MODIFIER_NAME_fu_praised_adm: {en: "The Last One Could Count", ru: "Прежний умел считать"}
+STATIC_MODIFIER_DESC_fu_praised_adm: {en: "The higher the administration of the remembered ruler was, the more it gives.", ru: "Чем выше было управление прежнего правителя, тем больше это даёт."}
+STATIC_MODIFIER_NAME_fu_praised_dip: {en: "The Last One Could Talk", ru: "Прежний умел говорить"}
+STATIC_MODIFIER_DESC_fu_praised_dip: {en: "The higher the diplomacy of the remembered ruler was, the more it gives.", ru: "Чем выше была дипломатия прежнего правителя, тем больше это даёт."}
+STATIC_MODIFIER_NAME_fu_praised_mil: {en: "The Last One Could Shout", ru: "Прежний умел командовать"}
+STATIC_MODIFIER_DESC_fu_praised_mil: {en: "The higher the military ability of the remembered ruler was, the more it gives.", ru: "Чем выше было военное дело прежнего правителя, тем больше это даёт."}
+STATIC_MODIFIER_NAME_fu_stones_on_the_carts: {en: "Stones on the Carts", ru: "Камни на телегах"}
+STATIC_MODIFIER_DESC_fu_stones_on_the_carts: {en: "They won the last war. Every house has sent somebody to carry its stone back.", ru: "Прошлую войну выиграли они. Каждый двор послал кого-нибудь отнести свой камень обратно."}
+fu_stones_in_the_road: {en: "Stones in the Road", ru: "Камни на дороге"}
+fu_stones_in_the_road_PROV: {en: "Stones in the road, for $PROVINCE$", ru: "Камни на дороге, за $PROVINCE$"}
+fu_stones_in_the_road_desc: {en: "They won the last war, and our carts have not been able to pass since.", ru: "Прошлую войну выиграли они, и с тех пор у нас не проехать."}
+fu_little_door: {en: "House of the Little Door", ru: "Дом с маленькой дверью"}
+fu_little_door_desc: {en: "The family that lives here answers for everybody around. The door is small so that nobody can say they came in without bowing.", ru: "Семья, что здесь живёт, отвечает за всю округу. Дверь низкая, чтобы каждый вошёл с поклоном."}
+fu_little_door_upkeep: {en: "Oil for the Hinges", ru: "Масло для петель"}
+fu_one_little_door: {en: "A country has only one House of the Little Door", ru: "В стране может быть только один Дом с маленькой дверью"}
 fu_cradle_lots: {en: "Cradle Lots", ru: "Жребий колыбели"}
 fu_cradle_lots_desc: {en: "The heir is drawn from the children of the court. Whoever was drawn stays.", ru: "Наследника выбирает жребий среди детей двора. Кого вытянули, тот и остаётся."}
 FU_LOT_DESC: {en: "The lot", ru: "Жребий"}

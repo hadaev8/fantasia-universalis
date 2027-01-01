@@ -18,6 +18,15 @@ fu_holy_site_lost = {
 	war_goal_type = conquer_province
 }
 
+# A Stone Each (custom 31): whoever won a war against a country with this custom
+fu_stones_in_the_road = {
+	years = 30
+	create_visible = { always = no }
+	create_enabled = { always = no }
+	province = { always = yes }
+	war_goal_type = conquer_province
+}
+
 # A claimant to the throne: the loser becomes a subject (prince_at_the_gate, heir_fails_the_exam, whose_child_is_the_ruler)
 fu_crown = {
 	years = 15

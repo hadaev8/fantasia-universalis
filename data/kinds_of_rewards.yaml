@@ -6,7 +6,7 @@
 #           war       only in war
 #           script    works, but no computer took it in the trial: the script hands it out, and `ai` has to say so
 #           event     nothing to take: a script does it, and `ai` tells whom or when
-# state     tried in our world, or game: the unmodded game does it, we have not
+# state     tried in our world, or game: the unmodded game does it, we have not, or written: built, not yet seen in the game
 
 unit:       {title: "Own unit", how: "country_potential, location_trigger", computer: takes, state: tried}
 ship:       {title: "Own ship", how: "country_potential", computer: takes, state: tried}
@@ -34,4 +34,5 @@ offer:      {title: "Offer to another country", how: "action and event", compute
 war:        {title: "A war or an army goes another way", how: "script", computer: event, state: tried}
 weather:    {title: "Weather", how: "start_weather_system", computer: event, state: tried}
 stronger:   {title: "What it has gets better", how: "has_advance in the script of the feature", computer: takes, state: tried}
+rule:       {title: "A rule of its own", how: "script, at a new ruler or once a year", computer: event, state: written}
 number:     {title: "Plain number", how: "a modifier in the advance", computer: takes, state: tried}

@@ -3,6 +3,6 @@ fu_pay_for_whispers = {
 	ability = dip
 	allow_multiple = no
 	potential = { has_religious_aspect = religious_aspect:fu_cu_the_listening_wage }
-	country_modifier = { counter_espionage = 0.3 }
+	country_modifier = { counter_espionage = 0.5 }
 	ai_will_do = { if = { limit = { scope:actor = { any_spy_network_built_in_us = { spy_network = { target = scope:actor value > 30 } } } } add = 50 } if = { limit = { has_global_variable = fu_testing } add = 1000 } }
 }

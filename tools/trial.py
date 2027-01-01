@@ -527,6 +527,7 @@ def customs():
         *(f"every_country = {{ limit = {{ has_variable = fu_keeps {test} }} set_global_variable = {{ name = fu_log_m value = flag:{n} }} "
           "debug_log = \"FU_OPENED|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]\" }"
           for n, test in {"chorus": "has_estate_privilege = estate_privilege:fu_chorus", "lots": "succession_law ?= heir_selection:fu_cradle_lots", "task": "any_cabinet_action = { this = cabinet_action:fu_pay_for_whispers }",
+                          "door": "any_owned_location = { has_building = building_type:fu_little_door }", "praise": "OR = { has_country_modifier = fu_praised_adm has_country_modifier = fu_praised_dip has_country_modifier = fu_praised_mil }",
                           "two": "OR = { has_policy = fu_before_dawn has_policy = fu_after_dawn has_policy = fu_both_laws }",
                           "boats": "any_country_sub_unit = { sub_unit_type = unit_type:n_fishing_boat is_levy = yes }"}.items())]
     gone = block("fu_forget_all_customs", *(f"if = {{ limit = {{ has_religious_aspect = {custombook.ref(k)} }} remove_religious_aspect = {custombook.ref(k)} }}" for k in custombook.table()["customs"]))

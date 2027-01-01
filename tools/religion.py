@@ -34,6 +34,7 @@ LATER = {"outward": "inward", "mercantilism": "free_trade", "absolutism": "liber
 CEILINGS = {"discipline": 0.05, "research_speed_modifier": 0.05, "land_morale_modifier": 0.1, "global_monthly_food_modifier": 0.15,
             "global_production_efficiency": 0.15, "tax_income_efficiency": 0.15, "global_max_literacy": 15, "global_migration_attraction": 0.15}
 HANDED = "script"  # how `ai` begins where no computer takes a thing by itself (data/kinds_of_rewards.yaml)
+SIZES = ("small", "medium", "large")
 SAME_GAIN = 4  # customs of the 86 that may share their main gain
 PLACE_CEILING = 0.4  # for one place (rewards), in shares
 OPPOSITE = {**dict(PAIRS), **{b: a for a, b in PAIRS}}
@@ -365,8 +366,8 @@ def behaviour_page(known, data):
 def effects_of(custom, data):
     """{modifier: value} of a custom, the bad numbers with their sign turned."""
     sizes = data["sizes"]
-    return ({m: sizes[m][s == "medium"] for m, s in custom["gives"].items()}
-            | {m: -sizes[m][s == "medium"] for m, s in custom["costs"].items()})
+    return ({m: sizes[m][SIZES.index(s)] for m, s in custom["gives"].items()}
+            | {m: -sizes[m][SIZES.index(s)] for m, s in custom["costs"].items()})
 
 
 def group_title(group):
@@ -405,7 +406,7 @@ def custom_problems(data, religious, known_modifiers=None):
         used = [*c["gives"], *c["costs"]]
         out += [f"{key}: no size for {m}" for m in used if m not in data["sizes"]]
         out += [f"{key}: {m} is both a gain and a cost" for m in c["gives"] if m in c["costs"]]
-        out += [f"{key}: the size of {m} is {s}" for k in ("gives", "costs") for m, s in c[k].items() if s not in ("small", "medium")]
+        out += [f"{key}: the size of {m} is {s}" for k in ("gives", "costs") for m, s in c[k].items() if s not in SIZES[:len(data["sizes"].get(m, SIZES))]]
         out += [f"{key}: more people, which no race and no custom may give" for m in used if "population_growth" in m]
         out += [f"{key}: unknown value {v}" for v in c["pulls"] if v not in OPPOSITE and v not in open_later]
         if any(OPPOSITE.get(v) in c["pulls"] for v in c["pulls"]):

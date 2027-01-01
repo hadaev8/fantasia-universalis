@@ -51,6 +51,7 @@ a limit on schisms in the history. Both need the next full history, and are for 
 | Food can go above the proposed limit | Race, way of life, gods and past add up. In 1337 56 countries of world 1 would have more than the 15% that religion alone may give, 25% at most, customs not counted; on paper 35% is possible. `python tools/advances.py` counts it | M6, M7 |
 | No armies with prisoners were seen | None in a year with 25 wars. The custom The Enemy Teaches and a miracle need them. If it stays so, both need another condition | 6.5, 6.9a |
 | Only the patron grants miracles | SPEC 4.2 lets a country ask every god of its pantheon, each paying with its own power **[P]**; `fu_grants_…` from `tools/castbook.py` looks at the patron alone. Found by reading the code on 1.1.2027. Either the script or SPEC has to change | 6.10 |
+| Eleven customs were changed without any test | 02.01.2027: governor, remembered ruler, travellers, lost wars, caught spies, six prices. Run the tests of the tools, build `fu_play`, then `python tools/validate.py customs`. What to look at: `experiments/customs/weak_customs.md` | 6.9a |
 | The features of the races have no button yet | `data/race_features.yaml` says what happens, not how a player starts it. Only for the dwarves there is a way: a click on a location, not tried in the game | 7.3 |
 
 ## Not explained

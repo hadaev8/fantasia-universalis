@@ -1,7 +1,18 @@
 yearly_country_pulse = { on_actions = { fu_customs_pulse } }
 fu_customs_pulse = { trigger = { num_locations > 0 is_rebel_country = no } effect = { fu_customs_year = yes } }
-monthly_country_pulse = { on_actions = { fu_whispers_pulse } }
+monthly_country_pulse = { on_actions = { fu_whispers_pulse fu_stones_carried_off } }
 fu_whispers_pulse = { trigger = { any_cabinet_action = { this = cabinet_action:fu_pay_for_whispers } } effect = { fu_whispers = yes } }
+# The ruler who is remembered (custom 64), for every country, so that a custom taken later finds one
+on_new_ruler = { on_actions = { fu_new_ruler_remembers } }
+fu_new_ruler_remembers = { trigger = { has_variable = fu_reign_adm } effect = { fu_remember_the_last = yes } }
+# A Stone Each (custom 31). Root is the country
+on_losing_war = { on_actions = { fu_stone_laid } }
+fu_stone_laid = {
+	trigger = { root = scope:loser exists = scope:winner has_religious_aspect = religious_aspect:fu_cu_a_stone_each }
+	effect = { fu_lay_a_stone = yes }
+}
+on_war_declared = { on_actions = { fu_stones_carried_off } }
+fu_stones_carried_off = { trigger = { has_variable_list = fu_stones } effect = { fu_carry_the_stones = yes } }
 on_policy_changed = { on_actions = { fu_law_repeated } }
 fu_law_repeated = {			# the village repeats the new law, and is asked at last
 	trigger = { scope_type = country has_estate_privilege = estate_privilege:fu_chorus }
