@@ -41,7 +41,8 @@ Full training uses `style-all.zip`. The `--pilot` archive `style16.zip` needs `p
 16 selected 840-square infantry crops resized to 512, rank 4, 96 image presentations, LR 0.00008. The pilot favors men,
 weapons and groups. Do not treat an upscale as additional source detail. See [Run 05](DEVELOPMENT_NOTES.md).
 
-The trainer saves at step 1, every 100 updates (32 for the pilot) and the final step. A conflicting verified LoRA is preserved;
+The trainer saves at step 1, after each batch that reaches or crosses a multiple of `checkpoint_images`
+(100 images, 32 for the pilot), and at the final step. A conflicting verified LoRA is preserved;
 the new file gets a suffix. Use `'all'` to compare both. Frozen Qwen uses FP16; the transformer
 uses NF4 storage and FP32 compute. FP16 transformer training overflowed. BF16 inference is a separate result.
 

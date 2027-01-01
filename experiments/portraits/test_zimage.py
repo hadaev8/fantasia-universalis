@@ -206,6 +206,19 @@ def test_training_loop(trainer, tmp_path, monkeypatch, batch_size, updates):
     execute(cells, t, 'train')
     assert visited == list(t['sample_order'](4, 1310))[1200:]
 
+    if batch_size == 8:
+        # Switching from single images to batches at step 2100 must not drift or double-save.
+        t.update(batch_size=8, samples_seen=2100, losses=[1.] * 2100, target=3000, final_step=2213)
+        saves = []
+        checkpoint = t['checkpoint']
+        def record(*args):
+            saves.append((len(t['losses']), t['samples_seen']))
+            return checkpoint(*args)
+        t['checkpoint'] = record
+        execute(cells, t, 'train')
+        assert saves == [(2113, 2204), (2125, 2300), (2138, 2404), (2150, 2500),
+                         (2163, 2604), (2175, 2700), (2188, 2804), (2200, 2900), (2213, 3000)]
+
 
 @pytest.mark.parametrize('variant,steps,cfg', [('Turbo', 9, 0), ('Base', 28, 4)])
 def test_inference_and_resume(tmp_path, variant, steps, cfg):
