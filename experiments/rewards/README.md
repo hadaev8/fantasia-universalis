@@ -70,6 +70,7 @@ They are models on the export of world 1, not the game. Miracle and ritual are t
   and those of another for 60%. A pool that keeps less of a gift the fuller it is lets each god
   find its level. In the game with 6: 58% on average after 1390, 28 miracles a year, but no refusal after 1386. The model meets that with
   four fifths of the favour; with 3 it then gives the same 28 miracles, pools at 30% and about 3 refusals a year.
+  In the game: about 28 miracles, pools at 20% on average over the century, and about 5 refusals a year after 1350.
 - **The race for 100 favour:** if favour is carried over the end of an age, the next one is won on its first day. Everybody begins
   with at most 50. If each god chooses one country at the beginning, more often one with fast favour, a player who does everything
   right wins 90% of the ages with the full speed of favour, 64% with 80% of it, 40% with 67%, 13% with half and none with a fifth.

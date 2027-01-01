@@ -161,13 +161,13 @@ def files(world, trial=False):
             later.append(None)
             n = len(later)
             if m[1] == "LATER":
-                later[n - 1] = block(f"fu_ev_later.{n}", "type = country_event", "hidden = yes", "title = fu_told_so", block("immediate", body))
+                later[n - 1] = block(f"fu_ev_later.{n}", "type = country_event", "hidden = yes", "title = fu_told_so", "trigger = { num_locations > 0 }", block("immediate", body))
                 new = f"trigger_event_silently = {{ id = fu_ev_later.{n} {when(years)} }}"
                 if not trial:
                     new = f"set_variable = {{ name = fu_ev_waits value = yes years = {years} }} " + new
             else:
                 v = f"fu_ev_each_{n}"
-                later[n - 1] = block(f"fu_ev_later.{n}", "type = country_event", "hidden = yes", "title = fu_told_so", block("immediate", block(
+                later[n - 1] = block(f"fu_ev_later.{n}", "type = country_event", "hidden = yes", "title = fu_told_so", "trigger = { num_locations > 0 }", block("immediate", block(
                     "if", f"limit = {{ has_variable = {v} }}", block("random", f"chance = {100 if trial else m[3]}", f"remove_variable = {v}", body),
                     f"if = {{ limit = {{ has_variable = {v} }} trigger_event_silently = {{ id = fu_ev_later.{n} years = 1 }} }}")))
                 new = f"set_variable = {{ name = {v} value = yes years = {years} }} trigger_event_silently = {{ id = fu_ev_later.{n} {when(1)} }}"

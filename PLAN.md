@@ -595,6 +595,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
 - [ ] **6.10 🎮 100-year observation**
   - Result: the AI asks for miracles, some requests are refused, and no pool stays empty or full, also after a schism.
   - Verify: `python tools/validate.py balance --years 100`
+  - Run of 1.1.2027 with 3 power for a million believers and one provoked schism: no pool empty for more than 2 years or full, 2,987 requests granted and 1,619 refused, some in every decade, one schism through all phases. The command still failed on two script errors of one delayed event in a dead country; fixed and tried in the trial of the events, but not in another 100 years. The run after 6.12 ticks this item.
 
 - [ ] **6.11 🎮 Favour for each god** (author, 1.1.2027; the place in the plan is **[P]**)
   - A country has a favour with every god of its pantheon, not one number with its patron. It is also what the god feels for the country: one number, from −100 to 100 (SPEC 5.3a). What is open stands in `TODO.md`, also a use for `religious_influence`.

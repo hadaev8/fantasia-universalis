@@ -857,7 +857,7 @@ child_who_corrects_the_council = {
 	a = { MONTHS(-3) LATER_6 = { MONTHS(-3) } LATER_12 = { if = { limit = { fu_mark_free = { sphere = knowledge } } PERSON(19,80,10,30,burghers) scope:ev_new = { MARK(knowledge) } fu_ev_take_seat = yes } } }
 	ok_a = { fu_mark_free = { sphere = knowledge } }
 	ai_a = { num_loans < 1 }
-	b = { MOD(clever,10) EST(nobles,-20) LATER_10 = { PERSON(17,80,40,20,burghers) scope:ev_land ?= { save_scope_as = ev_home } if = { limit = { exists = scope:ev_home } scope:ev_new = { move_country = scope:ev_home } } } }
+	b = { MOD(clever,10) EST(nobles,-20) LATER_10 = { PERSON(17,80,40,20,burghers) scope:ev_land ?= { if = { limit = { num_locations > 0 } save_scope_as = ev_home } } if = { limit = { exists = scope:ev_home } scope:ev_new = { move_country = scope:ev_home } } } }
 	c = { MONTHS(8) remove_from_cabinet = scope:ev_man add_estate_satisfaction = { type = scope:ev_man.estate_type value = -0.15 } }
 	ai_c = { num_loans >= 1 }
 	mod = { clever = { category = country court_spending_efficiency = 0.2 tax_income_efficiency = 0.05 } }
