@@ -6,9 +6,8 @@ import re
 
 import content
 import mapdata
-import peoples
 import raw_goods
-from blocks import block, chain, join, loc_file, rgb, static_modifiers
+from blocks import block, join, loc_file, rgb, static_modifiers
 from paths import GAME_DIR
 
 MINED = ("iron", "copper", "tin", "lead", "gold", "silver")
@@ -51,15 +50,10 @@ def demands(data):
     return new
 
 
-def needs(data):
-    def part(who, value):
-        test = f"culture = {peoples.is_of(who)}" if who in content.load("races")["races"] else f"pop_type = pop_type:{who}"
-        return block("if", f"limit = {{ {test} }}", f"value = {value}")
-
-    out = []
-    for name, wants in data["needs"].items():
-        out.append(block(name, "value = 0", *chain(part(*x) for x in wants.items())))
-    return join(out)
+def wants(faith):
+    """Modifiers of a faith: how much its countries want our goods, compared with what stands in demand_add. A script value does not work in
+    pop_demands.txt: the game takes it for 1, and the whole world bought what only the undead need."""
+    return {f"global_{key(k)}_pop_demand": g["faiths"].get(faith, g["faiths"]["others"]) for k, g in content.load("goods")["goods"].items() if "faiths" in g}
 
 
 def scripts(anomalies, found):
@@ -151,7 +145,6 @@ def generate(seed=1):
     return {
         f"{common}/goods/fu_goods.txt": join(define(*x) for x in data["goods"].items()),
         DEMANDS: demands(data),
-        f"{common}/script_values/fu_goods.txt": needs(data),
         f"{common}/building_types/fu_buildings.txt": join(
             block(key(k), b["script"].replace("  ", "\t")) for k, b in data["buildings"].items()),
         f"{common}/on_action/fu_goods.txt": scripts(raw_goods.anomalies_of(seed), raw_goods.found_in(seed)),

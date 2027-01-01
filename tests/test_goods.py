@@ -54,8 +54,14 @@ def test_demand_keeps_the_vanilla_list(files):
     before = (GAME_DIR / goods.DEMANDS).read_text(encoding="utf-8-sig").replace("\r\n", "\n").splitlines()
     after = files[goods.DEMANDS].splitlines()
     assert [x for x in after if x not in before] == [
-        "\tfu_mammoths = 1", "\tfu_grief_silk = 1", "\tfu_repair_set = fu_repair_need"]
-    assert "fu_repair_need = {" in files["in_game/common/script_values/fu_goods.txt"]
+        "\tfu_mammoths = 1", "\tfu_grief_silk = 1", "\tfu_repair_set = 1"]
+
+
+def test_only_the_undead_want_repair_sets(files):
+    """A script value in pop_demands.txt counts as 1, and the whole world bought them (1.1.2027)."""
+    name = "global_fu_repair_set_pop_demand"
+    assert goods.wants("faith_apostate")[name] > 1 and all(-1 <= goods.wants(f)[name] < -0.9 for f in ("faith_01", "faith_blood"))
+    assert f"{name} = {{" in files["main_menu/common/modifier_type_definitions/fu_goods.txt"]
 
 
 def test_anomalies_have_a_modifier_and_a_place(files):

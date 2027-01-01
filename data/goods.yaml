@@ -2,7 +2,8 @@
 # Where the raw ones lie is decided by data/raw_goods.yaml, under the same names.
 # define: the fields of in_game/common/goods/readme.txt. Prices and demand are first guesses.
 # icon: the vanilla good whose pictures are borrowed until we have our own.
-# need: how much the pops want it, times demand_add. Leave it out when only buildings use the good.
+# need: how much the pops want it, times demand_add, a number. Leave it out when only buildings use the good.
+# faiths: how much more or less the countries of a faith want it (-1 is nothing).
 
 goods:
   mammoths:
@@ -54,11 +55,8 @@ goods:
       default_market_price: 5
       transport_cost: 0.5
       demand_add: {all: 0.002}
-    need: fu_repair_need            # the undead; among the living only a few noblewomen
-
-# value of a pop scope: what the undead need instead of food (SPEC 7.2)
-needs:
-  fu_repair_need: {undead: 1, nobles: 0.1}
+    need: 1
+    faiths: {others: -0.99, faith_apostate: 19}     # only numbers work in need, so the faith of a country says it: the undead 20 times as much, among the living a few noblewomen
 
 # The game reports a recipe whose profit at base prices is not 20% (19 to 21).
 # icon: a vanilla building whose picture is borrowed
@@ -121,7 +119,7 @@ buildings:
       }
       modifier = { local_max_rgo_size = 1 }
       construction_demand = farm_constructions
-  repair_workshop:                  # open in the republics, quiet in foreign ports
+  repair_workshop:                  # open in the republics, quiet in the ports of their neighbours
     name: {en: Repair Workshop, ru: Ремонтная мастерская}
     desc: {en: "Knees in pairs, sleeves that whine before they fail, thread that holds. The size is stamped on the rim, so a citizen need not undress at the counter.", ru: "Колени парами, втулки, которые скрипят перед поломкой, нитки, которые держат. Размер выбит на ободе, раздеваться у прилавка не нужно."}
     icon: tools_guild
@@ -140,7 +138,7 @@ buildings:
       location_potential = {
         OR = {
           owner ?= { religion = religion:fu_faith_apostate }
-          is_coastal = yes
+          AND = { is_coastal = yes owner ?= { any_neighbor_country = { religion = religion:fu_faith_apostate } } }
         }
       }
       build_time = guild_build_time

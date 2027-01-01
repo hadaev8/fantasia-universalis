@@ -6,6 +6,7 @@ import yaml
 
 import content
 import endings
+import goods
 import names
 import naming
 import peoples
@@ -155,7 +156,7 @@ def faith_files(world, awake=(), called=None, slaves=False, gift=None):
         religions.append(block(
             f"fu_{f['id']}", f"color = {rgb(shade(i, len(faiths)))}", f"group = fu_{f['pantheon']}",
             "" if f["kind"] == "active" or f["id"] in awake else f"enable = {NEVER}", "has_religious_influence = yes", f"religious_aspects = {custombook.slots(f['id'])}" if gift else "",
-            modifiers("definition_modifier", {**fixed, "maximum_religious_influence": 100,
+            modifiers("definition_modifier", {**fixed, "maximum_religious_influence": 100, **goods.wants(f["id"]),
                                               **{k: v for k, v in styles[f["lifestyle"]]["modifiers"].items() if not (gift and k == FAVOUR)},
                                               **(slavery(f, gods) if slaves else {}), **(gift(f, gods) if gift else {})}),
             block("opinions", *(f"{k} = {v}" for k, v in opinions.items() if v != "neutral")),
@@ -168,7 +169,7 @@ def faith_files(world, awake=(), called=None, slaves=False, gift=None):
         religions.append(block(
             f"fu_{key}", f"color = {rgb(f['color'])}", "group = fu_godless", f"enable = {NEVER}" if f.get("dormant") and key not in awake else "",
             f"has_{f['currency']} = yes" if "currency" in f else "", f"religious_aspects = {custombook.slots(key)}" if gift and custombook.slots(key) else "",
-            modifiers("definition_modifier", {**never, **f["modifiers"]}),
+            modifiers("definition_modifier", {**never, **f["modifiers"], **goods.wants(key)}),
             block("opinions", *(f"fu_{o['id']} = enemy" for o in faiths)), "tags = { pagan_gfx }"))
         texts |= {f"fu_{key}": f["name"], f"fu_{key}_desc": f["desc"], **creed(f"fu_{key}", naming.outcast_adjective(key), i)}
 

@@ -107,7 +107,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - A `select_trigger` cannot offer all places of the world: with `source = world` the button stays off, and with a list of all 20,900 places the game hangs. Ask for a region first (`experiments/casting/README.md`).
 - `dump_tweakables` writes the names of all debug options to `tools/tweaker/tweakables.txt` in the user folder, without values. `tweak <filter>` shows the values in a window.
 - **Changing a window or a text of the game** goes through `data/windows.yaml` (`tools/windows.py`), which writes a changed copy of the game's file. `Religion.IsEnabled` is false for a faith with `enable = 9999…` until `enable_religion`.
-- **A message instead of a window:** no effect sends one, but `fire_generic_action` performs an action and the game reports it as `PERFORM_<action>_ACTION` (kind in `main_menu/gui/messagetypes`, texts `_TITLE`, `_DESC`, `_EFFECTS`, `_LOG`…). `castbook.news()` uses it. Not yet seen on the screen (1.1.2027).
+- **A message instead of a window:** no effect sends one, but `fire_generic_action` performs an action and the game reports it as `PERFORM_<action>_ACTION` (kind in `main_menu/gui/messagetypes`, texts `_TITLE`, `_DESC`, `_EFFECTS`, `_LOG`…). `castbook.news()` uses it. In the first game with it the actions were performed (1.1.2027).
 - Desktop control: screenshots of the game window work in the background, clicks on the map and interface do not. Prefer launch options and script.
 
 ## Reading results
@@ -188,7 +188,7 @@ python tools/validate.py goods --seed 1 --special
 ```
 
 - `data/goods.yaml` describes a good, its buildings and who wants it; `tools/goods.py` writes everything the game needs: the good, demand of the pops, ten modifier types with icons, buildings, texts. A raw good also needs an entry of the same name in `data/raw_goods.yaml`, which takes its locations from vanilla goods.
-- The vanilla file `pop_demands.txt` is replaced as a whole, because the demand for a good can only be written there.
+- The vanilla file `pop_demands.txt` is replaced as a whole, because the demand for a good can only be written there. **Only numbers work in it:** a script value counts as 1. Who wants a good more or less is said by `global_<good>_pop_demand`, for us in the faith of a country (`faiths` in `data/goods.yaml`).
 - Pictures are copied from the game into the build, never into git.
 - **A good of the game that only buildings make can be dug up as well** when it is a raw material with a `method` (glass, `goods` in `mod_src/common/vanilla.yaml`); the buildings go on making it. `found` in `data/raw_goods.yaml` places it last, so the rest of the world and older histories stay as they are; `export.history_end` puts it into a history that did not know it.
 - The game checks the profit of each recipe at base prices and reports it when it is not 20%, give or take one. A test does the same before the build.

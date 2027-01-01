@@ -73,7 +73,7 @@ a limit on schisms in the history. Both need the next full history, and are for 
 - Whether `character_modifier` of a culture or a culture group works. `country_modifier` and `location_modifier` do.
 - The paired trial measures losses of minority shares, not how many individuals assimilate. The between-race signal is smaller than drift in the protected control. Whether the block for vampire and necromancer faiths (-10) holds beyond 25 years is still unverified.
 - How large `debug.log` can grow before the game cuts it: more than 29 MB.
-- Whether the AI ever builds mammoth hunting grounds or treadle pumps by itself: there were none in year 1101. Repair workshops it builds gladly: 79 in year 301, 800 in 1101, which looks like too many for so few undead.
+- Whether the AI ever builds mammoth hunting grounds or treadle pumps by itself: there were none in year 1101. Repair workshops it built gladly, 79 in year 301 and 800 in 1101, because the whole world bought repair sets: a script value does not work in `pop_demands.txt`. Mended on 1.1.2027 by a modifier of each faith; the build leaves those of the living out.
 - Whether the Unseen Fortress stops an army: its modifier `fort_level` is in the save, but a save does not tell if it works without a building. The same for the trade of the Downhill Road.
 - Whether armies of the AI walk round the Deaf Forest.
 - Whether the mammoth hunters work in the test build now that it takes unsold ivory off the market. Before that they stood idle in most runs, because nobody buys ivory in the first decades.

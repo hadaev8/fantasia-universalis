@@ -182,7 +182,9 @@ def cities(data):
               for loc, v in data["locations"].items() if v["rank"] != "rural_settlement" or v["prosperity"]]
     return block("locations", *places) + block("building_manager", *(
         row(kind, tag=tag, level=level, location=loc) for kind, tag, loc, level in [*data["buildings"], *kinds.buildings(data)]
-        if data["locations"][loc]["rank"] not in unfit().get(kind, ()))) + "\n"
+        if data["locations"][loc]["rank"] not in unfit().get(kind, ())
+        # Histories before 1.1.2027 filled the world with them, and the game reports each one that stands where none may
+        and (kind != "fu_repair_workshop" or data["countries"].get(tag, {}).get("faith") == "faith_apostate"))) + "\n"
 
 
 def town_rights(data):
