@@ -48,6 +48,12 @@ capacity: 0.4
 # It follows the capacity that the game itself gives to the vegetation, jungle like grassland.
 capacity_of_area: {desert: 0.32, sparse: 0.8, grasslands: 1.6, farmland: 3.2, woods: 1.6, forest: 0.8, jungle: 1.6}
 
+# Part of the game's own capacity of the vegetation (farmland 100, grassland 50 ...) that a place has whatever its area, in
+# both worlds; in the history times `capacity`. With the whole of it many tiny places, as in Germany, hold far more than a few
+# large ones. With 0.7 a place of about 940 pixels holds as much as in the game. A stopgap until the mod has a map of its
+# own: then 1 here and 0 above.
+capacity_of_vegetation: 0.7
+
 # Sickness and hunger in a crowded world: these rates grow evenly from their own value at `from` million people in the
 # countries of the world to `times` as much at `to` million and above. Vanilla has 355 million in 1337.
 crowding:

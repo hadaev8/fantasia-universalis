@@ -272,17 +272,24 @@ def upheavals():
     return {"main_menu/common/static_modifiers/fu_upheavals.txt": modifiers, **loc_file("fu_upheavals", texts)}
 
 
-def capacity(part):
+VEGETATION = "in_game/common/vegetation/00_default.txt"
+
+
+def capacity(part, rels=("in_game/common/location_ranks/00_default.txt", "main_menu/common/static_modifiers/location.txt")):
     """The files of the game that give a place its population capacity, with only a part of it. Ranks and vegetation give
     the most; percentages of climate, rivers and development work on what is left."""
     cleaned, out = vanilla.generate()["files"], {}
-    for rel in ["in_game/common/location_ranks/00_default.txt", "in_game/common/vegetation/00_default.txt",
-                "main_menu/common/static_modifiers/location.txt"]:
+    for rel in rels:
         text = cleaned.get(rel, (GAME_DIR / rel).read_text(encoding="utf-8-sig"))
         out[rel], n = re.subn(r"(\blocal_population_capacity = )(\d+)", lambda m: f"{m[1]}{int(m[2]) * part:g}", text)
         if not n:
             raise ValueError(f"{rel} gives no population capacity any more")
     return out
+
+
+def room_by_land(part=1):
+    """Room for people by vegetation and area: a small place holds less than in the game, a large one more."""
+    return capacity(part * content.load("simulation")["capacity_of_vegetation"], [VEGETATION]) | room_by_area(part)
 
 
 def room_by_area(part=1):
@@ -382,5 +389,5 @@ def generate(world):
         "in_game/common/scripted_effects/fu_world.txt": world_effects(world),
         "main_menu/common/static_modifiers/fu_miracles.txt": join(
             static_modifier(f"fu_miracle_{k}", "country", effects) for k, effects in SPHERES.items() if k in used),
-        **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(part), **room_by_area(part), **loose_cores(), **colors(), **subject_kinds(),
+        **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(part), **room_by_land(part), **loose_cores(), **colors(), **subject_kinds(),
         **loc_file("fu_sim", texts)}

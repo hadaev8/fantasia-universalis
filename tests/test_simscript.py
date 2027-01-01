@@ -391,6 +391,11 @@ def test_large_places_have_more_room(made):
     capacity = {k: int(re.search(r"local_population_capacity = (\d+)", body)[1])
                 for k, body in re.findall(r"^(\w+) = \{(.*?)^\}", vanilla, re.M | re.S)}
     assert rooms == {k: pytest.approx(1.6 * v / 50) for k, v in capacity.items()}
+    for files, part in ((shared, 0.7), (made, 0.28)):           # the rest of the file stays as in the game
+        text = files["in_game/common/vegetation/00_default.txt"]
+        number = re.compile(r"(?<=local_population_capacity = )[\d.]+")
+        assert [float(x) for x in number.findall(text)] == [pytest.approx(part * v) for v in capacity.values()]
+        assert number.sub("", text) == number.sub("", vanilla)
     assert start.count("years = 2000") == len(rooms)            # a permanent one would colour the whole map of location modifiers
     for folder in ("english", "russian"):
         assert "STATIC_MODIFIER_NAME_fu_room:" in shared[f"main_menu/localization/{folder}/fu_room_l_{folder}.yml"]
