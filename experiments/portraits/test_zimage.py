@@ -220,6 +220,29 @@ def test_training_loop(trainer, tmp_path, monkeypatch, batch_size, updates):
                          (2163, 2604), (2175, 2700), (2188, 2804), (2200, 2900), (2213, 3000)]
 
 
+def test_latest_exports(tmp_path):
+    import os
+    s = dict(hashlib=hashlib)
+    execute(notebook('inference'), s, 'settings', 'checkpoints')
+    assert (s['checkpoints'], s['latest_n'], s['rows']) == ('latest', 3, [2, 4])
+    select = s['select_adapters']
+    paths = []
+    for i, name in enumerate(['1200', '2188', '2200', '2213', '2213-deadbeef', '2225', '2238']):
+        path = tmp_path / f'lora-{name}.safetensors'
+        path.write_text(name)
+        os.utime(path, (1000 + i, 1000 + i))
+        if name != '2238':
+            path.with_suffix('.safetensors.sha256').write_text(s['digest'](path))
+        paths.append(path)
+    paths[5].write_text('torn')
+    assert list(select(tmp_path, 'latest', 3)) == [paths[4], paths[2], paths[1]]
+    paths[4].write_text('bad retry')
+    assert list(select(tmp_path, 'latest', 1)) == [paths[3]]
+    assert list(select(tmp_path, [1200], 3)) == [paths[0]]
+    with pytest.raises(ValueError, match='Checksum'):
+        select(tmp_path, [2225], 3)
+
+
 @pytest.mark.parametrize('variant,steps,cfg', [('Turbo', 9, 0), ('Base', 28, 4)])
 def test_inference_and_resume(tmp_path, variant, steps, cfg):
     cells = notebook('inference')
@@ -237,7 +260,9 @@ def test_inference_and_resume(tmp_path, variant, steps, cfg):
     for path in paths:
         path.write_text(path.name)
         path.with_suffix('.safetensors.sha256').write_text(s['digest'](path))
-    s['variant'] = variant
+    execute(cells, s, 'prompts', 'plan')
+    assert s['plan'] == [(2, None), (4, paths[1]), (4, paths[0])]
+    s.update(variant=variant, checkpoints=[1200], rows=[1, 2, 3, 4])
     execute(cells, s, 'prompts', 'plan', 'render', 'export')
     assert (s['steps'], s['guidance']) == (steps, cfg)
     assert s['prompts'][3:] == ['fupaint, ' + p for p in s['prompts'][:3]]

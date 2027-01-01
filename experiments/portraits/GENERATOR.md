@@ -48,8 +48,11 @@ uses NF4 storage and FP32 compute. FP16 transformer training overflowed. BF16 in
 
 ## Inference and comparisons
 
-Select `variant = 'Base'` or `'Turbo'` and set `checkpoints` to a list of steps, e.g. `[800, 1200]`, or `'all'`.
-The default is Turbo at step 1200. Use exports of one rank per run. Inference checks the LoRA and its checksum,
+The default Turbo preview uses `checkpoints = 'latest'`, `latest_n = 3` and `rows = [2, 4]`. Each run selects
+the highest verified step numbers, newest first, skipping incomplete or corrupt pairs. For retries of a step,
+only the newest valid export is used. Use `rows = [1, 2, 3, 4]` for the full style check.
+Choose `variant = 'Base'` or `'Turbo'`. Explicit steps such as `[800, 1200]` and `'all'` require valid pairs.
+Use exports of one rank per run. Inference checks the LoRA and its checksum,
 not the training ZIP or optimizer. Both models use BF16, FP32 decoding, 512 × 640, one image at a time.
 [Base](https://huggingface.co/Tongyi-MAI/Z-Image) uses 28 steps and guidance 4 with an empty negative prompt.
 [Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) uses 9 scheduler steps and guidance 0.
