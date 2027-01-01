@@ -392,10 +392,10 @@ def check_mighty(name="mighty", seed=1):
     if not log["REACH"]:
         errors.append("the reach was not written")
     if not log["MONASTERY"]:
-        errors.append("nobody founded a monastery")
-    built = [[float(x) for x in line[2:]] for line in log["BUILT"]]       # ordered like any other building: home, abroad (only when finished), counted at home
-    if len(built) != 2 or built[0][0] != 2 or built[1] != [2, 1, 2]:
-        errors.append(f"2 monasteries in one area at home and 1 abroad were ordered, the game counts {built}")
+        errors.append("nobody built a monastery")
+    built = [[float(x) for x in line[2:]] for line in log["BUILT"]]       # ordered like any other building: in the capital, abroad
+    if len(built) != 1 or min(built[0]) < 1:
+        errors.append(f"monasteries in the capital and abroad were ordered, the game counts {built}")
     return errors, (f"{len(good)} of {len(d['spheres'])} spheres work, {sum(any(does[g](*x) for x in paid[t]) for t, g in PRICE.items())} of {len(PRICE)} prices; "
                     f"{len(first)} winners in {len(heroes)} ages; reach as on the map for {len(log['REACH'])} countries; {len(log['MONASTERY'])} monasteries")
 

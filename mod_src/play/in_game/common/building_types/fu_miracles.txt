@@ -20,8 +20,8 @@ fu_unfinished_tower = {				# unfinished_works: it will be finished in spring
 	modifier = { local_migration_attraction = 0.05 }		# the prestige is a modifier of the country: fu_m_unfinished_works_visitors
 }
 
-# The monastery (SPEC 5.8, data/holy_places.yaml): at home it gives favour, abroad it carries the reach of the miracles over the whole area.
-# Both are built like any other building, as many in an area as the player likes: close together for literacy, or far apart for reach.
+# The monastery (SPEC 5.8, data/holy_places.yaml): at home the one in the capital gives favour (fu_deeds), abroad each carries the reach of the
+# miracles over its whole area. Both are built like any other building; religious influence limits them.
 fu_monastery = {
 	audio_tier = 1
 	is_foreign = no
@@ -35,10 +35,10 @@ fu_monastery = {
 	megalopolis = yes
 	build_time = large_religious_building_time
 	price = fu_monastery_price
-	country_potential = { is_ai = no }		# the computer founds its own once a year (fu_computer_founds), or it would fill the world with them
 	graphical_tags = { medium_religious }
 	allow = { owner = scope:actor fu_deaf = no }
-	on_built = { owner = { fu_count_monasteries = yes } }
+	ai_construct_weight = fu_wants_monastery
+	on_built = { owner = { debug_log = "FU_MONASTERY|[GetDateString]|[THIS.GetCountry.GetTag]|home" } }
 	unique_production_methods = {
 		fu_monastery_upkeep = { icon_type = building_type icon = fu_monastery cloth = 0.05 beer = 0.05 category = building_maintenance }
 	}
@@ -65,12 +65,13 @@ fu_monastery_abroad = {
 	megalopolis = yes
 	build_time = large_religious_building_time
 	price = fu_monastery_price
-	country_potential = { is_ai = no }		# the computer founds its own once a year (fu_computer_founds), or it would fill the world with them
 	graphical_tags = { medium_religious }
 	allow = {
 		fu_deaf = no
 		owner = { NOT = { is_at_war_with = scope:actor } }
 	}
+	ai_construct_weight = fu_wants_monastery_abroad
+	on_built = { owner = { debug_log = "FU_MONASTERY|[GetDateString]|[THIS.GetCountry.GetTag]|abroad" } }
 	unique_production_methods = {
 		fu_monastery_abroad_upkeep = { icon_type = building_type icon = fu_monastery_abroad cloth = 0.05 beer = 0.05 category = building_maintenance }
 	}

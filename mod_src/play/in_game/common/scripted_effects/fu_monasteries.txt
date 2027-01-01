@@ -1,39 +1,4 @@
-# Monasteries (SPEC 5.8, data/holy_places.yaml). The player builds them like any other building; this is how the computer founds them:
-# 200 gold, 20 religious influence, and 100 clergy from the capital go there.
-
-# this = location, scope:actor = who founds it. The house stands after two years.
-fu_found_monastery = {
-	save_scope_as = target
-	set_variable = { name = fu_monks_coming value = scope:actor years = 3 }
-	scope:actor = {
-		add_gold = -200
-		add_religious_influence = -20
-		if = { limit = { has_global_variable = fu_testing } trigger_event_silently = { id = fu_later.20 days = 40 } }
-		else = { trigger_event_silently = { id = fu_later.20 days = 730 } }
-	}
-}
-# scope:target = location, scope:actor = whose monastery it will be
-fu_monks_arrive = {
-	if = {
-		limit = { scope:target = { owner ?= scope:actor } }
-		scope:actor = {
-			capital ?= {
-				if = {
-					limit = { NOT = { this = scope:target } num_pop_type:clergy >= 0.2 }
-					ordered_pop = {
-						limit = { pop_type = pop_type:clergy }
-						order_by = pop_size
-						split_pop = { size = 0.1 location = scope:target }
-					}
-				}
-			}
-		}
-		scope:target = { change_building_level_in_location = { building = building_type:fu_monastery value = 1 owner = scope:actor } }
-	}
-	else = { scope:target = { change_building_level_in_location = { building = building_type:fu_monastery_abroad value = 1 owner = scope:actor } } }	# its monks come from the capital: pop_size_created
-	scope:target = { remove_variable = fu_monks_coming }
-	scope:actor = { fu_count_monasteries = yes debug_log = "FU_MONASTERY|[GetDateString]|[THIS.GetCountry.GetTag]" }
-}
+# Monasteries (SPEC 5.8)
 # this = location, scope:recipient = whose monastery it is. The owner of the land sends the monks away.
 fu_expel_monks = {
 	save_scope_as = fu_place
@@ -44,33 +9,5 @@ fu_expel_monks = {
 	if = { limit = { exists = scope:fu_house } destroy_building_forcefully = scope:fu_house }
 	scope:recipient = {
 		add_opinion = { target = scope:actor modifier = fu_monks_expelled }
-		fu_count_monasteries = yes
 	}
-}
-fu_count_monasteries = {
-	set_variable = { name = fu_monasteries value = { value = 0 every_owned_location = { limit = { has_building = building_type:fu_monastery } add = 1 } } }
-}
-# this = country, once a year: one at home when it has 400 gold and 40 religious influence; abroad where its rivals are
-fu_computer_founds = {
-	save_scope_as = actor
-	clear_saved_scope = target
-	if = {
-		limit = { NOT = { any_owned_location = { has_building = building_type:fu_monastery } } }
-		ordered_owned_location = {
-			limit = { fu_may_have_monastery = yes }
-			order_by = { value = population if = { limit = { is_capital = yes } divide = 4 } }
-			save_scope_as = target
-		}
-	}
-	else_if = {
-		limit = { any_rival = { num_locations > 0 } }
-		random_rival = {
-			limit = { num_locations > 0 }
-			random_owned_location = {
-				limit = { fu_may_have_monastery_abroad = yes }
-				save_scope_as = target
-			}
-		}
-	}
-	if = { limit = { exists = scope:target } scope:target = { fu_found_monastery = yes } }
 }

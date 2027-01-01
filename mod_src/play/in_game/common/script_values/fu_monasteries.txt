@@ -1,0 +1,20 @@
+# How much the computer wants a monastery (ai_construct_weight): root = location, scope:owner = whose it will be. The game adds the value to
+# a score of its own, so 0 leaves the choice to it and only a large minus says no. Without that it spent all influence, and had none for rituals.
+fu_wants_monastery = {			# first the capital, which gives favour; elsewhere one in an area
+	value = -1000
+	if = { limit = { is_capital = yes scope:owner = { religious_influence >= 40 } } value = 10 }
+	else_if = {
+		limit = { scope:owner = { religious_influence >= 60 } area ?= { NOT = { any_location_in_area = { owner ?= scope:owner has_building = building_type:fu_monastery } } } }
+		value = 0
+	}
+}
+fu_wants_monastery_abroad = {	# an area that its miracles do not reach yet
+	value = -1000
+	if = {
+		limit = {
+			scope:owner = { religious_influence >= 60 }
+			area ?= { NOT = { any_location_in_area = { OR = { owner ?= scope:owner any_buildings_in_location = { building_type = building_type:fu_monastery_abroad owner = scope:owner } } } } }
+		}
+		value = 0
+	}
+}

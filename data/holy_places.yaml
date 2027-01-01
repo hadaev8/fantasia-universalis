@@ -36,13 +36,13 @@ buildings:
     exists: false
     keys: [fu_monastery]
     covers: area
-    where: "Any own place, or a foreign place whose owner has good relations with the country (opinion 100, as for an embassy) and is not at war with it; the computer is content with opinion 0. Built like any other building, as many in an area as the country likes. Their number is limited only by the price"
+    where: "Any own place, and any foreign place whose owner has good relations with the country (opinion 100, as for an embassy) and is not at war with it. Built like any other building; only the price limits their number"
     price: "200 gold, 20 religious influence and 2 years; abroad 100 clergy from the own capital move there"
     upkeep: "Food and cloth, as the monastery of the unmodded game"
     modifiers: {local_clergy_max_literacy: 10, local_max_literacy: 2.5, local_clergy_food_consumption: 0.1}
-    gives: "At home: favour +0.25 a year for each, +0.5 at most. Abroad: no favour, but reach over the whole area"
+    gives: "In the own capital: favour +0.25 a year. Elsewhere: no favour, but reach over the whole area"
     ends: "The owner of the land can expel it: the country that built it has opinion −50 of him for 20 years. War does not close it. If the place changes its owner, it stays. If its country falls, it goes to the new owner of the place, if he has the same faith, else it is gone"
-    ai: "Founds by a rule of its own, once a year: one at home when it has 400 gold and 40 religious influence. Abroad in the area where most countries of its rivals lie"
+    ai: "Builds like any other building: in the capital from 40 religious influence on, elsewhere from 60 on, one in an area"
 
 # A holy site has a type (the heaviest sphere of its god) and an importance from 1 to 5, as in the unmodded game.
 sites:

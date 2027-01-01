@@ -407,7 +407,7 @@ The numbers are in `data/holy_places.yaml`. Minor, medium and great miracles hav
 3. the province of a temple, a shrine or a house of an order, and the area of a monastery.
 
 - **Holy buildings only widen the reach.** 238 of the 1,732 countries of 1337 have one, so the others could not aim at anything abroad if it hung on the buildings alone.
-- **The monastery** is a new building, built like any other. A country may put several into one area or spread them; religious influence, 20 for each **[P]**, limits how many (author, 1.1.2027). At home it gives favour, abroad it carries the reach, also for a country without land. The owner of the land has to agree when it is built and can expel it, at the cost of opinion.
+- **The monastery** is a new building, built like any other. It may stand anywhere, several close together or spread. The one in the capital gives favour; abroad they carry the reach. Religious influence, 20 for each **[P]**, limits them (author, 1.1.2027). They work also for a country without land. The owner of the land has to agree when it is built and can expel it, at the cost of opinion.
 - **A holy site** has the type of the heaviest sphere of its god and an importance from 1 to 5. It strengthens its place by the importance, gives its owner half of the religious modifier of that sphere, and raises the income of the god. At the sites of Paths, Order, War and Prosperity stands a thing of its own instead of a number: a town right, a court, a guard, a workshop. Sites come from the oldest towns, from the places with the most miracles, and from miracles in play; a mighty miracle leaves one of the highest importance.
 - **Who loses a site to another pantheon** gets a reason for war; who destroys one is disliked by the god (5.6).
 

@@ -57,7 +57,7 @@ def values():
                  "# What a year of the country is worth to its patron, before the share and the weight (SPEC 5.2)",
                  block("fu_deeds", f"value = {d['base']}", f"add = {{ value = var:fu_held multiply = {d['like']} }}",
                        f"add = {{ value = var:fu_broken multiply = {d['dislike']} }}",
-                       when("fu_monasteries", f"{{ value = var:fu_monasteries max = 2 multiply = {d['monastery']} }}"),
+                       f"if = {{ limit = {{ capital ?= {{ has_building = building_type:fu_monastery }} }} add = {d['monastery']} }}",
                        when("fu_sites", f"{{ value = var:fu_sites max = 2 multiply = {d['holy_site']} }}"),
                        when("fu_custom_deeds", "var:fu_custom_deeds"),
                        *(when(f"fu_xd_{n}", f"var:fu_xd_{n}") for n in range(1, 5)), when("fu_reign_deeds", "var:fu_reign_deeds"),       # events of the spheres

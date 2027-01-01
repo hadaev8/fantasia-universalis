@@ -167,10 +167,3 @@ fu_later.11 = {			# curiosity: back again
 		}
 	}
 }
-fu_later.20 = {			# the monks arrive (fu_found_monastery): root = scope:actor
-	type = country_event
-	hidden = yes
-	title = fu_told_so
-	trigger = { exists = scope:target scope:target = { has_owner = yes } num_locations >= 0 }
-	immediate = { save_scope_as = actor fu_monks_arrive = yes }
-}

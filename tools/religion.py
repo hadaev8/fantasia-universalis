@@ -293,10 +293,10 @@ def lines_of(god_aspects, known, data):
     return likes, dislikes
 
 
-def deeds(data, likes=0, dislikes=0, monasteries=0, sites=0, book=(), temple_life=False, customs=0):
+def deeds(data, likes=0, dislikes=0, monastery=False, sites=0, book=(), temple_life=False, customs=0):
     """What a year of a country is worth to its patron, before the share and the weight of the people."""
     f = data["favour"]
-    total = (f["base"] + f["like"] * likes + f["dislike"] * dislikes + f["monastery"] * min(monasteries, 2) + f["holy_site"] * min(sites, 2)
+    total = (f["base"] + f["like"] * likes + f["dislike"] * dislikes + f["monastery"] * monastery + f["holy_site"] * min(sites, 2)
              + f["temple_life"] * temple_life + customs + sum(data["book"][x]["favour"] for x in book))
     return round(min(f["most"], max(f["least"], total)), 2)
 
@@ -342,8 +342,8 @@ def task_of(aspect, data):
 def behaviour_page(known, data):
     f = data["favour"]
     out = ["", "## Behaviour of the gods", "", "### Favour of a year", "",
-           f"Base {f['base']}; each like that holds {f['like']:+g}; each dislike that holds {f['dislike']:+g}; each monastery at home and each own holy site "
-           f"{f['monastery']:+g}, at most 2 of each; the way of life of the Temple {f['temple_life']:+g}; and the entries of the book. Never under {f['least']} or over {f['most']}. "
+           f"Base {f['base']}; each like that holds {f['like']:+g}; each dislike that holds {f['dislike']:+g}; a monastery in the capital {f['monastery']:+g}; each own holy site "
+           f"{f['holy_site']:+g}, at most 2; the way of life of the Temple {f['temple_life']:+g}; and the entries of the book. Never under {f['least']} or over {f['most']}. "
            "The sum is multiplied by the share of the patron and the weight of the people (SPEC 5.2).", "",
            "A god has all lines of its heaviest sphere, and the first like and the first dislike of its second.", "",
            "| Sphere | Likes | Dislikes | Counts |", "|---|---|---|---|"]
