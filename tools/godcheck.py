@@ -160,10 +160,14 @@ def check_favour(name=RUN, seed=1):
     faiths, b, log = {f["id"]: f for f in made["faiths"]}, religion.load("behaviour")["favour"], rows(name)
     f, errors, wrong, grew, stood, last, held_by = content.load("power")["favour"], [], [], [], 0, {}, {}
     changed = {(tag, year(date)) for date, tag, *_ in log["PATRONCHANGE"]}
+    there = defaultdict(set)
+    for _, tag, faith, *_ in log["GIVE"]:
+        there[tag].add(faith)
     events = {3, 5, 10, 20, 100}                    # what an event, a schism or the demand of one gives at once
     for date, tag, god, deeds, weight, gain, favour, signs in log["FAVOUR"]:
         deeds, weight, gain, favour, y = float(deeds), float(weight), float(gain), float(favour), year(date)
-        mine = [faiths[x] for x in own_faiths(name, seed).get(tag, ()) if x in faiths and god in faiths[x]["gods"]]
+        # also a faith that it had only in between: its people give to it
+        mine = [faiths[x] for x in {*own_faiths(name, seed).get(tag, ()), *there[tag]} if x in faiths and god in faiths[x]["gods"]]
         held, broken = divmod(int(float(signs)), 10)
         plain = min(b["most"], max(b["least"], b["base"] + b["like"] * held + b["dislike"] * broken))
         if not max(b["least"], plain - 3) - 0.01 <= deeds <= min(b["most"], plain + 2.6):          # what stands in the book of the demands and events
@@ -324,7 +328,8 @@ def check_requests(name="miracles", seed=1):
         if answer not in ("GRANTED", "INSTEAD") and not had - paid + back * paid - 0.02 <= now <= had - paid + back * paid + 4.6:
             wrong.append(f"{tag} {date}: {answer} left {now} of {had}, price {paid}")
         answers[answer, tier] += 1
-        order[date, god].append(had)
+        if date.startswith("1 "):                   # the day of the requests; a bargain is closed one day later
+            order[date, god].append(had)
     for (date, god), had in order.items():
         if had != sorted(had, reverse=True):
             wrong.append(f"{god} {date}: did not begin with the highest favour: {had[:5]}")

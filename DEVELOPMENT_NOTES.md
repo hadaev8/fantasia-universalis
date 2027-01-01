@@ -431,7 +431,7 @@ python tools/validate.py pools         also favour, modifiers --religion; they r
 - `on_road_built`: the scope is the country; `on_building_built`: the building; `on_loan_repaid`: the country, with `scope:target` the loan; `on_ruler_death`: the country, with `scope:old_ruler`.
 - **One bracket too many spoils everything that follows in the folder,** and the game starts all the same. `tests/test_castbook.py` counts the brackets of every file; run it before a run of the game.
 
-What to try the parts of M6 with (run name, trial layer, months; then the command of `validate.py`): `miracles` fu_trial 36; `casting` fu_trial_casting 12; `mighty` fu_trial_mighty 30; `sites` fu_trial_sites 17; `weather` fu_trial_weather 17; `demands` fu_trial_demands 20; `deeds` fu_trial_deeds 20.
+What to try the parts of M6 with (run name, trial layer, months; then the command of `validate.py`): `miracles` fu_trial 36; `casting` fu_trial_casting 12; `whims` fu_trial_whims 11; `mighty` fu_trial_mighty 30; `sites` fu_trial_sites 17; `weather` fu_trial_weather 17; `demands` fu_trial_demands 20; `deeds` fu_trial_deeds 20.
 
 More facts from the second half of M6:
 
