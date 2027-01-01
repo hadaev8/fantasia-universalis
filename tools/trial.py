@@ -425,6 +425,26 @@ def quarrel():
     return {"in_game/common/on_action/fu_trial.txt": "\n".join([block("weather_monthly_pulse", "on_actions = { fu_trial_month }"), block("fu_trial_month", block("effect", *every))]) + "\n"}
 
 
+def cheat():
+    """For the author, to try things by hand: python tools/play.py --mods fu_play fu_trial_cheat. Two buttons among the religious actions; console: event fu_cheat.1"""
+    full = {"favour": "set_religious_influence = 100", "power": "var:fu_patron = { save_scope_as = fu_god fu_add_power = { amount = 1000 } }"}
+    actions = [block(f"fu_cheat_{k}", "type = religious", "icon = favor_god", "show_message = no", "sound = UI_action_religion_generic", "ai_tick = never",
+                     "potential = { scope:actor = { is_ai = no has_variable = fu_patron } }", "allow = { always = yes }",
+                     'select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }',
+                     f"effect = {{ scope:actor = {{ custom_tooltip = fu_cheat_{k}_does hidden_effect = {{ {e} }} }} }}") for k, e in full.items()]
+    texts = {"english": {"favour": ("TEST: favour 100", "Sets your favour to 100."), "power": ("TEST: a strong patron", "Gives your patron 1000 power.")},
+             "russian": {"favour": ("ТЕСТ: милость 100", "Ставит вашу милость на 100."), "power": ("ТЕСТ: сильный покровитель", "Даёт вашему покровителю 1000 силы.")}}
+    out = {"in_game/common/generic_actions/fu_cheat.txt": join(actions),
+           "in_game/events/fu_cheat.txt": join(["namespace = fu_cheat", block(
+               "fu_cheat.1", "type = country_event", "hidden = yes", "title = fu_cheat_favour", "trigger = { has_variable = fu_patron }", block("immediate", *full.values()))])}
+    for lang, t in texts.items():
+        lines = [f"l_{lang}:"]
+        for k, (name, does) in t.items():
+            lines += [f' fu_cheat_{k}: "{name}"', f' fu_cheat_{k}_desc: "{does}"', f' fu_cheat_{k}_does: "{does}"']
+        out[f"main_menu/localization/{lang}/fu_cheat_l_{lang}.yml"] = "\ufeff" + "\n".join(lines) + "\n"
+    return out
+
+
 # --- necromancers (validate.py necromancers) -----------------------------------------------------------
 
 def necromancers():
@@ -492,4 +512,4 @@ def customs():
     return {"in_game/common/on_action/fu_trial.txt": on_action({**{m: spies for m in (5, 6, 7, 9, 10, 11, 12, 13)}, 1: ["set_global_variable = { name = fu_testing value = yes }", *tell(1)], 2: give + forget[1:], 3: tell(3), 8: tell(8), 14: tell(14)}), "in_game/common/scripted_effects/fu_trial_customs.txt": gone + "\n"}
 
 
-TOPICS = {"quarrel": quarrel, "customs": customs, "vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
+TOPICS = {"cheat": cheat, "quarrel": quarrel, "customs": customs, "vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
