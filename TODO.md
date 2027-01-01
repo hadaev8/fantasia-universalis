@@ -2,7 +2,7 @@
 
 Ideas the author wants to come back to. Ideas that wait for a stage are at the end of `PLAN.md`. Ideas that are only to be played with are in `IDEAS.md`.
 
-- [ ] **Favour for each god, and a use for religious influence** (author, 1.1.2027). Favour and power should be kept for each god, so the single resource `religious_influence` is not enough.
+- [ ] **Favour for each god, and a use for religious influence** (author, 1.1.2027; stage 6.11). Favour and power should be kept for each god, so the single resource `religious_influence` is not enough.
   - Today: power is already kept for each god. Favour is one number for a country, what its patron thinks of it (SPEC 5.2), and it is the built-in `religious_influence` under another name. So the other gods of a pantheon have no opinion of the country, and a change of the patron halves the number instead of opening another one.
   - What it takes **[P]**: a map of favour in each country with the god as the key, as power has; a window that shows all gods of the pantheon, because the built-in interface shows one number; prices, demands, deeds, the race for the mighty miracle, the schism and the computer read the favour of the god in question.
   - To decide: whether a country gains favour with all its gods at once or only with those it serves; what is left for the patron; whether gods outside the pantheon have a favour too. After it the balance of 6.10 has to be run again.

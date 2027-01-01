@@ -596,6 +596,16 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - Result: the AI asks for miracles, some requests are refused, and no pool stays empty or full, also after a schism.
   - Verify: `python tools/validate.py balance --years 100`
 
+- [ ] **6.11 🎮 Favour for each god** (author, 1.1.2027; the place in the plan is **[P]**)
+  - A country has a favour with every god of its pantheon, not one number with its patron. What is open stands in `TODO.md`, also a use for `religious_influence`.
+  - Result: prices, demands, deeds, the mighty miracle and the computer read the favour of the god in question; the player sees all gods of the pantheon in one window.
+  - Verify: `python tools/validate.py favour`
+- [ ] **6.12 🎮 Whims, and no requests in vain** (author, 1.1.2027; the place in the plan is **[P]**)
+  - SPEC 5.3a, numbers in `data/temper.yaml`. First a small probe with graphics: can the text on the hovered place show a number of that place?
+  - Nobody can ask for what the god has no power for, so the refusals that 6.10 counts come from whims and feelings instead. The balance is run again after this item, once for 6.11 and 6.12.
+  - Result: in a trial the gods agree as often as the chance says, for each kind of target; all four ways of failing happen; nobody asks in vain; the computer does not ask a god to harm its friends.
+  - Verify: `python tools/validate.py whims`
+
 ## M7. Features
 
 Added by the author on 28.12.2026: a pass over what is not religion, such as art and races with more character. The order and the set of stages are **[P]**.

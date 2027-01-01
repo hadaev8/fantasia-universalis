@@ -1,0 +1,30 @@
+# How whimsical a god is, and how likely it does what it is asked for (SPEC 5.3a; PLAN 6.12). Asked for by the author on 1.1.2027; all numbers [P].
+# Nothing reads this file yet.
+
+# Each aspect pulls its god to one side; aspects that stand nowhere count 0. whim = base + step x the average of all aspects of the god,
+# between 0 and most, in steps of 5. A god with 0 always does what it was asked for.
+whim: {base: 10, step: 10, most: 30}
+aspects:
+  -2: [order, justice, oaths, inevitability, debt, symmetry]
+  -1: [death, time, peace, knowledge, craft, memory, hearth, names, borders, endings, no_return, queues, respect_for_enemy, memory_of_objects, number_seven, last_who_remembers]
+  1: [wind, water, love, dreams, secrets, opportunities, transformations, anger, curiosity, fleeting_crush, casual_dislike, petty_revenge, gossip, white_lies, uninvited_guests,
+      lost_letters, late_reply, five_more_minutes, almost, false_memories, what_never_came_to_be, translation_losses, late_causes, overcomplicated_conspiracies, places_only_on_maps,
+      undeserved_confidence, words_to_wrong_person, symmetry_of_mistakes, doubts_of_gods]
+  2: [chaos, luck, deceit, riddles, intoxication, contradictions, exceptions, inappropriate_laughter, bad_ideas_that_worked, suspiciously_good_deals, coincidences, wrong_question, exists_unseen]
+
+# chance = 100 - whim + favour of the asker + feelings for the target, between least and 100
+chance:
+  least: 5
+  favour: {from: 50, to: 80}                    # of the asker before it pays: nothing at 50, all of it at 80 and more
+  own_help: whim                                # help for the own country: the favour makes up for the whole whim, so a good friend is never let down at home
+  abroad: 10                                    # everything else: so much at most
+  harm: {disliked: 25, liked: -60}              # a harmful miracle, at a feeling of -100 and of +100 for the country that it hits
+  help: {disliked: -40, liked: 15}              # a helpful one for another country
+  same_patron: -20                              # harm to a country with the same patron, on top
+
+# What happens when the chance fails, in parts of a hundred. A god that fails only because it likes the target just refuses or bargains.
+fails:
+  refuses: 35                                   # 75% of the favour comes back, and the god says why
+  bargains: 30                                  # it does it for one more thing: a small demand. Declined: all of the favour comes back
+  another: 20                                   # another miracle of the same tier, never one that harms the asker
+  stronger: 15                                  # the next tier for the same price, if its power is enough; else another
