@@ -35,3 +35,16 @@ def test_a_text_changed_before_is_kept():
     rel = "main_menu/localization/russian/religion_l_russian.yml"
     before = windows.files({})[rel] + ' fu_mark: "here"\n'
     assert "fu_mark" in windows.files({rel: before})[rel]
+
+
+def test_a_miracle_is_told_by_a_message_and_not_by_a_window():
+    out = castbook.news()
+    actions, types = out["in_game/common/generic_actions/fu_news.txt"], out["main_menu/gui/messagetypes/fu_messagetypes.txt"]
+    words = out["main_menu/localization/english/fu_news_l_english.yml"]
+    for way in castbook.NEWS:
+        assert f"fu_news_{way} = {{" in actions and f"PERFORM_fu_news_{way}_ACTION = {{" in types
+        for part in ("HEADER", "TITLE", "DESC", "EFFECTS", "LOG", "BTN1", "SETUP"):
+            assert f" PERFORM_fu_news_{way}_ACTION_{part}:" in words
+    assert types.count("popup=no\nidle") == 1 and "pausepopup=yes" not in types and "show_message = no" not in actions
+    for name in castbook.read():
+        assert f"flag:{castbook.key(name)}" in actions, name

@@ -6,7 +6,7 @@ files(world) returns {path in the mod: text}. For each block of miracle_script.t
     whether it can happen                fu_can_<key>            scripted_triggers/fu_miracles.txt
     the miracle                          fu_work_<key>
     the answer to a request              fu_answer_<key>         takes the power, or gives the favour back
-    what the player reads                events fu_told.<n>
+    what the player reads                messages fu_news_<good, gift, bad>
 The rules that are the same for all are by hand in mod_src/play (fu_requests.txt).
 """
 import re
@@ -15,7 +15,7 @@ from functools import cache
 import yaml
 
 import content
-from blocks import block, join, loc_file, static_modifiers
+from blocks import block, chain, join, loc_file, static_modifiers
 from paths import ROOT
 
 SCRIPT = ROOT / "data/miracle_script.txt"
@@ -276,7 +276,7 @@ def action(name, e, tiers):
     return block(
         f"fu_m_{k}", "type = religious", "icon = favor_god", "show_message = no", "sound = UI_action_religion_generic",
         f"potential = {{ scope:actor = {{ fu_points_by_hand = yes has_variable = fu_patron fu_grants_{base(name)} = yes }} }}",
-        block("allow", block("scope:actor", owes, "fu_may_ask = yes" if base(name) != "life" else "fu_may_ask_for_health = yes", *needs)),
+        block("allow", block("scope:actor", owes, "fu_may_ask = yes", *needs)),
         # The window of a religious action wants a religion as its recipient
         'select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }',
         *steps, "ai_tick = never",
@@ -310,13 +310,50 @@ def work(name, e, n):
     return block(f"fu_work_{key(name)}", *place(e), *body), event
 
 
-def told(name, e, n):
-    """Two windows: for whoever asked, and for whoever it hit."""
-    b = base(name)
-    return [block(f"fu_told.{n}", "type = country_event", f"title = fu_m_{b}", f"desc = fu_told_{b}", "outcome = positive",
-                  "illustration_tags = { 10 = exterior }", f"option = {{ name = fu_told_well custom_tooltip = fu_m_{b}_does }}"),
-            block(f"fu_told.{n + 1000}", "type = country_event", f"title = fu_m_{b}", "desc = fu_told_from_outside", "outcome = negative",
-                  "illustration_tags = { 10 = exterior }", f"option = {{ name = fu_told_so custom_tooltip = fu_m_{b}_does }}")]
+# What a player reads when a miracle is done (author, 1.1.2027). Whoever asked for it knows what it does: a line in the log is enough. What somebody
+# else did to us needs a pop-up: with a name when it helps, without one when it does not.
+NEWS = {
+    "good": {"popup": False, "called": {"en": "A miracle that we asked for", "ru": "Чудо, о котором мы просили"}},
+    "gift": {"popup": True, "called": {"en": "A miracle that another country did for us", "ru": "Чудо, которое для нас сделала другая страна"}},
+    "bad": {"popup": True, "called": {"en": "A miracle that came from outside", "ru": "Чудо, которое пришло извне"}},
+}
+
+
+def outside(name):
+    """How a player hears of this miracle when another country asked for it."""
+    return "gift" if table()[base(name)]["unasked"] == "help" else "bad"
+
+
+def news():
+    """Messages of the game, which do not stop it and can be switched in its settings. {path: text}.
+
+    No effect sends a message, but an action does when it is performed, and a script can perform one: fu_news in fu_requests.txt."""
+    done, actions, names, types, words = list(dict.fromkeys(base(n) for n in read())), [], [], [], {}
+    for way, how in NEWS.items():
+        var = f"fu_news_{way}"
+        rows = {text: [block("text", f"localization_key = {text}{base(n)}", f"trigger = {{ has_variable = {var} var:{var} = flag:{key(n)} }}") for n in read()]
+                for text in ("fu_m_", "fu_told_")}
+        names += [block(f"GetFuNews{part}_{way}", "type = country", *rows[text], block("text", "localization_key = fu_told_from_outside", "fallback = yes"))
+                  for part, text in (("Title", "fu_m_"), ("Text", "fu_told_"))]
+        says = [block("if", f"limit = {{ {block('OR', *(f'var:{var} = flag:{key(n)}' for n in read() if base(n) == b))} }}", f"custom_tooltip = fu_m_{b}_does") for b in done]
+        actions.append(block(
+            var, "type = religious", "icon = favor_god", "show_in_gui_list = no", "sound = UI_action_religion_generic", f"potential = {{ scope:actor = {{ has_variable = {var} }} }}",
+            'select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }',
+            'select_trigger = { looking_for_a = country interaction_source_list = { scope:actor = { var:fu_news_from ?= { add_to_list = source } } } target_flag = target name = "fu_choose_country" column = { data = name } }',
+            "ai_tick = never",
+            block("effect", block("scope:actor", *chain(says), f'hidden_effect = {{ debug_log = "FU_NEWS|[GetDateString]|[THIS.GetCountry.GetTag]|{way}" }}'))))
+        m = f"PERFORM_{var}_ACTION"
+        types.append(f"{m} = {{\nlog=yes\nonmap=no\npopup={'yes' if how['popup'] else 'no'}\nidle=no\noption=yes\npausepopup=no\nmessage_category = society\n}}\n")
+        title, text = (f"[SCOPE.sCountry('actor').Custom('GetFuNews{part}_{way}')]" for part in ("Title", "Text"))
+        who = "[SCOPE.sCountry('target').GetName]"
+        desc = {"good": {"en": text, "ru": text}, "bad": {"en": "$fu_told_from_outside$", "ru": "$fu_told_from_outside$"},
+                "gift": {"en": f"{who} asked its god to do this for us.\\n{text}", "ru": f"{who}: там попросили своего бога сделать это для нас.\\n{text}"}}[way]
+        words |= {var: how["called"], f"{var}_desc": how["called"], m: how["called"], f"{m}_SETUP": how["called"], f"{m}_DESC": desc}
+        words |= {f"{m}_{part}": {"en": t, "ru": t} for part, t in {"HEADER": "$MESSENGER$", "TITLE": title, "EFFECTS": "$EFFECT$", "LOG": title, "MAP": title,
+                                                                 "BTN1": "OK", "BTN2": "OK", "BTN3": "$common_string_go_to$"}.items()}
+    c = "in_game/common"
+    return {f"{c}/generic_actions/fu_news.txt": join(actions), f"{c}/customizable_localization/fu_news.txt": join(names),
+            "main_menu/gui/messagetypes/fu_messagetypes.txt": "\n".join(types), **loc_file("fu_news", words)}
 
 
 def grants(world):
@@ -339,7 +376,7 @@ def files(world):
         triggers.append(block(f"fu_grants_{m}", "always = yes" if m in COMMON else "always = no" if not gods else
                               block("OR", *(f"var:fu_patron = god:fu_{g}" for g in gods))))
     triggers += [block(f"fu_can_{key(n)}", *can(e)) for n, e in script.items()]
-    effects, events, looks = [head], ["namespace = fu_told"], ["namespace = fu_look"]
+    effects, looks = [head], ["namespace = fu_look"]
     for name, e in script.items():
         k, m = key(name), data[base(name)]
         tier = tiers[m["tier"]]
@@ -356,10 +393,9 @@ def files(world):
             "if", f"limit = {{ fu_can_{k} = yes }}",
             block("if", f'limit = {{ "global_variable_map(fu_power|scope:fu_god)" >= {tier["power"]} fu_god_is_free = yes }}',
                   f"fu_add_power = {{ amount = -{tier['power']} }}", "set_local_variable = { name = fu_paid value = yes }", f"fu_work_{k} = yes",
-                  "remove_local_variable = fu_paid", f"fu_tell = {{ miracle = {k} number = {number[name]} other = {number[name] + 1000} }}"),
+                  "remove_local_variable = fu_paid", f"fu_tell = {{ miracle = {k} outside = {outside(name)} }}"),
             block("else", f"fu_refuse = yes")), block("else", f"fu_no_target = yes")))
         e["_ai"] = asks
-        events += told(name, e, number[name])
         if m["unasked"]:
             effects.append(block(f"fu_unasked_{k}", *(
                 pick(name, e) if m["unasked"] == "help" else pick(name, e, HARM.get(e["kind"]))), block(
@@ -418,6 +454,6 @@ def files(world):
     text, names_of = static_modifiers(modifiers)
     c = "in_game/common"
     return {f"{c}/scripted_effects/fu_miracles.txt": join(effects), f"{c}/scripted_triggers/fu_miracles.txt": join(triggers),
-            f"{c}/generic_actions/fu_miracles.txt": join(actions), "in_game/events/fu_told.txt": join(events), "in_game/events/fu_look.txt": join(looks),
+            f"{c}/generic_actions/fu_miracles.txt": join(actions), **news(), "in_game/events/fu_look.txt": join(looks),
             f"{c}/biases/fu_miracles.txt": join([head, *(block(k, *(f"{x} = {v}" for x, v in b.items())) for k, b in bias.items())]),
             "main_menu/common/static_modifiers/fu_miracles.txt": text, **loc_file("fu_miracles", {**words, **names_of})}

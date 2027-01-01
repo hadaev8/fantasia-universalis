@@ -319,7 +319,7 @@ Miracles come in tiers, by the power of the god and by the favour paid **[D]**; 
 - **Mighty:** the first country with 100 favour gets it, the others wait for the next age **[D]**. It is built of three parts **[P]** (`data/mighty.yaml`): the sphere says what happens (14), the age how large it is (5 sizes), and the aspect what it costs or on what condition (15 twists). It is no bigger copy of a plain miracle of its sphere, and it needs no reach. More in `PLAN.md`, 6.5c.
 
 1. The country submits a request and pays favour.
-2. Once a month the god goes through the requests, starting with the country that has the most favour.
+2. A player gets the answer at once (author, 1.1.2027). Once a month the god goes through the requests of the computer, starting with the country that has the most favour.
 3. If there is enough power, the miracle happens and the pool shrinks.
 4. If not, the request is refused and 75% of the favour is returned. The god does not admit weakness: the player sees an enigmatic reply, not the exact reason.
 
@@ -379,7 +379,7 @@ A god may use the same miracles by itself **[D]** (author, 29.12.2026): bad ones
 
 - A god spends about a tenth of its income this way: 7 medium miracles a year in the whole world **[P]**.
 - Only minor and medium ones, and the same country not again within ten years **[P]**.
-- The player always reads who did it and why. A god does not send diseases, and while an epidemic rages in the capital it does nothing there at all, asked or unasked **[P]**.
+- The player always reads who did it and why. A god does not send diseases, and while an epidemic rages in the capital it does nothing there unasked **[P]**. A country may ask for miracles all the same (author, 1.1.2027).
 - Half of these acts help and half harm. A country of a player is chosen ten times as often as another **[P]**, so that the player sees them.
 - The shield of the necromancers (7.3) weakens the bad ones. No miracle works in the Deaf Forest.
 

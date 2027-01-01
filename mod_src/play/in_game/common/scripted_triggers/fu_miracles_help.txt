@@ -113,12 +113,8 @@ fu_lacks_an_institution = {
 		}
 	}
 }
-# Nothing holy happens in a capital with an epidemic, and a country asks for one thing at a time
+# A country asks for one thing at a time. An epidemic does not stand in the way (author, 1.1.2027)
 fu_may_ask = {
-	fu_may_ask_for_health = yes
-	custom_tooltip = { text = fu_epidemic_at_home NOT = { capital ?= { fu_outbreak_here = yes } } }
-}
-fu_may_ask_for_health = {
 	custom_tooltip = { text = fu_priests_on_strike NOT = { has_variable = fu_no_miracles } }
 	custom_tooltip = { text = fu_asked_already NOT = { has_variable = fu_request } }
 }

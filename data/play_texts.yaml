@@ -8,7 +8,6 @@ fu_new_patron_wait: {en: "The last change of the patron was at least 10 years ag
 fu_new_patron_effect: {en: "Half of our favour is lost. The secondary religious modifier now comes from the new patron, and the book of the old one is closed", ru: "Половина милости теряется. Второе свойство веры теперь даёт новый покровитель, а книга прежнего закрывается"}
 
 # --- asking for a miracle (SPEC 5.3)
-fu_epidemic_at_home: {en: "No epidemic rages in our capital", ru: "В нашей столице нет эпидемии"}
 fu_asked_already: {en: "We are not waiting for an answer to another request", ru: "Мы не ждём ответа на другую просьбу"}
 fu_choose_estate: {en: "Choose an estate", ru: "Выберите сословие"}
 fu_choose_location: {en: "Choose a place", ru: "Выберите место"}
@@ -27,7 +26,7 @@ fu_choose_estate_privilege: {en: "Choose a privilege", ru: "Выберите п�
 fu_choose_rebels: {en: "Choose rebels", ru: "Выберите мятежников"}
 fu_choose_loan: {en: "Choose a loan", ru: "Выберите заём"}
 fu_nothing_to_choose: {en: "@trigger_no! Nothing here is in reach, or nothing suits this miracle", ru: "@trigger_no! В пределах досягаемости ничего подходящего"}
-fu_told_well: {en: "Thank you, we think", ru: "Спасибо, наверное"}
+fu_told_well: {en: "Thank you!", ru: "Спасибо!"}
 fu_told_so: {en: "So be it", ru: "Пусть так"}
 fu_told_from_outside: {en: "Something happened to us that has no reason. Somebody abroad is looking very innocent.", ru: "С нами что-то случилось, и причины у этого нет. Кто-то за границей смотрит очень невинно."}
 fu_refused_title: {en: "An Answer of Sorts", ru: "Своего рода ответ"}

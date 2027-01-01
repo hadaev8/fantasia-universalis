@@ -8,6 +8,7 @@ Ideas the author wants to come back to. Ideas that wait for a stage are at the e
   - The effect stands once, and the price in favour is listed.
   - A holy place, the list of holy places and the ledger of religions name no faith that is not awake (author).
   - The religious aspects of the game are called customs **[P]**.
+  - The result of a miracle is a message and no window: one line in the log for whoever asked, a pop-up for whoever it reached (author). If the messages work, the other windows with one button may follow: refusals, unasked deeds, the answer to a demand, customs, weather, the schism.
 - [ ] **Favour for each god, and a use for religious influence** (author, 1.1.2027; stage 6.11). Favour and power should be kept for each god, so the single resource `religious_influence` is not enough.
   - Today: power is already kept for each god. Favour is one number for a country, what its patron thinks of it (SPEC 5.2), and it is the built-in `religious_influence` under another name. So the other gods of a pantheon have no opinion of the country, and a change of the patron halves the number instead of opening another one.
   - What it takes **[P]**: a map of favour in each country with the god as the key, as power has; a window that shows all gods of the pantheon, because the built-in interface shows one number; prices, demands, deeds, the race for the mighty miracle, the schism and the computer read the favour of the god in question.

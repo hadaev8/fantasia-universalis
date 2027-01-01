@@ -21,13 +21,14 @@ fu_ask = {
 	}
 	if = { limit = { exists = scope:target } set_variable = { name = fu_request_target value = scope:target } }
 	if = { limit = { exists = scope:target_2 } set_variable = { name = fu_request_target_2 value = scope:target_2 } }
-	add_to_global_variable_list = { name = fu_requests target = this }
+	if = { limit = { is_ai = yes } add_to_global_variable_list = { name = fu_requests target = this } }
 	set_global_variable = { name = fu_log_m value = flag:$miracle$ }		# "|$miracle$|" in quotes is not read correctly
 	set_global_variable = { name = fu_log_a value = var:fu_request_favour }
 	debug_log = "FU_ASK|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]"
+	if = { limit = { is_ai = no } fu_answer_one = yes }		# a player is answered at once (author, 1.1.2027)
 }
 
-# Once a month, for the whole world: the country that had the most favour comes first.
+# Once a month, for all countries of the computer: the one that had the most favour comes first.
 fu_answer_all = {
 	if = {
 		limit = { has_global_variable_list = fu_requests }
@@ -87,11 +88,18 @@ fu_log_answer = {
 fu_tell = {
 	fu_log_answer = { answer = GRANTED }
 	fu_note_miracle = { miracle = $miracle$ }
-	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_told.$number$ } }
+	if = { limit = { is_ai = no } fu_news = { way = good miracle = $miracle$ } }
 	if = {
 		limit = { exists = scope:fu_place scope:fu_place = { exists = owner owner = { is_ai = no NOT = { this = scope:actor } } } }
-		scope:fu_place.owner = { trigger_event_non_silently = { id = fu_told.$other$ } }
+		scope:fu_place.owner = { fu_news = { way = $outside$ miracle = $miracle$ } }
 	}
+}
+# this = country of a player: a message that does not stop the game. The actions fu_news_good, fu_news_gift and fu_news_bad exist only for it (tools/castbook.py)
+fu_news = {
+	set_variable = { name = fu_news_$way$ value = flag:$miracle$ }
+	set_variable = { name = fu_news_from value = scope:actor }
+	save_scope_as = fu_reader
+	fire_generic_action = { type = fu_news_$way$ actor = scope:fu_reader recipient = scope:fu_reader.religion target = scope:actor }
 }
 fu_note_miracle = {
 	set_variable = { name = fu_miracle_year value = current_year }

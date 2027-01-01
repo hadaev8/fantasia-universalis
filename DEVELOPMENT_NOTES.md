@@ -107,6 +107,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - A `select_trigger` cannot offer all places of the world: with `source = world` the button stays off, and with a list of all 20,900 places the game hangs. Ask for a region first (`experiments/casting/README.md`).
 - `dump_tweakables` writes the names of all debug options to `tools/tweaker/tweakables.txt` in the user folder, without values. `tweak <filter>` shows the values in a window.
 - **Changing a window or a text of the game** goes through `data/windows.yaml` (`tools/windows.py`), which writes a changed copy of the game's file. `Religion.IsEnabled` is false for a faith with `enable = 9999…` until `enable_religion`.
+- **A message instead of a window:** no effect sends one, but `fire_generic_action` performs an action and the game reports it as `PERFORM_<action>_ACTION` (kind in `main_menu/gui/messagetypes`, texts `_TITLE`, `_DESC`, `_EFFECTS`, `_LOG`…). `castbook.news()` uses it. Not yet seen on the screen (1.1.2027).
 - Desktop control: screenshots of the game window work in the background, clicks on the map and interface do not. Prefer launch options and script.
 
 ## Reading results
