@@ -1,0 +1,1238 @@
+# Events of the spheres as script (PLAN 6.6c); tools/spherebook.py explains the short words. What an option promises stands in data/events.yaml.
+# Saved scopes: ev_place own place, ev_prov province, ev_land another country, ev_third a third one, ev_there foreign place, ev_man person, ev_new new person.
+
+# ------------------------------------------------------------------ growth
+triple_harvest = {
+	when = { any_province = { province_food_percentage >= 0.5 any_location_in_province = { any_neighbor_location = { has_owner = yes NOT = { owner = root } } } } }
+	pick = { random_province = { limit = { province_food_percentage >= 0.5 any_location_in_province = { any_neighbor_location = { has_owner = yes NOT = { owner = root } } } } save_scope_as = ev_prov } }
+	need = { ev_prov }
+	a = {
+		EST(peasants,10)
+		scope:ev_prov = { every_location_in_province = { save_scope_as = ev_place every_neighbor_location = {
+			limit = { has_owner = yes NOT = { owner = root } }
+			every_pop = { limit = { pop_type = pop_type:peasants } split_pop = { fraction = 0.03 location = scope:ev_place } }
+			owner = { OP(-25,10) }
+		} } }
+	}
+	b = { MONTHS(8) scope:ev_prov = { change_province_food_percentage = -1 change_province_food_percentage = 0.1 } }
+	ai_b = { num_loans >= 1 }
+	c = { DEEDS(1,10) scope:ev_prov = { change_province_food_percentage = -1 } EST(peasants,-10) }
+}
+tree_in_the_hall = {
+	when = { any_owned_location = { fu_town = yes num_buildings >= 3 NOT = { has_variable = fu_site_god } } }
+	pick = { random_owned_location = { limit = { fu_town = yes num_buildings >= 3 NOT = { has_variable = fu_site_god } } save_scope_as = ev_place } }
+	need = { ev_place }
+	a = { scope:ev_place = { fu_ev_largest_building = { by = -2 } SITE(2) } }
+	ai_a = { scope:ev_place = { fu_has_fort = no } }
+	b = { scope:ev_place = { fu_ev_largest_building = { by = 1 } } DEEDS(-1,10) }
+}
+foundling = {
+	when = { has_ruler = yes has_heir = no ruler = { age_in_years >= 30 } government_type = government_type:monarchy }
+	pick = { random_neighbor_country = { save_scope_as = ev_land } }
+	need = { ev_land }
+	a = {
+		create_character = { age = 0 adm = 20 dip = 20 mil = 20 estate = estate_type:crown_estate culture = scope:ev_land.culture religion = root.religion save_scope_as = ev_new }
+		scope:ev_new = { MARK(growth) }
+		ruler = { adopt_character = scope:ev_new }
+		set_as_designated_heir = scope:ev_new
+		add_legitimacy = -20
+		MOD(nobody,20)
+	}
+	ok_a = { fu_mark_free = { sphere = growth } }
+	ai_a = { ruler = { age_in_years < 50 } }
+	b = { LATER_16 = { SKILLED(16,90,30,clergy) fu_ev_take_seat = yes } }
+	c = {
+		ordered_character = { limit = { fu_free_to_go = yes estate_type = estate_type:nobles_estate } order_by = total_abilities save_scope_as = ev_man }
+		if = { limit = { NOT = { exists = scope:ev_man } } PERSON(20,50,50,50,nobles) scope:ev_new = { save_scope_as = ev_man } }
+		set_as_designated_heir = scope:ev_man
+		EST(nobles,20) VAL(aristocracy,20) MOD(ours,20)
+	}
+	ai_c = { ruler = { age_in_years >= 50 } }
+	mod = { nobody = { category = country nobles_estate_target_satisfaction = -0.1 } ours = { category = country global_crown_estate_power = -0.1 } }
+}
+hungry_neighbour = {
+	when = {
+		NOT = { any_province = { province_food_percentage < 0.5 } }
+		any_neighbor_country = { NOT = { is_at_war_with = root } any_province = { province_food_percentage <= 0.05 } }
+	}
+	pick = {
+		random_neighbor_country = { limit = { NOT = { is_at_war_with = root } any_province = { province_food_percentage <= 0.05 } } save_scope_as = ev_land
+			random_province = { limit = { province_food_percentage <= 0.05 } save_scope_as = ev_prov random_location_in_province = { limit = { any_neighbor_location = { owner ?= root } is_capital = no } save_scope_as = ev_there } } }
+	}
+	need = { ev_land ev_prov }
+	a = { FOOD(-0.4) scope:ev_prov = { change_province_food_percentage = 1 } scope:ev_land = { OP(100,20) TRUST(50) } }
+	ai_a = { is_allied_with = { target = scope:ev_land } }
+	b = { FOOD(-0.2) scope:ev_there = { change_location_owner = root } fu_ev_neighbours_mind = yes }
+	ok_b = { exists = scope:ev_there }
+	ai_b = { is_rival_of = scope:ev_land }
+	c = {
+		ordered_owned_location = { order_by = { value = 0 subtract = "distance_to(scope:ev_land.capital)" } save_scope_as = ev_place }
+		scope:ev_prov = { every_location_in_province = { every_pop = { limit = { pop_type = pop_type:peasants } split_pop = { fraction = 0.08 location = scope:ev_place } } } }
+		EST(peasants,-10) scope:ev_land = { OP(-75,20) }
+	}
+	ai_c = { NOT = { is_allied_with = { target = scope:ev_land } } NOT = { is_rival_of = scope:ev_land } }
+}
+king_of_the_harvest = {
+	when = { any_estate = { estate_type = estate_type:peasants_estate satisfaction < 0.6 } }
+	pick = { ordered_owned_location = { limit = { location_rank = location_rank:rural_settlement } order_by = population save_scope_as = ev_place } }
+	need = { ev_place }
+	a = { SKILLED(30,85,10,peasants) fu_ev_take_seat = yes EST(peasants,15) EST(nobles,-15) }
+	ai_a = { "societal_value(serfdom_vs_free_subjects)" >= -50 }
+	b = { DEEDS(1.5,10) EST(peasants,-25) REBELS(peasants,0.5) }
+	ai_b = { "societal_value(serfdom_vs_free_subjects)" < -50 }
+	c = { VAL(free_subjects,30) every_owned_location = { limit = { location_rank = location_rank:rural_settlement } change_control = 0.2 } EST(nobles,-25) add_legitimacy = -10 }
+}
+
+# ------------------------------------------------------------------ death
+the_other_will = {
+	when = { government_type = government_type:monarchy has_ruler = yes ruler_reign < 2 ruler = { has_dynasty = yes } fu_ev_has_other_of_family = yes }
+	pick = {
+		ruler = { save_scope_as = ev_old }
+		ordered_character = { limit = { is_adult = yes is_alive = yes is_ruler = no dynasty ?= scope:ev_old.dynasty } order_by = total_abilities save_scope_as = ev_man }
+		ordered_rival = { order_by = army_size save_scope_as = ev_land }
+		if = { limit = { NOT = { exists = scope:ev_land } } random_neighbor_country = { save_scope_as = ev_land } }
+		ordered_owned_location = { limit = { is_capital = no NOT = { province = root.capital.province } } order_by = { value = 0 subtract = population } save_scope_as = ev_place }
+	}
+	need = { ev_old ev_man ev_land }
+	a = {
+		scope:ev_man = { add_adm = 10 add_dip = 10 add_mil = 10 }
+		set_new_ruler = scope:ev_man add_stability = 15 DEEDS(1,10)
+		scope:ev_old = { move_country = scope:ev_land }
+	}
+	ai_a = { scope:ev_man.total_abilities > scope:ev_old.total_abilities }
+	b = { EACH_10_10 = { add_stability = -25 add_legitimacy = -25 } }
+	ai_b = { scope:ev_man.total_abilities <= scope:ev_old.total_abilities }
+	c = {
+		fu_ev_part_leaves = { province = scope:ev_place.province how = vassal }
+		scope:ev_new_land = { set_new_foreign_ruler = scope:ev_man }
+		add_legitimacy = 20
+	}
+	ok_c = { exists = scope:ev_place }
+}
+full_graveyard = {
+	when = { capital = { fu_town = yes NOT = { has_building = building_type:fu_necropolis } } }
+	a = { capital = { change_building_level_in_location = { building = building_type:fu_necropolis value = 1 owner = root } change_development = -5 } MONTHS(-6) }
+	ai_a = { gold >= { value = monthly_income_total multiply = 24 } }
+	b = { capital = { change_development = 8 } EST(clergy,-15) DEEDS(-0.5,10) }
+	c = { MONTHS(7) EST(peasants,-15) EST(burghers,-10) }
+	ai_c = { num_loans >= 1 }
+}
+last_charge = {
+	when = { at_war = yes any_army = { has_commander = yes leader = { age_in_years >= 55 is_ruler = no } } any_country_at_war_with = { any_army = { count >= 1 } } }
+	pick = {
+		random_army = { limit = { has_commander = yes leader = { age_in_years >= 55 is_ruler = no } } save_scope_as = ev_army leader = { save_scope_as = ev_man } }
+		ordered_country_at_war_with = { limit = { any_army = { count >= 1 } } order_by = army_size ordered_army = { order_by = unit_strength save_scope_as = ev_foe } }
+	}
+	need = { ev_army ev_man ev_foe }
+	a = {
+		scope:ev_foe = { damage_unit_percent = 0.25 if = { limit = { has_commander = yes } remove_commander = leader } }
+		kill_character = { target = scope:ev_man }
+	}
+	ai_a = { any_country_at_war_with = { army_size > root.army_size } }
+	b = { heir ?= { add_mil = 25 } add_army_tradition = 10 remove_commander = scope:ev_man scope:ev_army = { damage_unit_morale_percent = 0.5 } }
+	ok_b = { has_heir = yes }
+}
+minister_from_the_grave = {
+	when = { has_variable = fu_dead_adm }
+	pick = { ordered_rival = { order_by = army_size save_scope_as = ev_land } if = { limit = { NOT = { exists = scope:ev_land } } random_neighbor_country = { save_scope_as = ev_land } } }
+	need = { ev_land }
+	a = {
+		create_character = { age = 50 adm = { value = var:fu_dead_adm add = 10 max = 100 } dip = { value = var:fu_dead_dip add = 10 max = 100 } mil = { value = var:fu_dead_mil add = 10 max = 100 } estate = estate_type:clergy_estate culture = root.culture religion = root.religion save_scope_as = ev_new }
+		scope:ev_new = { MARK(death) }
+		fu_ev_take_seat = yes
+		DEEDS(-1,20)
+		every_known_country = { limit = { religion = root.religion } OP(-30,20) }
+	}
+	ok_a = { fu_mark_free = { sphere = death } }
+	ai_a = { any_cabinet = { NOT = { exists = cabinet_member } } }
+	b = { DEEDS(1,10) EST(clergy,15) every_known_country = { limit = { fu_of_the_dead = yes } OP(-100,50) } }
+	ai_b = { NOT = { any_cabinet = { NOT = { exists = cabinet_member } } } }
+	c = { SKILLED(50,90,30,clergy) scope:ev_new = { move_country = scope:ev_land } CB(scope:ev_land,10) }
+}
+country_without_an_heir = {
+	when = { any_neighbor_country = { fu_ev_last_of_its_house = yes } }
+	pick = { random_neighbor_country = { limit = { fu_ev_last_of_its_house = yes } save_scope_as = ev_land } ordered_character = { limit = { fu_free_to_go = yes in_cabinet = no } order_by = total_abilities save_scope_as = ev_man } }
+	need = { ev_land }
+	a = { scope:ev_land = { make_subject_of = { target = root type = subject_type:vassal } every_neighbor_country = { limit = { NOT = { this = root } } OP(-50,20) } } }
+	ai_a = { always = yes }
+	b = { scope:ev_man = { move_country = scope:ev_land } scope:ev_land = { set_new_ruler = scope:ev_man OP(100,20) } create_relation = { type = relation_type:alliance first = root second = scope:ev_land } }
+	ok_b = { exists = scope:ev_man }
+	c = { scope:ev_land.capital = { SITE(4) } DEEDS(1,20) create_relation = { type = relation_type:guarantee first = root second = scope:ev_land } }
+}
+
+# ------------------------------------------------------------------ elements
+storm_that_stays = {
+	when = { any_owned_location = { location_rank = location_rank:rural_settlement fu_mine = yes } }
+	pick = {
+		random_owned_location = { limit = { location_rank = location_rank:rural_settlement fu_mine = yes } save_scope_as = ev_place }
+		random_neighbor_country = { limit = { any_owned_location = { fu_mine = yes } } save_scope_as = ev_land }
+		scope:ev_land ?= { ordered_owned_location = { limit = { fu_mine = yes } order_by = { value = 0 subtract = "distance_to(scope:ev_place)" } save_scope_as = ev_there } }
+	}
+	need = { ev_place }
+	a = { scope:ev_place = { LMOD(storm,3) } LATER_3 = { scope:ev_place ?= { if = { limit = { owner ?= root } SITE(2) } } } }
+	b = {
+		every_army = { every_sub_unit = { limit = { unit_category = sub_unit_category:army_heavy_infantry } add_subunit_strength_percentage = 1 add_subunit_experience = 20 } }
+		add_army_tradition = 10
+		scope:ev_place = { every_pop = { limit = { pop_type = pop_type:laborers } add_pop_size = { value = pop_size multiply = -0.1 } } }
+	}
+	c = {
+		fu_front = { type = front from = scope:ev_place to = scope:ev_there }
+		scope:ev_there = { LMOD(storm,3) }
+		scope:ev_land = { OP(-75,20) CB(root,10) }
+	}
+	ok_c = { exists = scope:ev_there }
+	ai_c = { exists = scope:ev_land is_rival_of = scope:ev_land }
+	mod = { storm = { category = location local_raw_material_output = -0.75 } }
+}
+river_has_moved = {
+	when = { any_owned_location = { fu_town = yes is_capital = no any_neighbor_location = { owner ?= root location_rank = location_rank:rural_settlement } } }
+	pick = {
+		random_owned_location = { limit = { fu_town = yes is_capital = no any_neighbor_location = { owner ?= root location_rank = location_rank:rural_settlement } } save_scope_as = ev_place
+			random_neighbor_location = { limit = { owner ?= root location_rank = location_rank:rural_settlement } save_scope_as = ev_village } }
+	}
+	need = { ev_place ev_village }
+	a = {
+		scope:ev_village = { change_location_rank = location_rank:town }
+		scope:ev_place = { every_pop = { limit = { pop_type = pop_type:burghers } split_pop = { fraction = 0.5 location = scope:ev_village } } change_location_rank = location_rank:rural_settlement }
+	}
+	ai_a = { gold < { value = monthly_income_total multiply = 36 } }
+	b = { scope:ev_village = { change_location_rank = location_rank:town LMOD(digging,2) } scope:ev_place = { LMOD(digging,2) } MONTHS(-18) }
+	ai_b = { gold >= { value = monthly_income_total multiply = 36 } }
+	c = { random_list = {
+		50 = { scope:ev_place = { change_prosperity = 1 } SAY(good) }
+		50 = { scope:ev_place = { change_prosperity = -1 change_location_rank = location_rank:rural_settlement } scope:ev_village = { change_prosperity = -1 } SAY(bad) }
+	} }
+	mod = { digging = { category = location local_raw_material_output = -0.75 local_production_efficiency = -0.75 } }
+}
+gold_under_the_stones = {
+	when = { any_owned_location = { fu_ev_stones_here = yes } }
+	pick = { random_owned_location = { limit = { fu_ev_stones_here = yes } save_scope_as = ev_place } ordered_neighbor_country = { limit = { NOT = { is_at_war_with = root } } order_by = gold save_scope_as = ev_land } }
+	need = { ev_place }
+	a = { scope:ev_place = { change_raw_material = goods:goods_gold } DEEDS(-1,30) EACH_30_5 = { scope:ev_place ?= { every_pop = { limit = { pop_type = pop_type:laborers } add_pop_size = { value = pop_size multiply = -0.1 } } } } }
+	ai_a = { num_loans >= 1 }
+	b = { DEEDS(1,20) scope:ev_place = { SITE(1) } }
+	ai_b = { num_loans < 1 }
+	c = { TAKE(scope:ev_land,24) scope:ev_place = { change_location_owner = scope:ev_land } }
+	ok_c = { exists = scope:ev_land scope:ev_place = { is_capital = no } num_locations > 1 }
+}
+only_the_temple_stands = {
+	when = { any_owned_location = { fu_town = yes fu_temple_here = yes num_buildings >= 5 } }
+	pick = {
+		random_owned_location = { limit = { fu_town = yes fu_temple_here = yes num_buildings >= 5 } save_scope_as = ev_place
+			ordered_pop = { limit = { NOT = { culture = root.culture } } order_by = pop_size save_scope_as = ev_pop } }
+	}
+	need = { ev_place }
+	a = { scope:ev_place = { change_development = 10 if = { limit = { fu_has_fort = no } change_building_level_in_location = { building = building_type:castle value = 1 owner = root } } fu_ev_three_buildings = { by = -1 } } MONTHS(-10) }
+	ai_a = { gold >= { value = monthly_income_total multiply = 20 } }
+	b = { scope:ev_place = { fu_ev_three_buildings = { by = -50 } SITE(3) } EST(burghers,-15) }
+	ai_b = { gold < { value = monthly_income_total multiply = 20 } }
+	c = {
+		MONTHS(6)
+		scope:ev_pop.culture = { save_scope_as = ev_people }
+		ordered_known_country = { limit = { num_locations > 0 culture = scope:ev_people } order_by = { value = 0 subtract = "capital.distance_to(scope:ev_place)" } save_scope_as = ev_land }
+		if = {
+			limit = { exists = scope:ev_land }
+			scope:ev_place = { every_pop = { limit = { culture = scope:ev_people } split_pop = { fraction = 1 location = scope:ev_land.capital } } }
+			scope:ev_land = { OP(-100,50) }
+		}
+		else = { ordered_neighbor_country = { order_by = num_locations capital = { save_scope_as = ev_there } } if = { limit = { exists = scope:ev_there } scope:ev_place = { every_pop = { limit = { culture = scope:ev_people } split_pop = { fraction = 1 location = scope:ev_there } } } } }
+		MOD(blame,20)
+	}
+	ok_c = { exists = scope:ev_pop }
+	mod = { blame = { category = country tolerance_heretic = -1 tolerance_heathen = -1 } }
+}
+forest_wants_its_land = {
+	when = { num_locations > 2 any_owned_location = { fu_ev_forest_village = yes } }
+	pick = {
+		random_owned_location = { limit = { fu_ev_forest_village = yes } save_scope_as = ev_place }
+		ordered_owned_location = { limit = { NOT = { this = scope:ev_place } } order_by = { value = 0 subtract = "distance_to(scope:ev_place)" } save_scope_as = ev_next }
+	}
+	need = { ev_place ev_next }
+	a = { scope:ev_place = { every_pop = { split_pop = { fraction = 1 location = scope:ev_next } } } abandon_location = scope:ev_place DEEDS(1.5,30) MOD(wood,30) }
+	ai_a = { scope:ev_place = { population < 1 } }
+	b = { scope:ev_place = { LMOD(axes,10) } DEEDS(-1,10) EACH_10_10 = { scope:ev_place ?= { every_pop = { add_pop_size = { value = pop_size multiply = -0.1 } } } } }
+	c = { PERSON(30,30,5,80,peasants) scope:ev_new = { MARK(elements) } scope:ev_place = { LMOD(spoken_for,50) } }
+	ok_c = { fu_mark_free = { sphere = elements } }
+	ai_c = { scope:ev_place = { population >= 1 } }
+	mod = {
+		wood = { category = country global_hostile_attrition = 1 }
+		axes = { category = location local_raw_material_output = 1 }
+		spoken_for = { category = location local_construction_speed = -10 }
+	}
+}
+floating_island = {
+	when = { any_port_in_country = { count >= 1 } }
+	pick = {
+		random_port_in_country = { save_scope_as = ev_place }
+		random_known_country = { limit = { num_locations > 0 NOT = { religion = root.religion } NOT = { culture = root.culture } } save_scope_as = ev_far }
+		ordered_rival = { limit = { any_port_in_country = { count >= 1 } } order_by = army_size random_port_in_country = { save_scope_as = ev_there } }
+	}
+	need = { ev_place ev_far }
+	a = { scope:ev_place = { add_pop = { culture = scope:ev_far.culture religion = scope:ev_far.religion type = pop_type:peasants size = 2 } province = { change_province_food_percentage = -0.5 } } EST(peasants,-10) }
+	ai_a = { always = yes }
+	b = { MONTHS(5) scope:ev_place = { SHIP SHIP SHIP SHIP } DEEDS(-1,10) }
+	c = { scope:ev_there = { add_pop = { culture = scope:ev_far.culture religion = scope:ev_far.religion type = pop_type:peasants size = 2 } every_pop = { limit = { NOT = { culture = scope:ev_far.culture } } add_pop_satisfaction = -0.25 } } MONTHS(-4) random_navy = { lock_unit = 365 } }
+	ok_c = { exists = scope:ev_there any_navy = { count >= 1 } }
+}
+
+# ------------------------------------------------------------------ paths
+door_in_the_fortress = {
+	when = { any_owned_location = { fu_has_fort = yes area ?= { any_location_in_area = { fu_has_fort = yes has_owner = yes NOT = { owner = root } } } } }
+	pick = {
+		random_owned_location = { limit = { fu_has_fort = yes area ?= { any_location_in_area = { fu_has_fort = yes has_owner = yes NOT = { owner = root } } } } save_scope_as = ev_place
+			area = { random_location_in_area = { limit = { fu_has_fort = yes has_owner = yes NOT = { owner = root } } save_scope_as = ev_there owner = { save_scope_as = ev_land } } } }
+	}
+	need = { ev_place ev_there ev_land }
+	a = { set_variable = { name = fu_secret_door value = scope:ev_there years = 20 } EACH_20_5 = { scope:ev_land = { set_variable = { name = fu_secret_door value = scope:ev_place years = 20 } } } }
+	ai_a = { is_rival_of = scope:ev_land }
+	b = { MOD(trade,20) scope:ev_land = { OP(75,20) MOD(trade,20) } add_opinion = { target = scope:ev_land modifier = fu_op_p75_20 } add_truce_with = { target = scope:ev_land years = 20 mutual = yes } scope:ev_place = { LMOD(open,20) } scope:ev_there = { LMOD(open,20) } }
+	ok_b = { NOT = { is_at_war_with = scope:ev_land } }
+	ai_b = { is_allied_with = { target = scope:ev_land } }
+	c = { scope:ev_place = { fu_raise_fort = yes } MONTHS(-4) }
+	mod = { trade = { category = country global_merchant_capacity_modifier = 0.1 } open = { category = location local_garrison_size = -0.75 } }
+}
+ten_thousand_pilgrims = {
+	when = { OR = { any_owned_location = { has_variable = fu_site_god } any_neighbor_country = { count >= 2 religion = root.religion } } }
+	pick = { random_owned_location = { limit = { has_variable = fu_site_god var:fu_site_worth < 5 } save_scope_as = ev_place } if = { limit = { NOT = { exists = scope:ev_place } } capital = { save_scope_as = ev_place } } }
+	need = { ev_place }
+	a = {
+		scope:ev_place = { fu_ev_site_grows = yes }
+		capital = { add_pop = { culture = root.culture religion = root.religion type = pop_type:peasants size = 1 } }
+		FOOD(-0.25)
+	}
+	ai_a = { at_war = no num_loans < 1 }
+	b = { MONTHS(8) every_known_country = { limit = { religion = root.religion } OP(-25,10) } DEEDS(-0.5,10) }
+	ai_b = { num_loans >= 1 }
+	c = {
+		capital = { REGIMENTS(army_light_infantry,5) }
+		PERSON(40,30,30,60,peasants) scope:ev_new = { MARK(paths) }
+		EST(nobles,-10) EST(clergy,-10) EST(burghers,-10) EST(peasants,-10) add_war_exhaustion = 2
+	}
+	ok_c = { fu_mark_free = { sphere = paths } }
+	ai_c = { at_war = yes }
+}
+wrong_border = {
+	when = { any_neighbor_country = { fu_ev_border_places >= 3 } }
+	pick = {
+		random_neighbor_country = { limit = { fu_ev_border_places >= 3 } save_scope_as = ev_land }
+		scope:ev_land = { random_neighbor_country = { limit = { NOT = { this = root } is_neighbor_of = root num_locations > 2 } save_scope_as = ev_third } }
+	}
+	need = { ev_land }
+	a = {
+		scope:ev_land = { ordered_owned_location = { limit = { any_neighbor_location = { owner ?= root } } order_by = population max = 3 check_range_bounds = no add_core = root } add_rival = root CB(root,10) }
+		add_rival = scope:ev_land
+	}
+	ai_a = { scope:ev_land.army_size < army_size }
+	b = {
+		scope:ev_land = { random_owned_location = { limit = { any_neighbor_location = { owner ?= scope:ev_third } } add_core = scope:ev_third } random_owned_location = { limit = { any_neighbor_location = { owner ?= scope:ev_third } } add_core = scope:ev_third } add_rival = scope:ev_third }
+		scope:ev_third = { random_owned_location = { limit = { any_neighbor_location = { owner ?= scope:ev_land } } add_core = scope:ev_land } random_owned_location = { limit = { any_neighbor_location = { owner ?= scope:ev_land } } add_core = scope:ev_land } add_rival = scope:ev_land }
+		EACH_10_5 = { scope:ev_land ?= { OP(-100,20) } scope:ev_third ?= { OP(-100,20) } }
+	}
+	ok_b = { exists = scope:ev_third }
+	c = {
+		every_owned_location = { save_scope_as = ev_place every_core_in_location = { limit = { NOT = { this = root } } save_scope_as = ev_other scope:ev_place = { remove_core = scope:ev_other } } }
+		every_neighbor_country = { every_owned_location = { limit = { is_core_of = root } remove_core = root } }
+		scope:ev_land = { OP(50,20) } MONTHS(-3)
+	}
+	ai_c = { scope:ev_land.army_size >= army_size }
+}
+ruler_goes_on_foot = {
+	when = { at_war = no government_type = government_type:monarchy has_ruler = yes has_heir = yes heir = { is_adult = yes } ruler = { age_in_years >= 20 age_in_years <= 55 } }
+	pick = { ruler = { save_scope_as = ev_old } heir = { save_scope_as = ev_man } }
+	need = { ev_old ev_man }
+	a = {
+		set_new_ruler = scope:ev_man add_stability = -10
+		LATER_2 = { if = {
+			limit = { scope:ev_old ?= { is_alive = yes } scope:ev_man ?= { is_ruler = yes } }
+			random_list = {
+				90 = { scope:ev_old = { add_adm = 12 add_dip = 12 add_mil = 12 add_random_trait_from_category = ruler } set_new_ruler = scope:ev_old set_as_designated_heir = scope:ev_man SAY(good) }
+				10 = { kill_character = { target = scope:ev_old } SAY(bad) }
+			}
+		} }
+	}
+	ai_a = { scope:ev_man.total_abilities >= scope:ev_old.total_abilities }
+	b = { LATER_2 = { scope:ev_man ?= { if = { limit = { is_alive = yes } random_list = {
+		85 = { add_adm = 15 add_dip = 15 add_mil = 15 root = { SAY(good) } }
+		15 = { if = { limit = { is_ruler = no } root = { random_neighbor_country = { save_scope_as = ev_land } } move_country = scope:ev_land } root = { SAY(bad) } }
+	} } } } }
+	ai_b = { scope:ev_man.total_abilities < scope:ev_old.total_abilities }
+	c = { add_prestige = 20 EACH_5_15 = { add_prestige = -40 DEEDS(-1,10) SAY(bad) } }
+}
+forgotten_treaty = {
+	when = { any_known_country = { NOT = { is_neighbor_of = root } num_locations > { value = root.num_locations multiply = 2 } } }
+	pick = { random_known_country = { limit = { NOT = { is_neighbor_of = root } num_locations > { value = root.num_locations multiply = 2 } } save_scope_as = ev_land } }
+	need = { ev_land }
+	a = { create_relation = { type = relation_type:guarantee first = scope:ev_land second = root years = 30 } MOD(tribute,30) }
+	ai_a = { any_rival = { army_size > { value = root.army_size multiply = 2 } } }
+	b = { random_list = {
+		60 = { TAKE(scope:ev_land,12) SAY(good) }
+		40 = { scope:ev_land = { add_rival = root } add_prestige = -20 SAY(bad) }
+	} }
+	c = { PERSON(60,30,95,30,nobles) fu_ev_take_seat = yes add_spy_network = { target = scope:ev_land value = 60 } scope:ev_land = { OP(-50,20) } }
+	ai_c = { NOT = { any_rival = { army_size > { value = root.army_size multiply = 2 } } } }
+	mod = { tribute = { category = country tax_income_efficiency = -0.05 } }
+}
+
+# ------------------------------------------------------------------ order
+town_of_the_clock = {
+	when = { any_owned_location = { fu_town = yes is_capital = no } }
+	pick = { random_owned_location = { limit = { fu_town = yes is_capital = no } save_scope_as = ev_place } }
+	need = { ev_place }
+	a = { every_owned_location = { limit = { fu_town = yes } change_control = 0.25 } VAL(centralization,25) MONTHS(-6) EST(burghers,-15) EST(peasants,-10) }
+	ai_a = { gold >= { value = monthly_income_total multiply = 20 } }
+	b = { scope:ev_place = { change_development = 10 change_control = -1 LMOD(ticks,30) } }
+	ai_b = { gold < { value = monthly_income_total multiply = 20 } }
+	c = { scope:ev_place = { change_control = 0.5 change_development = -5 } VAL(individualism,20) EST(burghers,-10) }
+	mod = { ticks = { category = location local_production_efficiency = 0.25 local_max_control = -1 } }
+}
+older_than_the_state = {
+	when = { fu_can_change_a_law = yes }
+	a = { fu_change_a_law = yes add_stability = 25 add_legitimacy = 15 MOD(stone,30) }
+	ai_a = { always = yes }
+	b = { random_list = {
+		50 = { MOD(guilty,10) SAY(good) }
+		50 = { add_stability = -20 fu_change_a_law = yes SAY(bad) }
+	} }
+	c = { capital = { fu_raise_fort = yes } DEEDS(-1,10) EST(clergy,-10) }
+	mod = { stone = { category = country change_policy_cost_modifier = 0.5 } guilty = { category = country change_policy_cost_modifier = -1 } }
+}
+judge_and_ruler = {
+	when = { government_type = government_type:monarchy has_ruler = yes ruler = { age_in_years >= 25 } any_character = { fu_free_to_go = yes } }
+	a = { MOD(prison,1) add_prestige = -10 LATER_1 = { add_legitimacy = 100 EST(peasants,20) EST(burghers,20) DEEDS(1,10) } }
+	ai_a = { legitimacy < 40 }
+	b = { PERSON(50,80,30,20,burghers) scope:ev_new = { MARK(order) } fu_ev_take_seat = yes EST(nobles,-20) }
+	ok_b = { fu_mark_free = { sphere = order } }
+	ai_b = { legitimacy >= 40 }
+	c = { VAL(centralization,30) EST(nobles,10) add_legitimacy = -25 EST(peasants,-15) DEEDS(-1,10) }
+	mod = { prison = { category = country country_cabinet_efficiency = -0.5 declaring_war_cost_modifier = 5 change_policy_cost_modifier = 5 } }
+}
+crooked_border = {
+	when = { num_locations > 3 any_neighbor_country = { religion = root.religion NOT = { is_at_war_with = root } num_locations > 3 fu_ev_border_places >= 3 } }
+	pick = {
+		random_neighbor_country = { limit = { religion = root.religion NOT = { is_at_war_with = root } num_locations > 3 fu_ev_border_places >= 3 } save_scope_as = ev_land }
+		scope:ev_land = { random_owned_location = { limit = { is_capital = no any_neighbor_location = { owner ?= root } } save_scope_as = ev_there } }
+		ordered_owned_location = { limit = { is_capital = no any_neighbor_location = { owner ?= scope:ev_land } } order_by = { value = population subtract = scope:ev_there.population abs = yes multiply = -1 } save_scope_as = ev_place }
+	}
+	need = { ev_land ev_there ev_place }
+	a = {
+		scope:ev_there = { change_location_owner = root add_core = root }
+		scope:ev_place = { change_location_owner = scope:ev_land }
+		scope:ev_land = { OP(75,30) } add_opinion = { target = scope:ev_land modifier = fu_op_p75_30 } add_truce_with = { target = scope:ev_land years = 20 mutual = yes }
+	}
+	ai_a = { scope:ev_land.army_size >= { value = army_size divide = 2 } }
+	b = { scope:ev_there = { change_location_owner = root } scope:ev_land = { CB(root,20) } fu_ev_neighbours_mind = yes fu_ev_neighbours_mind = yes }
+	ai_b = { scope:ev_land.army_size < { value = army_size divide = 2 } }
+	c = {
+		ordered_owned_location = { limit = { fu_has_fort = no any_neighbor_location = { owner ?= scope:ev_land } } order_by = population max = 2 check_range_bounds = no change_building_level_in_location = { building = building_type:castle value = 1 owner = root } }
+		MONTHS(-8) scope:ev_land = { OP(-25,10) }
+	}
+}
+line_at_the_palace = {
+	when = { average_estate_satisfaction < 0.6 capital = { any_neighbor_location = { owner ?= root } } }
+	pick = { capital = { ordered_neighbor_location = { limit = { owner ?= root location_rank = location_rank:rural_settlement } order_by = { value = 0 subtract = population } save_scope_as = ev_place } } }
+	a = { EST(nobles,15) EST(clergy,15) EST(burghers,15) EST(peasants,15) every_rebel = { add_rebel_progress = { value = rebel_progress multiply = -0.5 } } MOD(busy,1) }
+	ai_a = { any_rebel = { rebel_progress > 0.5 } }
+	b = { MONTHS(10) VAL(plutocracy,20) EST(peasants,-20) every_rebel = { add_rebel_progress = 0.2 } }
+	ai_b = { NOT = { any_rebel = { rebel_progress > 0.5 } } }
+	c = { scope:ev_place = { change_location_rank = location_rank:town change_control = -1 } capital = { every_pop = { split_pop = { fraction = 0.03 location = scope:ev_place } } } MONTHS(-5) }
+	ok_c = { exists = scope:ev_place }
+	mod = { busy = { category = country country_cabinet_efficiency = -1 } }
+}
+
+# ------------------------------------------------------------------ change and strife
+servants_day = {
+	when = { stability >= 0 }
+	a = { fu_change_a_law = yes EST(peasants,15) EST(burghers,15) VAL(innovative,20) EST(nobles,-20) }
+	ok_a = { fu_can_change_a_law = yes }
+	ai_a = { "societal_value(traditionalist_vs_innovative)" > 30 }
+	b = { create_character = { age = 35 adm = { 10 100 } dip = { 10 100 } mil = { 10 100 } estate = estate_type:peasants_estate culture = root.culture religion = root.religion save_scope_as = ev_new } fu_ev_take_lowest_seat = yes EST(nobles,-10) }
+	ai_b = { "societal_value(traditionalist_vs_innovative)" <= 30 }
+	c = { VAL(traditionalist,25) EST(nobles,15) EST(peasants,-20) DEEDS(-1,10) }
+}
+town_cut_in_two = {
+	when = { any_owned_location = { fu_town = yes population >= 3 any_neighbor_location = { owner ?= root location_rank = location_rank:rural_settlement } } }
+	pick = {
+		random_owned_location = { limit = { fu_town = yes population >= 3 any_neighbor_location = { owner ?= root location_rank = location_rank:rural_settlement } } save_scope_as = ev_place
+			random_neighbor_location = { limit = { owner ?= root location_rank = location_rank:rural_settlement } save_scope_as = ev_village } }
+		ordered_neighbor_country = { limit = { any_owned_location = { fu_town = yes } } order_by = { value = 0 subtract = "capital.distance_to(scope:ev_place)" } save_scope_as = ev_land ordered_owned_location = { limit = { fu_town = yes } order_by = { value = 0 subtract = "distance_to(scope:ev_place)" } save_scope_as = ev_there } }
+	}
+	need = { ev_place ev_village }
+	a = { scope:ev_village = { change_location_rank = location_rank:town } scope:ev_place = { every_pop = { split_pop = { fraction = 0.5 location = scope:ev_village } } change_control = -1 change_development = -5 } scope:ev_village = { change_control = -1 change_development = -5 } }
+	ai_a = { at_war = no }
+	b = { MONTHS(6) scope:ev_place = { change_control = 1 every_pop = { limit = { pop_type = pop_type:burghers } split_pop = { fraction = 0.25 location = scope:ev_there } } } scope:ev_land = { add_spy_network = { target = root value = 40 } } }
+	ok_b = { exists = scope:ev_there }
+	c = { scope:ev_place = { REGIMENTS(army_heavy_cavalry,4) } PERSON(35,30,30,75,nobles) EST(nobles,-15) }
+	ai_c = { at_war = yes }
+}
+god_changed_its_mind = {
+	when = { has_variable = fu_patron religion = { any_god_in_religion = { count >= 2 } } }
+	pick = { random_neighbor_country = { limit = { NOT = { religion = root.religion } } save_scope_as = ev_land } }
+	a = { fu_ev_another_patron = yes add_religious_influence = 100 EST(clergy,-15) }
+	ai_a = { religious_influence >= 50 }
+	b = { scope:ev_land.capital = { every_pop = { split_pop = { fraction = 0.05 religion = root.religion } } } scope:ev_land = { OP(-75,20) } MOD(travel,20) }
+	ok_b = { exists = scope:ev_land }
+	ai_b = { religious_influence < 50 }
+	c = {
+		MOD(young,20) VAL(innovative,25) EST(clergy,-20) add_stability = -10
+		every_cabinet_character = { limit = { estate_type = estate_type:clergy_estate is_ruler = no } save_scope_as = ev_out root = { remove_from_cabinet = scope:ev_out SKILLED(25,80,30,clergy) fu_ev_take_seat = yes } }
+	}
+	mod = { travel = { category = country global_clergy_max_literacy = -0.05 } young = { category = country global_clergy_max_literacy = 0.1 } }
+}
+not_the_same_minister = {
+	when = { any_cabinet = { count >= 2 exists = cabinet_member } }
+	pick = { random_cabinet_character = { limit = { is_ruler = no is_heir = no } save_scope_as = ev_man } ordered_rival = { order_by = army_size save_scope_as = ev_land } random_neighbor_country = { save_scope_as = ev_third } }
+	need = { ev_man }
+	a = { scope:ev_man = { MARK(change) } EACH_30_5 = { if = { limit = { scope:ev_man ?= { is_alive = yes in_cabinet = yes } exists = scope:ev_third } remove_from_cabinet = scope:ev_man scope:ev_man = { move_country = scope:ev_third } MONTHS(-4) } } }
+	ok_a = { fu_mark_free = { sphere = change } }
+	ai_a = { always = yes }
+	b = { remove_from_cabinet = scope:ev_man random_list = {
+		50 = { kill_character = { target = scope:ev_man } scope:ev_land = { add_spy_network = { target = root value = -100 } } CB(scope:ev_land,10) SAY(good) }
+		50 = { add_estate_satisfaction = { type = scope:ev_man.estate_type value = -0.2 } scope:ev_man = { move_country = scope:ev_third } SAY(bad) }
+	} }
+	ok_b = { exists = scope:ev_land exists = scope:ev_third }
+	c = {
+		every_cabinet_character = { limit = { NOT = { this = scope:ev_man } is_ruler = no } add_adm = { value = scope:ev_man.adm subtract = adm } add_dip = { value = scope:ev_man.dip subtract = dip } add_mil = { value = scope:ev_man.mil subtract = mil } }
+		DEEDS(-1,20) add_legitimacy = -15
+	}
+}
+rebel_with_an_idea = {
+	when = { any_rebel = { rebel_progress >= 0.25 } in_civil_war = no }
+	pick = { ordered_rebel = { order_by = rebel_progress save_scope_as = ev_rebel } ordered_owned_location = { limit = { is_capital = no NOT = { province = root.capital.province } } order_by = { value = 0 subtract = local_control } save_scope_as = ev_place } }
+	need = { ev_rebel }
+	a = { apply_rebel_demands = scope:ev_rebel if = { limit = { exists = scope:ev_rebel } destroy_rebel = scope:ev_rebel } add_stability = 10 VAL(innovative,25) fu_ev_happiest_estate = { by = -0.2 } add_prestige = -15 }
+	ai_a = { scope:ev_rebel.rebel_size > 20 }
+	b = {
+		PERSON(35,40,30,90,peasants) scope:ev_new = { add_random_trait_from_category = general } capital = { REGIMENTS(army_light_infantry,4) }
+		scope:ev_rebel = { start_civil_war = { save_scope_as = ev_side } }
+	}
+	ai_b = { scope:ev_rebel.rebel_size <= 20 }
+	c = { fu_ev_part_leaves = { province = scope:ev_place.province how = vassal } scope:ev_new_land = { add_liberty_desire = 50 fu_change_a_law = yes } destroy_rebel = scope:ev_rebel }
+	ok_c = { exists = scope:ev_place }
+}
+
+# ------------------------------------------------------------------ war
+duel_for_the_war = {
+	when = { at_war = yes has_ruler = yes ruler = { is_adult = yes } any_army = { has_commander = yes } any_country_at_war_with = { any_army = { has_commander = yes } } }
+	pick = {
+		random_current_war = { save_scope_as = ev_war }
+		ordered_country_at_war_with = { limit = { any_army = { has_commander = yes } } order_by = army_size save_scope_as = ev_land random_army = { limit = { has_commander = yes } save_scope_as = ev_foe leader = { save_scope_as = ev_enemy } } }
+		ordered_army = { limit = { has_commander = yes leader = { is_ruler = no } } order_by = leader.mil leader = { save_scope_as = ev_man } }
+		ruler = { save_scope_as = ev_old }
+	}
+	need = { ev_war ev_land ev_foe ev_enemy ev_old }
+	a = { fu_ev_duel = { who = scope:ev_old win = 50 lose = -25 } }
+	ai_a = { "war_score_in_war(scope:ev_war)" <= -50 }
+	b = { fu_ev_duel = { who = scope:ev_man win = 25 lose = -15 } }
+	ok_b = { exists = scope:ev_man fu_mark_free = { sphere = war } }
+	ai_b = { scope:ev_man.mil >= scope:ev_enemy.mil }
+	c = { kill_character = { target = scope:ev_enemy } scope:ev_foe = { damage_unit_morale_percent = 0.75 } DEEDS(-2,10) every_known_country = { limit = { religion = root.religion } OP(-50,20) } }
+	ai_c = { scope:ev_man.mil < scope:ev_enemy.mil "war_score_in_war(scope:ev_war)" > -50 }
+}
+no_home_after_war = {
+	when = { has_variable = fu_ev_won at_war = no }
+	pick = { ordered_owned_location = { limit = { has_variable = fu_ev_taken is_capital = no } order_by = population save_scope_as = ev_place previous_owner ?= { capital = { save_scope_as = ev_near } } } }
+	a = {
+		scope:ev_place = {
+			every_pop = { limit = { NOT = { culture = root.culture } } split_pop = { fraction = 0.2 location = scope:ev_near } }
+			add_pop = { culture = root.culture religion = root.religion type = pop_type:peasants size = 3 } add_core = root change_control = -1 change_control = 0.5
+		}
+		add_manpower = -3
+	}
+	ok_a = { exists = scope:ev_place scope:ev_place = { fu_ev_has_old_home = yes } }
+	ai_a = { "societal_value(belligerent_vs_conciliatory)" >= -20 }
+	b = { MOD(again,5) set_variable = { name = fu_ev_promised value = yes years = 5 } LATER_5 = { if = { limit = { NOT = { has_variable = fu_ev_kept_word } } every_army = { damage_unit_percent = 0.33 } REBELS(peasants,0.5) SAY(bad) } remove_variable = fu_ev_kept_word } }
+	ai_b = { "societal_value(belligerent_vs_conciliatory)" < -20 }
+	c = { EST(peasants,15) set_war_exhaustion = 0 MONTHS(-8) }
+	ai_c = { NOT = { exists = scope:ev_place } }
+	mod = { again = { category = country land_morale_modifier = 0.1 army_maintenance_efficiency = 0.25 } }
+}
+sword_that_wants_war = {
+	when = { months_since_war >= 120 any_rival = { count >= 1 } }
+	pick = {
+		random_rival = { limit = { at_war = no any_neighbor_country = { fu_ev_prey_of_rival = yes } } save_scope_as = ev_land }
+		scope:ev_land ?= { ordered_neighbor_country = { limit = { fu_ev_prey_of_rival = yes } order_by = { value = 0 subtract = army_size } save_scope_as = ev_third } }
+	}
+	a = { every_rival = { save_scope_as = ev_other root = { CB(scope:ev_other,5) } } MOD(hum,5) set_variable = { name = fu_ev_promised value = yes years = 5 } LATER_5 = { if = { limit = { NOT = { has_variable = fu_ev_kept_word } } add_stability = -30 SAY(bad) } remove_variable = fu_ev_kept_word } }
+	ai_a = { any_rival = { army_size < root.army_size } }
+	b = { scope:ev_land = { declare_war_with_cb = { target = scope:ev_third type = casus_belli:cb_conquer_province } MOD(hum,5) remove_rival = root } remove_rival = scope:ev_land }
+	ok_b = { exists = scope:ev_land exists = scope:ev_third }
+	ai_b = { NOT = { any_rival = { army_size < root.army_size } } }
+	c = { FOOD(1) VAL(conciliatory,25) DEEDS(-1,10) add_army_tradition = -10 }
+	mod = { hum = { category = country land_morale_modifier = 0.1 } }
+}
+company_changes_sides = {
+	when = { at_war = yes any_army = { count >= 1 } any_country_at_war_with = { any_army = { num_subunits >= 6 } } }
+	pick = {
+		ordered_army = { order_by = unit_strength save_scope_as = ev_army unit_location = { save_scope_as = ev_place } }
+		random_country_at_war_with = { limit = { any_army = { num_subunits >= 6 } } ordered_army = { order_by = num_subunits save_scope_as = ev_foe } }
+	}
+	need = { ev_army ev_foe ev_place }
+	a = {
+		scope:ev_foe = { random_sub_unit = { destroy_subunit = yes } random_sub_unit = { destroy_subunit = yes } random_sub_unit = { destroy_subunit = yes } random_sub_unit = { destroy_subunit = yes } random_sub_unit = { destroy_subunit = yes } random_sub_unit = { destroy_subunit = yes } }
+		capital = { REGIMENTS(army_light_infantry,6) }
+		random = { chance = 25 scope:ev_army = { damage_unit_percent = 0.25 } SAY(bad) }
+	}
+	ai_a = { always = yes }
+	b = { scope:ev_foe = { damage_unit_percent = 0.3 } DEEDS(-1,10) add_army_tradition = -10 }
+	c = { every_army = { every_sub_unit = { add_subunit_experience = 20 } } scope:ev_foe = { add_morale = 100 } }
+}
+relic_raid = {
+	when = { any_neighbor_country = { any_owned_location = { fu_ev_foreign_site = yes } } }
+	pick = {
+		random_neighbor_country = { limit = { any_owned_location = { fu_ev_foreign_site = yes } } save_scope_as = ev_land random_owned_location = { limit = { fu_ev_foreign_site = yes } save_scope_as = ev_there } }
+		scope:ev_land = { random_neighbor_country = { limit = { NOT = { this = root } religion = root.religion } save_scope_as = ev_third } }
+	}
+	need = { ev_land ev_there }
+	a = { scope:ev_land = { CB(root,20) } random_list = {
+		70 = { capital = { save_scope_as = ev_home } fu_ev_move_site = { to = scope:ev_home } SAY(good) }
+		30 = { fu_ev_lose_regiments = { n = 2 } SAY(bad) }
+	} }
+	ok_a = { NOT = { capital = { has_variable = fu_site_god } } }
+	ai_a = { is_rival_of = scope:ev_land }
+	b = { create_relation = { type = relation_type:alliance first = root second = scope:ev_land } scope:ev_there = { LMOD(guarded,30) } fu_ev_lose_regiments = { n = 2 } }
+	ok_b = { NOT = { is_at_war_with = scope:ev_land } NOT = { is_rival_of = scope:ev_land } }
+	ai_b = { "opinion(scope:ev_land)" > 0 }
+	c = { scope:ev_third.capital = { save_scope_as = ev_home } fu_ev_move_site = { to = scope:ev_home } scope:ev_land = { add_rival = scope:ev_third } scope:ev_third = { add_rival = scope:ev_land } MONTHS(-6) }
+	ok_c = { exists = scope:ev_third NOT = { scope:ev_third.capital = { has_variable = fu_site_god } } }
+	mod = { guarded = { category = location local_defensive = 0.5 } }
+}
+
+# ------------------------------------------------------------------ concord
+feast_between_the_lines = {
+	when = { at_war = yes months_since_peace >= 24 any_country_at_war_with = { any_army = { count >= 1 } } }
+	pick = {
+		random_current_war = { save_scope_as = ev_war }
+		ordered_country_at_war_with = { limit = { any_army = { count >= 1 } } order_by = army_size save_scope_as = ev_land ordered_army = { order_by = unit_strength save_scope_as = ev_foe } }
+	}
+	need = { ev_war ev_land ev_foe }
+	a = { add_war_exhaustion = -5 scope:ev_land = { add_war_exhaustion = -5 every_army = { damage_unit_morale_percent = 0.9 } } every_army = { damage_unit_morale_percent = 0.9 } DEEDS(1,10) }
+	ai_a = { "war_score_in_war(scope:ev_war)" >= 0 }
+	b = { scope:ev_foe = { damage_unit_percent = 0.4 if = { limit = { has_commander = yes } remove_commander = leader } } DEEDS(-2,20) every_neighbor_country = { OP(-50,20) } }
+	c = { scope:ev_war = { add_bonus_warscore = { country = root amount = { value = 10 if = { limit = { root = { "war_score_in_war(scope:ev_war)" < 0 } } value = 0 subtract = "root.war_score_in_war(scope:ev_war)" } } } } add_prestige = -20 EST(nobles,-10) }
+	ai_c = { "war_score_in_war(scope:ev_war)" < 0 }
+}
+prince_at_the_gate = {
+	when = { any_neighbor_country = { fu_ev_prince_wants_out = yes } }
+	pick = {
+		random_neighbor_country = { limit = { fu_ev_prince_wants_out = yes } save_scope_as = ev_land heir = { save_scope_as = ev_man } }
+		random_owned_location = { limit = { is_capital = no any_neighbor_location = { owner ?= scope:ev_land } } save_scope_as = ev_place }
+	}
+	need = { ev_land ev_man }
+	a = { scope:ev_man = { move_country = root } add_casus_belli = { target = scope:ev_land type = casus_belli:fu_crown years = 15 } scope:ev_land = { OP(-100,15) } }
+	ai_a = { is_rival_of = scope:ev_land }
+	b = {
+		scope:ev_place = { create_country_from_location = { save_scope_as = ev_new_land } }
+		scope:ev_new_land = { set_new_foreign_ruler = scope:ev_man make_subject_of = { target = root type = subject_type:vassal } }
+		scope:ev_land = { ordered_owned_location = { order_by = { value = 0 subtract = "distance_to(scope:ev_place)" } max = 3 check_range_bounds = no add_core = scope:ev_new_land } OP(-75,20) }
+	}
+	ok_b = { exists = scope:ev_place num_locations > 3 }
+	ai_b = { NOT = { is_rival_of = scope:ev_land } num_loans < 1 }
+	c = { kill_character = { target = scope:ev_man } TAKE(scope:ev_land,8) create_relation = { type = relation_type:alliance first = root second = scope:ev_land } DEEDS(-1.5,20) add_prestige = -15 }
+	ok_c = { NOT = { is_at_war_with = scope:ev_land } }
+	ai_c = { num_loans >= 1 }
+}
+town_of_two_peoples = {
+	when = { any_neighbor_country = { fu_ev_their_people_here = yes } }
+	pick = {
+		random_neighbor_country = { limit = { fu_ev_their_people_here = yes } save_scope_as = ev_land }
+		random_owned_location = { limit = { is_capital = no any_neighbor_location = { owner ?= scope:ev_land } "culture_percentage(scope:ev_land.culture)" >= 0.25 } save_scope_as = ev_place }
+		scope:ev_place = { random_neighbor_location = { limit = { owner ?= scope:ev_land } save_scope_as = ev_there } }
+	}
+	need = { ev_land ev_place ev_there }
+	a = {
+		scope:ev_place = { change_development = 15 }
+		add_truce_with = { target = scope:ev_land years = 30 mutual = yes } MOD(trade,30) scope:ev_land = { MOD(trade,30) }
+		MOD(half,30) scope:ev_land = { MOD(other_half,30) }
+	}
+	ok_a = { NOT = { is_at_war_with = scope:ev_land } }
+	ai_a = { scope:ev_place = { NOT = { "culture_percentage(root.culture)" > "culture_percentage(scope:ev_land.culture)" } } }
+	b = {
+		if = {
+			limit = { scope:ev_place = { "culture_percentage(root.culture)" >= "culture_percentage(scope:ev_land.culture)" } }
+			scope:ev_place = { add_core = root change_control = 1 every_pop = { limit = { NOT = { culture = root.culture } } add_pop_satisfaction = 1 } } SAY(good)
+		}
+		else = { scope:ev_place = { change_location_owner = scope:ev_land } scope:ev_land = { OP(100,30) } SAY(bad) }
+	}
+	ai_b = { scope:ev_place = { "culture_percentage(root.culture)" > "culture_percentage(scope:ev_land.culture)" } }
+	c = {
+		scope:ev_place = { every_pop = { limit = { culture = scope:ev_land.culture } split_pop = { fraction = 1 location = scope:ev_there } } change_development = -10 }
+		scope:ev_there = { every_pop = { limit = { culture = root.culture } split_pop = { fraction = 1 location = scope:ev_place } } change_development = -10 }
+		DEEDS(-1,10)
+	}
+	mod = { trade = { category = country global_merchant_capacity_modifier = 0.1 } half = { category = country tax_income_efficiency = -0.01 } other_half = { category = country tax_income_efficiency = 0.01 } }
+}
+promise_to_a_subject = {
+	when = { any_subject = { num_locations > 0 } }
+	pick = {
+		random_subject = { limit = { num_locations > 0 } save_scope_as = ev_land }
+		random_owned_location = { limit = { is_capital = no any_neighbor_location = { owner ?= scope:ev_land } } save_scope_as = ev_place }
+	}
+	need = { ev_land }
+	a = { cancel_subject = scope:ev_land create_relation = { type = relation_type:alliance first = root second = scope:ev_land } scope:ev_land = { TRUST(100) } add_prestige = 30 DEEDS(1.5,20) every_subject = { add_liberty_desire = -30 } }
+	ai_a = { scope:ev_land = { liberty_desire > 60 } }
+	b = { scope:ev_place = { change_location_owner = scope:ev_land } scope:ev_land = { add_liberty_desire = -100 MOD(loyal,30) } }
+	ok_b = { exists = scope:ev_place num_locations > 2 }
+	ai_b = { scope:ev_land = { liberty_desire <= 60 } }
+	c = { ruler ?= { set_nickname = fu_nick_hungry } TAKE(scope:ev_land,6) every_subject = { add_liberty_desire = 30 } DEEDS(-1,20) }
+	mod = { loyal = { category = country loyalty_to_overlord = 50 } }
+}
+letters_from_a_ruler = {
+	when = { any_cabinet_character = { is_ruler = no } any_known_country = { religion = root.religion has_ruler = yes ruler = { is_adult = yes age_in_years <= 60 } has_heir = yes } }
+	pick = {
+		random_known_country = { limit = { religion = root.religion has_ruler = yes ruler = { is_adult = yes age_in_years <= 60 } has_heir = yes } save_scope_as = ev_land ruler = { save_scope_as = ev_old } heir = { save_scope_as = ev_next_ruler } }
+		random_cabinet_character = { limit = { is_ruler = no } save_scope_as = ev_man }
+	}
+	need = { ev_land ev_old ev_man }
+	a = { remove_from_cabinet = scope:ev_man scope:ev_man = { move_country = scope:ev_land } create_relation = { type = relation_type:alliance first = root second = scope:ev_land } scope:ev_land = { OP(150,20) } TAKE(scope:ev_land,10) }
+	ok_a = { NOT = { is_at_war_with = scope:ev_land } }
+	ai_a = { NOT = { is_rival_of = scope:ev_land } }
+	b = {
+		scope:ev_land = { set_new_ruler = scope:ev_next_ruler OP(-100,30) }
+		scope:ev_old = { move_country = root save_scope_as = ev_new } fu_ev_take_seat = yes
+	}
+	ok_b = { scope:ev_next_ruler ?= { is_adult = yes } }
+	c = {
+		add_spy_network = { target = scope:ev_land value = 100 } lift_fog_of_war = scope:ev_land
+		LATER_1 = { lift_fog_of_war = scope:ev_land } LATER_2 = { lift_fog_of_war = scope:ev_land } LATER_3 = { lift_fog_of_war = scope:ev_land } LATER_4 = { lift_fog_of_war = scope:ev_land }
+		random = { chance = 40 scope:ev_land = { add_rival = root CB(root,10) } SAY(bad) }
+	}
+	ai_c = { is_rival_of = scope:ev_land }
+}
+years_of_silence = {
+	when = { at_war = no has_ruler = yes any_neighbor_country = { count >= 2 } }
+	pick = {
+		ruler = { save_scope_as = ev_man }
+		random_neighbor_country = { limit = { any_known_country = { is_allied_with = { target = prev } } } save_scope_as = ev_land }
+		if = { limit = { NOT = { exists = scope:ev_land } } random_neighbor_country = { save_scope_as = ev_land } }
+	}
+	need = { ev_land ev_man }
+	a = {
+		every_neighbor_country = { save_scope_as = ev_other root = { add_truce_with = { target = scope:ev_other years = 3 mutual = yes } } }
+		MOD(silent,3)
+		LATER_3 = { add_stability = 20 scope:ev_man ?= { if = { limit = { is_ruler = yes } MARK(concord) } } }
+	}
+	ok_a = { fu_mark_free = { sphere = concord } }
+	ai_a = { any_neighbor_country = { "antagonism(root)" >= 50 } }
+	b = {
+		scope:ev_land = {
+			MOD(silenced,10) OP(-50,20)
+			random_known_country = { limit = { is_allied_with = { target = scope:ev_land } } save_scope_as = ev_other }
+			if = { limit = { exists = scope:ev_other } annul_all_treaties_with = scope:ev_other }
+		}
+		DEEDS(-1,10)
+	}
+	ai_b = { NOT = { any_neighbor_country = { "antagonism(root)" >= 50 } } }
+	c = {
+		every_known_country = { limit = { is_allied_with = { target = root } } TRUST(100) } VAL(conciliatory,25)
+		every_rival = { OP(-100,20) } every_known_country = { limit = { prev_spy_network_in_this > 0 } save_scope_as = ev_other root = { add_spy_network = { target = scope:ev_other value = -100 } } }
+	}
+	mod = { silent = { category = country diplomatic_capacity_modifier = -1 declaring_war_cost_modifier = 5 } silenced = { category = country diplomatic_capacity_modifier = -1 } }
+}
+
+# ------------------------------------------------------------------ prosperity
+bank_of_the_god = {
+	when = { num_loans >= 1 capital = { fu_temple_here = yes } }
+	a = { MOD(saved,20) EST(clergy,20) MONTHS(-10) }
+	ai_a = { total_debt < { value = monthly_income_total multiply = 24 } }
+	b = { pay_off_loans = { fraction = 1 } capital = { fu_ev_temple_loses = { by = -50 } } EST(burghers,-25) EST(clergy,-25) MOD(no_credit,10) }
+	ai_b = { total_debt >= { value = monthly_income_total multiply = 24 } }
+	c = { MONTHS(15) MOD(ours,20) DEEDS(-1.5,20) EST(clergy,-30) }
+	mod = { saved = { category = country bank_interest = -0.02 } no_credit = { category = country total_loan_capacity_modifier = -1 } ours = { category = country global_clergy_estate_power = -0.25 } }
+}
+machine_that_never_sleeps = {
+	when = { any_owned_location = { fu_town = yes any_buildings_in_location = { fu_workshop = yes } } }
+	pick = { random_owned_location = { limit = { fu_town = yes any_buildings_in_location = { fu_workshop = yes } } save_scope_as = ev_place } ordered_neighbor_country = { order_by = num_locations capital = { save_scope_as = ev_there } } }
+	need = { ev_place }
+	a = { scope:ev_place = {
+		fu_ev_workshop_gains = { by = 3 }
+		every_pop = { limit = { pop_type = pop_type:laborers } split_pop = { fraction = 0.1 type = pop_type:peasants } }
+		if = { limit = { exists = scope:ev_there } every_pop = { limit = { pop_type = pop_type:laborers } split_pop = { fraction = 0.05 location = scope:ev_there } } }
+	} }
+	ai_a = { at_war = no }
+	b = { every_army = { every_sub_unit = { add_subunit_strength_percentage = 1 } } MOD(weapons,10) every_neighbor_country = { add_spy_network = { target = root value = 40 } } }
+	ai_b = { at_war = yes }
+	c = { EST(burghers,25) VAL(communalism,25) scope:ev_place = { fu_ev_workshop_gains = { by = 1 } } EST(nobles,-15) }
+	mod = { weapons = { category = country army_light_infantry_build_cost_modifier = -0.25 army_heavy_infantry_build_cost_modifier = -0.25 army_light_cavalry_build_cost_modifier = -0.25 army_heavy_cavalry_build_cost_modifier = -0.25 army_artillery_build_cost_modifier = -0.25 } }
+}
+market_on_the_move = {
+	when = { any_owned_location = { fu_town = yes fu_ev_foreign_market = yes } }
+	pick = {
+		random_owned_location = { limit = { fu_town = yes fu_ev_foreign_market = yes } save_scope_as = ev_place market = { save_scope_as = ev_market } }
+		scope:ev_market = { random_location_in_market = { limit = { is_market_center = yes } save_scope_as = ev_there owner = { save_scope_as = ev_land } } }
+	}
+	need = { ev_place ev_market ev_there ev_land }
+	a = { scope:ev_market = { relocate_market = scope:ev_place } MONTHS(-20) scope:ev_land = { CB(root,20) } }
+	ai_a = { gold >= { value = monthly_income_total multiply = 40 } }
+	b = { scope:ev_there = { every_pop = { limit = { pop_type = pop_type:burghers } split_pop = { fraction = 0.2 location = scope:ev_place } } } MONTHS(4) scope:ev_land = { OP(-75,20) } }
+	ai_b = { gold < { value = monthly_income_total multiply = 40 } }
+	c = { scope:ev_place = { grant_town_rights = town_rights_type:fu_honest_scales } scope:ev_land = { OP(75,20) } EST(burghers,-20) }
+}
+beggar_who_owns_everything = {
+	when = { any_estate = { estate_type = estate_type:nobles_estate } any_estate = { estate_type = estate_type:burghers_estate } "estate_power(estate_type:nobles_estate)" > "estate_power(estate_type:burghers_estate)" }
+	pick = {
+		ordered_rival = { order_by = gold save_scope_as = ev_land }
+		random_owned_location = { limit = { fu_town = yes is_capital = no } save_scope_as = ev_place }
+	}
+	a = {
+		MOD(debts,20) fu_ev_lose_privilege = { estate = nobles_estate }
+		if = { limit = { exists = scope:ev_land } scope:ev_land = { add_gold = { value = root.monthly_income_total min = 10 multiply = 12 } } }
+	}
+	b = { MONTHS(30) scope:ev_place = { create_country_from_location = { save_scope_as = ev_new_land } } scope:ev_new_land = { change_government_type = government_type:republic make_subject_of = { target = root type = subject_type:vassal } add_liberty_desire = 25 } }
+	ok_b = { exists = scope:ev_place num_locations > 2 }
+	ai_b = { total_debt >= { value = monthly_income_total multiply = 12 } }
+	c = { PERSON(50,80,30,20,burghers) scope:ev_new = { MARK(prosperity) } fu_ev_take_seat = yes VAL(plutocracy,25) EST(nobles,-25) }
+	ok_c = { fu_mark_free = { sphere = prosperity } }
+	ai_c = { total_debt < { value = monthly_income_total multiply = 12 } }
+	mod = { debts = { category = country global_nobles_estate_power = -0.4 } }
+}
+better_than_real = {
+	when = { monthly_income_total >= 20 }
+	pick = { random_rival = { limit = { is_neighbor_of = root } save_scope_as = ev_land } if = { limit = { NOT = { exists = scope:ev_land } } random_neighbor_country = { save_scope_as = ev_land } } }
+	a = { set_inflation = 0 MOD(coins,20) EST(nobles,-10) EST(clergy,-10) }
+	ai_a = { inflation >= 0.03 }
+	b = { MONTHS(10) scope:ev_land = { add_inflation = 0.1 } random = { chance = 35 scope:ev_land = { CB(root,10) OP(-100,20) } SAY(bad) } }
+	ok_b = { exists = scope:ev_land }
+	ai_b = { inflation < 0.03 }
+	c = { add_stability = 10 DEEDS(1,10) add_inflation = 0.03 }
+	mod = { coins = { category = country minting_income_factor = 0.2 } }
+}
+
+# ------------------------------------------------------------------ knowledge
+book_against_the_god = {
+	when = { average_country_literacy >= 0.08 }
+	pick = { ordered_rival = { order_by = army_size save_scope_as = ev_land } random_neighbor_country = { limit = { NOT = { religion = root.religion } } save_scope_as = ev_third } }
+	a = { add_research_progress = 0.4 VAL(innovative,25) MOD(printed,20) DEEDS(-1,10) if = { limit = { exists = scope:ev_third } capital = { every_pop = { split_pop = { fraction = 0.05 religion = scope:ev_third.religion } } } } }
+	ai_a = { "societal_value(traditionalist_vs_innovative)" > 30 }
+	b = { random_list = {
+		50 = { capital = { SITE(3) } DEEDS(1,10) SAY(good) }
+		50 = { EST(clergy,-25) add_stability = -15 SAY(bad) }
+	} }
+	c = { scope:ev_land = { add_stability = -20 EST(clergy,-25) add_research_progress = 0.4 } }
+	ok_c = { exists = scope:ev_land }
+	ai_c = { "societal_value(traditionalist_vs_innovative)" <= 30 }
+	mod = { printed = { category = country global_burghers_max_literacy = 0.1 } }
+}
+scholars_walk_out = {
+	when = { any_owned_location = { fu_town = yes fu_house_of_books = yes } }
+	pick = {
+		random_owned_location = { limit = { fu_town = yes fu_house_of_books = yes } save_scope_as = ev_place }
+		scope:ev_place = { random_neighbor_location = { limit = { owner ?= root location_rank = location_rank:rural_settlement } save_scope_as = ev_village } }
+		random_neighbor_country = { save_scope_as = ev_land }
+	}
+	need = { ev_place }
+	a = {
+		scope:ev_village = { change_location_rank = location_rank:town change_building_level_in_location = { building = building_type:library value = 1 owner = root } }
+		scope:ev_place = { every_pop = { limit = { pop_type = pop_type:burghers } split_pop = { fraction = 0.2 location = scope:ev_village } } fu_ev_books_leave = yes }
+		MONTHS(-5)
+	}
+	ok_a = { exists = scope:ev_village }
+	ai_a = { fu_lacks_an_institution = no }
+	b = { save_scope_as = actor scope:ev_place = { fu_bring_an_institution = yes fu_bring_an_institution = yes } MOD(read,20) fu_ev_gain_privilege = { estate = burghers_estate } EST(nobles,-15) }
+	ai_b = { fu_lacks_an_institution = yes }
+	c = { VAL(traditionalist,20) scope:ev_land = { add_research_progress = 0.25 } }
+	ok_c = { exists = scope:ev_land }
+	mod = { read = { category = country global_max_literacy = 0.05 } }
+}
+text_in_a_dead_language = {
+	when = { has_ruler = yes }
+	pick = {
+		random_owned_location = { limit = { location_rank = location_rank:rural_settlement } save_scope_as = ev_place }
+		random_known_country = { limit = { NOT = { culture = root.culture } } culture = { save_scope_as = ev_people } }
+	}
+	need = { ev_place ev_people }
+	a = { MONTHS(-12) random_list = {
+		60 = { save_scope_as = actor fu_learn_random = yes SAY(good) }
+		40 = { capital.province = { change_province_food_percentage = 1 } SAY(bad) }
+	} }
+	ai_a = { gold >= { value = monthly_income_total multiply = 24 } }
+	b = { add_research_progress = 0.5 every_neighbor_country = { add_research_progress = 0.5 OP(50,20) } add_prestige = 15 MONTHS(-4) }
+	ai_b = { gold < { value = monthly_income_total multiply = 24 } }
+	c = { scope:ev_place = { random_pop = { limit = { pop_type = pop_type:peasants } split_pop = { size = 0.5 culture = scope:ev_people } } } culture = { add_cultural_tradition = 20 } MOD(taught,20) MONTHS(-4) }
+	mod = { taught = { category = country global_peasants_max_literacy = 0.05 } }
+}
+child_who_corrects_the_council = {
+	when = { any_cabinet_character = { is_ruler = no } }
+	pick = { ordered_cabinet_character = { limit = { is_ruler = no } order_by = { value = 0 subtract = total_abilities } save_scope_as = ev_man } random_neighbor_country = { save_scope_as = ev_land } }
+	need = { ev_man }
+	a = { MONTHS(-3) LATER_6 = { MONTHS(-3) } LATER_12 = { if = { limit = { fu_mark_free = { sphere = knowledge } } PERSON(19,80,10,30,burghers) scope:ev_new = { MARK(knowledge) } fu_ev_take_seat = yes } } }
+	ok_a = { fu_mark_free = { sphere = knowledge } }
+	ai_a = { num_loans < 1 }
+	b = { MOD(clever,10) EST(nobles,-20) LATER_10 = { PERSON(17,80,40,20,burghers) scope:ev_land ?= { save_scope_as = ev_home } if = { limit = { exists = scope:ev_home } scope:ev_new = { move_country = scope:ev_home } } } }
+	c = { MONTHS(8) remove_from_cabinet = scope:ev_man add_estate_satisfaction = { type = scope:ev_man.estate_type value = -0.15 } }
+	ai_c = { num_loans >= 1 }
+	mod = { clever = { category = country court_spending_efficiency = 0.2 tax_income_efficiency = 0.05 } }
+}
+heir_fails_the_exam = {
+	when = { has_heir = yes heir = { is_adult = yes adm < 60 dip < 60 mil < 60 } }
+	pick = { heir = { save_scope_as = ev_man } ordered_rival = { order_by = army_size save_scope_as = ev_land } if = { limit = { NOT = { exists = scope:ev_land } } random_neighbor_country = { save_scope_as = ev_land } } }
+	need = { ev_man ev_land }
+	a = {
+		create_character = { age = 20 adm = { 65 85 } dip = { 65 85 } mil = { 65 85 } estate = estate_type:burghers_estate culture = root.culture religion = root.religion save_scope_as = ev_new }
+		set_as_designated_heir = scope:ev_new EST(peasants,15) EST(burghers,15) EST(nobles,-30)
+		scope:ev_man = { move_country = scope:ev_land } scope:ev_land = { add_casus_belli = { target = root type = casus_belli:fu_crown years = 20 } }
+	}
+	b = { LATER_3 = { scope:ev_man ?= { add_adm = 20 add_dip = 20 add_mil = 20 } } add_prestige = -10 }
+	ai_b = { always = yes }
+	c = { EST(nobles,20) add_legitimacy = 10 VAL(aristocracy,25) MOD(easier,20) }
+	mod = { easier = { category = country global_max_literacy = -0.05 } }
+}
+library_behind_the_front = {
+	when = { at_war = yes any_controlled_location = { fu_ev_taken_library = yes } }
+	pick = {
+		random_controlled_location = { limit = { fu_ev_taken_library = yes } save_scope_as = ev_there owner = { save_scope_as = ev_land } }
+	}
+	need = { ev_there ev_land }
+	a = { capital = { change_building_level_in_location = { building = building_type:library value = 1 owner = root } } scope:ev_there = { fu_ev_books_leave = yes } add_research_progress = 0.6 scope:ev_land = { OP(-100,50) } }
+	ai_a = { always = yes }
+	b = {
+		scope:ev_land = { ordered_owned_location = { limit = { controller ?= owner is_capital = no } order_by = { value = 0 subtract = "distance_to(scope:ev_there)" } max = 2 check_range_bounds = no change_location_controller = root } }
+		scope:ev_there = { change_location_controller = scope:ev_land }
+	}
+	c = {
+		add_spy_network = { target = scope:ev_land value = 100 }
+		every_known_country = { limit = { is_allied_with = { target = scope:ev_land } } save_scope_as = ev_other root = { add_spy_network = { target = scope:ev_other value = 100 } } }
+		add_war_exhaustion = 2 random_army = { lock_unit = 30 }
+	}
+}
+
+# ------------------------------------------------------------------ secrecy
+priest_who_sells_confessions = {
+	when = { any_cabinet = { count >= 2 exists = cabinet_member } }
+	pick = { ordered_rival = { order_by = army_size save_scope_as = ev_land } if = { limit = { NOT = { exists = scope:ev_land } } random_neighbor_country = { save_scope_as = ev_land } } }
+	need = { ev_land }
+	a = { fu_ev_strongest_estate_pays = yes fu_ev_strongest_estate_pays = yes MONTHS(-8) DEEDS(-1,10) }
+	b = {
+		EST(peasants,25) every_rebel = { add_rebel_progress = -1 }
+		every_cabinet_character = { limit = { is_ruler = no } save_scope_as = ev_out root = { remove_from_cabinet = scope:ev_out } }
+		EST(nobles,-15) EST(clergy,-15) EST(burghers,-15)
+	}
+	c = { add_spy_network = { target = scope:ev_land value = 100 } LATER_2 = { add_spy_network = { target = scope:ev_land value = 50 } } LATER_4 = { add_spy_network = { target = scope:ev_land value = 50 } } LATER_6 = { add_spy_network = { target = scope:ev_land value = 50 } } LATER_8 = { add_spy_network = { target = scope:ev_land value = 50 } } EST(clergy,-10) }
+	ai_c = { always = yes }
+}
+spy_with_two_salaries = {
+	when = { any_rival = { "spy_network(root)" >= 30 } }
+	pick = { random_rival = { limit = { "spy_network(root)" >= 30 } save_scope_as = ev_land } }
+	need = { ev_land }
+	a = { add_truce_with = { target = scope:ev_land years = 10 mutual = yes } MOD(salary,10) scope:ev_land = { add_spy_network = { target = root value = { value = 30 subtract = "spy_network(root)" } } } }
+	ai_a = { scope:ev_land.army_size > army_size }
+	b = { PERSON(40,30,75,30,burghers) scope:ev_new = { MARK(secrecy) } fu_ev_take_seat = yes add_spy_network = { target = scope:ev_land value = -100 } }
+	ok_b = { fu_mark_free = { sphere = secrecy } }
+	ai_b = { scope:ev_land.army_size <= army_size "spy_network(scope:ev_land)" < 20 }
+	c = {
+		every_known_country = { limit = { "spy_network(root)" > 0 } add_spy_network = { target = root value = -100 } }
+		every_known_country = { limit = { prev_spy_network_in_this > 0 } save_scope_as = ev_other root = { add_spy_network = { target = scope:ev_other value = -100 } } }
+		MOD(locked,10)
+	}
+	ai_c = { scope:ev_land.army_size <= army_size "spy_network(scope:ev_land)" >= 20 }
+	mod = { salary = { category = country tax_income_efficiency = -0.03 } locked = { category = country counter_espionage = 0.5 } }
+}
+double_on_the_throne = {
+	when = { any_rival = { prev_spy_network_in_this >= 80 has_ruler = yes } }
+	pick = { random_rival = { limit = { prev_spy_network_in_this >= 80 has_ruler = yes } save_scope_as = ev_land ruler = { save_scope_as = ev_man } } }
+	need = { ev_land ev_man }
+	a = {
+		remove_rival = scope:ev_land scope:ev_land = { remove_rival = root OP(200,20) }
+		create_relation = { type = relation_type:alliance first = root second = scope:ev_land }
+		EACH_20_10 = { scope:ev_land ?= { if = { limit = { ruler ?= scope:ev_man } CB(root,20) OP(-200,20) } } SAY(bad) }
+	}
+	ok_a = { NOT = { is_at_war_with = scope:ev_land } }
+	ai_a = { always = yes }
+	b = {
+		scope:ev_land = { add_stability = -50 EST(nobles,-20) EST(clergy,-20) EST(burghers,-20) EST(peasants,-20) REBELS(peasants,0.5) REBELS(nobles,0.5) }
+		LATER_3 = { scope:ev_land ?= { if = { limit = { ruler ?= scope:ev_man } fu_ruler_leaves = yes } CB(root,10) } }
+	}
+	c = { TAKE(scope:ev_land,24) remove_rival = scope:ev_land scope:ev_land = { remove_rival = root } add_spy_network = { target = scope:ev_land value = -100 } }
+}
+heir_behind_a_mask = {
+	when = { has_heir = yes has_ruler = yes heir = { is_adult = yes } }
+	pick = { heir = { save_scope_as = ev_man } ruler = { save_scope_as = ev_old } ordered_rival = { order_by = army_size save_scope_as = ev_land } if = { limit = { NOT = { exists = scope:ev_land } } random_neighbor_country = { save_scope_as = ev_land } } }
+	need = { ev_man ev_old ev_land }
+	a = { set_variable = { name = fu_masks_open value = yes } add_reform = government_reform:fu_court_of_masks EACH_200_5 = { if = { limit = { has_reform = government_reform:fu_court_of_masks } add_legitimacy = -40 SAY(bad) } } }
+	ok_a = { NOT = { has_reform = government_reform:fu_court_of_masks } }
+	ai_a = { scope:ev_man.total_abilities <= scope:ev_old.total_abilities }
+	b = { every_rebel = { add_rebel_progress = -1 } capital = { change_control = 1 } scope:ev_man = { move_country = scope:ev_land } EST(nobles,-20) }
+	c = { scope:ev_man = { add_adm = 10 add_dip = 10 add_mil = 10 } set_new_ruler = scope:ev_man scope:ev_old = { save_scope_as = ev_new } fu_ev_take_seat = yes add_legitimacy = -20 add_stability = -10 }
+	ai_c = { scope:ev_man.total_abilities > scope:ev_old.total_abilities }
+}
+country_that_is_not_there = {
+	when = { any_province = { NOT = { this = root.capital.province } province_average_control < 0.4 } }
+	pick = { random_province = { limit = { NOT = { this = root.capital.province } province_average_control < 0.4 } save_scope_as = ev_prov random_location_in_province = { limit = { owner ?= root } save_scope_as = ev_place } } }
+	need = { ev_prov ev_place }
+	a = { fu_ev_part_leaves = { province = scope:ev_prov how = vassal } scope:ev_new_land = { MOD(loyal,30) } MOD(envoys,-1) }
+	b = { MONTHS(12) REBELS(peasants,0.75) }
+	ai_b = { num_loans >= 1 }
+	c = { scope:ev_prov = { every_location_in_province = { change_control = { value = 0.8 subtract = local_control } } } VAL(decentralization,20) MOD(two_crowns,20) add_prestige = -20 }
+	ai_c = { num_loans < 1 }
+	mod = { loyal = { category = country loyalty_to_overlord = 50 } envoys = { category = country diplomatic_capacity = 1 } two_crowns = { category = country court_spending_efficiency = -0.1 } }
+}
+whose_child_is_the_ruler = {
+	when = { has_ruler = yes legitimacy < 80 government_type = government_type:monarchy }
+	pick = { ruler = { save_scope_as = ev_man } random_neighbor_country = { limit = { government_type = government_type:monarchy is_subject = no } save_scope_as = ev_land } }
+	need = { ev_man }
+	a = { EST(peasants,25) VAL(free_subjects,30) REIGN(honest) add_legitimacy = -30 EST(nobles,-15) }
+	b = { add_legitimacy = 100 REIGNDEEDS(1) REIGN(divine) set_variable = { name = fu_reign_falls value = 40 } set_variable = { name = fu_reign_proud value = yes } }
+	ai_b = { NOT = { any_neighbor_country = { army_size < { value = root.army_size divide = 2 } } } }
+	c = { add_casus_belli = { target = scope:ev_land type = casus_belli:fu_crown years = 20 } scope:ev_land = { add_casus_belli = { target = root type = casus_belli:fu_crown years = 20 } } }
+	ok_c = { exists = scope:ev_land }
+	ai_c = { any_neighbor_country = { army_size < { value = root.army_size divide = 2 } } }
+	mod = { honest = { category = country monthly_legitimacy = 0.2 } divine = { category = country land_morale_modifier = 0.05 } }
+}
+
+# ------------------------------------------------------------------ fate
+date_of_death = {
+	when = { has_ruler = yes ruler = { age_in_years >= 25 age_in_years <= 60 } }
+	pick = { ruler = { save_scope_as = ev_man } }
+	need = { ev_man }
+	a = { scope:ev_man = { add_adm = 25 add_dip = 25 add_mil = 25 } add_stability = 10 LATER_7 = { if = { limit = { scope:ev_man ?= { is_alive = yes } } kill_character = { target = scope:ev_man } } } }
+	ai_a = { scope:ev_man.age_in_years >= 45 }
+	b = { random_list = {
+		50 = { add_prestige = 40 add_legitimacy = 100 SAY(good) }
+		50 = { kill_character = { target = scope:ev_man } SAY(bad) }
+	} }
+	c = { DEEDS(-1,10) LATER_7 = { EST(peasants,-25) random = { chance = 20 if = { limit = { scope:ev_man ?= { is_ruler = yes } } PERSON(45,30,40,20,peasants) set_new_ruler = scope:ev_new SAY(bad) } } } }
+	ai_c = { scope:ev_man.age_in_years < 45 }
+}
+province_on_a_coin = {
+	when = { num_locations > 3 any_neighbor_country = { NOT = { is_at_war_with = root } num_locations > 3 any_owned_location = { is_capital = no any_neighbor_location = { owner ?= root is_capital = no } } } }
+	pick = {
+		random_neighbor_country = { limit = { NOT = { is_at_war_with = root } num_locations > 3 any_owned_location = { is_capital = no any_neighbor_location = { owner ?= root is_capital = no } } } save_scope_as = ev_land
+			random_owned_location = { limit = { is_capital = no any_neighbor_location = { owner ?= root is_capital = no } } save_scope_as = ev_there
+				random_neighbor_location = { limit = { owner ?= root is_capital = no } save_scope_as = ev_place } } }
+	}
+	need = { ev_land ev_there ev_place }
+	a = { random_list = { 50 = { fu_ev_take_province = yes SAY(good) } 50 = { fu_ev_lose_province = yes SAY(bad) } } }
+	ai_a = { scope:ev_place.province = { province_population < scope:ev_there.province.province_population } }
+	b = { random_list = { 80 = { fu_ev_take_province = yes SAY(good) } 20 = { fu_ev_lose_province = yes every_neighbor_country = { OP(-75,20) } SAY(bad) } } }
+	c = { add_gold = 1 add_prestige = -10 DEEDS(-0.5,5) }
+	ai_c = { scope:ev_place.province = { province_population >= scope:ev_there.province.province_population } }
+}
+seat_for_the_winner = {
+	when = { any_cabinet_character = { is_ruler = no } }
+	a = { fu_ev_anybody = yes fu_ev_take_lowest_seat = yes scope:ev_new = { CMOD(lot,15) } EST(peasants,15) }
+	ai_a = { num_loans < 1 }
+	b = {
+		every_cabinet_character = { limit = { is_ruler = no } save_scope_as = ev_out root = { remove_from_cabinet = scope:ev_out } }
+		while = { count = 6 limit = { any_cabinet = { NOT = { exists = cabinet_member } } } fu_ev_anybody = yes random_cabinet = { limit = { NOT = { exists = cabinet_member } } add_to_cabinet = scope:ev_new } scope:ev_new = { CMOD(lot,15) } }
+		EST(nobles,10) EST(clergy,10) EST(burghers,10) EST(peasants,10) MOD(lots,15)
+	}
+	c = { MONTHS(12) EST(peasants,-20) EST(burghers,-20) REBELS(peasants,0.25) }
+	ai_c = { num_loans >= 1 }
+	mod = { lot = { category = character cannot_be_removed_from_from_cabinet = yes } lots = { category = country country_cabinet_efficiency = 0.1 } }
+}
+born_the_same_minute = {
+	when = { at_war = no has_ruler = yes government_type = government_type:monarchy ruler = { age_in_years >= 20 } }
+	pick = { ruler = { save_scope_as = ev_old } ordered_rival = { order_by = gold save_scope_as = ev_land } }
+	need = { ev_old }
+	a = {
+		create_character = { age = scope:ev_old.age_in_years adm = { 10 90 } dip = { 10 90 } mil = { 10 90 } estate = estate_type:peasants_estate culture = root.culture religion = root.religion save_scope_as = ev_new }
+		set_new_ruler = scope:ev_new EST(peasants,20)
+		LATER_1 = { scope:ev_old ?= { add_adm = 10 add_dip = 10 add_mil = 10 } if = { limit = { scope:ev_old ?= { is_alive = yes } scope:ev_new ?= { is_ruler = yes } } random_list = { 80 = { set_new_ruler = scope:ev_old SAY(good) } 20 = { SAY(bad) } } } }
+	}
+	b = { REIGN(twin) }
+	ai_b = { always = yes }
+	c = { TAKE(scope:ev_land,10) scope:ev_land = { OP(-50,10) } }
+	ok_c = { exists = scope:ev_land }
+	mod = { twin = { category = country diplomatic_reputation = 1 country_cabinet_efficiency = 0.05 tax_income_efficiency = -0.01 } }
+}
+chickens_will_not_eat = {
+	when = { at_war = yes any_army = { has_commander = yes } }
+	pick = { random_current_war = { save_scope_as = ev_war } ordered_army = { limit = { has_commander = yes } order_by = unit_strength save_scope_as = ev_army leader = { save_scope_as = ev_man } } }
+	need = { ev_war ev_army ev_man }
+	a = { random_list = {
+		50 = { scope:ev_war = { add_bonus_warscore = { country = root amount = 25 } } every_army = { add_morale = 100 } SAY(good) }
+		50 = { scope:ev_war = { add_bonus_warscore = { country = root amount = -25 } } every_army = { damage_unit_morale_percent = 0.75 } SAY(bad) }
+	} }
+	ai_a = { NOT = { any_country_at_war_with = { army_size > root.army_size } } }
+	b = { scope:ev_army = { add_morale = 100 add_unit_modifier = { modifier = fu_ev_chickens_will_not_eat_hungry months = 6 mode = replace } lock_unit = 60 } }
+	ai_b = { any_country_at_war_with = { army_size > root.army_size } }
+	c = { scope:ev_man = { add_random_trait_from_category = general } DEEDS(-1,5) }
+	mod = { hungry = { category = unit army_initiative = 0.5 } }
+}
+rope_broke_three_times = {
+	when = { any_rival = { has_ruler = yes } }
+	pick = { ordered_rival = { limit = { has_ruler = yes } order_by = army_size save_scope_as = ev_land ruler = { save_scope_as = ev_man } } }
+	need = { ev_land ev_man }
+	a = { PERSON(40,20,40,70,burghers) scope:ev_new = { MARK(fate) } EST(nobles,-10) }
+	ok_a = { fu_mark_free = { sphere = fate } }
+	ai_a = { at_war = yes }
+	b = { random_list = {
+		50 = { LATER_1 = { if = { limit = { scope:ev_man ?= { is_alive = yes } } kill_character = { target = scope:ev_man } SAY(good) } } }
+		50 = { scope:ev_land = { add_spy_network = { target = root value = 100 } } SAY(bad) }
+	} }
+	ai_b = { at_war = no }
+	c = { EST(nobles,15) add_stability = 5 DEEDS(-1.5,10) }
+}
+
+# ------------------------------------------------------------------ feelings
+town_that_weeps = {
+	when = { has_ruler = yes any_owned_location = { fu_town = yes is_capital = no } }
+	pick = { random_owned_location = { limit = { fu_town = yes is_capital = no } save_scope_as = ev_place } ruler = { save_scope_as = ev_man } }
+	need = { ev_place ev_man }
+	a = { scope:ev_place = { every_pop = { add_pop_satisfaction = 1 } LMOD(tears,1) set_variable = { name = fu_happy_town value = yes years = 10 } } trigger_event_silently = { id = fu_ev_more.2 months = 6 } MOD(away,1) scope:ev_man = { MARK(feelings) } }
+	ok_a = { fu_mark_free = { sphere = feelings } }
+	ai_a = { num_loans < 1 }
+	b = { MONTHS(2) fu_ev_tears = yes scope:ev_place = { change_control = -1 LMOD(bottles,10) } DEEDS(-0.5,10) }
+	ai_b = { num_loans >= 1 }
+	c = {
+		ordered_owned_location = { limit = { NOT = { this = scope:ev_place } } order_by = { value = 0 subtract = population } max = 3 check_range_bounds = no save_scope_as = ev_next scope:ev_place = { every_pop = { split_pop = { fraction = 0.07 location = scope:ev_next } } } }
+		scope:ev_place = { change_development = -5 } MONTHS(-3)
+	}
+	mod = {
+		tears = { category = location local_raw_material_output = -1 local_production_efficiency = -1 }
+		away = { category = country country_cabinet_efficiency = -0.2 }
+		bottles = { category = location local_max_control = -1 }
+	}
+}
+fashion_of_shame = {
+	when = { fu_ev_gold_of_nobles > gold }
+	pick = { random_known_country = { save_scope_as = ev_other } }
+	a = { transfer_gold_from_estate = { estate_type = estate_type:nobles_estate value = { value = fu_ev_gold_of_nobles divide = 2 max = { value = monthly_income_total min = 10 multiply = 24 } } } LATER_5 = { EST(nobles,-30) } }
+	ai_a = { num_loans >= 1 }
+	b = { ordered_owned_location = { limit = { location_rank = location_rank:rural_settlement } order_by = { value = 0 subtract = development } max = 5 check_range_bounds = no change_development = 5 } EST(peasants,20) MOD(thanks,20) }
+	ai_b = { num_loans < 1 }
+	c = { set_variable = { name = fu_rags_open value = yes } add_policy = policy:fu_rags_at_court add_prestige = -25 every_rival = { OP(-25,10) } }
+	ok_c = { NOT = { any_current_policy = { OR = { this = policy:fu_rags_at_court this = policy:fu_rags_for_the_rich } } } }
+	mod = { thanks = { category = country global_nobles_estate_power = 0.15 } }
+}
+ruler_loves_a_portrait = {
+	when = { has_ruler = yes ruler = { is_adult = yes } }
+	pick = { random_known_country = { limit = { num_locations > 0 NOT = { is_at_war_with = root } } save_scope_as = ev_land } ruler = { save_scope_as = ev_man } }
+	need = { ev_land ev_man }
+	a = {
+		create_character = { age = 25 adm = 30 dip = 80 mil = 20 estate = estate_type:nobles_estate culture = scope:ev_land.culture religion = scope:ev_land.religion save_scope_as = ev_new }
+		scope:ev_land = { OP(100,20) } random = { chance = 50 scope:ev_land = { CB(root,5) } SAY(bad) }
+	}
+	b = {
+		capital = { save_scope_as = ev_place }
+		ART ART ART
+		culture = { add_cultural_tradition = 20 } MONTHS(-8) scope:ev_man = { add_adm = -15 }
+	}
+	ai_b = { gold >= { value = monthly_income_total multiply = 16 } }
+	c = { MOD(signs,10) EST(burghers,10) EST(peasants,10) add_legitimacy = -20 add_prestige = -10 }
+	ai_c = { gold < { value = monthly_income_total multiply = 16 } }
+	mod = { signs = { category = country change_policy_cost_modifier = -1 } }
+}
+city_everybody_dreamed = {
+	when = { any_owned_location = { location_rank = location_rank:rural_settlement population >= 2 is_capital = no } }
+	pick = {
+		random_owned_location = { limit = { location_rank = location_rank:rural_settlement population >= 2 is_capital = no } save_scope_as = ev_place }
+		capital = { save_scope_as = ev_old_capital }
+		random_owned_location = { limit = { any_neighbor_location = { is_land = yes is_ownable = yes has_owner = no } } random_neighbor_location = { limit = { is_land = yes is_ownable = yes has_owner = no } save_scope_as = ev_there } }
+	}
+	need = { ev_place ev_old_capital }
+	a = {
+		scope:ev_place = {
+			change_location_rank = location_rank:town fu_ev_build_temple = yes change_development = 10
+			change_building_level_in_location = { building = building_type:library value = 1 owner = root }
+			change_building_level_in_location = { building = building_type:local_markets value = 1 owner = root }
+		}
+		scope:ev_old_capital = { every_pop = { split_pop = { fraction = 0.05 location = scope:ev_place } } }
+		MONTHS(-15)
+	}
+	ai_a = { gold >= { value = monthly_income_total multiply = 30 } }
+	b = {
+		MONTHS(-4) fu_ev_lose_regiments = { n = 1 }
+		random_list = {
+			20 = { trigger = { exists = scope:ev_there } scope:ev_there = { change_location_owner = root add_pop = { culture = root.culture religion = root.religion type = pop_type:peasants size = 0.5 } change_location_rank = location_rank:town } SAY(good) }
+			80 = { fu_ev_discover = yes fu_ev_discover = yes SAY(bad) }
+		}
+	}
+	ai_b = { gold < { value = monthly_income_total multiply = 30 } }
+	c = {
+		scope:ev_place = { change_location_rank = location_rank:town } set_capital = scope:ev_place VAL(innovative,30)
+		scope:ev_place = { change_control = 0.25 every_neighbor_location = { limit = { owner ?= root } change_control = 0.25 } }
+		add_stability = -20 EST(nobles,-20) scope:ev_old_capital = { change_development = -10 }
+	}
+}
+after_the_defeat = {
+	when = { has_variable = fu_ev_lost exists = var:fu_ev_lost at_war = no }
+	pick = {
+		var:fu_ev_lost = { save_scope_as = ev_land }
+		ordered_character = { limit = { is_general = yes is_ruler = no } order_by = mil save_scope_as = ev_man }
+		scope:ev_land = { random_owned_location = { limit = { has_variable = fu_ev_taken is_capital = no previous_owner ?= root } save_scope_as = ev_there } }
+	}
+	need = { ev_land }
+	a = { capital = { change_building_level_in_location = { building = building_type:fu_column_of_the_vanquished value = 1 owner = root } } CB(scope:ev_land,30) MONTHS(-5) add_prestige = -10 }
+	ok_a = { capital = { NOT = { has_building = building_type:fu_column_of_the_vanquished } } }
+	ai_a = { scope:ev_land.army_size < { value = army_size multiply = 2 } }
+	b = { set_war_exhaustion = 0 add_stability = 15 kill_character = { target = scope:ev_man reason = execution } add_army_tradition = -10 }
+	ok_b = { exists = scope:ev_man }
+	c = { scope:ev_land = { OP(100,30) } if = { limit = { exists = scope:ev_there scope:ev_land = { num_locations > 3 } } scope:ev_there = { change_location_owner = root } } add_truce_with = { target = scope:ev_land years = 30 mutual = yes } EST(nobles,-20) }
+	ai_c = { scope:ev_land.army_size >= { value = army_size multiply = 2 } }
+}
+
+# ------------------------------------------------------------------ faith
+two_gods_one_prayer = {
+	when = { has_variable = fu_patron religion = { any_god_in_religion = { count >= 2 } } }
+	pick = { random_owned_location = { limit = { location_rank = location_rank:rural_settlement NOT = { has_variable = fu_site_god } } save_scope_as = ev_place } ordered_owned_location = { limit = { NOT = { this = scope:ev_place } } order_by = { value = 0 subtract = "distance_to(scope:ev_place)" } save_scope_as = ev_next } }
+	a = { fu_ev_modifiers_of_two = yes DEEDS(-0.5,20) }
+	ai_a = { always = yes }
+	b = { scope:ev_place = { every_pop = { split_pop = { fraction = 0.5 location = scope:ev_next } } change_development = -10 SITE(3) } }
+	ok_b = { exists = scope:ev_place exists = scope:ev_next }
+	c = { PERSON(35,30,85,20,clergy) fu_ev_take_seat = yes VAL(humanist,25) DEEDS(-1,10) }
+}
+temple_of_strangers = {
+	when = { any_neighbor_country = { NOT = { religion = root.religion } } }
+	pick = {
+		random_neighbor_country = { limit = { NOT = { religion = root.religion } } save_scope_as = ev_land religion = { save_scope_as = ev_faith } }
+		capital = { save_scope_as = ev_home } scope:ev_land.capital = { save_scope_as = ev_there }
+		random_owned_location = { limit = { is_capital = no location_rank = location_rank:rural_settlement any_neighbor_location = { owner ?= scope:ev_land } } save_scope_as = ev_place }
+	}
+	need = { ev_land ev_faith ev_home ev_there }
+	a = {
+		scope:ev_there = { change_building_level_in_location = { building = building_type:fu_monastery_abroad value = 1 owner = root } }
+		scope:ev_home = { change_building_level_in_location = { building = building_type:fu_monastery_abroad value = 1 owner = scope:ev_land } every_pop = { split_pop = { fraction = 0.02 religion = scope:ev_faith } } }
+		scope:ev_there = { every_pop = { split_pop = { fraction = 0.02 religion = root.religion } } }
+		scope:ev_land = { OP(75,30) } add_opinion = { target = scope:ev_land modifier = fu_op_p75_30 } EST(clergy,-15)
+	}
+	ok_a = { NOT = { is_at_war_with = scope:ev_land } }
+	ai_a = { num_loans < 1 }
+	b = { scope:ev_place = { add_pop = { culture = scope:ev_land.culture religion = scope:ev_faith type = pop_type:peasants size = 3 } change_location_rank = location_rank:town change_control = -1 } }
+	ok_b = { exists = scope:ev_place }
+	c = { MONTHS(10) every_neighbor_country = { limit = { religion = scope:ev_faith } CB(root,10) } }
+	ai_c = { num_loans >= 1 }
+}
+ruler_is_worshipped = {
+	when = { has_ruler = yes OR = { legitimacy >= 60 NOT = { government_type = government_type:monarchy } } }
+	pick = { ruler = { save_scope_as = ev_man } ordered_owned_location = { limit = { location_rank = location_rank:rural_settlement NOT = { has_variable = fu_site_god } } order_by = population save_scope_as = ev_place } }
+	need = { ev_man }
+	a = { every_owned_location = { change_control = 0.15 } set_variable = { name = fu_reign_worship value = yes } set_variable = { name = fu_reign_falls value = 40 } }
+	ai_a = { stability < 0 }
+	b = { scope:ev_man = { MARK(faith) CMOD(praying,10) } EST(peasants,15) }
+	ok_b = { fu_mark_free = { sphere = faith } }
+	ai_b = { stability >= 0 scope:ev_man.adm >= 60 }
+	c = { scope:ev_place = { SITE(3) } add_legitimacy = -20 }
+	ok_c = { exists = scope:ev_place }
+	ai_c = { stability >= 0 scope:ev_man.adm < 60 }
+	mod = { praying = { category = character adm = -30 } }
+}
+village_with_a_new_god = {
+	when = { any_owned_location = { location_rank = location_rank:rural_settlement is_capital = no NOT = { has_variable = fu_site_god } } }
+	pick = {
+		random_owned_location = { limit = { location_rank = location_rank:rural_settlement is_capital = no NOT = { has_variable = fu_site_god } } save_scope_as = ev_place }
+		random_neighbor_country = { limit = { NOT = { religion = root.religion } } save_scope_as = ev_land ordered_owned_location = { order_by = { value = 0 subtract = "distance_to(scope:ev_place)" } save_scope_as = ev_there } }
+	}
+	need = { ev_place }
+	a = { scope:ev_place = { SITE(1) } MOD(register,30) DEEDS(-0.5,20) }
+	ai_a = { NOT = { exists = scope:ev_land } }
+	b = { set_variable = { name = fu_free_miracle value = yes years = 20 } capital = { save_scope_as = ev_home } scope:ev_place = { every_pop = { split_pop = { fraction = 0.95 location = scope:ev_home } } } }
+	c = { scope:ev_there.province = { every_location_in_province = { every_pop = { split_pop = { fraction = 0.1 religion = root.religion } } } } MONTHS(5) EST(clergy,-15) LATER_10 = { scope:ev_land ?= { OP(-100,20) } } }
+	ok_c = { exists = scope:ev_there }
+	ai_c = { exists = scope:ev_land }
+	mod = { register = { category = country tolerance_heretic = 2 tolerance_heathen = 2 } }
+}
+strike_of_the_priests = {
+	when = { any_estate = { estate_type = estate_type:clergy_estate satisfaction < 0.5 } }
+	pick = { random_neighbor_country = { limit = { NOT = { religion = root.religion } } religion = { save_scope_as = ev_faith } } }
+	a = { EST(clergy,30) add_stability = -10 set_variable = { name = fu_no_miracles value = yes years = 1 } LATER_1 = { add_religious_influence = 20 } }
+	ai_a = { "societal_value(spiritualist_vs_humanist)" <= 50 }
+	b = {
+		ordered_owned_location = { limit = { fu_town = yes } order_by = population max = 2 check_range_bounds = no
+			change_building_level_in_location = { building = building_type:fu_monastery value = 1 owner = root }
+			if = { limit = { exists = scope:ev_faith } every_pop = { split_pop = { fraction = 0.02 religion = scope:ev_faith } } } }
+		DEEDS(1,10) MONTHS(-10) EST(clergy,-30)
+	}
+	c = { MOD(alone,30) VAL(humanist,30) every_owned_location = { limit = { fu_temple_here = yes } fu_ev_temple_loses = { by = -1 } } }
+	ai_c = { "societal_value(spiritualist_vs_humanist)" > 50 }
+	mod = { alone = { category = country global_clergy_estate_power = -0.4 tax_income_efficiency = 0.05 } }
+}

@@ -60,8 +60,10 @@ def values():
                        when("fu_monasteries", f"{{ value = var:fu_monasteries max = 2 multiply = {d['monastery']} }}"),
                        when("fu_sites", f"{{ value = var:fu_sites max = 2 multiply = {d['holy_site']} }}"),
                        when("fu_custom_deeds", "var:fu_custom_deeds"),
+                       *(when(f"fu_xd_{n}", f"var:fu_xd_{n}") for n in range(1, 5)), when("fu_reign_deeds", "var:fu_reign_deeds"),       # events of the spheres
+                       f"if = {{ limit = {{ ruler ?= {{ has_trait = fu_mark_faith }} }} add = {{ value = var:fu_broken multiply = {d['dislike']} }} }}",
                        f"if = {{ limit = {{ religion = {{ has_variable = fu_temple_life }} }} add = {d['temple_life']} }}",
-                       *book, f"min = {d['least']}", f"max = {d['most']}"),
+                       *book, f"min = {d['least']}", f"max = {d['most']}", "if = { limit = { has_variable = fu_reign_worship } multiply = 0 }"),
                  "# The square root of the millions of people",
                  block("fu_weight", "value = total_population", "divide = 1000", "min = 0.0001", "pow = 0.5",
                        f"min = {f['people']['least']}", f"max = {f['people']['most']}")])
@@ -99,7 +101,7 @@ def effects(gods):
 
 def triggers(gods):
     friend = [block("AND", f"scope:fu_god = {key(g)}", block(
-        "any_country_at_war_with", block("religion", "has_variable = fu_head", "var:fu_head = { save_temporary_scope_as = fu_other }"),
+        "any_country_at_war_with", block("religion", "has_variable = fu_head", "var:fu_head = { save_temporary_scope_as = fu_other }"), f"NOT = {{ scope:fu_other = {key(g)} }}",
         f'"global_variable_map(fu_opinion_{number(g)}|scope:fu_other)" >= 60')) for g in gods]
     return join(["# Written by tools/godplay.py.", "# this = country: at war with a country whose head god is a friend of scope:fu_god",
                  block("fu_fights_a_friend", "at_war = yes", block("OR", *friend))])
@@ -167,7 +169,7 @@ def first_day(data, world):
                 put("fu_last_income", i, round(income[i], 2)), put("fu_own", i, 0), put("fu_busy", i, 0), put("fu_holiness", i, 0), put("fu_audience", i, round(100 * g["audience"], 2))]
         if g["esoteric"]:
             out.append(f"add_to_global_variable_list = {{ name = fu_esoteric target = {key(i)} }}")
-        out += [put(f"fu_opinion_{number(i)}", other, round(v)) for other, v in world["relations"][i].items()]
+        out += [put(f"fu_opinion_{number(i)}", other, round(v, 2)) for other, v in world["relations"][i].items()]
     for f in world["faiths"]:
         out.append(block(f"religion:fu_{f['id']}", f"set_variable = {{ name = fu_id value = flag:{f['id']} }}",
                          f"set_variable = {{ name = fu_head value = {key(f['head'])} }}",
@@ -185,9 +187,10 @@ def files(data, world):
     import demandbook
     import mightybook
     import sites
+    import spherebook
     gods = {g["id"]: g for g in world["gods"]}
     script, texts = modifiers(gods)
     return {EFFECTS: effects(gods), TRIGGERS: triggers(gods), "in_game/common/script_values/fu_gods.txt": values(),
             "main_menu/common/static_modifiers/fu_patrons.txt": script, **loc_file("fu_patrons", texts),
-            **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world),
+            **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world), **spherebook.files(world),
             **loc_file("fu_play", content.load("play_texts"))}

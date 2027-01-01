@@ -1,0 +1,31 @@
+namespace = fu_ev_more
+# What goes on for years after an event of the spheres
+fu_ev_more.1 = {				# town_that_weeps: bottles
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { has_variable = fu_tears }
+	immediate = {
+		add_gold = { value = monthly_income_total min = 10 multiply = 2 }
+		change_variable = { name = fu_tears subtract = 1 }
+		if = { limit = { var:fu_tears >= 1 } trigger_event_silently = { id = fu_ev_more.1 years = 1 } }
+		else = { remove_variable = fu_tears }
+	}
+}
+fu_ev_more.2 = {				# town_that_weeps: a happy town
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { exists = scope:ev_place scope:ev_place = { owner ?= root has_variable = fu_happy_town } }
+	immediate = {
+		scope:ev_place = { every_pop = { add_pop_satisfaction = 1 } }
+		trigger_event_silently = { id = fu_ev_more.2 months = 6 }
+	}
+}
+fu_ev_more.3 = {				# the mark of death: fifty years are over
+	type = country_event
+	hidden = yes
+	title = fu_told_so
+	trigger = { exists = scope:fu_marked_one scope:fu_marked_one = { is_alive = yes has_trait = fu_mark_death } }
+	immediate = { scope:fu_marked_one = { remove_trait = trait:fu_mark_death } kill_character = { target = scope:fu_marked_one } }
+}

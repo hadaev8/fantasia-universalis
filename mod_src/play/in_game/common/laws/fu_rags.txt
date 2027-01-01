@@ -1,0 +1,13 @@
+# The law of Rags: open for ever once the ruler has worn them (fashion_of_shame)
+fu_rags = {
+	law_category = socioeconomic
+	potential = { has_variable = fu_rags_open }
+	fu_rags_at_court = {
+		country_modifier = { court_spending_efficiency = 0.2 monthly_prestige = -0.1 }
+		years = 1
+	}
+	fu_rags_for_the_rich = {
+		country_modifier = { peasants_estate_target_satisfaction = 0.1 nobles_estate_target_satisfaction = -0.1 }
+		years = 1
+	}
+}

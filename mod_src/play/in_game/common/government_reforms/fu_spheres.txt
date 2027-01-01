@@ -1,0 +1,8 @@
+# Court of Masks: given by an event (heir_behind_a_mask), never chosen
+fu_court_of_masks = {
+	unique = yes
+	age = age_1_traditions
+	potential = { has_variable = fu_masks_open }
+	country_modifier = { spy_network_construction = 0.25 global_crown_estate_power = 0.2 government_reform_slots = 1 }
+	years = 0
+}

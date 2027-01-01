@@ -1,0 +1,200 @@
+# Parts of the events of the spheres (data/events_script.txt). root = the country that has the event, in what happens later too.
+
+# Once a year: 15 in a hundred for a player, 4 for the computer; half of them from the spheres of the patron (data/events.yaml, rules)
+fu_throw_for_an_event = {
+	if = { limit = { is_ai = no } random = { chance = 15 fu_throw_an_event = yes } }
+	else = { random = { chance = 4 fu_throw_an_event = yes } }
+}
+fu_throw_an_event = {
+	random_list = {
+		50 = { fu_throw_event_of_patron = yes }
+		50 = { fu_throw_event_of_others = yes }
+	}
+}
+# Four entries at most run at the same time; a fifth takes the place of the last
+fu_extra_deeds = {
+	if = { limit = { NOT = { has_variable = fu_xd_1 } } set_variable = { name = fu_xd_1 value = $by$ years = $years$ } }
+	else_if = { limit = { NOT = { has_variable = fu_xd_2 } } set_variable = { name = fu_xd_2 value = $by$ years = $years$ } }
+	else_if = { limit = { NOT = { has_variable = fu_xd_3 } } set_variable = { name = fu_xd_3 value = $by$ years = $years$ } }
+	else = { set_variable = { name = fu_xd_4 value = $by$ years = $years$ } }
+}
+
+# --- this = location ---
+fu_ev_site = {
+	save_scope_as = ev_holy
+	if = {
+		limit = { root = { has_variable = fu_patron } }
+		root.var:fu_patron = { save_scope_as = fu_god }
+		fu_make_site = { place = scope:ev_holy importance = $importance$ }
+	}
+}
+fu_ev_site_grows = {
+	save_scope_as = ev_holy
+	if = { limit = { has_variable = fu_site_god } var:fu_site_god = { save_scope_as = fu_god } set_local_variable = { name = fu_n value = var:fu_site_worth } }
+	else = { root.var:fu_patron = { save_scope_as = fu_god } set_local_variable = { name = fu_n value = 0 } }
+	if = { limit = { local_var:fu_n < 1 } fu_make_site = { place = scope:ev_holy importance = 1 } }
+	else_if = { limit = { local_var:fu_n < 2 } fu_make_site = { place = scope:ev_holy importance = 2 } }
+	else_if = { limit = { local_var:fu_n < 3 } fu_make_site = { place = scope:ev_holy importance = 3 } }
+	else_if = { limit = { local_var:fu_n < 4 } fu_make_site = { place = scope:ev_holy importance = 4 } }
+	else = { fu_make_site = { place = scope:ev_holy importance = 5 } }
+}
+# scope:ev_there loses its site, $to$ gets one of the same god
+fu_ev_move_site = {
+	scope:ev_there = { var:fu_site_god = { save_scope_as = fu_god } set_local_variable = { name = fu_n value = var:fu_site_worth } fu_unmake_site = yes }
+	if = { limit = { local_var:fu_n >= 3 } fu_make_site = { place = $to$ importance = 3 } }
+	else_if = { limit = { local_var:fu_n >= 2 } fu_make_site = { place = $to$ importance = 2 } }
+	else = { fu_make_site = { place = $to$ importance = 1 } }
+}
+fu_ev_largest_building = { ordered_buildings_in_location = { limit = { fu_ordinary_building = yes } order_by = building_level change_building_level = $by$ } }
+fu_ev_three_buildings = { ordered_buildings_in_location = { limit = { fu_ordinary_building = yes NOT = { building_category = religious_category } } order_by = building_level max = 3 check_range_bounds = no change_building_level = $by$ } }
+fu_ev_workshop_gains = { ordered_buildings_in_location = { limit = { fu_workshop = yes } order_by = building_level change_building_level = $by$ } }
+fu_ev_temple_loses = { ordered_buildings_in_location = { limit = { building_category = religious_category fu_ordinary_building = yes } order_by = building_level change_building_level = $by$ } }
+fu_ev_books_leave = {
+	every_buildings_in_location = {
+		limit = { OR = { building_type = building_type:library building_type = building_type:scriptorium building_type = building_type:university } }
+		change_building_level = -50
+	}
+}
+fu_ev_build_temple = { if = { limit = { fu_temple_here = no } change_building_level_in_location = { building = building_type:temple value = 1 owner = root } } }
+
+# --- this = root ---
+# A seat for scope:ev_new: an empty one, or that of the minister with the lowest skills
+fu_ev_take_seat = {
+	if = {
+		limit = { any_cabinet = { NOT = { exists = cabinet_member } } }
+		random_cabinet = { limit = { NOT = { exists = cabinet_member } } add_to_cabinet = scope:ev_new }
+	}
+	else = { fu_ev_take_lowest_seat = yes }
+}
+fu_ev_take_lowest_seat = {
+	clear_saved_scope = ev_out
+	ordered_cabinet_character = { limit = { is_ruler = no NOT = { has_trait = fu_mark_order } NOT = { has_character_modifier = fu_ev_seat_for_the_winner_lot } } order_by = { value = 0 subtract = total_abilities } save_scope_as = ev_out }
+	if = { limit = { exists = scope:ev_out } remove_from_cabinet = scope:ev_out }
+	random_cabinet = { limit = { NOT = { exists = cabinet_member } } add_to_cabinet = scope:ev_new }
+}
+fu_ev_anybody = {
+	random_known_country = { limit = { num_locations > 0 } save_scope_as = ev_other }
+	random_list = {
+		1 = { fu_ev_anybody_of = { estate = nobles_estate } }
+		1 = { fu_ev_anybody_of = { estate = clergy_estate } }
+		1 = { fu_ev_anybody_of = { estate = burghers_estate } }
+		2 = { fu_ev_anybody_of = { estate = peasants_estate } }
+	}
+}
+fu_ev_anybody_of = { create_character = { age = { 20 60 } adm = { 1 100 } dip = { 1 100 } mil = { 1 100 } estate = estate_type:$estate$ culture = scope:ev_other.culture religion = root.religion save_scope_as = ev_new } }
+# The neighbours remember land that changed its owner without a war
+fu_ev_neighbours_mind = { every_neighbor_country = { add_antagonism = { target = root modifier = fu_ev_land_taken } } }
+# A province becomes a country of its own, and a subject: scope:ev_new_land
+fu_ev_part_leaves = {
+	$province$ = { save_scope_as = ev_part random_location_in_province = { limit = { owner ?= root } save_scope_as = ev_seat } }
+	scope:ev_seat = { create_country_from_location = { save_scope_as = ev_new_land } }
+	scope:ev_part ?= { every_location_in_province = { limit = { owner ?= root } change_location_owner = scope:ev_new_land } }
+	scope:ev_new_land = { make_subject_of = { target = root type = subject_type:$how$ } }
+}
+fu_ev_take_province = { scope:ev_there.province = { every_location_in_province = { limit = { is_capital = no } change_location_owner = root add_core = root } } }
+fu_ev_lose_province = { scope:ev_place.province = { every_location_in_province = { limit = { is_capital = no } change_location_owner = scope:ev_land add_core = scope:ev_land } } }
+fu_ev_happiest_estate = {
+	ordered_estate = { limit = { NOT = { estate_type = estate_type:crown_estate } } order_by = satisfaction estate_type = { save_scope_as = ev_estate } }
+	add_estate_satisfaction = { type = scope:ev_estate value = $by$ }
+}
+fu_ev_strongest_estate_pays = {
+	clear_saved_scope = ev_privilege
+	ordered_estate = { limit = { NOT = { estate_type = estate_type:crown_estate } } order_by = power random_possible_privilege = { limit = { root = { has_estate_privilege = prev } } save_scope_as = ev_privilege } }
+	if = { limit = { exists = scope:ev_privilege } revoke_estate_privilege = scope:ev_privilege }
+}
+fu_ev_lose_privilege = {
+	clear_saved_scope = ev_privilege
+	random_estate = { limit = { estate_type = estate_type:$estate$ } random_possible_privilege = { limit = { root = { has_estate_privilege = prev } } save_scope_as = ev_privilege } }
+	if = { limit = { exists = scope:ev_privilege } revoke_estate_privilege = scope:ev_privilege }
+}
+fu_ev_gain_privilege = {
+	clear_saved_scope = ev_privilege
+	random_estate = { limit = { estate_type = estate_type:$estate$ } random_possible_privilege = { limit = { root = { NOT = { has_estate_privilege = prev } } is_available_for = root } save_scope_as = ev_privilege } }
+	if = { limit = { exists = scope:ev_privilege } grant_estate_privilege = scope:ev_privilege }
+}
+fu_ev_lose_regiments = { random_army = { limit = { num_subunits > 1 } while = { count = $n$ random_sub_unit = { destroy_subunit = yes } } } }
+fu_ev_duel = {
+	$who$ = { save_scope_as = ev_fighter }
+	random_list = {
+		1 = {
+			modifier = { add = fu_ev_duel_chance }
+			scope:ev_war = { add_bonus_warscore = { country = root amount = $win$ } }
+			scope:ev_fighter = { if = { limit = { is_ruler = no } add_trait = trait:fu_mark_war root = { set_variable = { name = fu_marked value = yes } } } }
+			fu_ev_say = { how = good }
+		}
+		1 = {
+			modifier = { add = { value = 100 subtract = fu_ev_duel_chance } }
+			scope:ev_war = { add_bonus_warscore = { country = root amount = $lose$ } }
+			kill_character = { target = scope:ev_fighter }
+			fu_ev_say = { how = bad }
+		}
+	}
+}
+fu_ev_another_patron = {
+	clear_saved_scope = ev_god
+	religion = { random_god_in_religion = { limit = { NOT = { this = root.var:fu_patron } is_target_in_global_variable_list = { name = fu_gods target = this } } save_scope_as = ev_god } }
+	if = { limit = { exists = scope:ev_god } set_local_variable = { name = fu_kept value = religious_influence } fu_change_patron = { god = scope:ev_god } set_religious_influence = local_var:fu_kept }
+}
+fu_ev_discover = { random_neighbor_country = { capital.area = { random_neighbor_area = { limit = { any_location_in_area = { NOT = { is_discovered_by = root } } } save_scope_as = ev_area } } } if = { limit = { exists = scope:ev_area } discover_area = scope:ev_area } }
+fu_ev_tears = { set_variable = { name = fu_tears value = 9 } trigger_event_silently = { id = fu_ev_more.1 years = 1 } }
+fu_ev_say = { if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_ev_told.1 days = 1 } } set_variable = { name = fu_ev_said value = flag:$how$ days = 40 } }
+
+# --- marks of the gods (data/marks.yaml): what they do beside the lines of the trait (traits: tools/castworld.py) ---
+
+# once a month, for a country with a marked person
+fu_marks_of_month = {
+	every_army = {
+		limit = { has_commander = yes leader = { has_trait = fu_mark_elements } exists = unit_location unit_location = { fu_wild_wood = yes } }
+		add_unit_modifier = { modifier = fu_forest_walks months = 1 mode = replace }
+	}
+	if = {
+		limit = { any_cabinet_character = { has_trait = fu_mark_order cabinet_action ?= cabinet_action:fu_next_case } }
+		ordered_rebel = { order_by = rebel_progress add_rebel_progress = -0.1 }
+		ordered_province = { order_by = { value = 0 subtract = province_average_control } every_location_in_province = { change_control = 0.05 } }
+	}
+	if = {					# an army of the computer with the mark of fate pushes each gate once
+		limit = { is_ai = yes }
+		every_army = { limit = { fu_can_push = yes } fu_just_push_it = yes }
+	}
+}
+fu_marks_of_year = {
+	every_character = {
+		limit = { has_trait = fu_mark_change }
+		random_list = { 1 = { add_adm = 4 } 1 = { add_dip = 4 } 1 = { add_mil = 4 } }
+		random_list = { 1 = { add_adm = -2 } 1 = { add_dip = -2 } 1 = { add_mil = -2 } }
+	}
+	if = { limit = { any_cabinet_character = { has_trait = fu_mark_prosperity } } add_gold = { value = monthly_income_total min = 10 } }
+	if = {
+		limit = { any_cabinet_character = { has_trait = fu_mark_knowledge } }
+		if = { limit = { NOT = { has_variable = fu_read_years } } set_variable = { name = fu_read_years value = 0 } }
+		change_variable = { name = fu_read_years add = 1 }
+		if = { limit = { var:fu_read_years >= 5 } set_variable = { name = fu_read_years value = 0 } add_research_progress = 0.25 }
+	}
+	if = { limit = { any_cabinet_character = { has_trait = fu_mark_secrecy } } save_scope_as = fu_listener every_rival = { save_scope_as = fu_overheard scope:fu_listener = { add_spy_network = { target = scope:fu_overheard value = 15 } } } }
+	if = { limit = { ruler ?= { has_trait = fu_mark_feelings } } set_variable = { name = fu_beloved value = yes } }
+}
+# this = army at a siege
+fu_just_push_it = {
+	unit_location = { set_variable = { name = fu_pushed value = yes years = 1 } }
+	random_list = {
+		50 = { unit_location = { siege ?= { add_breach = 2 } } }
+		30 = { }
+		20 = { damage_unit_percent = 0.1 }
+	}
+}
+# this = country with a new ruler: what hung on the old one
+fu_reign_is_over = {
+	fu_ev_reign_ends = yes			# generated (tools/spherebook.py)
+	if = {
+		limit = { has_variable = fu_reign_falls }
+		if = {
+			limit = { trigger_if = { limit = { has_variable = fu_reign_proud } scope:old_ruler ?= { age_in_years < 50 } } trigger_else = { always = yes } }
+			add_stability = { value = 0 subtract = var:fu_reign_falls }
+		}
+		remove_variable = fu_reign_falls
+	}
+	remove_variable = fu_reign_proud
+	remove_variable = fu_reign_worship
+	remove_variable = fu_reign_deeds
+	if = { limit = { has_variable = fu_beloved ruler ?= { NOT = { has_trait = fu_mark_feelings } } } add_stability = -20 remove_variable = fu_beloved }
+}

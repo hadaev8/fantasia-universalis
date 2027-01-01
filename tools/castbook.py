@@ -165,7 +165,7 @@ def problems():
     for name, e in script.items():
         if "building" in (e.get("kind"), e.get("second", {}).get("kind")):      # a building in a variable or a list crashed the game (30.12.2026)
             out.append(f"{name}: a building cannot be a target")
-        out += [f"{name}: unknown field {k}" for k in e.keys() - FIELDS]
+        out += [f"{name}: unknown field {k}" for k in e.keys() - FIELDS if k[0] != "_"]
         out += [f"{name}: no {k}" for k in ("kind", "do", "look", "goes") if k not in e]
         if e.get("goes") not in GOES:
             out.append(f"{name}: goes {e.get('goes')}")
@@ -256,7 +256,7 @@ def action(name, e, tiers):
     return block(
         f"fu_m_{k}", "type = religious", "icon = favor_god", "show_message = no", "sound = UI_action_religion_generic",
         f"potential = {{ scope:actor = {{ fu_points_by_hand = yes has_variable = fu_patron fu_grants_{base(name)} = yes }} }}",
-        block("allow", block("scope:actor", f"custom_tooltip = {{ text = fu_costs_{tier} religious_influence >= {tiers[tier]['favour']} }}",
+        block("allow", block("scope:actor", f"custom_tooltip = {{ text = fu_costs_{tier} {'OR = { has_variable = fu_free_miracle religious_influence >= ' + str(tiers[tier]['favour']) + ' }' if tier == 'minor' else 'religious_influence >= ' + str(tiers[tier]['favour'])} }}",
                              "fu_may_ask = yes" if base(name) != "life" else "fu_may_ask_for_health = yes", *needs)),
         # The window of a religious action wants a religion as its recipient
         'select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }',
@@ -337,7 +337,7 @@ def files(world):
             block("if", f'limit = {{ "global_variable_map(fu_power|scope:fu_god)" >= {tier["power"]} fu_god_is_free = yes }}',
                   f"fu_add_power = {{ amount = -{tier['power']} }}", "set_local_variable = { name = fu_paid value = yes }", f"fu_work_{k} = yes",
                   "remove_local_variable = fu_paid", f"fu_tell = {{ miracle = {k} number = {number[name]} other = {number[name] + 1000} }}"),
-            block("else", f"fu_refuse = {{ favour = {tier['favour']} }}")), block("else", f"fu_no_target = {{ favour = {tier['favour']} }}")))
+            block("else", f"fu_refuse = yes")), block("else", f"fu_no_target = yes")))
         e["_ai"] = asks
         events += told(name, e, number[name])
         if m["unasked"]:

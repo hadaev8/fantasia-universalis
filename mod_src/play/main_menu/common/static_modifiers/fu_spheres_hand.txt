@@ -1,0 +1,2 @@
+# The mark of elements in woods, for a month (scripted_effects/fu_spheres.txt)
+fu_forest_walks = { game_data = { category = unit } commander_combat_bonus = 2 land_morale_modifier = 0.1 }

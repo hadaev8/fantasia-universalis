@@ -1,0 +1,8 @@
+# Next Case, Please: open while a minister with the mark of order sits in the cabinet (data/marks.yaml). The work is done by fu_marks_of_month.
+fu_next_case = {
+	ability = adm
+	allow_multiple = no
+	potential = { any_cabinet_character = { has_trait = fu_mark_order } }
+	country_modifier = { global_monthly_control = 0.0001 }
+	ai_will_do = { add = 50 }
+}

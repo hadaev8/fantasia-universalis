@@ -1,0 +1,39 @@
+# Buildings that only an event makes (data/events_script.txt)
+fu_necropolis = {
+	audio_tier = 2
+	audio_category = culture
+	is_special = yes
+	is_foreign = no
+	max_levels = 1
+	pop_type = laborers
+	employment_size = 0.1
+	category = cultural_category
+	town = yes
+	city = yes
+	megalopolis = yes
+	allow = { custom_tooltip = { text = fu_only_by_miracle always = no } }
+	build_time = cultural_building_time
+	unique_production_methods = {
+		fu_necropolis_upkeep = { stone = 0.05 category = building_maintenance }
+	}
+	capital_country_modifier = { global_clergy_max_literacy = 0.1 monthly_prestige = 0.1 }
+}
+fu_column_of_the_vanquished = {
+	audio_tier = 2
+	audio_category = culture
+	is_special = yes
+	is_foreign = no
+	max_levels = 1
+	pop_type = laborers
+	employment_size = 0.1
+	category = cultural_category
+	town = yes
+	city = yes
+	megalopolis = yes
+	allow = { custom_tooltip = { text = fu_only_by_miracle always = no } }
+	build_time = cultural_building_time
+	unique_production_methods = {
+		fu_column_of_the_vanquished_upkeep = { stone = 0.05 category = building_maintenance }
+	}
+	capital_country_modifier = { monthly_army_tradition = 0.05 }
+}

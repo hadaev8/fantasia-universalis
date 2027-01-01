@@ -349,3 +349,43 @@ STATIC_MODIFIER_DESC_fu_task_wild: {en: "A god asked for it. Somebody has put up
 fu_deed_title_help: {en: "A Present from a God", ru: "Подарок от бога"}
 fu_deed_title_harm: {en: "A God Has Noticed Us", ru: "Бог нас заметил"}
 fu_deed_who: {en: "[SCOPE.sGod('fu_god').GetNameWithNoTooltip] did it by itself. It cost us no favour", ru: "[SCOPE.sGod('fu_god').GetNameWithNoTooltip] сделал это по своей воле. Милости это нам не стоило"}
+
+# --- events of the spheres and marks of the gods (SPEC 5.10, 5.11)
+fu_ev_told_title: {en: "How It Ended", ru: "Чем кончилось"}
+fu_ev_told_good: {en: "It went well. Everybody says now that they had never doubted it.", ru: "Обошлось. Теперь все говорят, что и не сомневались."}
+fu_ev_told_bad: {en: "It did not go well. Nobody remembers whose idea it was.", ru: "Не обошлось. Чья это была мысль, никто не помнит."}
+fu_priests_on_strike: {en: "The priests are on strike, and nobody carries prayers", ru: "Жрецы бастуют, молитвы носить некому"}
+fu_necropolis: {en: "Necropolis", ru: "Некрополь"}
+fu_necropolis_desc: {en: "A quiet quarter. The neighbours complain about nothing.", ru: "Тихий квартал. Соседи ни на что не жалуются."}
+fu_necropolis_upkeep: {en: "Upkeep of the Necropolis", ru: "Содержание некрополя"}
+fu_column_of_the_vanquished: {en: "Column of the Vanquished", ru: "Колонна побеждённых"}
+fu_column_of_the_vanquished_desc: {en: "The names of the lost battles, in gold. There was room left, and it was left on purpose.", ru: "Имена проигранных битв, золотом. Внизу осталось место, и осталось нарочно."}
+fu_column_of_the_vanquished_upkeep: {en: "Upkeep of the Column", ru: "Содержание колонны"}
+fu_honest_scales: {en: "Honest Scales", ru: "Честные весы"}
+fu_honest_scales_desc: {en: "They show what a thing weighs. Merchants come from far away to look.", ru: "Показывают, сколько вещь весит. Купцы едут издалека посмотреть."}
+fu_court_of_masks: {en: "Court of Masks", ru: "Двор масок"}
+fu_court_of_masks_desc: {en: "At court everybody wears a mask. Each year there is a chance of 5% that somebody takes one off: legitimacy −40.", ru: "При дворе все в масках. Каждый год с вероятностью 5% кто-нибудь свою снимет: легитимность −40."}
+fu_rags: {en: "Law of Rags", ru: "Закон о лохмотьях"}
+fu_rags_desc: {en: "What the rich may wear, and how many holes it must have.", ru: "Что можно носить богатым и сколько там должно быть дыр."}
+fu_rags_at_court: {en: "Rags at Court", ru: "Лохмотья при дворе"}
+fu_rags_at_court_desc: {en: "The court dresses in rags. The tailors have never earned so much.", ru: "Двор ходит в лохмотьях. Портные никогда столько не зарабатывали."}
+fu_rags_for_the_rich: {en: "Rags for the Rich", ru: "Лохмотья для богатых"}
+fu_rags_for_the_rich_desc: {en: "The rich dress in rags, and the poor come to watch.", ru: "Богатые ходят в лохмотьях, а бедные приходят смотреть."}
+fu_next_case: {en: "Next Case, Please", ru: "Следующее дело"}
+fu_next_case_desc: {en: "On the first of each month the strongest rebels lose 10 points of their progress, and control rises by 5 in the province with the lowest.", ru: "Первого числа каждого месяца самые сильные мятежники теряют 10 пунктов успеха, а в провинции с самым низким контролем он растёт на 5."}
+fu_next_case_action: {en: "Next Case, Please", ru: "Слушать дела"}
+fu_next_case_active: {en: "Hearing Cases", ru: "Слушает дела"}
+fu_next_case_action_progress: {en: "In session", ru: "Идёт заседание"}
+fu_next_case_action_progress_wordier: {en: "The line does not get shorter", ru: "Очередь не убывает"}
+fu_next_case_action_progress_long_wordier: {en: "The line does not get shorter", ru: "Очередь не убывает"}
+fu_next_case_action_progress_tooltip: {en: "The strongest rebels lose 10 points of their progress each month, and control rises by 5 in the province with the lowest.", ru: "Каждый месяц самые сильные мятежники теряют 10 пунктов успеха, а в провинции с самым низким контролем он растёт на 5."}
+fu_just_push: {en: "Just Push", ru: "Просто толкнуть"}
+fu_just_push_desc: {en: "Once in each siege. 50%: two breaches. 30%: nothing. 20%: it was a trap, and the army loses 10% of its men.", ru: "Один раз за осаду. 50%: две бреши. 30%: ничего. 20%: ловушка, армия теряет 10% людей."}
+STATIC_MODIFIER_NAME_fu_forest_walks: {en: "The Forest Walks Along", ru: "Лес идёт следом"}
+STATIC_MODIFIER_DESC_fu_forest_walks: {en: "The trees keep in step.", ru: "Деревья держат шаг."}
+fu_crown: {en: "Another Crown", ru: "Чужая корона"}
+fu_crown_desc: {en: "We know somebody who would sit on that throne much better.", ru: "Мы знаем, кто сидел бы на этом троне гораздо лучше."}
+fu_nick_hungry: {en: "the Hungry", ru: "Голодный"}
+fu_ev_land_taken: {en: "Land without a War", ru: "Земля без войны"}
+fu_ev_trust_50: {en: "They Kept Their Word", ru: "Сдержали слово"}
+fu_ev_trust_100: {en: "They Kept Their Word", ru: "Сдержали слово"}

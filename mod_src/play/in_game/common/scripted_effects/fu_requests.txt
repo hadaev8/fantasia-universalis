@@ -8,6 +8,17 @@ fu_ask = {
 	set_variable = { name = fu_request_favour value = religious_influence }
 	set_variable = { name = fu_request_paid value = $favour$ }
 	add_religious_influence = -$favour$
+	if = {					# one small miracle for nothing (village_with_a_new_god)
+		limit = { has_variable = fu_free_miracle var:fu_request_paid <= 20 }
+		remove_variable = fu_free_miracle
+		add_religious_influence = $favour$
+		set_variable = { name = fu_request_paid value = 0 }
+	}
+	else_if = {				# the mark of faith: 15% less for minor and medium ones
+		limit = { ruler ?= { has_trait = fu_mark_faith } var:fu_request_paid <= 40 }
+		add_religious_influence = { value = $favour$ multiply = 0.15 }
+		set_variable = { name = fu_request_paid value = { value = $favour$ multiply = 0.85 } }
+	}
 	if = { limit = { exists = scope:target } set_variable = { name = fu_request_target value = scope:target } }
 	if = { limit = { exists = scope:target_2 } set_variable = { name = fu_request_target_2 value = scope:target_2 } }
 	add_to_global_variable_list = { name = fu_requests target = this }
@@ -51,14 +62,14 @@ fu_answer_one = {
 
 # The god has not enough power, and does not say so. Three quarters of the favour come back.
 fu_refuse = {
-	add_religious_influence = { value = $favour$ multiply = fu_given_back }
+	add_religious_influence = { value = var:fu_request_paid multiply = fu_given_back }
 	if = { limit = { fu_god_is_free = no } fu_log_answer = { answer = BUSY } }		# it serves at a court (fu_busy)
 	else = { fu_log_answer = { answer = REFUSED } }
 	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_gods.1 } }
 }
 # What was asked for cannot happen any more: the target is gone, or has changed. All of the favour comes back.
 fu_no_target = {
-	add_religious_influence = $favour$
+	add_religious_influence = var:fu_request_paid
 	fu_log_answer = { answer = NOTARGET }
 	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_gods.2 } }
 }
@@ -92,14 +103,20 @@ fu_note_miracle = {
 # --- the computer, once a year for each country: it saves for one tier at a time (SPEC 5.5) ---
 fu_computer_asks = {			# not while it is in the race for the mighty miracle, which needs all its favour
 	save_scope_as = actor
+	set_variable = { name = fu_looked value = yes days = 360 }		# at most one request a year
 	if = { limit = { NOT = { has_variable = fu_saving } } fu_save_for_another = yes }
 	set_local_variable = { name = fu_tier value = var:fu_saving }
 	if = {						# in need it takes the best it can pay
-		limit = { OR = { fu_in_need = yes } }
+		limit = { fu_in_need = yes }
 		if = { limit = { religious_influence >= 80 } set_local_variable = { name = fu_tier value = 3 } }
 		else_if = { limit = { religious_influence >= 40 } set_local_variable = { name = fu_tier value = 2 } }
 		else = { set_local_variable = { name = fu_tier value = 1 } }
 	}
+	set_global_variable = { name = fu_log_m value = flag:saves }
+	if = { limit = { fu_in_need = yes } set_global_variable = { name = fu_log_m value = flag:in_need } }
+	set_global_variable = { name = fu_log_a value = local_var:fu_tier }
+	set_global_variable = { name = fu_log_b value = religious_influence }
+	debug_log = "FU_AI|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]"
 	if = {
 		limit = {
 			trigger_if = { limit = { local_var:fu_tier >= 3 } religious_influence >= 80 }

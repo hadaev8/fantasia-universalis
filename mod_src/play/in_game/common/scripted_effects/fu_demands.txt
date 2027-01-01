@@ -5,6 +5,7 @@
 
 # --- this = country, once a year ---
 fu_demands_of_year = {
+	save_scope_as = fu_asked
 	if = {
 		limit = { has_variable = fu_pretends has_variable = fu_patron }
 		random = {
@@ -40,6 +41,7 @@ fu_plan_demand = {				# in 4 to 8 years, the first one up to two years earlier
 	debug_log = "FU_NEXT|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_a').GetValue]"
 }
 fu_new_demand = {
+	save_scope_as = fu_asked
 	var:fu_patron = { save_scope_as = fu_god }
 	clear_local_variable_list = fu_can_be_asked
 	fu_look_for_demands = yes
@@ -99,6 +101,7 @@ fu_pretend = {
 
 # --- a task begins. What can be done today is done today ---
 fu_begin_task = {
+	save_scope_as = fu_asked
 	if = { limit = { var:fu_task = flag:gold } fu_pay_months = { months = var:fu_task_n } fu_task_is_done = yes }
 	else_if = {
 		limit = { var:fu_task = flag:feast }
@@ -149,7 +152,7 @@ fu_begin_task = {
 				set_variable = { name = fu_task_place value = scope:fu_wild_place }
 				scope:fu_wild_place.province = {
 					every_location_in_province = {
-						add_location_modifier = { modifier = fu_task_wild months = { value = root.var:fu_task_n multiply = 12 } mode = add_and_extend }
+						add_location_modifier = { modifier = fu_task_wild months = { value = scope:fu_asked.var:fu_task_n multiply = 12 } mode = add_and_extend }
 					}
 				}
 			}
@@ -211,6 +214,11 @@ fu_forget_demand = {			# also when another god becomes the patron
 
 # --- once a month, for a country with a task under way ---
 fu_look_at_task = {
+	save_scope_as = fu_asked
+	set_global_variable = { name = fu_log_m value = var:fu_task }
+	set_global_variable = { name = fu_log_a value = { value = fu_count_for_task subtract = var:fu_task_base } }
+	set_global_variable = { name = fu_log_b value = var:fu_task_n }
+	debug_log = "FU_TASK|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]"
 	if = { limit = { fu_task_broken = yes } fu_demand_ends = { what = refused favour = -0.5 } }
 	else_if = { limit = { NOT = { has_variable = fu_task_keeps } fu_task_done = yes } fu_task_is_done = yes }
 	else_if = {
@@ -221,50 +229,63 @@ fu_look_at_task = {
 }
 
 # --- the computer ---
-# It does what costs little, bargains about the rest, and starts no wars and changes no laws while the country is shaken. A smooth ruler pretends.
+# SPEC 5.5: by the benefit and by the character of the ruler. A believer does all that the country can pay for and never pretends; a schemer
+# often pretends; one who thinks little of the gods refuses what costs much. Whoever has 80 favour already gains little and bargains.
+# Nobody starts a war or changes a law while the country is shaken.
 fu_computer_answers = {
-	if = {
-		limit = { has_ruler = yes ruler = { dip > 70 } }
-		random = { chance = 25 set_local_variable = { name = fu_lies value = yes } }
-	}
+	save_scope_as = fu_asked
+	set_local_variable = { name = fu_kind value = flag:plain }
+	if = { limit = { ruler ?= { fu_believer = yes } } set_local_variable = { name = fu_kind value = flag:believer } }
+	else_if = { limit = { ruler ?= { fu_schemer = yes } } set_local_variable = { name = fu_kind value = flag:schemer } }
+	else_if = { limit = { ruler ?= { fu_doubter = yes } } set_local_variable = { name = fu_kind value = flag:doubter } }
+	set_global_variable = { name = fu_log_m value = local_var:fu_kind }
+	debug_log = "FU_KIND|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]"
+	if = { limit = { local_var:fu_kind = flag:schemer } random = { chance = 40 set_local_variable = { name = fu_lies value = yes } } }
 	if = { limit = { has_local_variable = fu_lies } remove_local_variable = fu_lies fu_pretend = yes }
 	else_if = { limit = { OR = { var:fu_task = flag:war var:fu_task = flag:law } stability < 0 } fu_refuse_demand = yes }
-	else_if = { limit = { var:fu_task = flag:war fu_can_win_demanded_war = no } if = { limit = { religious_influence >= 20 } fu_bargain = yes } else = { fu_refuse_demand = yes } }
+	else_if = { limit = { var:fu_task = flag:war fu_can_win_demanded_war = no } fu_bargain_or_refuse = yes }
+	else_if = { limit = { var:fu_task = flag:tolerate fu_dislike_faith_1 = yes } fu_refuse_demand = yes }		# a minister is at it already
+	else_if = { limit = { at_war = no fu_can_pay_for_task = yes local_var:fu_kind = flag:believer } fu_comply = yes }
+	else_if = { limit = { religious_influence >= 80 } fu_bargain = yes }
 	else_if = { limit = { at_war = no fu_can_pay_for_task = yes } fu_comply = yes }
-	else_if = { limit = { religious_influence >= 20 } fu_bargain = yes }
-	else = { fu_refuse_demand = yes }
+	else_if = { limit = { local_var:fu_kind = flag:doubter } fu_refuse_demand = yes }
+	else = { fu_bargain_or_refuse = yes }
+	remove_local_variable = fu_kind
 }
+fu_bargain_or_refuse = { if = { limit = { religious_influence >= 20 } fu_bargain = yes } else = { fu_refuse_demand = yes } }
 # What it promised it does at once, and pays for it
 fu_computer_works = {
+	save_scope_as = fu_asked
 	if = { limit = { var:fu_task = flag:building gold >= 50 } fu_computer_builds = yes }
 	else_if = { limit = { var:fu_task = flag:law } fu_change_a_law = yes set_variable = { name = fu_task_did value = yes } }
 	else_if = {
 		limit = { var:fu_task = flag:road }
 		ordered_owned_location = {
-			limit = { fu_without_road = yes any_neighbor_location = { owner ?= root is_land = yes } }
+			limit = { fu_without_road = yes any_neighbor_location = { owner ?= scope:fu_asked is_land = yes } }
 			order_by = population
 			max = 10
 			check_range_bounds = no
 			save_scope_as = fu_lonely_place
 			if = {
-				limit = { root = { fu_count_for_task < { value = var:fu_task_base add = var:fu_task_n } gold >= 10 } }
+				limit = { scope:fu_asked = { fu_count_for_task < { value = var:fu_task_base add = var:fu_task_n } gold >= 10 } }
 				clear_saved_scope = fu_next_place
-				random_neighbor_location = { limit = { owner ?= root is_land = yes } save_scope_as = fu_next_place }
+				random_neighbor_location = { limit = { owner ?= scope:fu_asked is_land = yes } save_scope_as = fu_next_place }
 				if = {
 					limit = { exists = scope:fu_next_place }
-					fu_road = { from = scope:fu_lonely_place to = scope:fu_next_place }
-					root = { add_gold = -10 }
+					scope:fu_lonely_place = { add_road_to = { target = scope:fu_next_place type = gravel_road } }
+					scope:fu_asked = { add_gold = -10 }
 				}
 			}
 		}
 	}
 	else_if = {
 		limit = { var:fu_task = flag:ship }
+		clear_saved_scope = fu_wharf
 		random_port_in_country = { save_scope_as = fu_wharf }
 		set_local_variable = { name = fu_n value = var:fu_task_n }
 		while = {
 			count = 4
-			limit = { local_var:fu_n >= 1 gold >= 20 }
+			limit = { exists = scope:fu_wharf local_var:fu_n >= 1 gold >= 20 }
 			scope:fu_wharf = { create_sub_unit_of_category = sub_unit_category:navy_light_ship }
 			add_gold = -20
 			change_local_variable = { name = fu_n subtract = 1 }
@@ -272,7 +293,13 @@ fu_computer_works = {
 	}
 	else_if = {
 		limit = { var:fu_task = flag:spies }
-		random_neighbor_country = { limit = { num_locations > 0 } save_scope_as = fu_watched }
+		clear_saved_scope = fu_watched
+		ordered_known_country = {		# the widest network has to grow, so nothing else helps
+			limit = { num_locations > 0 scope:fu_asked = { spy_network = { target = prev value > 0 } } }
+			order_by = { value = "scope:fu_asked.spy_network(this)" }
+			save_scope_as = fu_watched
+		}
+		if = { limit = { NOT = { exists = scope:fu_watched } } random_neighbor_country = { limit = { num_locations > 0 } save_scope_as = fu_watched } }
 		if = {
 			limit = { exists = scope:fu_watched gold >= 20 }
 			add_spy_network = { target = scope:fu_watched value = var:fu_task_n }
@@ -287,7 +314,7 @@ fu_computer_works = {
 		}
 		else = {
 			ordered_neighbor_country = {
-				limit = { fu_may_be_attacked = yes army_size < root.army_size }
+				limit = { fu_may_be_attacked = yes army_size < scope:fu_asked.army_size }
 				order_by = { value = 0 subtract = army_size }
 				save_scope_as = fu_weakest
 			}
@@ -296,7 +323,7 @@ fu_computer_works = {
 	}
 	else_if = {
 		limit = { var:fu_task = flag:debt }
-		random_loan = { limit = { root.gold >= loan_amount } save_scope_as = fu_old_loan }
+		random_loan = { limit = { scope:fu_asked.gold >= loan_amount } save_scope_as = fu_old_loan }
 		if = {
 			limit = { exists = scope:fu_old_loan }
 			add_gold = { value = 0 subtract = scope:fu_old_loan.loan_amount }

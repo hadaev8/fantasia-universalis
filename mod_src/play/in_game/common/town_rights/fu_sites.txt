@@ -5,3 +5,10 @@ fu_pilgrims_market = {
 	location_modifier = { local_marketplace_building_levels = 5 local_market_access = 0.15 }
 	color = rgb { 201 164 72 }
 }
+# Honest Scales: thanks of the owner of a market (market_on_the_move)
+fu_honest_scales = {
+	kept_at_conquest = yes
+	potential = { always = no }
+	location_modifier = { local_marketplace_building_levels = 5 local_trades_per_burgher = 0.2 }
+	color = rgb { 90 140 120 }
+}

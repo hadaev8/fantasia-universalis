@@ -55,13 +55,18 @@ fu_miracles_year = {
 			set_variable = { name = fu_best_year value = development }
 		}
 		if = {
-			limit = { is_ai = yes has_variable = fu_patron NOT = { has_variable = fu_request } religious_influence >= 20 fu_no_epidemic_at_home = yes fu_saves_for_mighty = no }
+			limit = { fu_computer_may_ask = yes fu_saves_for_mighty = no }
 			fu_computer_asks = yes
 		}
 	}
 }
 # Double taxes (contradictions) are paid once a month, by the country that gets them
-monthly_country_pulse = { on_actions = { fu_double_taxes_paid } }
+monthly_country_pulse = { on_actions = { fu_double_taxes_paid fu_computer_in_need } }
+# In a losing war or a famine it does not wait for its day of the year, nor for the mighty miracle (SPEC 5.5)
+fu_computer_in_need = {
+	trigger = { is_real_country = yes is_rebel_country = no num_locations > 0 fu_computer_may_ask = yes fu_in_need = yes }
+	effect = { fu_computer_asks = yes }
+}
 fu_double_taxes_paid = {
 	trigger = { has_variable_list = fu_double_taxes }
 	effect = {

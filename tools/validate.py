@@ -593,8 +593,9 @@ def main(argv=None):
     r.add_argument("--until", type=int, required=True, help="year that the run had to reach")
     r.add_argument("--name", default="ten_years", help="run in .run/results")
     ev = sub.add_parser("events")
-    ev.add_argument("types", nargs="+", choices=history.eventlog.TYPES)
-    ev.add_argument("--name", default=history.QUICK, help="run in .run/results")
+    ev.add_argument("types", nargs="*", metavar="TYPE", help=", ".join(history.eventlog.TYPES))
+    ev.add_argument("--name", help=f"run in .run/results ({history.QUICK}; with --spheres a run of fu_play and fu_trial_events)")
+    ev.add_argument("--spheres", action="store_true", help="the events of the spheres instead: the table, and what every option did")
     ev.add_argument("--seed", type=int, default=1, help="of the world that the run was made from")
     for cmd, run in [("tech", history.TRIAL), ("outcasts", history.QUICK), ("peoples", history.TRIAL)]:
         sub.add_parser(cmd).add_argument("--name", default=run)
@@ -614,6 +615,7 @@ def main(argv=None):
     si = sub.add_parser("sites")
     si.add_argument("--name", default="sites", help="a run of fu_play and fu_trial_sites")
     si.add_argument("--seed", type=int, default=1)
+    sub.add_parser("ai")
     sub.add_parser("casting").add_argument("--name", default="casting", help="a run of fu_play and fu_trial_casting")
     sub.add_parser("demands").add_argument("--name", default="demands", help="a run of fu_play and fu_trial_demands")
     deeds = sub.add_parser("deeds")
@@ -633,13 +635,15 @@ def main(argv=None):
                        "goods": lambda: check_goods(a.seed, a.name, a.special),
                        "places": lambda: check_places(a.seed, a.name),
                        "errorlog": check_errorlog, "run": lambda: check_run(a.name, a.until),
-                       "events": lambda: with_errors(a.name, history.check_events(a.name, a.types, a.seed)),
+                       "events": lambda: (godcheck.with_run(a.name or "events", godcheck.check_events(a.name or "events", True)) if a.spheres
+                                          else with_errors(a.name or history.QUICK, history.check_events(a.name or history.QUICK, a.types, a.seed))),
                        "pools": lambda: godcheck.with_run(a.name, godcheck.check_pools(a.name, a.seed)),
                        "favour": lambda: godcheck.with_run(a.name, godcheck.check_favour(a.name, a.seed)),
                        "requests": lambda: godcheck.with_run(a.name, godcheck.check_requests(a.name)),
                        "miracles": lambda: godcheck.with_run(a.name or "mighty", godcheck.check_mighty(a.name or "mighty", a.seed)) if a.mighty else
                        godcheck.with_run(a.name or "miracles", godcheck.check_miracles(a.name or "miracles", godcheck.first_miracles() if a.first else
                                                              godcheck.other_miracles(a.seed) if a.aspects else godcheck.miracles_of_world(a.seed))),
+                       "ai": lambda: godcheck.check_ai(getattr(a, "name", None) or "ai"),
                        "casting": lambda: godcheck.with_run(a.name, godcheck.check_casting(a.name)),
                        "demands": lambda: godcheck.with_run(a.name, godcheck.check_demands(a.name)),
                        "deeds": lambda: godcheck.with_run(a.name, godcheck.check_deeds(a.name, a.seed)),

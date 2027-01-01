@@ -1,0 +1,64 @@
+# Events of the spheres and the marks of the gods: when they are called (scripted_effects/fu_spheres.txt)
+yearly_country_pulse = { on_actions = { fu_spheres_year } }
+monthly_country_pulse = { on_actions = { fu_spheres_month } }
+on_winning_war = { on_actions = { fu_spheres_won } }
+on_losing_war = { on_actions = { fu_spheres_lost } }
+on_war_declared = { on_actions = { fu_spheres_war } }
+on_location_changed_owner = { on_actions = { fu_spheres_place } }
+on_cabinet_death = { on_actions = { fu_spheres_minister_died } }
+on_character_birth = { on_actions = { fu_spheres_birth } }
+on_battle_won_character = { on_actions = { fu_spheres_battle_won } }
+on_battle_lost_character = { on_actions = { fu_spheres_battle_lost } }
+on_new_ruler = { on_actions = { fu_spheres_new_ruler } }
+
+fu_spheres_year = {
+	trigger = { is_real_country = yes is_rebel_country = no num_locations > 0 }
+	effect = {
+		if = { limit = { has_variable = fu_marked } fu_marks_of_year = yes }
+		if = { limit = { has_variable = fu_reign_worship stability < 0 } set_stability = 0 }
+		if = { limit = { fu_may_have_an_event = yes } fu_throw_for_an_event = yes }
+	}
+}
+fu_spheres_month = { trigger = { has_variable = fu_marked } effect = { fu_marks_of_month = yes } }
+fu_spheres_won = {				# root = country, scope:loser
+	trigger = { root = scope:winner exists = scope:loser }
+	effect = { set_variable = { name = fu_ev_won value = scope:loser years = 1 } }
+}
+fu_spheres_lost = {
+	trigger = { root = scope:loser exists = scope:winner }
+	effect = {
+		set_variable = { name = fu_ev_lost value = scope:winner years = 2 }
+		if = { limit = { has_variable = fu_reign_proud } add_stability = { value = 0 subtract = var:fu_reign_falls } remove_variable = fu_reign_proud remove_variable = fu_reign_falls }
+	}
+}
+fu_spheres_war = {
+	trigger = { root = scope:actor }
+	effect = {
+		if = { limit = { has_variable = fu_ev_promised } set_variable = { name = fu_ev_kept_word value = yes years = 6 } }
+		if = { limit = { ruler ?= { has_trait = fu_mark_concord } } add_stability = -25 }
+		if = {					# the door in the cellar
+			limit = { has_variable = fu_secret_door exists = var:fu_secret_door var:fu_secret_door = { exists = owner owner = { is_at_war_with = root } } }
+			var:fu_secret_door = { change_location_controller = root }
+			remove_variable = fu_secret_door
+		}
+	}
+}
+fu_spheres_place = {			# root = location: taken by war
+	trigger = { has_global_variable = fu_under_way exists = scope:loser exists = scope:winner scope:winner = { is_at_war_with = scope:loser } }
+	effect = { set_variable = { name = fu_ev_taken value = yes years = 2 } }
+}
+fu_spheres_minister_died = {	# scope:target = the minister
+	trigger = { exists = scope:target scope:target = { in_cabinet = yes } }
+	effect = {
+		set_variable = { name = fu_dead_adm value = scope:target.adm years = 2 }
+		set_variable = { name = fu_dead_dip value = scope:target.dip years = 2 }
+		set_variable = { name = fu_dead_mil value = scope:target.mil years = 2 }
+	}
+}
+fu_spheres_birth = {
+	trigger = { exists = scope:character scope:character = { OR = { father ?= { has_trait = fu_mark_growth } mother ?= { has_trait = fu_mark_growth } } } }
+	effect = { scope:character = { add_trait = trait:child_prodigy } }
+}
+fu_spheres_battle_won = { trigger = { has_trait = fu_mark_war } effect = { add_mil = 3 } }
+fu_spheres_battle_lost = { trigger = { has_trait = fu_mark_war } effect = { save_scope_as = fu_second random = { chance = 25 kill_character = { target = scope:fu_second } } } }
+fu_spheres_new_ruler = { trigger = { has_global_variable = fu_under_way } effect = { fu_reign_is_over = yes } }

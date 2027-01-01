@@ -42,6 +42,6 @@ def files(world):
         "fu_note_sphere", *chain([block("if", f"limit = {{ var:fu_patron = {godplay.key(i)} }}", f"set_variable = {{ name = fu_sphere value = flag:{s} }}") for i, s in sphere.items()]),
         "remove_variable = fu_counter")]
     triggers = [HEAD, "# this = country, scope:fu_god: its head god is an enemy", block("fu_head_is_hated", "religion = { has_variable = fu_head var:fu_head = { save_temporary_scope_as = fu_other } }", block(
-        "OR", *(block("AND", f"scope:fu_god = {godplay.key(i)}", f'"global_variable_map(fu_opinion_{godplay.number(i)}|scope:fu_other)" <= -60') for i in sphere if i in world["relations"])))]
+        "OR", *(block("AND", f"scope:fu_god = {godplay.key(i)}", f"NOT = {{ scope:fu_other = {godplay.key(i)} }}", f'"global_variable_map(fu_opinion_{godplay.number(i)}|scope:fu_other)" <= -60') for i in sphere if i in world["relations"])))]
     return {"in_game/events/fu_deeds.txt": join(events), "in_game/common/scripted_effects/fu_unasked_world.txt": join(effects),
             "in_game/common/scripted_triggers/fu_unasked_world.txt": join(triggers), **loc_file("fu_deeds", words)}

@@ -17,3 +17,11 @@ fu_holy_site_lost = {
 	province = { always = yes }
 	war_goal_type = conquer_province
 }
+
+# A claimant to the throne: the loser becomes a subject (prince_at_the_gate, heir_fails_the_exam, whose_child_is_the_ruler)
+fu_crown = {
+	years = 15
+	create_visible = { always = no }
+	create_enabled = { always = no }
+	war_goal_type = take_capital_subjugation
+}

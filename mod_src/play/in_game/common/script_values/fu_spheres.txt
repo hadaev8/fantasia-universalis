@@ -1,0 +1,4 @@
+# Numbers for the events of the spheres
+fu_ev_border_places = { value = 0 every_owned_location = { limit = { any_neighbor_location = { owner ?= root } } add = 1 } }		# this = neighbour, root = country
+fu_ev_gold_of_nobles = { value = 0 every_estate = { limit = { estate_type = estate_type:nobles_estate } add = estate_gold } }
+fu_ev_duel_chance = { value = { value = scope:ev_fighter.mil min = 1 } divide = { value = scope:ev_fighter.mil add = scope:ev_enemy.mil min = 1 } multiply = 100 round = yes min = 1 max = 99 }

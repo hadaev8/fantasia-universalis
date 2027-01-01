@@ -46,7 +46,8 @@ def test_brackets_of_every_file(made):
 
 def test_everything_that_is_called_exists(made):
     script = {n: re.sub(r"#.*", "", t) for n, t in made[2].items() if n.endswith(".txt")}
-    known = {m for t in script.values() for m in re.findall(r"^(fu_[\w.]+) = ", t, re.M)}
+    common = [f.read_text(encoding="utf-8-sig") for f in (MOD_SRC / "common").rglob("*.txt")]
+    known = {m for t in [*script.values(), *common] for m in re.findall(r"^(fu_[\w.]+) = ", t, re.M)}
     called = {m for t in script.values() for m in re.findall(r"(?<![\w:.|])(fu_[a-z]\w*) = (?:yes|no)\b", t)}
     assert not called - known
     events = {m for t in script.values() for m in re.findall(r"\bid = (fu_\w+\.\d+)", t)}
@@ -81,7 +82,7 @@ def test_prices_follow_the_tier(made):
     for m in castbook.read():
         k, tier = castbook.key(m), tiers[castbook.table()[castbook.base(m)]["tier"]]
         body = re.search(rf"^fu_answer_{k} = \{{(.*?)^\}}", text, re.M | re.S)[1]
-        assert f">= {tier['power']} " in body and f"amount = -{tier['power']} " in body and f"favour = {tier['favour']} " in body
+        assert f">= {tier['power']} " in body and f"amount = -{tier['power']} " in body and "fu_refuse = yes" in body
 
 
 def test_the_kinds_of_holy_sites_follow_the_spheres(made):

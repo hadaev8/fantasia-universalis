@@ -87,7 +87,7 @@ death = {
 }
 death.army = {
 	kind = unit list = armies_in_reach
-	ok = { owner = { fu_of_the_dead = yes } }
+	ok = { unit_strength > 0 owner = { fu_of_the_dead = yes } }
 	ai = { owner = { is_at_war_with = @A } }
 	best = { value = unit_strength }
 	do = { @T = { damage_unit_percent = 0.33 } }

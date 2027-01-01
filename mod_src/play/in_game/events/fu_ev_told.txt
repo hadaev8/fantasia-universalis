@@ -1,0 +1,14 @@
+namespace = fu_ev_told
+fu_ev_told.1 = {
+	type = country_event
+	title = fu_ev_told_title
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { has_variable = fu_ev_said var:fu_ev_said = flag:good } desc = fu_ev_told_good }
+			desc = fu_ev_told_bad
+		}
+	}
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	option = { name = fu_told_so }
+}

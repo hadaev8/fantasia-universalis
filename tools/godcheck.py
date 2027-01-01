@@ -8,6 +8,8 @@ import re
 from collections import Counter, defaultdict
 from functools import cache
 
+import yaml
+
 import castbook
 import content
 import errorlog
@@ -16,8 +18,9 @@ import godplay
 import mapdata
 import playworld
 import religion
+import worldfiles
 from eventlog import read_copied
-from paths import MOD_DIR, RESULTS
+from paths import MOD_DIR, RESULTS, ROOT
 from worldread import World, bare, fixed
 
 RUN = "gods"
@@ -230,6 +233,7 @@ def check_requests(name="miracles", seed=1):
     tiers, log, errors, wrong = content.load("power")["tiers"], rows(name), [], []
     asked, answers = {}, Counter()
     by_price = {t["favour"]: (k, t["power"]) for k, t in tiers.items()}
+    by_price |= {round(0.85 * t["favour"]): (k, t["power"]) for k, t in tiers.items()} | {0: ("minor", tiers["minor"]["power"])}       # an event made it cheaper or free
 
     if not log["ANSWER"]:
         return ["nobody asked for anything"], ""
@@ -442,7 +446,7 @@ def check_weather(name="weather"):
         errors.append(f"only {sum(came)} of {len(came)} fronts were felt where they should end")
     asked = {(tag, m.lower()) for _, tag, m, *_ in log["ASK"]}
     script, sent = castbook.read(), set()
-    names = [m for m, e in script.items() if "fu_front" in e["do"] and "@U" in e["do"]]
+    names = [m for m, e in script.items() if "fu_front" in e["do"] and "scope:target_2" in e["do"]]
     does = {"up": lambda a, b: b > a, "down": lambda a, b: b < a}
     for _, m, goes, a, b in log["LOOK"]:
         if m in names and does[goes](float(a), float(b)):
@@ -500,7 +504,7 @@ def check_demands(name="demands"):
     open_, ends, said = {}, defaultdict(Counter), Counter()
     fold = lambda t: t.lower().replace(" ", "_")  # noqa: E731
     for date, tag, what, task, n, half in log["DEMAND"]:
-        what, task = fold(what), fold(task)
+        what, task = fold(what), {"ducats": "gold"}.get(fold(task), fold(task))      # some flags are words of the game
         said[what] += 1
         if what in ("fulfilled", "bargained", "refused") and task != "no_task":
             ends[task][what] += 1
@@ -535,14 +539,13 @@ def check_deeds(name="deeds", seed=1):
     voices, spheres = content.load("voices")["voices"], religion.load("behaviour")["spheres"]
     errors += [f"no voice of {s} for {w}" for s in spheres for w in ("fulfilled", "bargained", "refused", "caught", "counted", "help", "harm")
                if set(voices.get(s, {}).get(w) or {}) != {"en", "ru"}]
-    ways, whys, seen, by_year = Counter(), Counter(), Counter(), Counter()
+    ways, whys, seen = Counter(), Counter(), Counter()
     grants = castbook.grants(made)
     for date, tag, god, way, why, m, _ in log["DEED"]:
         way, why, m = way.lower(), why.lower().replace(" ", "_"), castbook.base(m.lower().replace("__", ".").replace(" ", "_"))
         ways[way] += 1
         whys[why] += 1
         seen[tag] += 1
-        by_year[date.split()[-1]] += 1
         if (way == "help") != (why in deedbook.LIKED):
             errors.append(f"{date}: {god} did {m} to {tag}: {way}, because {why}")
         if m in data and (data[m]["tier"] == "great" or data[m]["unasked"] != way):
@@ -556,13 +559,103 @@ def check_deeds(name="deeds", seed=1):
     for why in ("good_deeds", "refused", "caught", "fulfilled", "counted"):
         if not whys[why]:
             errors.append(f"never a deed because of: {why}")
-    # What the gods put by in a year is enough for so many
-    a_year = by_year[max(by_year)] if by_year else 0
+    # What the gods put by in a year is enough for so many. The gifts of the trial last into the next spring, so the months from May on count.
+    late = [d for d, *_ in log["DEED"] if d.split()[-1] == "1338" and MONTHS.index(d.split()[1].strip(",")) >= 4]
+    a_year = round(len(late) * 12 / 8)
     if not 3 <= a_year <= 20:
-        errors.append(f"{a_year} acts in the last year, not about 7")
+        errors.append(f"{a_year} acts a year at the end, not about 7")
     counted = {s.lower() for _, _, s in log["COUNTED"]}
     there = {religion.two_spheres(g["aspects"], religion.aspects())[0] for g in made["gods"] if not g["esoteric"]}
-    missing = there - counted - {"death", "feelings"}          # a death with an heir and a work of art are rare
+    missing = there - counted - {"death", "feelings", "fate"}          # a death with an heir, a work of art and a battle won against a larger army are rare
     if missing:
         errors.append(f"no count was full for {sorted(missing)}")
-    return errors, f"{n} acts: {dict(ways)}, because of {dict(whys)}; {a_year} in the last year; counts full for {len(counted)} spheres of {len(there)} in this world"
+    return errors, f"{n} acts: {dict(ways)}, because of {dict(whys)}; {a_year} a year at the end; counts full for {len(counted)} spheres of {len(there)} in this world"
+
+
+# --- events of the spheres (SPEC 5.10) ---------------------------------------------------------------
+
+def check_events(name="events", spheres=False):
+    """Every event has a script and texts; every option was taken in the trial, and what it changes at once did change. With spheres: the table too."""
+    import spherebook
+    table, script, errors = content.load("events")["events"], spherebook.read(), spherebook.problems()
+    options = {(e, o) for e, x in table.items() for o in "abc"[:len(x["options"])]}
+    if spheres:
+        count = Counter(x["sphere"] for x in table.values())
+        errors += [f"{s}: {count[s]} events, not 5 or 6" for s in religion.load("behaviour")["spheres"] if count[s] not in (5, 6)]
+        given = Counter(m for x in script.values() for m in re.findall(r"MARK\((\w+)\)", " ".join(x.values()))) + Counter(["war"])
+        errors += [f"the mark of {s} is given by {given[s]} options" for s in content.load("marks")["marks"] if not given[s]]
+    # Words of the script, and the number that has to move, and where to
+    moves = [(r"MONTHS\(\d", "gold", 1), (r"MONTHS\(-", "gold", -1), (r"^[^{}]*\badd_stability = \d", "stability", 1), (r"\badd_stability = -", "stability", -1),
+             (r"\badd_prestige = \d", "prestige", 1), (r"\badd_prestige = -", "prestige", -1), (r"create_country_from_location|fu_ev_part_leaves|abandon_location", "land", -1),
+             (r"change_location_owner = root", "land", 1), (r"add_religious_influence = \d", "favour", 1), (r"set_war_exhaustion = 0|add_war_exhaustion = -", "weary", -1),
+             (r"add_war_exhaustion = \d", "weary", 1), (r"add_army_tradition = \d", "tradition", 1), (r"add_army_tradition = -", "tradition", -1)]
+    most = {"stability": 100, "prestige": 100, "favour": 100, "tradition": 100}
+    least = {"stability": -100, "prestige": 0, "weary": 0, "tradition": 0}
+    done, seen = set(), list(spherebook.SEEN)
+    for row in rows(name)["TRIED"]:
+        date, tag, event, option = row[:4]
+        event = event.strip()
+        done.add((event, option))
+        now = {k: tuple(float(v or 0) for v in pair.split(">")) for k, pair in zip(seen, row[4:])}
+        text = spherebook.straight(script[event][option])
+        own = re.sub(r"scope:\w+(?:\.\w+)* \??= \{(?:[^{}]|\{[^{}]*\})*\}", "", text)      # what other countries lose or gain is not seen here
+        for word, what, way in moves:
+            if re.search(word, own):
+                a, b = now[what]
+                at_limit = a >= most.get(what, 1e9) - 0.01 if way > 0 else a <= least.get(what, -1e9) + 0.01
+                if (b - a) * way <= 0 and not at_limit:
+                    errors.append(f"{event} {option}: {what} went from {a:g} to {b:g}")
+    missing = sorted(options - done)
+    errors += [f"{e} {o}: nobody could take it" for e, o in missing]
+    return errors, f"{len(table)} events with {len(options)} options; {len(done)} options taken in the trial"
+
+
+# --- the computer (SPEC 5.5) ---------------------------------------------------------------------------
+
+MONTH = {m: n for n, m in enumerate("January February March April May June July August September October November December".split())}
+
+
+def day(date):
+    """Days since the beginning of the calendar, near enough to compare dates of the log."""
+    d, m, y = date.replace(",", "").split()
+    return int(y) * 365 + MONTH[m] * 30.4 + int(d)
+
+
+def check_ai(name="ai"):
+    """One request a year, of the tier it saves for; in need the best it can pay; and its answers to demands follow the ruler."""
+    log, errors = rows(name), []
+    price = {1: 20, 2: 40, 3: 80}
+    tiers = {k: n for n, k in enumerate(("minor", "medium", "great"), 1)}
+    looked, last, wrong, why = {}, {}, [], Counter()
+    for date, tag, need, tier, favour in log["AI"]:
+        tier, favour, need = int(float(tier)), float(favour), need.lower().replace(" ", "_")
+        if tag in last and day(date) - last[tag] < 355:
+            wrong.append(f"{tag} {date}: looked for a miracle twice within a year")
+        if need == "in_need" and favour < 80 and price.get(tier + 1, 999) <= favour:
+            wrong.append(f"{tag} {date}: in need, but took tier {tier} with {favour:.0f}")
+        last[tag], looked[tag, date] = day(date), (need, tier)
+    asked = Counter()
+    for date, tag, miracle, favour in log["ASK"]:
+        if (tag, date) not in looked:
+            wrong.append(f"{tag} {date}: asked without having looked")
+            continue
+        need, tier = looked[tag, date]
+        asked[tiers[castbook.table()[castbook.base(miracle.lower().replace("__", ".").replace(" ", "_"))]["tier"]]] += 1
+        why[need] += 1
+        if tiers[castbook.table()[castbook.base(miracle.lower().replace("__", ".").replace(" ", "_"))]["tier"]] != tier:
+            wrong.append(f"{tag} {date}: {miracle} is not of tier {tier}")
+    errors += [f"{len(wrong)} requests break the rules"] + wrong[:6] if wrong else []
+    errors += [f"no request: {w}" for w in ("saves", "in_need") if not why[w]] + [f"no request of tier {t}" for t in (1, 2) if not asked[t]]
+    kinds, answers = {(tag, date): k.lower() for date, tag, k in log["KIND"]}, defaultdict(Counter)
+    for date, tag, what, *_ in log["DEMAND"]:
+        if what.lower() in ("comply", "bargain", "refuse", "pretend") and (tag, date) in kinds:
+            answers[kinds[tag, date]][what.lower()] += 1
+    total = Counter(a for c in answers.values() for a in c.elements())
+    errors += [f"nobody came to: {a}" for a in ("comply", "bargain", "refuse", "pretend") if not total[a]]
+    errors += [f"a {k} pretended" for k in answers if k != "schemer" and answers[k]["pretend"]]
+    errors += [f"no ruler is a {k}" for k in ("believer", "schemer", "doubter", "plain") if not answers[k]]
+    share = lambda k: sum(answers[k][a] for a in ("comply",)) / max(1, sum(answers[k].values()))  # noqa: E731
+    if share("believer") < share("schemer"):
+        errors.append("a believer complies less often than a schemer")
+    return errors, (f"{sum(asked.values())} requests of {len(last)} countries: " + ", ".join(f"tier {t} {asked[t]}" for t in price) + f"; {why['in_need']} in need; "
+                    + "; ".join(f"{k}: " + ", ".join(f"{a} {n}" for a, n in c.most_common()) for k, c in answers.items()))

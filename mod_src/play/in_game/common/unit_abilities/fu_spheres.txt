@@ -1,0 +1,9 @@
+# Just Push: for an army whose commander has the mark of fate, once in each siege (data/marks.yaml). The computer pushes by script.
+fu_just_push = {
+	toggle = no
+	army_only = yes
+	hidden = { NOT = { leader ?= { has_trait = fu_mark_fate } } }
+	allow = { fu_can_push = yes }
+	start_effect = { fu_just_push_it = yes }
+	ai_will_do = { add = -100 }
+}

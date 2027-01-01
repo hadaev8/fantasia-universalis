@@ -1,0 +1,57 @@
+# Conditions of the events of the spheres (data/events_script.txt). root = the country that has the event.
+
+# --- this = location ---
+fu_temple_here = { OR = { has_building = building_type:temple has_building = building_type:local_shrine has_building = building_type:nobled_sponsored_temple } }
+fu_house_of_books = { OR = { has_building_with_at_least_one_level = library has_building_with_at_least_one_level = scriptorium has_building_with_at_least_one_level = university } }
+fu_mine = { OR = { raw_material = goods:iron raw_material = goods:copper raw_material = goods:tin raw_material = goods:lead raw_material = goods:silver raw_material = goods:goods_gold raw_material = goods:coal raw_material = goods:stone raw_material = goods:gems } }
+fu_ev_stones_here = {
+	location_rank = location_rank:rural_settlement
+	OR = { topography = hills topography = mountains }
+	NOT = { raw_material = goods:goods_gold }
+	NOT = { has_variable = fu_site_god }
+}
+fu_ev_forest_village = {
+	location_rank = location_rank:rural_settlement
+	is_capital = no
+	OR = { vegetation = forest vegetation = jungle }
+	any_neighbor_location = { NOT = { owner ?= root } }
+	province = { any_location_in_province = { count >= 2 } }
+}
+fu_ev_has_old_home = { previous_owner ?= { num_locations > 0 NOT = { this = root } } }
+fu_ev_foreign_site = { has_variable = fu_site_god is_capital = no var:fu_site_worth <= 3 religion_of_site_is_ours = yes }
+religion_of_site_is_ours = { var:fu_site_god = { save_temporary_scope_as = fu_site_of } root = { fu_has_this_god = yes } }
+fu_ev_foreign_market = { market ?= { any_location_in_market = { is_market_center = yes has_owner = yes NOT = { owner = root } } } }
+fu_ev_taken_library = { has_owner = yes NOT = { owner = root } fu_house_of_books = yes }
+
+# --- this = another country ---
+fu_ev_last_of_its_house = {
+	religion = root.religion
+	num_locations <= 4
+	at_war = no
+	is_subject = no
+	government_type = government_type:monarchy
+	has_ruler = yes
+	has_heir = no
+	ruler = { age_in_years >= 45 }
+}
+fu_ev_prey_of_rival = { num_locations > 0 NOT = { this = root } NOT = { is_allied_with = { target = root } } NOT = { is_subject_of = root } is_subject = no }
+fu_ev_prince_wants_out = { has_heir = yes heir = { is_adult = yes } NOT = { is_allied_with = { target = root } } NOT = { is_at_war_with = root } government_type = government_type:monarchy }
+fu_ev_their_people_here = {
+	NOT = { culture = root.culture }
+	save_temporary_scope_as = ev_they
+	root = { any_owned_location = { is_capital = no any_neighbor_location = { owner ?= scope:ev_they } "culture_percentage(scope:ev_they.culture)" >= 0.25 } }
+}
+
+# --- this = country ---
+fu_ev_has_other_of_family = { any_character = { is_adult = yes is_alive = yes is_ruler = no dynasty ?= root.ruler.dynasty } }
+fu_mark_free = { NOT = { any_character = { is_alive = yes has_trait = fu_mark_$sphere$ } } }
+fu_may_have_an_event = {
+	is_real_country = yes
+	is_rebel_country = no
+	num_locations > 0
+	has_variable = fu_patron
+	current_year >= 1340			# never in the first two years
+	NOT = { has_variable = fu_ev_waits }
+	fu_no_epidemic_at_home = yes
+}
+fu_can_push = { has_commander = yes leader = { has_trait = fu_mark_fate } in_siege = yes exists = unit_location unit_location = { NOT = { has_variable = fu_pushed } } }		# this = army

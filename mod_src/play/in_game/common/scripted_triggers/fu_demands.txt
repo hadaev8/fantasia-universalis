@@ -1,7 +1,7 @@
 # Conditions of the demands (fu_demands.txt of the effects)
 
-# --- this = country that the root may fight ---
-fu_may_be_attacked = { num_locations > 0 is_real_country = yes is_subject = no root = { can_declare_war_on = prev } }
+# --- this = country that scope:fu_asked may fight ---
+fu_may_be_attacked = { num_locations > 0 is_real_country = yes is_subject = no scope:fu_asked = { can_declare_war_on = prev } }
 
 # --- this = location ---
 fu_without_road = { is_land = yes num_roads < 1 }
@@ -9,6 +9,7 @@ fu_workshop_can_stand = { any_buildings_in_location = { fu_workshop = yes is_max
 
 # --- this = country with a task ---
 fu_can_pay_for_task = {
+	save_temporary_scope_as = fu_asked
 	trigger_if = {
 		limit = { OR = { var:fu_task = flag:gold var:fu_task = flag:feast } }
 		var:fu_task_n <= 6
@@ -16,20 +17,22 @@ fu_can_pay_for_task = {
 	}
 	trigger_else_if = { limit = { OR = { var:fu_task = flag:building var:fu_task = flag:ship } } gold >= 80 }
 	trigger_else_if = { limit = { var:fu_task = flag:road } gold >= 100 }
-	trigger_else_if = { limit = { var:fu_task = flag:debt } OR = { num_loans < 1 any_loan = { loan_amount < root.gold } } }
+	trigger_else_if = { limit = { var:fu_task = flag:debt } OR = { num_loans < 1 any_loan = { loan_amount < scope:fu_asked.gold } } }
 	trigger_else = { always = yes }
 }
 fu_can_win_demanded_war = {		# the strongest neighbour is not stronger than the country
+	save_temporary_scope_as = fu_asked
 	at_war = no
 	any_neighbor_country = { fu_may_be_attacked = yes }
-	NOT = { any_neighbor_country = { fu_may_be_attacked = yes army_size > root.army_size } }
+	NOT = { any_neighbor_country = { fu_may_be_attacked = yes army_size > scope:fu_asked.army_size } }
 }
 fu_task_done = {
+	save_temporary_scope_as = fu_asked
 	OR = {
 		has_variable = fu_task_did		# a law was changed, a war declared, a loan repaid (on_action/fu_demands.txt)
 		AND = { var:fu_task = flag:building fu_count_for_task > var:fu_task_base }
 		AND = { OR = { var:fu_task = flag:road var:fu_task = flag:ship } fu_count_for_task >= { value = var:fu_task_base add = var:fu_task_n } }
-		AND = { var:fu_task = flag:spies any_known_country = { prev_spy_network_in_this >= root.var:fu_task_n } }
+		AND = { var:fu_task = flag:spies fu_count_for_task >= var:fu_task_n }
 		AND = { var:fu_task = flag:alliance fu_count_for_task >= 1 }
 	}
 }
@@ -42,3 +45,8 @@ fu_task_broken = {
 		AND = { var:fu_task = flag:wild has_variable = fu_task_place fu_count_for_task > var:fu_task_base }
 	}
 }
+
+# --- this = ruler: how a computer answers a demand (SPEC 5.5) ---
+fu_believer = { OR = { has_trait = pious has_trait = zealot has_trait = devout has_trait = righteous has_trait = mystic_seer has_trait = reverend_teacher has_trait = fu_mark_faith } }
+fu_schemer = { OR = { dip > 70 has_trait = deceitful has_trait = secretive has_trait = intricate_web_weaver has_trait = silver_tongue } }
+fu_doubter = { OR = { has_trait = free_thinker has_trait = sinner has_trait = greedy has_trait = unorthodox has_trait = worldly } }

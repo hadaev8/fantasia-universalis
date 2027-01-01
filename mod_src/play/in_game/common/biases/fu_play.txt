@@ -9,3 +9,6 @@ fu_m_mighty_ours = { value = 100 }
 io_opinion_fu_long_table = { value = 25 }
 fu_monks_expelled = { value = -50 months = 240 }
 fu_site_destroyed = { value = -50 months = 240 }
+fu_ev_land_taken = { value = 10 months = 240 }			# events: antagonism of the neighbours for land taken without a war
+fu_ev_trust_50 = { value = 50 months = 240 }
+fu_ev_trust_100 = { value = 100 months = 240 }

@@ -4,6 +4,8 @@
 
 It only calls the effects of the mod itself, for countries of world 1, and nobody plays with it. steps(...) returns {month after the start: lines}.
 """
+from collections import defaultdict
+
 import castbook
 import content
 import export
@@ -59,9 +61,11 @@ def queue(data):
 # Some miracles need a situation that is rare in a run of three years. WHO: where the country is looked for; STAGE: what is done to it before.
 SIEGE = "at_war = yes any_country_at_war_with = { any_owned_location = { has_siege = yes } }"
 WHO = {"unopened_doors": SIEGE, "bad_ideas_that_worked": SIEGE, "almost": "at_war = yes any_owned_location = { has_siege = yes }",
-       "respect_for_enemy": "any_army = { has_prisoners = yes }", "death.army": "any_neighbor_country = { fu_of_the_dead = yes }", "exists_unseen": "at_war = yes num_locations > 2", "hope": "at_war = yes", "love": "any_subject = { liberty_desire > 0 }"}
-STAGE = {"death.army": "random_neighbor_country = { limit = { fu_of_the_dead = yes } random_owned_location = { limit = { any_neighbor_location = { owner ?= scope:actor } } "
-                       "create_sub_unit = unit_type:a_light_cavalry create_sub_unit = unit_type:a_light_cavalry } }",
+       "respect_for_enemy": "any_army = { has_prisoners = yes }", "death.army": "any_neighbor_country = { fu_of_the_dead = yes }", "exists_unseen": "at_war = yes num_locations > 2", "hope": "at_war = yes", "revenge": "any_neighbor_country = { num_locations > 1 }",
+       "borders": "any_owned_location = { fu_has_fort = yes any_neighbor_location = { has_owner = yes NOT = { owner = prev.owner } } }", "love": "any_subject = { liberty_desire > 0 }"}
+STAGE = {"death.army": "random_neighbor_country = { limit = { fu_of_the_dead = yes } raise_all_levies = { type = army instant = yes } }",
+         "revenge": "random_neighbor_country = { limit = { NOT = { is_at_war_with = scope:actor } } random_owned_location = { limit = { is_capital = no NOT = { location_rank = location_rank:city } } "
+                    "add_core = scope:actor set_variable = { name = fu_former value = scope:actor } } }",
          "exists_unseen": "random_country_at_war_with = { save_scope_as = fu_foe } random_owned_location = { limit = { is_capital = no } change_location_controller = scope:fu_foe }",
          "memory": "random_owned_location = { set_variable = { name = fu_best_year value = { value = development add = 10 } } }",
          "five_more_minutes.loan": "create_estate_loan = { amount = 50 interest = 5 months = 10 }"}
@@ -249,12 +253,13 @@ def weather():
     """Fronts sent by countries of the computer, wild ones, and those that a battle leaves; one a month, so that their ways do not mix."""
     data = export.load(1)
     months = {1: ["set_global_variable = { name = fu_testing value = yes }"], 2: wars(data)}
-    names = [castbook.key(m) for m, e in castbook.read().items() if "fu_front" in e["do"] and "@U" in e["do"]]
+    names = [castbook.key(m) for m, e in castbook.read().items() if "fu_front" in e["do"] and "scope:target_2" in e["do"]]
+    needs = {"unopened_doors": "at_war = yes", "despair": "any_rebel = { rebel_progress > 0 }"}         # without these there is nothing to send it against
     for month in range(3, 15):
         months[month] = ["fu_wild_weather = yes"] if month % 4 == 0 else [
             "set_local_variable = { name = fu_n value = 0 }",
-            *(f"random_country = {{ limit = {{ is_ai = yes num_locations > 3 has_variable = fu_patron NOT = {{ has_variable = fu_request }} fu_grants_{k.split('__')[0]} = yes }} save_scope_as = actor "
-              f"var:fu_patron = {{ save_scope_as = fu_god }} set_religious_influence = 100 fu_add_power = {{ amount = 200 }} fu_try_{k} = yes }}" for k in names)]
+            *(f"while = {{ count = {8 if k in needs else 1} random_country = {{ limit = {{ is_ai = yes num_locations > 3 has_variable = fu_patron NOT = {{ has_variable = fu_request }} {needs.get(k, '')} }} save_scope_as = actor "
+              f"var:fu_patron = {{ save_scope_as = fu_god }} set_religious_influence = 100 fu_add_power = {{ amount = 200 }} fu_try_{k} = yes }} }}" for k in names)]
         months[month].append("random_country = { limit = { at_war = yes any_army = { exists = unit_location unit_location = { has_owner = yes } } } random_army = { limit = { exists = unit_location unit_location = { has_owner = yes } } "
                              "save_scope_as = actor } fu_leave_dead_of_trial = yes }")
     text = "fu_leave_dead_of_trial = { scope:actor.unit_location = { save_scope_as = fu_field_of_dead } fu_leave_them = yes }\n"
@@ -303,8 +308,8 @@ def demands():
     who = lambda extra: (f"random_country = {{ limit = {{ is_real_country = yes is_ai = yes num_locations > 5 at_war = no gold > 100 has_variable = fu_patron NOT = {{ has_variable = fu_demand }} {extra} }} ")  # noqa: E731
     for n, ((task, thing), a) in enumerate(kinds.items()):
         can = demandbook.possible(task, thing)
-        for m, answer in enumerate(("fu_comply", "fu_bargain")):
-            extra = {"debt": "any_loan = { loan_amount < 100 }", "war": "fu_can_win_demanded_war = yes", "road": "any_owned_location = { count >= 9 fu_without_road = yes }",
+        for m, answer in enumerate(("fu_comply", "fu_bargain") * 2):
+            extra = {"debt": "any_loan = { loan_amount < 100 }", "tolerate": "fu_dislike_faith_1 = no", "war": "fu_can_win_demanded_war = yes", "road": "any_owned_location = { count >= 9 fu_without_road = yes }",
                      "alliance": "any_known_country = { is_allied_with = { target = prev } }"}.get(task, can)
             months.setdefault(2 + (n + m) % 4, []).append(
                 who(extra) + f"save_scope_as = actor var:fu_patron = {{ save_scope_as = fu_god }} add_gold = 300 set_variable = {{ name = fu_demand value = flag:{a} }} fu_note_task = yes {answer} = yes "
@@ -328,7 +333,7 @@ def demands():
 # --- deeds (validate.py deeds) ----------------------------------------------------------------------
 
 def deeds():
-    """Six months in which every god has much to spend, then a year as it is; books with entries, counts that are nearly full."""
+    """Three months in which every god has much to spend, then a year as it is; books with entries, counts that are nearly full."""
     counts = {k: v["counts"]["number"] for k, v in religion.load("behaviour")["spheres"].items()}
     entry = lambda what, favour: f"1 = {{ fu_write_in_book = {{ what = {what} favour = {favour} years = 10 }} }}"  # noqa: E731
     months = {1: ["set_global_variable = { name = fu_testing value = yes }",
@@ -336,11 +341,34 @@ def deeds():
                       entry(*x) for x in (("refused", -0.5), ("caught", -1), ("fulfilled", 0.5), ("counted", 0.5))) + " } " + " ".join(
                       f"if = {{ limit = {{ has_variable = fu_sphere var:fu_sphere = flag:{s} }} set_variable = {{ name = fu_counter value = {n - 1} }} }}" for s, n in counts.items()) + " }",
                   "every_country = { limit = { has_variable = fu_patron num_locations > 3 } random = { chance = 3 add_to_variable_list = { name = fu_sites_destroyed target = var:fu_patron years = 20 } } }"]}
-    for m in range(2, 8):
+    for m in range(2, 5):
         months[m] = ["every_in_global_list = { variable = fu_gods save_scope_as = fu_god fu_add_own = { amount = 60 } }"]
+    months[4].append("every_country = { limit = { has_variable = fu_sphere var:fu_sphere = flag:secrecy } random_neighbor_country = { save_scope_as = fu_watched } "
+                     "if = { limit = { exists = scope:fu_watched } add_spy_network = { target = scope:fu_watched value = 100 } } }")
     for n, way in ((1, "help"), (2, "harm")):       # the windows too, answered by the computer
         months[8] = months.get(8, []) + [f"random_country = {{ limit = {{ has_variable = fu_why has_variable = fu_did }} var:fu_patron ?= {{ save_scope_as = fu_god }} fu_find_voice = yes trigger_event_non_silently = {{ id = fu_deed.{n} }} }}"]
     return {"in_game/common/on_action/fu_trial.txt": on_action(months)}
 
 
-TOPICS = {"deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
+# --- events of the spheres (validate.py events) ----------------------------------------------------
+
+def spheres():
+    """Every option of every event once, by the first country that could have it; what comes later comes after two months. Wars, subjects and rebels are made for it."""
+    import spherebook
+    data = export.load(1)
+    files, chosen = spherebook.files(playworld.world_now(data), trial=True)
+    look = block("fu_look_at_country", *(f"set_global_variable = {{ name = fu_$when$_{k} value = {v} }}" for k, v in spherebook.SEEN.items()))
+    each = 20
+    parts = [chosen[i:i + each] for i in range(0, len(chosen), each)]
+    months = {1: ["set_global_variable = { name = fu_testing value = yes }"], 3: wars(data),
+              2: ["every_country = { limit = { num_locations > 2 } random_list = { 6 = { } 1 = { create_rebel = { category = estate estate = peasants_estate save_scope_as = fu_rebels } scope:fu_rebels ?= { add_rebel_progress = 0.5 } } "
+                  "1 = { create_estate_loan = { amount = 50 interest = 5 months = 30 } } 1 = { set_variable = { name = fu_dead_adm value = 60 } set_variable = { name = fu_dead_dip value = 40 } set_variable = { name = fu_dead_mil value = 20 } } "
+                  "1 = { random_rival = { save_scope_as = fu_watched } if = { limit = { exists = scope:fu_watched } add_spy_network = { target = scope:fu_watched value = 100 } scope:fu_watched = { add_spy_network = { target = prev value = 60 } } } } "
+                  "1 = { random_province = { change_province_food_percentage = -1 } } "
+                  "1 = { random_neighbor_country = { limit = { num_locations < 4 is_subject = no } save_scope_as = fu_small } if = { limit = { exists = scope:fu_small is_subject = no } save_scope_as = fu_large scope:fu_small = { make_subject_of = { target = scope:fu_large type = subject_type:vassal } } } } } }"]}
+    pulse = ["monthly_country_pulse = { on_actions = { fu_trial_events } }", block("fu_trial_events", "trigger = { has_global_variable = fu_trial global_var:fu_trial >= 4 is_real_country = yes num_locations > 0 has_variable = fu_patron is_ai = yes }", block(
+        "effect", *(block("if", f"limit = {{ global_var:fu_trial >= {4 + n} }}", *part) for n, part in enumerate(parts))))]
+    return {**files, "in_game/common/scripted_effects/fu_trial.txt": look + "\n", "in_game/common/on_action/fu_trial.txt": on_action(months) + join(pulse)}
+
+
+TOPICS = {"events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)

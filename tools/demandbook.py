@@ -79,7 +79,7 @@ def problems():
 
 def possible(task, thing):
     """Triggers of the country: could it do this at all?"""
-    return {"war": "any_neighbor_country = { fu_may_be_attacked = yes }", "peace": "", "road": "any_owned_location = { count >= 8 fu_without_road = yes }", "ship": "any_port_in_country = { count >= 1 }", "law": "num_locations > 0",
+    return {"war": "save_temporary_scope_as = fu_asked any_neighbor_country = { fu_may_be_attacked = yes }", "peace": "", "road": "any_owned_location = { count >= 8 fu_without_road = yes }", "ship": "any_port_in_country = { count >= 1 }", "law": "num_locations > 0",
             "building": "any_owned_location = { fu_workshop_can_stand = yes }" if thing == "workshop" else f"any_owned_location = {{ can_build_building = building_type:{thing} }}",
             "wild": "any_owned_location = { location_rank = location_rank:rural_settlement fu_wild_wood = yes }", "minister": "any_cabinet = { exists = cabinet_member }",
             "spies": "any_known_country = { count > 1 }"}.get(task, "")
