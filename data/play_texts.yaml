@@ -456,6 +456,10 @@ fu_campaign_tt: {en: "This movement gains 15. Price: three months of income. One
 fu_purge: {en: "Purge", ru: "Чистка"}
 fu_purge_tt: {en: "This movement loses 30. Price: stability -8. One rite a year", ru: "Это течение теряет 30. Цена: стабильность −8. Один обряд в год"}
 
+# --- vampires (6.9), [P]; the rest: data/vampires.yaml ---
+fu_against_blood: {en: "Against the Blood Covenant", ru: "Против Кровавого Завета"}
+fu_against_blood_desc: {en: "The gods have called them a heresy. The gods have also left the details to us.", ru: "Боги назвали их ересью. Подробности боги оставили нам."}
+
 fu_movements_1_title: {en: "The Extra Barn", ru: "Лишний амбар"}
 fu_movements_1_desc: {en: "A barn has been found in the village that is on no list. It holds grain until spring. The whole village swears that it sees the barn for the first time, and asks us not to touch the third board from the left.", ru: "В деревне нашли амбар, которого нет в списках. Зерна в нём до весны. Вся деревня уверяет, что видит его впервые, и просит не трогать третью доску слева."}
 fu_movements_1_a: {en: "Take all of it. And the board", ru: "Изъять всё. И доску"}

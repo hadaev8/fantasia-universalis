@@ -431,4 +431,23 @@ def necromancers():
     return {"in_game/common/on_action/fu_trial.txt": on_action(months)}
 
 
-TOPICS = {"necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
+# --- vampires (validate.py vampires) -------------------------------------------------------------------
+
+def vampires():
+    """World 1 has no vampire country in 1337. Three big ones turn to the Blood Covenant: a monarchy, a republic and a theocracy; all get their privileges."""
+    import bloodbook
+    estates = bloodbook.table()["estates"]
+    begin = []
+    for e, v in estates.items():
+        kind = " ".join(f"government_type = government_type:{g}" for g in v["government"])
+        begin += [f"ordered_country = {{ limit = {{ {kind} num_locations > 0 is_rebel_country = no has_variable = fu_patron any_neighbor_country = {{ has_variable = fu_patron }} }} order_by = total_population max = 1 save_scope_as = fu_to_blood }}",
+                  f"if = {{ limit = {{ exists = scope:fu_to_blood }} scope:fu_to_blood = {{ set_global_variable = {{ name = fu_log_m value = flag:{e} }} "
+                  "debug_log = \"FU_TOBLOOD|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]\" "
+                  "change_religion = religion:fu_faith_blood remove_variable = fu_patron set_variable = { name = fu_trial_blood value = yes } } clear_saved_scope = fu_to_blood }"]
+    grant = ["every_country = { limit = { has_variable = fu_trial_blood } " + " ".join(
+        f"if = {{ limit = {{ NOT = {{ has_estate_privilege = estate_privilege:{k} }} religion = religion:fu_faith_blood {bloodbook.governments(bloodbook.privileges()[k][0])} }} grant_estate_privilege = estate_privilege:{k} set_global_variable = {{ name = fu_log_m value = flag:{k} }} "
+        "debug_log = \"FU_PRIV|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]\" }" for k in bloodbook.privileges()) + " }"]
+    return {"in_game/common/on_action/fu_trial.txt": on_action({2: begin, 4: grant, 16: grant})}
+
+
+TOPICS = {"vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)

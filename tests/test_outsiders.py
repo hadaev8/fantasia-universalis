@@ -4,6 +4,7 @@ from collections import Counter
 
 import pytest
 
+import bloodbook
 import export
 import movebook
 import playworld
@@ -23,7 +24,7 @@ def world(data):
 
 
 def test_the_tables_have_no_mistakes():
-    assert movebook.problems() == []
+    assert movebook.problems() == [] and bloodbook.problems() == []
 
 
 def test_every_movement_has_a_trait_a_value_and_two_buttons():
@@ -37,3 +38,16 @@ def test_every_movement_has_a_trait_a_value_and_two_buttons():
 
 def test_the_shield_of_a_republic_follows_the_rule_of_300():
     assert "subtract = 300 divide = 3 min = 0 multiply = -1 add = 100" in movebook.script()
+
+
+def test_the_estate_of_the_vampires_has_its_name_before_all_others():
+    text = bloodbook.estate_names()
+    for e in ("nobles", "burghers", "clergy"):
+        body = text[text.index(f"\n{e}_estate = {{"):]
+        assert re.search(r"localization_key = (\w+)", body)[1] == f"fu_blood_{e}"
+
+
+def test_a_privilege_belongs_to_the_estate_that_rules():
+    made = bloodbook.privileges()
+    assert len(made) == 12 and Counter(e for e, *_ in made.values()) == {"nobles": 4, "burghers": 4, "clergy": 4}
+    assert all("{" not in m for _, mods, *_ in made.values() for m in mods)

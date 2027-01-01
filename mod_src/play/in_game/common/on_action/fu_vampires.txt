@@ -1,0 +1,2 @@
+yearly_country_pulse = { on_actions = { fu_blood_pulse } }
+fu_blood_pulse = { trigger = { religion = religion:fu_faith_blood num_locations > 0 } effect = { fu_blood_year = yes } }

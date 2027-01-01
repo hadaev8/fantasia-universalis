@@ -19,7 +19,7 @@ fu_may_sit_at_table = {
 	NOT = { this = scope:actor }
 	NOT = { is_member_of_international_organization_of_type = { type = fu_long_table } }
 }
-fu_vampires = { culture = { any_culture_group = { this = culture_group:fu_vampire_group } } }
+fu_vampires = { religion = religion:fu_faith_blood }		# an estate, not a people (SPEC 6.3)
 fu_has_lost_a_war = { has_variable = fu_lost_year var:fu_lost_year >= { value = current_year subtract = 20 } }
 
 # --- this = anything ---

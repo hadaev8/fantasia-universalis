@@ -1,0 +1,34 @@
+# A country of the Blood Covenant (SPEC 6.3). The level of the tax: fu_blood_tax in fu_races.txt. Numbers: data/vampires.yaml.
+
+# Once a year, this = country
+fu_blood_year = {
+	set_variable = { name = fu_blood_payers value = { every_owned_location = { every_pop = { limit = { fu_pop_of_the_blood = no } add = pop_size } } } }
+	set_variable = { name = fu_blood_share value = { value = var:fu_blood_payers divide = { value = total_population min = 0.001 } max = 1 } }
+	remove_country_modifier = fu_blood_gold_low
+	remove_country_modifier = fu_blood_gold_middle
+	remove_country_modifier = fu_blood_gold_high
+	if = { limit = { has_country_modifier = fu_blood_low } fu_blood_brings = { level = low } }
+	else_if = { limit = { has_country_modifier = fu_blood_high } fu_blood_brings = { level = high } }
+	else = { fu_blood_brings = { level = middle } }
+	add_country_modifier = { modifier = fu_blood_levies years = 2 mode = replace size = var:fu_blood_share }
+	# the gods have called them a heresy: every sacral neighbour has a reason for war, for as long as it lasts
+	every_neighbor_country = {
+		limit = { num_locations > 0 has_variable = fu_patron }
+		add_casus_belli = { target = root type = casus_belli:fu_against_blood years = 2 }
+		set_global_variable = { name = fu_who value = root }
+		debug_log = "FU_HERESY|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_who').GetCountry.GetTag]"
+	}
+	fu_log_blood = yes
+}
+fu_blood_brings = {
+	add_country_modifier = { modifier = fu_blood_gold_$level$ years = 2 mode = replace size = var:fu_blood_payers }
+	set_variable = { name = fu_blood_level value = flag:$level$ }
+}
+fu_log_blood = {
+	set_global_variable = { name = fu_log_m value = var:fu_blood_level }
+	set_global_variable = { name = fu_log_a value = var:fu_blood_payers }
+	set_global_variable = { name = fu_log_b value = var:fu_blood_share }
+	set_global_variable = { name = fu_log_c value = { every_character = { limit = { has_trait = fu_blooded } add = 1 } } }
+	set_global_variable = { name = fu_log_d value = monthly_income_total }
+	debug_log = "FU_BLOOD|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]|[GetGlobalVariable('fu_log_d').GetValue]"
+}

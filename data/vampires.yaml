@@ -1,0 +1,32 @@
+# Vampires are an estate, not a people (SPEC 6.3, PLAN 6.9). A country of the Blood Covenant is ruled by its nobles if it is a monarchy, by its burghers
+# if it is a republic, by its clergy if it is a theocracy. That estate gets another name and four privileges. All numbers and texts are proposals [P].
+# Everybody outside the estate pays the blood tax; the level is set by mod_src/common/.../fu_races.txt.
+estates:
+  nobles: {government: [monarchy], name: {en: The Blooded, ru: Кровники}}
+  burghers: {government: [republic], name: {en: The Night Council, ru: Ночной совет}}
+  clergy: {government: [theocracy], name: {en: Keepers of the Cup, ru: Хранители чаши}}
+
+tax:
+  gold: {low: 0.005, middle: 0.01, high: 0.016}     # a month from each thousand people outside the estate
+  levies: 0.25              # larger levies if nobody at all were in the estate; in proportion otherwise
+  name: {en: Blood Tax, ru: Налог кровью}
+  desc: {en: "Everybody who was never invited pays. The more of them there are, the better the house lives.", ru: "Платят все, кого не пригласили. Чем их больше, тем лучше живёт дом."}
+
+# {estate} is replaced by nobles, burghers or clergy
+privileges:
+  first_cup:
+    name: {en: The First Cup, ru: Первая чаша}
+    desc: {en: "What is collected goes upstairs first. Downstairs they are told how it tasted.", ru: "Собранное сперва несут наверх. Вниз потом рассказывают, каково было на вкус."}
+    modifiers: {"{estate}_estate_target_satisfaction": 0.1, "global_{estate}_estate_power": 0.3, army_heavy_cavalry_power: 0.1, peasants_estate_target_satisfaction: -0.05}
+  house_ledger:
+    name: {en: The House Ledger, ru: Домовая книга}
+    desc: {en: "Every vein in the country has a page. The page has a margin for excuses.", ru: "На каждую жилу в стране заведена страница. На полях есть место для отговорок."}
+    modifiers: {"{estate}_estate_target_satisfaction": 0.05, "global_{estate}_estate_power": 0.2, tax_income_efficiency: 0.05, global_max_control: 0.03}
+  night_court:
+    name: {en: The Night Court, ru: Ночной суд}
+    desc: {en: "Cases are heard after sunset. Witnesses are asked to wear a scarf.", ru: "Дела слушают после заката. Свидетелей просят приходить в шарфе."}
+    modifiers: {"{estate}_estate_target_satisfaction": 0.05, "global_{estate}_estate_power": 0.3, stability_cost_efficiency: 0.1, global_estate_target_satisfaction: -0.02}
+  by_invitation:
+    name: {en: Only by Invitation, ru: Только по приглашению}
+    desc: {en: "Nobody is born into the house. One is asked in, and it is rude to refuse at the door.", ru: "В этом доме не рождаются. Сюда зовут, и отказываться на пороге невежливо."}
+    modifiers: {"{estate}_estate_target_satisfaction": 0.05, "global_{estate}_estate_power": 0.2, global_pop_promotion_speed_modifier: -0.25, diplomatic_reputation: 1}

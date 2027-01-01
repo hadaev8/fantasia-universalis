@@ -6,13 +6,14 @@ fu_yearly_race = {
 	trigger = { is_real_country = yes num_locations > 0 is_rebel_country = no }
 	effect = {
 		every_owned_location = { fu_check_land = yes }
+		fu_long_life_of_the_blood = yes
+		if = {					# vampires are an estate, so this goes by the faith and not by the people (SPEC 6.3)
+			limit = { religion = religion:fu_faith_blood }
+			fu_blood_tax = yes
+		}
 		if = {
 			limit = { culture = { has_culture_group = culture_group:fu_werebeast_group } }
 			fu_choose_shape = yes
-		}
-		else_if = {
-			limit = { culture = { has_culture_group = culture_group:fu_vampire_group } }
-			fu_blood_tax = yes
 		}
 		else_if = {
 			limit = { culture = { has_culture_group = culture_group:fu_human_group } }

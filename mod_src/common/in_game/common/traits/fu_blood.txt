@@ -1,0 +1,6 @@
+# The long life of the vampires: it goes by the estate (data/vampires.yaml), not by the people. Given and taken away by fu_races.txt.
+fu_blooded = {
+	category = health
+	chance = { base = 0 }
+	modifier = { character_life_expectancy = 40 }
+}

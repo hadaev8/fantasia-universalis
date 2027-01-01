@@ -618,6 +618,7 @@ def main(argv=None):
     sub.add_parser("ai")
     sub.add_parser("pantheons")
     sub.add_parser("necromancers")
+    sub.add_parser("vampires")
     sub.add_parser("crisis").add_argument("--phases", default="1-4")
     sub.add_parser("gods").add_argument("--seed", type=int, default=1)
     sub.add_parser("casting").add_argument("--name", default="casting", help="a run of fu_play and fu_trial_casting")
@@ -647,6 +648,7 @@ def main(argv=None):
                        "miracles": lambda: godcheck.with_run(a.name or "mighty", godcheck.check_mighty(a.name or "mighty", a.seed)) if a.mighty else
                        godcheck.with_run(a.name or "miracles", godcheck.check_miracles(a.name or "miracles", godcheck.first_miracles() if a.first else
                                                              godcheck.other_miracles(a.seed) if a.aspects else godcheck.miracles_of_world(a.seed))),
+                       "vampires": lambda: godcheck.with_run("vampires", godcheck.check_vampires()),
                        "necromancers": lambda: godcheck.with_run("necromancers", godcheck.check_necromancers()),
                        "pantheons": lambda: godcheck.with_run("pantheons", godcheck.check_pantheons()),
                        "crisis": lambda: godcheck.with_run("crisis", godcheck.check_crisis(phases=a.phases)),

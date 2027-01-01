@@ -15,7 +15,7 @@ LONG = {"elf": {"character_life_expectancy": 40}, "undead": {"character_life_exp
 
 def test_only_elves_and_undead_have_a_bonus_of_the_character():
     assert {k: r["character"] for k, r in RACES.items() if "character" in r} == LONG
-    assert {k for k, r in RACES.items() if "global_life_expectancy" in r["modifiers"]} == {"vampire"}
+    assert {k for k, r in RACES.items() if "global_life_expectancy" in r["modifiers"]} == set()
 
 
 def test_the_culture_group_gives_it():

@@ -789,6 +789,31 @@ def check_necromancers(name="necromancers"):
                     + f"; {steps['won']} elections, {steps['campaign']} campaigns, {steps['purge']} purges; the shield stopped {len(stopped)} harms, {len(touched)} came through")
 
 
+# --- the vampires (SPEC 6.3) ----------------------------------------------------------------------------
+
+def check_vampires(name="vampires"):
+    """The blood tax grows with the people outside the estate, the estate lives long and has its privileges, and the sacral neighbours have their reason for war."""
+    import bloodbook
+    log, errors, rates = rows(name), bloodbook.problems(), bloodbook.table()["tax"]["gold"]
+    turned = {tag: estate for _, tag, estate in log["TOBLOOD"]}
+    errors += [f"no country of the {e}" for e in set(bloodbook.table()["estates"]) - {{"clerics": "clergy"}.get(e.lower(), e.lower()) for e in turned.values()}]
+    last = {}
+    for date, tag, level, payers, share, people, income in log["BLOOD"]:
+        last[tag] = (level.lower(), float(payers), float(share), float(people))
+        if not 0 < float(share) <= 1:
+            errors.append(f"{tag} {date}: {share} of the people pay")
+        if tag in turned and not float(people):
+            errors.append(f"{tag} {date}: nobody has the long life of the estate")
+    errors += [f"{t}: no blood tax" for t in turned if t not in last]
+    privileges = Counter(x[1] for x in log["PRIV"])
+    errors += [f"{t}: no privilege of its own" for t in turned if not privileges[t]]
+    if not log["HERESY"]:
+        errors.append("no neighbour has a reason for war")
+    gold = {t: v[1] * rates.get(v[0], 0) for t, v in last.items()}
+    return errors, (f"{len(turned)} countries; " + ", ".join(f"{t} {last[t][0]} tax, {last[t][1]:.0f} thousand pay {gold[t]:.1f} a month" for t in turned if t in last)
+                    + f"; {sum(privileges.values())} privileges, {len({x[1] for x in log['HERESY']})} neighbours with a reason for war")
+
+
 # --- descriptions of the gods (PLAN 6.6b) --------------------------------------------------------------
 
 def check_gods(seed):

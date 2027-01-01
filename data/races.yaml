@@ -138,7 +138,7 @@ races:
     bad: {climate: [arid, hot_semi_arid, tropical]}
     people: 18
     look: [eastern_european_gfx, european_gfx]
-    modifiers: {global_life_expectancy: 40, diplomatic_reputation: -1}
+    modifiers: {diplomatic_reputation: -1}
   witch:
     share: 1.75
     name: {en: Witches, ru: Ведьмы}

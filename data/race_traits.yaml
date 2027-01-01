@@ -34,6 +34,12 @@ modifiers:
     desc: {en: "The war needs it. The roads to the border have never been so busy at night.", ru: "Этого требует война. Дороги к границе ещё никогда не были так оживлены по ночам."}
     effects: {global_population_growth: -0.004, army_heavy_cavalry_power: 0.15}
 
+# The trait of everybody in the ruling estate of a country of the Blood Covenant: 40 years more (mod_src/common/in_game/common/traits/fu_blood.txt)
+long_life_of_vampires:
+  name: {en: Of the Blood, ru: Кровный}
+  desc: {en: "The portrait in the hall is two generations old. The likeness is getting better.", ru: "Портрету в зале два поколения. Сходство всё точнее."}
+  death: {en: "The mirror in the hall has nothing to show again. This time nobody is standing in front of it.", ru: "Зеркало в зале снова пустует. На этот раз перед ним никто не стоит."}     # [P]
+
 # Crafts that humans learn from a friendly neighbour of another race, for thirty years.
 crafts:
   name: {en: "Learned from the {race}", ru: "Выучка: {race}"}

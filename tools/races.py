@@ -71,6 +71,8 @@ def generate():
     script, texts = static_modifiers(modifiers())
     for k, law in content.load("race_traits")["laws_of_women"].items():
         texts |= {k: law["name"], f"{k}_desc": law["desc"]}
+    blood = content.load("race_traits")["long_life_of_vampires"]
+    texts |= {"fu_blooded": blood["name"], "desc_fu_blooded": blood["desc"], "fu_blooded_desc": blood["desc"], "fu_blooded_die_desc": blood["death"]}
     law = content.load("race_traits")["five_years"]
     texts |= {"fu_five_years": law["name"], "fu_five_years_desc": law["desc"], "FU_HELD_OFFICE_DESC": law["held_office"]}
     return {"in_game/common/scripted_triggers/fu_races.txt": triggers(),

@@ -62,8 +62,8 @@ fu_choose_shape = {
 	}
 }
 
-# Vampires: much blood in a war, little after a plague, when every subject is precious. At the high tax subjects of other
-# races flee over the border.
+# Vampires: much blood in a war, little after a plague, when every subject is precious. At the high tax those
+# who do not belong to the ruling estate flee over the border.
 fu_blood_tax = {
 	if = {
 		limit = { has_variable = fu_after_plague }
@@ -83,7 +83,7 @@ fu_blood_tax = {
 				limit = { exists = scope:fu_refuge }
 				random_owned_location = {
 					every_pop = {
-						limit = { pop_size > 0.5 NOT = { culture = { has_culture_group = culture_group:fu_vampire_group } } }
+						limit = { pop_size > 0.5 fu_pop_of_the_blood = no }
 						split_pop = { fraction = 0.05 location = scope:fu_refuge }
 					}
 				}
@@ -91,6 +91,16 @@ fu_blood_tax = {
 		}
 	}
 	else = { fu_set_blood_tax = { level = middle other = low another = high } }
+}
+
+# Forty years more for whoever belongs to the estate, and only for as long as they do
+fu_long_life_of_the_blood = {
+	if = {
+		limit = { religion = religion:fu_faith_blood }
+		every_character = { limit = { fu_person_of_the_blood = yes NOT = { has_trait = fu_blooded } } add_trait = trait:fu_blooded }
+		every_character = { limit = { fu_person_of_the_blood = no has_trait = fu_blooded } remove_trait = trait:fu_blooded }
+	}
+	else = { every_character = { limit = { has_trait = fu_blooded } remove_trait = trait:fu_blooded } }
 }
 
 fu_set_blood_tax = {

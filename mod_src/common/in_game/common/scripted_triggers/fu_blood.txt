@@ -1,0 +1,16 @@
+# Who belongs to the ruling estate of a country of the Blood Covenant (SPEC 6.3). root = country, this = a person or a pop.
+fu_person_of_the_blood = {
+	OR = {
+		has_estate = estate_type:crown_estate
+		AND = { root = { government_type = government_type:republic } has_estate = estate_type:burghers_estate }
+		AND = { root = { government_type = government_type:theocracy } has_estate = estate_type:clergy_estate }
+		AND = { root = { NOR = { government_type = government_type:republic government_type = government_type:theocracy } } has_estate = estate_type:nobles_estate }
+	}
+}
+fu_pop_of_the_blood = {
+	OR = {
+		AND = { root = { government_type = government_type:republic } pop_type = pop_type:burghers }
+		AND = { root = { government_type = government_type:theocracy } pop_type = pop_type:clergy }
+		AND = { root = { NOR = { government_type = government_type:republic government_type = government_type:theocracy } } pop_type = pop_type:nobles }
+	}
+}

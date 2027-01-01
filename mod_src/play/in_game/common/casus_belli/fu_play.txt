@@ -34,3 +34,12 @@ fu_war_of_faith = {
 	province = { always = yes }
 	war_goal_type = conquer_province
 }
+
+# Every sacral neighbour against a country of the Blood Covenant (SPEC 6.3)
+fu_against_blood = {
+	years = 2
+	create_visible = { always = no }
+	create_enabled = { always = no }
+	province = { always = yes }
+	war_goal_type = conquer_province
+}
