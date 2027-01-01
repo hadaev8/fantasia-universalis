@@ -49,6 +49,15 @@ def test_effects_exist(script):
     assert called and called <= defined, called - defined
 
 
+def test_everybody_eats_in_the_history(made):
+    """In the game tribesmen eat nothing, so hunger never bounded 40% of our people (2.1.2027)."""
+    eats = lambda text: {k: float(v) for k, v in re.findall(r"^(\w+) = \{(?:(?!^\}).)*?pop_food_consumption = ([\d.]+)", text, re.M | re.S)}  # noqa: E731
+    game, ours, data = eats((GAME_DIR / simscript.POPS).read_text(encoding="utf-8-sig")), eats(made[simscript.POPS]), content.load("simulation")["appetite"]
+    assert len(game) == 8 and game["tribesmen"] == 0 and ours == {
+        k: pytest.approx((data["tribesmen"] if k == "tribesmen" else v) * data["times"]) for k, v in game.items()}
+    assert simscript.POPS not in common.generate()              # the player's world eats as the game does
+
+
 def test_modifiers_exist(script, made):
     keys = set()
     for f in (GAME_DIR / "main_menu/common/modifier_type_definitions").glob("*.txt"):
@@ -59,11 +68,11 @@ def test_modifiers_exist(script, made):
     static = made["main_menu/common/static_modifiers/fu_miracles.txt"] + made[
         "main_menu/common/static_modifiers/fu_young_world.txt"] + shared["main_menu/common/static_modifiers/fu_races.txt"] + shared[
         "main_menu/common/static_modifiers/fu_years.txt"] + made["main_menu/common/static_modifiers/fu_upheavals.txt"] + kinds.of_history()[
-        "main_menu/common/static_modifiers/fu_kinds.txt"] + made["main_menu/common/static_modifiers/fu_room.txt"] + (
+        "main_menu/common/static_modifiers/fu_kinds.txt"] + common.generate()["main_menu/common/static_modifiers/fu_room.txt"] + (
         SIM / "main_menu/common/static_modifiers/fu_sim.txt").read_text(encoding="utf-8")
     texts = made["main_menu/localization/english/fu_sim_l_english.yml"] + shared[
         "main_menu/localization/english/fu_race_traits_l_english.yml"] + shared[
-        "main_menu/localization/english/fu_years_l_english.yml"] + made["main_menu/localization/english/fu_upheavals_l_english.yml"] + kinds.common_files()["main_menu/localization/english/fu_kinds_l_english.yml"] + made[
+        "main_menu/localization/english/fu_years_l_english.yml"] + made["main_menu/localization/english/fu_upheavals_l_english.yml"] + kinds.common_files()["main_menu/localization/english/fu_kinds_l_english.yml"] + common.generate()[
         "main_menu/localization/english/fu_room_l_english.yml"]
     for name in set(re.findall(r"\bmodifier = (fu_\w+)(?![\w$])", script)) | set(re.findall(r"^(fu_\w+) = \{", static, re.M)):
         assert f"{name} = {{" in static and f"STATIC_MODIFIER_NAME_{name}:" in texts
@@ -378,11 +387,11 @@ def test_empty_land_is_taken_with_its_people(script):
 
 
 def test_large_places_have_more_room(made):
-    """The history has the same part of it as of the rest of the capacity; its file replaces the one of the player's world."""
+    """In both worlds: the history has no files of its own for it since 2.1.2027, hunger bounds its people."""
     rel, shared = "main_menu/common/static_modifiers/fu_room.txt", common.generate()
-    assert "local_population_capacity = 1\n" in shared[rel] and "local_population_capacity = 0.4\n" in made[rel]
+    assert "local_population_capacity = 1\n" in shared[rel] and not [f for f, t in made.items() if "local_population_capacity = " in t]
     start = shared["in_game/common/on_action/fu_room.txt"]
-    assert start == made["in_game/common/on_action/fu_room.txt"] and "on_game_start = { on_actions = { fu_room_start } }" in start
+    assert "on_game_start = { on_actions = { fu_room_start } }" in start
     rooms = content.load("simulation")["capacity_of_area"]
     given = dict(re.findall(r"vegetation = (\w+) \}\s+add_location_modifier = \{[^{]*"
                             r"size = \{ value = location_size multiply = location_size multiply = ([\d.]+) divide = 100 \}", start))
@@ -391,11 +400,9 @@ def test_large_places_have_more_room(made):
     capacity = {k: int(re.search(r"local_population_capacity = (\d+)", body)[1])
                 for k, body in re.findall(r"^(\w+) = \{(.*?)^\}", vanilla, re.M | re.S)}
     assert rooms == {k: pytest.approx(1.6 * v / 50) for k, v in capacity.items()}
-    for files, part in ((shared, 0.7), (made, 0.28)):           # the rest of the file stays as in the game
-        text = files["in_game/common/vegetation/00_default.txt"]
-        number = re.compile(r"(?<=local_population_capacity = )[\d.]+")
-        assert [float(x) for x in number.findall(text)] == [pytest.approx(part * v) for v in capacity.values()]
-        assert number.sub("", text) == number.sub("", vanilla)
+    text, number = shared["in_game/common/vegetation/00_default.txt"], re.compile(r"(?<=local_population_capacity = )[\d.]+")
+    assert [float(x) for x in number.findall(text)] == [pytest.approx(0.7 * v) for v in capacity.values()]
+    assert number.sub("", text) == number.sub("", vanilla)      # the rest of the file stays as in the game
     assert start.count("years = 2000") == len(rooms)            # a permanent one would colour the whole map of location modifiers
     for folder in ("english", "russian"):
         assert "STATIC_MODIFIER_NAME_fu_room:" in shared[f"main_menu/localization/{folder}/fu_room_l_{folder}.yml"]

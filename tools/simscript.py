@@ -275,9 +275,22 @@ def upheavals():
 VEGETATION = "in_game/common/vegetation/00_default.txt"
 
 
-def capacity(part, rels=("in_game/common/location_ranks/00_default.txt", "main_menu/common/static_modifiers/location.txt")):
-    """The files of the game that give a place its population capacity, with only a part of it. Ranks and vegetation give
-    the most; percentages of climate, rivers and development work on what is left."""
+POPS = "in_game/common/pop_types/00_default.txt"
+
+
+def appetite():
+    """What people eat in the history (`appetite` in data/simulation.yaml): hunger bounds their number."""
+    data = content.load("simulation")["appetite"]
+    text = vanilla.generate()["files"].get(POPS, (GAME_DIR / POPS).read_text(encoding="utf-8-sig"))
+
+    def eats(m):
+        own = data["tribesmen"] if m[1] == "tribesmen" else float(m[3])
+        return f"{m[1]} = {{{m[2]}pop_food_consumption = {own * data['times']:g}"
+    return {POPS: re.sub(r"^(\w+) = \{((?:(?!^\}).)*?)pop_food_consumption = ([\d.]+)", eats, text, flags=re.M | re.S)}
+
+
+def capacity(part, rels):
+    """The files of the game that give a place its population capacity, with only a part of it."""
     cleaned, out = vanilla.generate()["files"], {}
     for rel in rels:
         text = cleaned.get(rel, (GAME_DIR / rel).read_text(encoding="utf-8-sig"))
@@ -287,12 +300,12 @@ def capacity(part, rels=("in_game/common/location_ranks/00_default.txt", "main_m
     return out
 
 
-def room_by_land(part=1):
+def room_by_land():
     """Room for people by vegetation and area: a small place holds less than in the game, a large one more."""
-    return capacity(part * content.load("simulation")["capacity_of_vegetation"], [VEGETATION]) | room_by_area(part)
+    return capacity(content.load("simulation")["capacity_of_vegetation"], [VEGETATION]) | room_by_area()
 
 
-def room_by_area(part=1):
+def room_by_area():
     """A large location holds more people, the more so the better its vegetation; the game itself gives no room for area. A flat
     number and not a percentage, because percentages are added up and a good climate would leave little of it. `location_size` is the root of the area, and
     the game multiplies its own `location_size_impact` by it, so a modifier of ours takes the square. It is given once, at the
@@ -301,7 +314,7 @@ def room_by_area(part=1):
     script, texts = static_modifiers({"fu_room": (
         "location", {"en": "Area", "ru": "Площадь"},
         {"en": "A large location holds more people than a small one, above all on good land.", "ru": "В большой локации помещается больше людей, чем в маленькой, особенно на хорошей земле."},
-        {"local_population_capacity": f"{part:g}"})})
+        {"local_population_capacity": "1"})})
     give = chain(block("if", f"limit = {{ vegetation = {kind} }}", block(
         "add_location_modifier", "modifier = fu_room", "years = 2000", "mode = replace",
         f"size = {{ value = location_size multiply = location_size multiply = {room:g} divide = 100 }}"))
@@ -375,7 +388,6 @@ def subject_kinds():
 
 
 def generate(world):
-    part = content.load("simulation")["capacity"]
     used = {main_sphere(g) for g in world["gods"]}
     names = {k: {lang: v[lang] for lang in content.LANGUAGES} for k, v in content.load("spheres")["spheres"].items() if k in used}
     texts = {"STATIC_MODIFIER_NAME_fu_young_world": {"en": "The young world", "ru": "Молодой мир"},
@@ -389,5 +401,5 @@ def generate(world):
         "in_game/common/scripted_effects/fu_world.txt": world_effects(world),
         "main_menu/common/static_modifiers/fu_miracles.txt": join(
             static_modifier(f"fu_miracle_{k}", "country", effects) for k, effects in SPHERES.items() if k in used),
-        **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(part), **room_by_land(part), **loose_cores(), **colors(), **subject_kinds(),
+        **advances(), **upheavals(), **windfalls(world["seed"]), **appetite(), **loose_cores(), **colors(), **subject_kinds(),
         **loc_file("fu_sim", texts)}

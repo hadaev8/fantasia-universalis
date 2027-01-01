@@ -39,17 +39,19 @@ young_world:
 every_age:
   global_distance_from_capital_speed_propagation: 1     # reach is lost half as fast on the way
 
-# Part of the population capacity of the game that a place has in the history. In the game even vanilla uses only a
-# quarter of it, and our people multiply much faster. The world of the player keeps the whole of it.
-capacity: 0.4
+# What keeps the people of the history in bounds is food and not the room of a place (author, 2.1.2027). Food that a thousand people eat
+# a month, in the history only: that of the game x `times`. In the game tribesmen eat nothing at all, and they are 40% of our people,
+# so hunger never reached them; here they eat like `tribesmen` thousand peasants.
+# Measured on the years 1301 to 1337 of world 1: 1 gave 502 million people in 1337, 1.4 gave 392; vanilla has 394.
+appetite: {times: 1.4, tribesmen: 1}
 
 # Thousands of people that a location holds for each 100 pixels of its area on the map; 730 pixels are usual, 20,000 the most.
-# The game itself gives nothing for area. The history has `capacity` of it as well, the world of the player the whole.
+# The game itself gives nothing for area. It holds in both worlds.
 # It follows the capacity that the game itself gives to the vegetation, jungle like grassland.
 capacity_of_area: {desert: 0.32, sparse: 0.8, grasslands: 1.6, farmland: 3.2, woods: 1.6, forest: 0.8, jungle: 1.6}
 
 # Part of the game's own capacity of the vegetation (farmland 100, grassland 50 ...) that a place has whatever its area, in
-# both worlds; in the history times `capacity`. With the whole of it many tiny places, as in Germany, hold far more than a few
+# both worlds. With the whole of it many tiny places, as in Germany, hold far more than a few
 # large ones. With 0.7 a place of about 940 pixels holds as much as in the game. A stopgap until the mod has a map of its
 # own: then 1 here and 0 above.
 capacity_of_vegetation: 0.7
