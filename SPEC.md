@@ -270,18 +270,18 @@ This part and 5.2, 5.3 hold for the game after 1337. The history before it runs 
 
 Each god has one number: `power`. All four sources fill it **[D]**. The formula **[P]**, one country's contribution per year:
 
-`contribution = 10 × believers (millions) × A × god's share × (1 + temples + commandments) + events`
+`contribution = 6 × believers (millions) × A × god's share × (1 + temples + commandments) + events`
 
 | Part | Value |
 |---|---|
 | Believers | The entire population of this faith in the country, not only where it is the state faith |
-| 10 | Without it the gods could grant 2% of what is asked; with it about 83% in the model (`experiments/rewards/balance.py`) **[P]** |
+| 6 | Without it the gods could hardly grant anything. It was 10 until the run of 100 years: then the gods got four times what was asked of them, and all pools were full after 20 years (`experiments/rewards/pools.py`) **[P]** |
 | God's share | Depends on who is the head of the pantheon and whom the country chose as its patron **[D]** (author, 29.12.2026). Each god has one part, the head one more, the patron two more **[P]**. A sole god gets 100%; of two gods the patron gets 80% if it is the head and 60% if not; of three 67% and 50% |
 | Temples and priests | From 0 to +0.3 |
 | Commandments | From −0.3 to +0.3, depending on the country's laws and values |
 | Aspect events | Credited immediately; per year no more than 50% of the god's normal income |
 
-The pool is kept in a global variable map with the god as the key, because a god cannot hold variables. The pool's limit equals ten years of income. Gods do not die in v1: an empty pool means no miracles and harsher demands.
+The pool is kept in a global variable map with the god as the key, because a god cannot hold variables. The pool's limit equals ten years of income; on the first day it holds eight **[P]**. **The fuller a pool, the less of a contribution stays in it [P]:** all of it in an empty one, half in a half-full one, nothing in a full one. So every god finds its own level, whether its believers ask often or seldom. Gods do not die in v1: an empty pool means no miracles and harsher demands.
 
 The calculation runs in each country's yearly event (`yearly_country_pulse`): the country adds its own contribution. This spreads the load better than walking through the whole world at once.
 

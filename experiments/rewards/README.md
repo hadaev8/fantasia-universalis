@@ -64,6 +64,10 @@ They are models on the export of world 1, not the game. Miracle and ritual are t
 - **Tiers:** minor 20 favour and 10 power, medium 40 and 40, great 80 and 150, wished for in the ratio 45 to 40 to 15. With ten
   times the power of today, a tenth of it kept for miracles that nobody asked for, 83% are granted: 17 minor, 14 medium and 5
   great ones a year in the world, and about 7 medium ones unasked. Great ones take half of the power.
+- **The pools over the years** (`pools.py`, from the log of a run of fu_play): all countries together gain about 1,300 favour a year,
+  which pays for 35 miracles. With 10 power for a million believers the gods got four times what those cost: after 20 years all
+  pools were full and nobody was refused. No single number suits all, because the believers of one god ask for 22% of its income
+  and those of another for 60%. With 6 and a pool that keeps less of a gift the fuller it is, the gods settle at 10 to 65%.
 - **The race for 100 favour:** if favour is carried over the end of an age, the next one is won on its first day. Everybody begins
   with at most 50. If each god chooses one country at the beginning, more often one with fast favour, a player who does everything
   right wins 90% of the ages with the full speed of favour, 64% with 80% of it, 40% with 67%, 13% with half and none with a fifth.

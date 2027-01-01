@@ -94,3 +94,18 @@ def test_texts_of_play_are_in_both_languages():
     named = set(re.findall(r'(?:text|custom_tooltip) = "?(fu_\w+)"?', script)) | set(re.findall(r"^\t\tname = \"(fu_\w+)\"", script, re.M))
     named |= {k for k in re.findall(r"^(fu_\w+) = \{", (WRITTEN / "generic_actions/fu_gods.txt").read_text(encoding="utf-8"), re.M)}
     assert named and not named - set(texts), sorted(named - set(texts))
+
+
+def test_a_fuller_pool_keeps_less_of_a_gift():
+    """Without it the pools were full after twenty years (PLAN 6.10)."""
+    import sys
+    from paths import ROOT
+    sys.path.insert(0, str(ROOT / "experiments/rewards"))
+    import pools
+    world = {"often": {1339: (0, 100)}, "seldom": {1339: (0, 100)}}
+    countries = [(f"A{i}", "often", 50, 1.2) for i in range(60)] + [(f"B{i}", "seldom", 50, 0.3) for i in range(60)]
+    line, _ = pools.run(world, countries, 1, 100, brake=True)
+    often, seldom = (sum(line[g][50:]) / 50 for g in ("often", "seldom"))
+    assert 0.05 < often < seldom < 0.95
+    script = (MOD_SRC / "play/in_game/common/scripted_effects/fu_gods.txt").read_text(encoding="utf-8")
+    assert script.index("name = fu_room") < script.index("fu_add_power = { amount = local_var:fu_part }")

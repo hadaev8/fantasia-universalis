@@ -2,9 +2,9 @@
 # The history before 1337 has numbers of its own in simulation.yaml. What the gods like is in behaviour.yaml.
 
 power:
-  per_million: 10           # a year, for a million believers of a god with A = 1 and the whole share (experiments/rewards/balance.py)
-  years_held: 10            # the pool holds so many years of income
-  years_at_start: 5         # of income, in the pool on the first day
+  per_million: 6            # a year, for a million believers of a god with A = 1 and the whole share (experiments/rewards/pools.py)
+  years_held: 10            # the pool holds so many years of income. The fuller it is, the less of a gift stays in it: of a gift to a half-full pool, half
+  years_at_start: 8         # of income, in the pool on the first day
   least_pool: 100           # the limit of a god that hardly anybody worships
   parts: {god: 1, head: 1, patron: 2}      # shares of the gods of a pantheon in what a country gives
   zeal:                     # on top of 1, for each god of the pantheon

@@ -844,6 +844,54 @@ def check_customs(name="customs"):
                     f"{len(last[days[-1]])} countries have one at the end; opened: {dict(opened)}, lessons {len(log['LESSON'])}, whispers {len(log['WHISPER'])}")
 
 
+# --- a hundred years (PLAN 6.10) ------------------------------------------------------------------------
+
+STUCK = 10                      # so many years in a row at the bottom or at the top: the pool "stays" there
+
+
+def longest(flags):
+    best = now = 0
+    for x in flags:
+        now = now + 1 if x else 0
+        best = max(best, now)
+    return best
+
+
+def check_balance(name="balance", years=100):
+    """The computers ask for miracles, some are refused, and no pool stays empty or full, also after a schism."""
+    p, log, errors = content.load("power")["power"], rows(name), []
+    pools, asked, answers = defaultdict(dict), Counter(), defaultdict(Counter)
+    for date, god, power, income, gifts, own in log["POOL"]:
+        most = max(p["least_pool"], p["years_held"] * float(income))
+        pools[god][year(date)] = (float(power), most)
+    for x in log["ASK"]:
+        asked[year(x[0]) // 10 * 10] += 1
+    for x in log["ANSWER"]:
+        answers[year(x[0]) // 10 * 10][x[2]] += 1
+    seen = {y for x in pools.values() for y in x}
+    if not seen or max(seen) - min(seen) < years - 1:
+        return errors + [f"only {max(seen) - min(seen) + 1 if seen else 0} years in the log, not {years}"], ""
+    errors += [f"{god}: nobody gives it anything in the last year" for god, x in pools.items() if max(x) < max(seen)]
+    low, high = {}, {}
+    for god, x in pools.items():
+        line = [x[y] for y in sorted(x)]
+        low[god], high[god] = longest([power < 0.02 * most for power, most in line]), longest([power > 0.98 * most for power, most in line])
+    errors += [f"{g}: empty for {n} years in a row" for g, n in low.items() if n >= STUCK] + [f"{g}: full for {n} years in a row" for g, n in high.items() if n >= STUCK]
+    # A pool that is nearly full and never quite would pass the test above and still mean nothing
+    usual = {g: sum(a / b for y, (a, b) in x.items() if y >= 1350) / max(1, sum(y >= 1350 for y in x)) for g, x in pools.items()}
+    errors += [f"{g}: full by {u:.0%} on average after 1350" for g, u in usual.items() if not 0.05 <= u <= 0.95]
+    whole = [d for d in answers if d >= 1340 and d + 9 <= max(seen)]
+    errors += [f"{d}s: no request was {what.lower()}" for d in whole for what in ("GRANTED", "REFUSED") if not answers[d][what]]
+    begun = [x for x in log["SCHISM"] if x[1].lower() == "omens"]
+    if not begun:
+        errors.append("no schism within a hundred years")
+    ends = Counter(x[1].lower() for x in log["SCHISM"] if x[1].lower() in ("reconciled", "won_a", "won_b", "reunited", "coexistence"))
+    full = {g: f"{100 * sum(a / b for a, b in x.values()) / len(x):.0f}%" for g, x in pools.items()}
+    total = sum(answers.values(), Counter())
+    return errors, (f"{len(pools)} gods over {max(seen) - min(seen) + 1} years; on average full by {', '.join(f'{g[4:]} {v}' for g, v in sorted(full.items()))}; longest empty {max(low.values())}, longest full {max(high.values())} years; "
+                    f"requests by decade {dict(sorted(asked.items()))}; answers {dict(total)}; {len(begun)} schisms, ends {dict(ends)}; {len(log['DEMAND'])} lines on demands, {len(log['DEED'])} deeds, {len(log['EVENT'])} events")
+
+
 # --- descriptions of the gods (PLAN 6.6b) --------------------------------------------------------------
 
 def check_gods(seed):

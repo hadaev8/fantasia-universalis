@@ -438,6 +438,8 @@ More facts from the second half of M6:
 - **Situations:** the format is in `common/situations/readme.txt` of the game, the window is `gui/panels/situation/<name>.gui` of the type `situation_panel`. Ours only show; the work is done by monthly or yearly pulses. Buttons in a window call `scripted_guis`.
 - **Customs are the religious aspects of the game.** Window and actions are its own; `mod_src/common/vanilla.yaml` (category `customs`) puts our prices, slots and conditions into `general_religion.txt`. The number of slots in a religion does not change with time, so the trigger `fu_custom_slot_free` counts the years.
 - **The name of an estate** is the first text in `customizable_localization/estates.txt` whose condition holds, so ours stand before those of the game (`tools/bloodbook.py`).
+- **Before a run of 100 years (about 1.5 hours) look at the first 20 in its log,** and try other numbers in `experiments/rewards/pools.py`: it repeats the run in seconds.
+- A trial layer that gives the gods power spoils every count of the pools; only a run of fu_play alone is good for it.
 - **A policy whose `allow` is false is taken away the next day,** so a pause between changes must let the present policy through. On the first day of the game every law that is given by script is taken away.
 - `has_law` and `has_trait` want the bare name; with `law:` or `trait:` they are errors.
 - `"spy_network(this)"` inside an iteration reads the outer scope: save the scope first. `every_spy_network_built_in_us` knows only networks that are being built at the moment.

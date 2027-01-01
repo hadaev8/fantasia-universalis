@@ -194,6 +194,13 @@ fu_feed_gods = {
 			set_local_variable = { name = fu_kept value = { value = local_var:fu_part multiply = 0.1 } }
 			fu_add_own = { amount = local_var:fu_kept }
 			change_local_variable = { name = fu_part subtract = local_var:fu_kept }
+			# The fuller the pool, the less of it stays there: nothing in a full one (SPEC 5.1)
+			set_local_variable = { name = fu_most value = { value = "global_variable_map(fu_last_income|scope:fu_god)" multiply = fu_years_held min = fu_least_pool } }
+			set_local_variable = {
+				name = fu_room
+				value = { value = local_var:fu_most subtract = "global_variable_map(fu_power|scope:fu_god)" divide = local_var:fu_most min = 0 max = 1 }
+			}
+			change_local_variable = { name = fu_part multiply = local_var:fu_room }
 			fu_add_power = { amount = local_var:fu_part }
 		}
 	}
