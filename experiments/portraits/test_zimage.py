@@ -154,8 +154,8 @@ def test_recovery_across_migration_and_corrupt_slot(trainer, tmp_path):
         t['make_optimizer'](model, state)
 
 
-@pytest.mark.parametrize('batch_size', [1, 2, 4])
-def test_training_loop(trainer, tmp_path, monkeypatch, batch_size):
+@pytest.mark.parametrize('batch_size,updates', [(1, 100), (2, 50), (4, 25), (8, 13)])
+def test_training_loop(trainer, tmp_path, monkeypatch, batch_size, updates):
     t = trainer
     torch = t['torch']
     from tqdm import tqdm
@@ -166,7 +166,7 @@ def test_training_loop(trainer, tmp_path, monkeypatch, batch_size):
     visited = []
     class TinyModel(torch.nn.Linear):
         def forward(self, inputs, times, captions, **kwargs):
-            assert len(inputs) == len(captions) == len(times) == t['batch_size']
+            assert len(inputs) == len(captions) == len(times) == min(t['batch_size'], t['target'] - t['samples_seen'])
             assert [len(x) for x in inputs] == [len(c) for c in captions]
             visited.extend(len(c) - 1 for c in captions)
             return ([torch.nn.functional.linear(x, self.weight, self.bias) for x in inputs],)
@@ -176,23 +176,35 @@ def test_training_loop(trainer, tmp_path, monkeypatch, batch_size):
     root.mkdir()
     synced = []
     images = [torch.ones(n, 2) for n in range(1, 5)]
-    t.update(np=np, tqdm=tqdm, losses=[1.] * 1200, samples_seen=1200, batch_size=batch_size,
+    # A legacy checkpoint has no image cursor: each of its 1200 steps saw one image.
+    torch.save(dict(identity=t['legacy_id'], losses=[1.] * 1200), tmp_path / 'legacy.pt')
+    t['publish'](tmp_path / 'legacy.pt', root / 'resume-A.pt')
+    t['publish'](tmp_path / 'legacy.pt', root / 'features-v1.pt')
+    t.update(np=np, tqdm=tqdm, batch_size=batch_size,
              target=1300, latents=images, embeddings=images,
              weights=[None, torch.ones(2, 2), None, torch.ones(4, 2)], params=list(model.parameters()),
              opt=t['make_optimizer'](model, None), model=model, work=tmp_path, root=root,
              get_peft_model_state_dict=lambda m: m.state_dict(), save_file=torch.save,
-             identity='run', slot='B', drive=SimpleNamespace(flush_and_unmount=lambda: synced.append(True)))
-    execute(notebook('train'), t, 'train')
+             drive=SimpleNamespace(flush_and_unmount=lambda: synced.append(True)))
+    cells = notebook('train')
+    execute(cells, t, 'resume')
+    assert t['remaining_steps'] == updates and t['final_step'] == 1200 + updates
+    t['losses'] = t['state']['losses']
+    execute(cells, t, 'train')
     assert synced == [True] and t['slot'] == 'A'
-    assert len(t['losses']) == 1300 and t['opt'].state[model.weight]['step'] == 100
-    assert t['verified'](root / 'resume-B.pt') and t['verified'](root / 'lora-1300.safetensors')
-    step, slot, saved = t['latest_checkpoint'](root, {'run'})
-    assert saved['samples_seen'] == 1200 + 100 * batch_size and saved['batch_size'] == batch_size
-    assert (saved['identity'] == 'run') == (batch_size == 1)
-    t.update(slot=slot, samples_seen=saved['samples_seen'], losses=saved['losses'],
-             opt=t['make_optimizer'](model, saved), batch_size=1, target=step + 100)
-    execute(notebook('train'), t, 'train')
-    assert visited == list(t['sample_order'](4, 1300 + 100 * batch_size))[1200:]
+    assert len(t['losses']) == 1200 + updates and t['opt'].state[model.weight]['step'] == updates
+    assert t['verified'](root / 'resume-B.pt') and t['verified'](root / f'lora-{1200 + updates}.safetensors')
+    with pytest.raises(RuntimeError, match='Target already reached'):
+        execute(cells, t, 'resume')
+    saved = t['state']
+    assert saved['samples_seen'] == 1300 and saved['batch_size'] == batch_size
+    assert (saved['identity'] == t['identity']) == (batch_size == 1)
+    t.update(batch_size=3, target=1310)
+    execute(cells, t, 'resume')
+    assert t['remaining_steps'] == 4 and t['final_step'] == 1200 + updates + 4
+    t.update(losses=saved['losses'], opt=t['make_optimizer'](model, saved))
+    execute(cells, t, 'train')
+    assert visited == list(t['sample_order'](4, 1310))[1200:]
 
 
 @pytest.mark.parametrize('variant,steps,cfg', [('Turbo', 9, 0), ('Base', 28, 4)])

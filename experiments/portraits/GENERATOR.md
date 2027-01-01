@@ -6,7 +6,9 @@ Do not commit training data, feature caches, checkpoints or images. Keep the ori
 ## Resume Run 06
 
 Check the printed step against the [verified backup](DEVELOPMENT_NOTES.md#run-06-recovery).
-`target` is an absolute step, not a number of additional updates. Training does not render previews.
+`target` counts images across all sessions, including repeats. Remaining updates are the remaining images
+divided by `batch_size`, rounded up. The final batch shrinks to fit. From 1200 images, a target of 3000
+at batch size 4 takes 450 more updates, ending at step 1650. Checkpoint names count optimizer updates.
 
 `batch_size` sets images per optimizer update (default 1). The model takes mixed sizes in one forward pass
 and averages the per-image losses. Larger batches need more VRAM and change training even at the same target.
@@ -36,10 +38,10 @@ python experiments/portraits/prepare_dataset.py '.private/art source' .private/F
 ```
 
 Full training uses `style-all.zip`. The `--pilot` archive `style16.zip` needs `pilot = True`:
-16 selected 840-square infantry crops resized to 512, rank 4, 96 steps, LR 0.00008. The pilot favors men,
+16 selected 840-square infantry crops resized to 512, rank 4, 96 image presentations, LR 0.00008. The pilot favors men,
 weapons and groups. Do not treat an upscale as additional source detail. See [Run 05](DEVELOPMENT_NOTES.md).
 
-The trainer saves at step 1 and every 100 updates (32 for the pilot). A conflicting verified LoRA is preserved;
+The trainer saves at step 1, every 100 updates (32 for the pilot) and the final step. A conflicting verified LoRA is preserved;
 the new file gets a suffix. Use `'all'` to compare both. Frozen Qwen uses FP16; the transformer
 uses NF4 storage and FP32 compute. FP16 transformer training overflowed. BF16 inference is a separate result.
 
@@ -77,7 +79,7 @@ gets a sheet, report and ZIP. See the [style acceptance criteria](PLAN.md#p2-the
 
 Settings adapted from the [Z-Image Base reply](https://www.reddit.com/r/drawthingsapp/comments/1twtxcv/successful_z_and_k9b_lora_training_parameters/opsinx0/)
 ([archived discussion](https://api.pullpush.io/reddit/search/comment/?subreddit=drawthingsapp&link_id=1twtxcv&after=1780593000&before=1780800000&size=10)).
-Use rank 16, constant 0.0001 and 3000 updates: low rate and high step count from the suggested ranges for a
+The original batch-one recipe used rank 16, constant 0.0001 and a target of 3000 images: a low rate and high step count for a
 larger set. The reply describes character training, not a validated style transfer recipe. Run 06 used batch size one through step 1200.
 
 The archive covers 2042 DDS and six PNGs: 1838 samples, including icons, backgrounds and three empty
