@@ -1,0 +1,4 @@
+yearly_country_pulse = { on_actions = { fu_republic_pulse } }
+on_election = { on_actions = { fu_republic_election } }
+fu_republic_pulse = { trigger = { fu_necromancer_republic = yes } effect = { fu_republic_year = yes } }
+fu_republic_election = { trigger = { fu_necromancer_republic = yes } effect = { fu_republic_elected = yes } }

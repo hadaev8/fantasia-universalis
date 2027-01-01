@@ -50,6 +50,22 @@ fu_god_harms = {
 			weight = { base = 1 modifier = { factor = 10 is_ai = no } }
 			save_scope_as = fu_victim
 		}
+		if = {						# the shield of the necromancers takes it, and nobody is told (SPEC 7.3)
+			limit = { exists = scope:fu_victim scope:fu_victim = { fu_necromancer_republic = yes has_variable = fu_shield } }
+			random = {
+				chance = fu_shield_holds
+				set_global_variable = { name = fu_log_a value = scope:fu_victim.var:fu_shield }
+				scope:fu_victim = { debug_log = "FU_SHIELD|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_a').GetValue]" }
+				# the deed is spent like any other, or the god would try again every month until it gets through
+				scope:fu_victim = {
+					set_variable = { name = fu_touched value = yes years = 10 }
+					add_to_variable_list = { name = fu_touched_by target = scope:fu_god }
+				}
+				fu_add_own = { amount = -40 }
+				set_local_variable = { name = fu_done value = yes }
+				clear_saved_scope = fu_victim
+			}
+		}
 		random_country = {			# the miracle is done in the name of a country that the god leads
 			limit = { num_locations > 0 has_variable = fu_patron var:fu_patron = scope:fu_god }
 			save_scope_as = actor

@@ -72,7 +72,7 @@ fu_near_first_area = {
 }
 
 # --- this = country ---
-fu_of_the_dead = { culture = { any_culture_group = { this = culture_group:fu_undead_group } } }
+fu_of_the_dead = { OR = { religion = religion:fu_faith_apostate culture = { any_culture_group = { this = culture_group:fu_undead_group } } } }		# a republic of necromancers keeps the culture it had before its citizens died
 fu_has_treaty = { OR = { is_subject = yes any_subject = { count >= 1 } any_known_country = { is_allied_with = { target = prev } } } }
 fu_bound_to_first = {
 	NOT = { this = scope:target }

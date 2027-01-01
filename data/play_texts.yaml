@@ -446,3 +446,21 @@ fu_schism_5_back: {en: "Back to the old faith", ru: "Вернуться в пр�
 fu_schism_5_back_tt: {en: "The country returns to the old faith. Three in ten of its believers follow at once", ru: "Страна возвращается в прежнюю веру. Трое верующих из десяти переходят сразу"}
 fu_schism_5_to_a: {en: "Join the winners", ru: "Перейти к победителям"}
 fu_schism_5_to_b: {en: "Join the winners", ru: "Перейти к победителям"}
+
+# --- movements of the necromancers (6.8), [P]; names and mottos: data/movements.yaml ---
+fu_movements: {en: "Movements of the Republic", ru: "Течения республики"}
+fu_movements_desc: {en: "Everybody agrees that the gods must be overthrown. About the day after there are nine opinions, and each of them has a list.", ru: "Все согласны, что богов надо свергнуть. О следующем дне есть девять мнений, и у каждого есть список."}
+fu_movements_shield: {en: "Shield against what the gods send: [GetPlayer.MakeScope.GetVariable('fu_shield').GetValue|0] of 100. All movements together: [GetPlayer.MakeScope.GetVariable('fu_movements_sum').GetValue|0]. Every three points above 300 take one from the shield", ru: "Щит от посланного богами: [GetPlayer.MakeScope.GetVariable('fu_shield').GetValue|0] из 100. Все течения вместе: [GetPlayer.MakeScope.GetVariable('fu_movements_sum').GetValue|0]. Каждые три очка сверх 300 снимают со щита одно"}
+fu_campaign: {en: "Campaign", ru: "Агитация"}
+fu_campaign_tt: {en: "This movement gains 15. Price: three months of income. One rite a year", ru: "Это течение получает 15. Цена: доход за три месяца. Один обряд в год"}
+fu_purge: {en: "Purge", ru: "Чистка"}
+fu_purge_tt: {en: "This movement loses 30. Price: stability -8. One rite a year", ru: "Это течение теряет 30. Цена: стабильность −8. Один обряд в год"}
+
+fu_movements_1_title: {en: "The Extra Barn", ru: "Лишний амбар"}
+fu_movements_1_desc: {en: "A barn has been found in the village that is on no list. It holds grain until spring. The whole village swears that it sees the barn for the first time, and asks us not to touch the third board from the left.", ru: "В деревне нашли амбар, которого нет в списках. Зерна в нём до весны. Вся деревня уверяет, что видит его впервые, и просит не трогать третью доску слева."}
+fu_movements_1_a: {en: "Take all of it. And the board", ru: "Изъять всё. И доску"}
+fu_movements_1_a_tt: {en: "Radicals and Liquidators gain 10 each. The bad harvest is over, but less will be sown for two years", ru: "Радикалы и Ликвидаторы получают по 10. Неурожай позади, но два года будут сеять меньше"}
+fu_movements_1_b: {en: "It was the people's store all along", ru: "Это с самого начала был народный запас"}
+fu_movements_1_b_tt: {en: "Humanists and Revisionists gain 10 each. The bad harvest is over", ru: "Гуманисты и Ревизионисты получают по 10. Неурожай позади"}
+fu_movements_1_c: {en: "Let the village vote on who is guilty", ru: "Пусть деревня сама проголосует, кто виноват"}
+fu_movements_1_c_tt: {en: "The strongest movement gains 15. The village finds its best ploughman guilty, and harvests are worse for five years", ru: "Сильнейшее течение получает 15. Виновным выберут лучшего пахаря, и пять лет урожаи будут хуже"}

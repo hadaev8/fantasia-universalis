@@ -188,6 +188,7 @@ def files(data, world):
     import deedbook
     import demandbook
     import mightybook
+    import movebook
     import riftbook
     import sites
     import spherebook
@@ -195,5 +196,5 @@ def files(data, world):
     script, texts = modifiers(gods)
     return {EFFECTS: effects(gods), TRIGGERS: triggers(gods), "in_game/common/script_values/fu_gods.txt": values(),
             "main_menu/common/static_modifiers/fu_patrons.txt": script, **loc_file("fu_patrons", texts),
-            **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world), **spherebook.files(world), **riftbook.files(world),
+            **castbook.files(world), **castworld.files(data, world), **mightybook.files(data, world), **sites.files(data, world), **demandbook.files(world), **deedbook.files(world), **spherebook.files(world), **riftbook.files(world), **movebook.files(),
             **loc_file("fu_play", content.load("play_texts"))}

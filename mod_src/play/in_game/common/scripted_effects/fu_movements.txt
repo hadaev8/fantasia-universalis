@@ -1,0 +1,88 @@
+# The republics of the necromancers (SPEC 7.3). What differs from movement to movement: fu_movements_world.txt (tools/movebook.py, data/movements.yaml).
+# Variables of a republic: fu_mv_<movement> (0 to 100), fu_movements_sum, fu_shield (0 to 100, also the purity of the game), fu_strongest, fu_rite_done.
+
+fu_move = {
+	set_variable = { name = fu_mv_$movement$ value = { value = var:fu_mv_$movement$ add = $amount$ min = 0 max = 100 } }
+}
+fu_log_movement = {
+	set_global_variable = { name = fu_log_m value = flag:$what$ }
+	set_global_variable = { name = fu_log_n value = var:fu_strongest }
+	set_global_variable = { name = fu_log_a value = var:fu_movements_sum }
+	set_global_variable = { name = fu_log_b value = var:fu_shield }
+	set_global_variable = { name = fu_log_c value = { every_owned_location = { every_pop = { limit = { culture = culture:fu_undead_1 } add = pop_size } } } }
+	set_global_variable = { name = fu_log_d value = { every_owned_location = { every_pop = { add = pop_size } } } }
+	debug_log = "FU_MOVE|[GetDateString]|[THIS.GetCountry.GetTag]|[GetGlobalVariable('fu_log_m').GetFlagName]|[GetGlobalVariable('fu_log_n').GetFlagName]|[GetGlobalVariable('fu_log_a').GetValue]|[GetGlobalVariable('fu_log_b').GetValue]|[GetGlobalVariable('fu_log_c').GetValue]|[GetGlobalVariable('fu_log_d').GetValue]"
+}
+
+# Once a year, root = this = republic
+fu_republic_year = {
+	if = { limit = { NOT = { has_variable = fu_movements_sum } } fu_movements_begin = yes }
+	fu_people_take_sides = yes
+	fu_movements_year = yes
+	fu_movements_weigh = yes
+	fu_find_strongest = yes
+	# the year of the rite: every republic has citizens who ask for it (fu_petition); with strong Radicals as many again
+	random = { chance = fu_mv_second_petition fu_petition = yes }
+	if = { limit = { is_ai = yes NOT = { has_variable = fu_rite_done } } fu_computer_rite = yes }
+	fu_log_movement = { what = year }
+	fu_harvest_of_year = yes
+}
+fu_people_take_sides = {
+	ruler ?= { fu_takes_side = yes }
+	every_cabinet = { limit = { exists = cabinet_member } cabinet_member = { fu_takes_side = yes } }
+	every_character = { limit = { is_adult = yes fu_in_a_movement = no } fu_join_a_movement = yes }
+}
+fu_takes_side = {
+	if = { limit = { fu_in_a_movement = no } fu_join_a_movement = yes }
+	else_if = {					# people change their mind, always for the strongest
+		limit = { root = { has_variable = fu_strongest } }
+		random = { chance = fu_mv_changes_mind fu_leave_movement = yes fu_join_strongest = yes }
+	}
+}
+
+# An election: the movement of whoever won rises strongly. root = this = republic
+fu_republic_elected = {
+	if = { limit = { NOT = { has_variable = fu_movements_sum } } fu_movements_begin = yes }
+	ruler ?= { fu_takes_side = yes }
+	fu_movement_of_winner = yes
+	fu_movements_weigh = yes
+}
+
+# --- rites: one a year ---
+fu_campaign = {
+	add_gold = { value = monthly_income_total min = 5 multiply = fu_mv_months multiply = -1 }
+	fu_move = { movement = $movement$ amount = fu_mv_campaign }
+	set_variable = { name = fu_strongest value = flag:$movement$ }
+	fu_rite_ends = yes
+	fu_log_movement = { what = campaign }
+}
+fu_purge = {
+	add_stability = fu_mv_stability
+	fu_move = { movement = $movement$ amount = fu_mv_purge }
+	set_variable = { name = fu_strongest value = flag:$movement$ }
+	fu_rite_ends = yes
+	fu_log_movement = { what = purge }
+}
+fu_rite_ends = {
+	set_variable = { name = fu_rite_done value = yes months = fu_mv_pause }
+	fu_movements_weigh = yes
+}
+# The computer purges when the shield gets thin, and otherwise does something for the movement of its ruler
+fu_computer_rite = {
+	if = { limit = { OR = { AND = { var:fu_shield < 70 stability > -20 } AND = { var:fu_shield < 40 stability > -70 } } } fu_purge_strongest = yes }
+	else_if = { limit = { var:fu_movements_sum < 280 gold >= { value = monthly_income_total multiply = 6 } } random = { chance = 50 fu_campaign_of_ruler = yes } }
+}
+
+# --- a bad harvest and the extra barn ---
+fu_harvest_of_year = {
+	random = {
+		chance = fu_mv_harvest_chance
+		add_country_modifier = { modifier = fu_mv_bad_harvest months = 12 mode = replace }
+		fu_log_movement = { what = harvest }
+		random = { chance = fu_mv_barn trigger_event_non_silently = { id = fu_movements.1 days = { 60 200 } } }
+	}
+}
+fu_barn_is_settled = {
+	fu_movements_weigh = yes
+	fu_log_movement = { what = $what$ }
+}

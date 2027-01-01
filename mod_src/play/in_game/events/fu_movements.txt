@@ -1,0 +1,34 @@
+# The Extra Barn (NECROMANCERS.md): a republic of necromancers after a bad harvest. Texts: data/play_texts.yaml.
+namespace = fu_movements
+
+fu_movements.1 = {
+	type = country_event
+	title = fu_movements_1_title
+	desc = fu_movements_1_desc
+	outcome = neutral
+	illustration_tags = { 10 = exterior }
+	trigger = { fu_necromancer_republic = yes has_variable = fu_movements_sum }
+	option = {					# take everything
+		name = fu_movements_1_a
+		custom_tooltip = fu_movements_1_a_tt
+		ai_chance = { base = 1 modifier = { add = 2 var:fu_mv_radicals >= 50 } modifier = { add = 2 var:fu_mv_liquidators >= 50 } }
+		remove_country_modifier = fu_mv_bad_harvest
+		add_country_modifier = { modifier = fu_mv_sown_less months = 24 mode = replace }
+		add_estate_satisfaction = { type = estate_type:peasants_estate value = -0.1 }
+		hidden_effect = { fu_move = { movement = radicals amount = 10 } fu_move = { movement = liquidators amount = 10 } fu_barn_is_settled = { what = barn_taken } }
+	}
+	option = {					# a store of the people
+		name = fu_movements_1_b
+		custom_tooltip = fu_movements_1_b_tt
+		ai_chance = { base = 1 modifier = { add = 2 var:fu_mv_humanists >= 50 } modifier = { add = 2 var:fu_mv_revisionists >= 50 } }
+		remove_country_modifier = fu_mv_bad_harvest
+		hidden_effect = { fu_move = { movement = humanists amount = 10 } fu_move = { movement = revisionists amount = 10 } fu_barn_is_settled = { what = barn_shared } }
+	}
+	option = {					# the village votes who is guilty
+		name = fu_movements_1_c
+		custom_tooltip = fu_movements_1_c_tt
+		ai_chance = { base = 1 }
+		add_country_modifier = { modifier = fu_mv_best_ploughman months = 60 mode = replace }
+		hidden_effect = { fu_find_strongest = yes fu_strongest_grows = yes fu_barn_is_settled = { what = barn_voted } }
+	}
+}

@@ -1,0 +1,5 @@
+fu_necromancer_republic = { religion = religion:fu_faith_apostate government_type = government_type:republic num_locations > 0 }
+fu_half_is_dead = { "culture_percentage_in_country(culture:fu_undead_1)" >= 0.5 }
+fu_may_hold_a_rite = { has_variable = fu_movements_sum NOT = { has_variable = fu_rite_done } }
+fu_can_campaign = { fu_may_hold_a_rite = yes var:fu_mv_$movement$ < 100 gold >= { value = monthly_income_total min = 5 multiply = fu_mv_months } }
+fu_can_purge = { fu_may_hold_a_rite = yes var:fu_mv_$movement$ > 0 stability > -90 }

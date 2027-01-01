@@ -63,7 +63,7 @@ SIEGE = "at_war = yes any_country_at_war_with = { any_owned_location = { has_sie
 WHO = {"unopened_doors": SIEGE, "bad_ideas_that_worked": SIEGE, "almost": "at_war = yes any_owned_location = { has_siege = yes }",
        "respect_for_enemy": "any_army = { has_prisoners = yes }", "death.army": "any_neighbor_country = { fu_of_the_dead = yes }", "exists_unseen": "at_war = yes num_locations > 2", "hope": "at_war = yes", "revenge": "any_neighbor_country = { num_locations > 1 }",
        "borders": "any_owned_location = { fu_has_fort = yes any_neighbor_location = { has_owner = yes NOT = { owner = prev.owner } } }", "transformations.slaves": "any_owned_location = { num_pop_type:slaves >= 1 NOT = { location_rank = location_rank:rural_settlement } }", "love": "any_subject = { liberty_desire > 0 }"}
-STAGE = {"death.army": "every_neighbor_country = { limit = { fu_of_the_dead = yes } raise_all_levies = { type = army instant = yes } capital = { create_sub_unit_of_category = sub_unit_category:army_heavy_infantry } }",
+STAGE = {"life": "ruler ?= { add_trait = trait:sickly }", "death.army": "every_neighbor_country = { limit = { fu_of_the_dead = yes } raise_all_levies = { type = army instant = yes } capital = { create_sub_unit_of_category = sub_unit_category:army_heavy_infantry } }",
          "revenge": "random_neighbor_country = { limit = { NOT = { is_at_war_with = scope:actor } } random_owned_location = { limit = { is_capital = no NOT = { location_rank = location_rank:city } } "
                     "add_core = scope:actor set_variable = { name = fu_former value = scope:actor } } }",
          "exists_unseen": "random_country_at_war_with = { save_scope_as = fu_foe } random_owned_location = { limit = { is_capital = no } change_location_controller = scope:fu_foe }",
@@ -414,4 +414,21 @@ def crisis():
     return {"in_game/common/on_action/fu_trial.txt": "\n".join([block("weather_monthly_pulse", "on_actions = { fu_trial_month }"), block("fu_trial_month", block("effect", *every))]) + "\n"}
 
 
-TOPICS = {"pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
+# --- necromancers (validate.py necromancers) -----------------------------------------------------------
+
+def necromancers():
+    """The republics of 1337 until their first elections; one begins with all movements high, and for half a year the gods think of nobody else."""
+    import movebook
+    names = list(movebook.table()["movements"])
+    one = "every_country = { limit = { fu_necromancer_republic = yes } "
+    months = {2: [one + "add_gold = 300 }", "random_country = { limit = { fu_necromancer_republic = yes } save_scope_as = actor } scope:actor = { "
+                  + " ".join(f"set_variable = {{ name = fu_mv_{m} value = 70 }}" for m in names) + " add_stability = 60 fu_movements_weigh = yes set_variable = { name = fu_strongest value = flag:" + names[0] + " } fu_log_movement = { what = year } }"]}
+    months[14] = [one + "fu_campaign_of_ruler = yes }"]                     # people take sides only after a year
+    months[16] = [one + "add_country_modifier = { modifier = fu_mv_bad_harvest months = 12 mode = replace } trigger_event_non_silently = { id = fu_movements.1 } }"]
+    for month in range(3, 15):
+        months[month] = months.get(month, []) + ["every_country = { limit = { num_locations > 0 fu_necromancer_republic = no } set_variable = { name = fu_touched value = yes months = 2 } }",
+                         one + "remove_variable = fu_touched }", "every_in_global_list = { variable = fu_gods save_scope_as = fu_god fu_add_own = { amount = 50 } }"]
+    return {"in_game/common/on_action/fu_trial.txt": on_action(months)}
+
+
+TOPICS = {"necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)

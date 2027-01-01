@@ -1,0 +1,97 @@
+# The nine movements of the necromancers (SPEC 7.3, NECROMANCERS.md). Names, mottos and bonuses are from NECROMANCERS.md; the numbers are [P].
+# modifiers: at a value of 100; a movement at 40 gives two fifths of them. What the game cannot do so is replaced, see `note`.
+# deed: script of a country; while it holds, the movement grows by `deed` of `rates` a year. why: how the window says it.
+rates:
+  limit: 300                # what a republic can hold of all movements together
+  over: 3                   # so many points above it cost one point of the shield
+  ruler: 8                  # a year, the movement of the ruler
+  minister: 2               # a year, of each minister
+  deed: 4                   # a year
+  won: 20                   # the movement of somebody who wins an election
+  campaign: 15              # a rite: paid with months_campaign of income
+  purge: -30                # another one: paid with stability
+  months_campaign: 3
+  stability_purge: 8
+  pause: 12                 # months between two rites
+  fades: 0.05               # of every value a year
+  changes_mind: 5           # in a hundred, a year: a person goes over to the strongest movement
+movements:
+  orthodox:
+    name: {en: Orthodox, ru: Ортодоксы}
+    motto: {en: "Everybody climbs up alone. The queue is common, the ladder is one's own.", ru: "Каждый взойдёт сам. Очередь общая, лестница у каждого своя."}
+    modifiers: {research_speed_modifier: 0.2}
+    deed: "average_country_literacy >= 30"
+    why: {en: "People can read", ru: "Народ умеет читать"}
+  liquidators:
+    name: {en: Liquidators, ru: Ликвидаторы}
+    motto: {en: "Somebody will sit down on an empty throne. Burn the throne as well.", ru: "Пустой трон кто-нибудь займёт. Трон тоже сжечь."}
+    modifiers: {siege_ability: 0.2, land_morale_modifier: 0.1}
+    deed: "at_war = yes"
+    why: {en: "There is a war", ru: "Идёт война"}
+  humanists:
+    name: {en: Humanists, ru: Гуманисты}
+    motto: {en: "Ask me again at the very threshold.", ru: "Спросите меня ещё раз у самого порога."}
+    modifiers: {global_estate_target_satisfaction: 0.1, global_migration_attraction: 0.2}
+    note: "the satisfaction is that of all estates, not only of the living"
+    deed: "stability >= 50"
+    why: {en: "Stability is 50 or more", ru: "Стабильность 50 или больше"}
+  radicals:
+    name: {en: Radicals, ru: Радикалы}
+    motto: {en: "Nobody asks the drowning to fill in a form.", ru: "Утопающего не просят заполнить заявление."}
+    modifiers: {}
+    note: "twice as many citizens change; that is in the yearly rite, not in a modifier"
+    deed: "fu_half_is_dead = yes"
+    why: {en: "Half of the citizens are undead", ru: "Половина граждан уже нежить"}
+  revisionists:
+    name: {en: Revisionists, ru: Ревизионисты}
+    motto: {en: "We shall bargain one summer out of heaven, and by then the bread will be ready.", ru: "Выторгуем у неба одно лето, а там и хлеб поспеет."}
+    modifiers: {trade_income: 0.25}
+    deed: "at_war = no num_loans < 1"
+    why: {en: "Peace and no loans", ru: "Мир и нет займов"}
+  avantgardists:
+    name: {en: Avant-gardists, ru: Авангардисты}
+    motto: {en: "The first to go is whoever can come back for the rest of us.", ru: "Первым пойдёт тот, кто сумеет за нами вернуться."}
+    modifiers: {country_cabinet_efficiency: 0.15}
+    note: "instead of +10 to the skills of the ruler and the ministers"
+    deed: "ruler ?= { total_abilities >= 150 }"
+    why: {en: "The skills of the ruler add up to 150", ru: "Навыки правителя в сумме от 150"}
+  collectivists:
+    name: {en: Collectivists, ru: Коллективисты}
+    motto: {en: "The door to heaven has to be as wide as the square.", ru: "Дверь на небо надо делать шириной с площадь."}
+    modifiers: {army_maintenance_efficiency: 0.1, global_construction_speed: 0.15}
+    note: "the upkeep of the whole army, for constructs are not units yet"
+    deed: "any_owned_location = { NOT = { location_rank = location_rank:rural_settlement } count >= 3 }"
+    why: {en: "Three towns or cities", ru: "Три города"}
+  restorers:
+    name: {en: Restorers, ru: Реставраторы}
+    motto: {en: "Power was stolen from a common well. We shall find the well.", ru: "Силу украли из общего колодца. Найдём колодец."}
+    modifiers: {global_raw_material_output: 0.15}
+    deed: "any_owned_location = { location_rank = location_rank:rural_settlement percent >= 0.8 }"
+    why: {en: "Four places in five are rural", ru: "Четыре места из пяти сельские"}
+  deliverers:
+    name: {en: Deliverers, ru: Вызволители}
+    motto: {en: "We know the names. All that is left is to find out the address.", ru: "Мы знаем имена. Осталось узнать адрес."}
+    modifiers: {monthly_war_exhaustion: -0.02}
+    note: "war exhaustion falls faster instead of growing slower"
+    deed: "war_exhaustion > 2"
+    why: {en: "War exhaustion is above 2", ru: "Усталость от войны больше 2"}
+# A thin shield lets more harm through, and nobody can say who sent it (NECROMANCERS.md). Modifiers of the country, in months
+harvest:
+  chance: 3                 # in a hundred, a year, behind a whole shield
+  by_shield: 0.2            # more for each point that the shield lacks
+  barn: 60                  # in a hundred: after a bad harvest somebody finds the extra barn
+  fu_mv_bad_harvest:
+    months: 12
+    name: {en: Bad Harvest, ru: Неурожай}
+    desc: {en: "The committee on weather has met. The weather did not attend.", ru: "Комиссия по погоде заседала. Погода не явилась."}
+    modifiers: {global_monthly_food_modifier: -0.15}
+  fu_mv_sown_less:
+    months: 24
+    name: {en: Less Is Sown, ru: Сеют меньше}
+    desc: {en: "Why sow what will be counted?", ru: "Зачем сеять то, что потом сосчитают?"}
+    modifiers: {global_monthly_food_modifier: -0.1}
+  fu_mv_best_ploughman:
+    months: 60
+    name: {en: The Best Ploughman Is Guilty, ru: Виноват лучший пахарь}
+    desc: {en: "He was elected by a large majority. His field has been quiet since.", ru: "Избран большинством голосов. С тех пор на его поле тихо."}
+    modifiers: {global_monthly_food_modifier: -0.05}

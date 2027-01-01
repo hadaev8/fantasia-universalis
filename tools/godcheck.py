@@ -754,6 +754,41 @@ def check_crisis(name="crisis", phases="1-4"):
                     + f"; {len(log['JOINS'])} changes of faith, {len(log['HOLYWAR'])} wars of faith, {len(log['DIVIDED'])} divisions of the pools")
 
 
+# --- the necromancers (SPEC 7.3) ------------------------------------------------------------------------
+
+def check_necromancers(name="necromancers"):
+    """Citizens become undead, an election lifts the movement of the winner, the shield follows the rule of 300 and stops some of what the gods send."""
+    import movebook
+    log, errors, r = rows(name), movebook.problems(), movebook.table()["rates"]
+    steps, dead, won = Counter(), defaultdict(list), defaultdict(list)
+    for date, tag, what, movement, total, shield, undead, people in log["MOVE"]:
+        what, total, shield = what.lower(), float(total), float(shield)
+        steps[what] += 1
+        right = max(0, min(100, 100 - max(0, total - r["limit"]) / r["over"]))
+        if abs(right - shield) > 0.1:
+            errors.append(f"{tag} {date}: {total:.0f} points and a shield of {shield:.0f}, not {right:.0f}")
+        if what == "year":
+            dead[tag].append(float(undead) / max(0.001, float(people)))
+        if what == "won":
+            won[tag].append(date)
+    if not dead:
+        return errors + ["no republic was seen"], ""
+    errors += [f"never: {w}" for w in ("year", "won", "campaign", "purge") if not steps[w]]
+    if not sum(steps[f"barn_{w}"] for w in ("taken", "shared", "voted")):
+        errors.append("the extra barn was never found")
+    if not any(x[-1] > x[0] for x in dead.values()):
+        errors.append("no citizen has become undead")
+    for tag, days in won.items():
+        gaps = [(day(b) - day(a)) / 365 for a, b in zip(days, days[1:])]
+        errors += [f"{tag}: {g:.1f} years between two elections" for g in gaps if not 4.5 <= g <= 5.5]
+    stopped, touched = log["SHIELD"], [x for x in log["DEED"] if x[1] in dead and x[3] == "harm"]
+    if not stopped or not touched:
+        errors.append(f"the shield stopped {len(stopped)} harms and let {len(touched)} through")
+    values = lambda x: "-".join(f"{100 * v:.0f}" for v in (x[0], x[-1]))  # noqa: E731
+    return errors, (f"{len(dead)} republics, undead in a hundred: " + ", ".join(f"{t} {values(x)}" for t, x in dead.items())
+                    + f"; {steps['won']} elections, {steps['campaign']} campaigns, {steps['purge']} purges; the shield stopped {len(stopped)} harms, {len(touched)} came through")
+
+
 # --- descriptions of the gods (PLAN 6.6b) --------------------------------------------------------------
 
 def check_gods(seed):
