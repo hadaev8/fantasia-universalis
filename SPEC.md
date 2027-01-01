@@ -270,12 +270,12 @@ This part and 5.2, 5.3 hold for the game after 1337. The history before it runs 
 
 Each god has one number: `power`. All four sources fill it **[D]**. The formula **[P]**, one country's contribution per year:
 
-`contribution = 6 × believers (millions) × A × god's share × (1 + temples + commandments) + events`
+`contribution = 3 × believers (millions) × A × god's share × (1 + temples + commandments) + events`
 
 | Part | Value |
 |---|---|
 | Believers | The entire population of this faith in the country, not only where it is the state faith |
-| 6 | Without it the gods could hardly grant anything. It was 10 until the run of 100 years: then the gods got four times what was asked of them, and all pools were full after 20 years (`experiments/rewards/pools.py`) **[P]** |
+| 3 | It was 10 until the runs of 100 years: then the gods got four times what was asked of them, and all pools were full after 20 years. With 6 nobody was refused after 50 years; with 3 the model refuses one request in eleven (`experiments/rewards/pools.py`) **[P]** |
 | God's share | Depends on who is the head of the pantheon and whom the country chose as its patron **[D]** (author, 29.12.2026). Each god has one part, the head one more, the patron two more **[P]**. A sole god gets 100%; of two gods the patron gets 80% if it is the head and 60% if not; of three 67% and 50% |
 | Temples and priests | From 0 to +0.3 |
 | Commandments | From −0.3 to +0.3, depending on the country's laws and values |
