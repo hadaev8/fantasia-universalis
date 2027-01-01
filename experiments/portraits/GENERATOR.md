@@ -8,6 +8,11 @@ Do not commit training data, feature caches, checkpoints or images. Keep the ori
 Check the printed step against the [verified backup](DEVELOPMENT_NOTES.md#run-06-recovery).
 `target` is an absolute step, not a number of additional updates. Training does not render previews.
 
+`batch_size` sets images per optimizer update (default 1). The model takes mixed sizes in one forward pass
+and averages the per-image losses. Larger batches need more VRAM and change training even at the same target.
+Recovery saves the image count separately, so changing batch size continues the shuffled order without skipping
+images. Old checkpoints count one image per update. Use the updated trainer after a multi-image save.
+
 - `resume-A.pt` and `resume-B.pt` alternate. The newest valid pair restores trainable weights, AdamW and losses.
   The `lora-*.safetensors` files are exports for inference, not recovery states. A `.sha256` accompanies each.
 - Run 06 never starts over and requires step 800 or later. Verified `features-v1.pt`
@@ -73,14 +78,14 @@ gets a sheet, report and ZIP. See the [style acceptance criteria](PLAN.md#p2-the
 Settings adapted from the [Z-Image Base reply](https://www.reddit.com/r/drawthingsapp/comments/1twtxcv/successful_z_and_k9b_lora_training_parameters/opsinx0/)
 ([archived discussion](https://api.pullpush.io/reddit/search/comment/?subreddit=drawthingsapp&link_id=1twtxcv&after=1780593000&before=1780800000&size=10)).
 Use rank 16, constant 0.0001 and 3000 updates: low rate and high step count from the suggested ranges for a
-larger set. The reply describes character training, not a validated style transfer recipe. Batch size is one, with no gradient accumulation.
+larger set. The reply describes character training, not a validated style transfer recipe. Run 06 used batch size one through step 1200.
 
 The archive covers 2042 DDS and six PNGs: 1838 samples, including icons, backgrounds and three empty
 placeholders, plus 210 masks paired by filename. Five non-image configuration files are not training examples.
 Short captions come from filenames and categories, not a visual captioning model. Transparent margins are
 cropped, images padded to multiples of 16 within 512² pixels and masks aligned to the same canvas. The strongest
 RGB mask channel adds up to 25% relative weight before mean normalization. This is an experimental emphasis,
-not a claim that unit masks are face masks. First pass visits every sample once; the second pass is partial.
+not a claim that unit masks are face masks. The Run 06 cache contains 67 canvas sizes. Only the pilot is uniformly 512 × 512.
 
 ## Masked trial and import
 

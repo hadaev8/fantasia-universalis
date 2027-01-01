@@ -135,7 +135,7 @@ def test_recovery_across_migration_and_corrupt_slot(trainer, tmp_path):
     for step, identity in [(1200, t['legacy_id']), (1300, current)]:
         update(opt)
         adapter.write_text(str(step))
-        slot, exported = t['checkpoint'](root, tmp_path, identity, model, opt, [1.] * step, slot, adapter)
+        slot, exported = t['checkpoint'](root, tmp_path, identity, model, opt, [1.] * step, slot, adapter, step)
         assert exported == root / f'lora-{step}.safetensors' and t['verified'](exported)
     expected = model.weight.detach().clone()
     assert t['latest_checkpoint'](root, accepted)[:2] == (1300, 'A')
@@ -147,14 +147,15 @@ def test_recovery_across_migration_and_corrupt_slot(trainer, tmp_path):
     update(t['make_optimizer'](model, state))
     assert torch.equal(model.weight, expected)
     adapter.write_text('different')
-    _, retry = t['checkpoint'](root, tmp_path, current, model, opt, [1.] * 1300, slot, adapter)
+    _, retry = t['checkpoint'](root, tmp_path, current, model, opt, [1.] * 1300, slot, adapter, 1300)
     assert retry != exported and t['verified'](retry) and exported.read_text() == '1300'
     state['params'] = dict(reversed(list(state['params'].items())))
     with pytest.raises(ValueError, match='order'):
         t['make_optimizer'](model, state)
 
 
-def test_training_loop(trainer, tmp_path, monkeypatch):
+@pytest.mark.parametrize('batch_size', [1, 2, 4])
+def test_training_loop(trainer, tmp_path, monkeypatch, batch_size):
     t = trainer
     torch = t['torch']
     from tqdm import tqdm
@@ -162,16 +163,22 @@ def test_training_loop(trainer, tmp_path, monkeypatch):
     monkeypatch.setattr(torch.Tensor, 'cuda', lambda self: self)
     randn = torch.randn
     monkeypatch.setattr(torch, 'randn', lambda n, device: randn(n))
+    visited = []
     class TinyModel(torch.nn.Linear):
-        def forward(self, inputs, *args, **kwargs):
-            return [[super().forward(inputs[0])]]
+        def forward(self, inputs, times, captions, **kwargs):
+            assert len(inputs) == len(captions) == len(times) == t['batch_size']
+            assert [len(x) for x in inputs] == [len(c) for c in captions]
+            visited.extend(len(c) - 1 for c in captions)
+            return ([torch.nn.functional.linear(x, self.weight, self.bias) for x in inputs],)
 
     model = TinyModel(2, 2)
     root = tmp_path / 'drive'
     root.mkdir()
     synced = []
-    t.update(np=np, tqdm=tqdm, losses=[1.] * 1200, target=1300, latents=[torch.ones(2)],
-             embeddings=[torch.ones(2)], weights=[None], params=list(model.parameters()),
+    images = [torch.ones(n, 2) for n in range(1, 5)]
+    t.update(np=np, tqdm=tqdm, losses=[1.] * 1200, samples_seen=1200, batch_size=batch_size,
+             target=1300, latents=images, embeddings=images,
+             weights=[None, torch.ones(2, 2), None, torch.ones(4, 2)], params=list(model.parameters()),
              opt=t['make_optimizer'](model, None), model=model, work=tmp_path, root=root,
              get_peft_model_state_dict=lambda m: m.state_dict(), save_file=torch.save,
              identity='run', slot='B', drive=SimpleNamespace(flush_and_unmount=lambda: synced.append(True)))
@@ -179,6 +186,13 @@ def test_training_loop(trainer, tmp_path, monkeypatch):
     assert synced == [True] and t['slot'] == 'A'
     assert len(t['losses']) == 1300 and t['opt'].state[model.weight]['step'] == 100
     assert t['verified'](root / 'resume-B.pt') and t['verified'](root / 'lora-1300.safetensors')
+    step, slot, saved = t['latest_checkpoint'](root, {'run'})
+    assert saved['samples_seen'] == 1200 + 100 * batch_size and saved['batch_size'] == batch_size
+    assert (saved['identity'] == 'run') == (batch_size == 1)
+    t.update(slot=slot, samples_seen=saved['samples_seen'], losses=saved['losses'],
+             opt=t['make_optimizer'](model, saved), batch_size=1, target=step + 100)
+    execute(notebook('train'), t, 'train')
+    assert visited == list(t['sample_order'](4, 1300 + 100 * batch_size))[1200:]
 
 
 @pytest.mark.parametrize('variant,steps,cfg', [('Turbo', 9, 0), ('Base', 28, 4)])
