@@ -106,6 +106,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - A button for a generic action needs `datacontext = "[GetGenericAction('key')]"`. Without it the tooltip is empty and the error log gets a line for every frame.
 - A `select_trigger` cannot offer all places of the world: with `source = world` the button stays off, and with a list of all 20,900 places the game hangs. Ask for a region first (`experiments/casting/README.md`).
 - `dump_tweakables` writes the names of all debug options to `tools/tweaker/tweakables.txt` in the user folder, without values. `tweak <filter>` shows the values in a window.
+- **Changing a window or a text of the game** goes through `data/windows.yaml` (`tools/windows.py`), which writes a changed copy of the game's file. `Religion.IsEnabled` is false for a faith with `enable = 9999…` until `enable_religion`.
 - Desktop control: screenshots of the game window work in the background, clicks on the map and interface do not. Prefer launch options and script.
 
 ## Reading results

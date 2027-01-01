@@ -17,6 +17,7 @@ import people_events
 import peoples
 import placenames
 import simworld
+import windows
 import worldfiles
 import worldnames
 from blocks import block, join, loc_file, rgb, shade
@@ -335,6 +336,7 @@ def generate(seed=1):
          **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),
          **people_events.generate(), **endings.generate(),
          **worldnames.grammar({**{tag: named["countries"][tag] for tag in data["countries"]}, **others}, world), **kinds.common_files()}
+    f |= windows.files(f)
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
     number = {c["tag"]: i for i, c in enumerate(simworld.load(seed)[1])}

@@ -13,7 +13,7 @@
 # ------------------------------------------------------------------ every god
 put_in_a_word = {
 	kind = estate list = own_estates
-	ok = { satisfaction < 0.5 }
+	ok = { satisfaction <= 0.75 }
 	ai = { satisfaction < 0.3 }
 	best = { value = 1 subtract = satisfaction }
 	do = { @A = { add_estate_satisfaction = { type = @T.estate_type value = 0.25 } } }

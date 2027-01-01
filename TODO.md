@@ -2,6 +2,12 @@
 
 Ideas the author wants to come back to. Ideas that wait for a stage are at the end of `PLAN.md`. Ideas that are only to be played with are in `IDEAS.md`.
 
+- [ ] **The windows, as the author sees them** (the first game with graphics, 1.1.2027). Changed the same day, to be looked at on the screen:
+  - A condition is printed by the game itself; our own words stand only where a player could not read it (author).
+  - What does not suit a miracle stays in the list in grey with the reason, and a miracle without a target names its own condition.
+  - The effect stands once, and the price in favour is listed.
+  - A holy place, the list of holy places and the ledger of religions name no faith that is not awake (author).
+  - The religious aspects of the game are called customs **[P]**.
 - [ ] **Favour for each god, and a use for religious influence** (author, 1.1.2027; stage 6.11). Favour and power should be kept for each god, so the single resource `religious_influence` is not enough.
   - Today: power is already kept for each god. Favour is one number for a country, what its patron thinks of it (SPEC 5.2), and it is the built-in `religious_influence` under another name. So the other gods of a pantheon have no opinion of the country, and a change of the patron halves the number instead of opening another one.
   - What it takes **[P]**: a map of favour in each country with the god as the key, as power has; a window that shows all gods of the pantheon, because the built-in interface shows one number; prices, demands, deeds, the race for the mighty miracle, the schism and the computer read the favour of the god in question.

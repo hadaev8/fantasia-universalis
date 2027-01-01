@@ -139,10 +139,10 @@ common:
     target: own estate
     effects: [estate]
     does: "Satisfaction of one chosen estate +25 points"
-    needs: "An estate below 50% satisfaction"
+    needs: "An estate with a satisfaction of 75% or less"
     ai: "An estate is below 30%"
     unasked: help
-    text: "The god says something to an angry estate, in private. It is content again, and will not say what it heard."
+    text: "The god says something to a dissatisfied estate, in private. It is content again, and will not say what it heard."
   mark_the_spot:
     name: {en: "The God Was Here", ru: "Здесь был бог"}
     tier: medium

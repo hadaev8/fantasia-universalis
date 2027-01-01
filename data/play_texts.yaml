@@ -10,9 +10,6 @@ fu_new_patron_effect: {en: "Half of our favour is lost. The secondary religious 
 # --- asking for a miracle (SPEC 5.3)
 fu_epidemic_at_home: {en: "No epidemic rages in our capital", ru: "В нашей столице нет эпидемии"}
 fu_asked_already: {en: "We are not waiting for an answer to another request", ru: "Мы не ждём ответа на другую просьбу"}
-fu_costs_minor: {en: "We have 20 favour. It is paid at once", ru: "У нас есть 20 милости. Платим сразу"}
-fu_costs_medium: {en: "We have 40 favour. It is paid at once", ru: "У нас есть 40 милости. Платим сразу"}
-fu_costs_great: {en: "We have 80 favour. It is paid at once", ru: "У нас есть 80 милости. Платим сразу"}
 fu_choose_estate: {en: "Choose an estate", ru: "Выберите сословие"}
 fu_choose_location: {en: "Choose a place", ru: "Выберите место"}
 fu_choose_province: {en: "Choose a province", ru: "Выберите провинцию"}
@@ -207,7 +204,6 @@ fu_monastery_abroad_desc: {en: "Quiet people with a garden. Our miracles reach o
 fu_monastery_upkeep: {en: "Habits and Beer", ru: "Рясы и пиво"}
 fu_monastery_abroad_upkeep: {en: "Habits and Beer", ru: "Рясы и пиво"}
 fu_only_by_founding: {en: "Is founded by an action of the faith", ru: "Основывается действием веры"}
-fu_has_200_gold: {en: "We have 200 gold", ru: "У нас есть 200 золота"}
 fu_monastery_abroad_limit: {en: "We have fewer monasteries abroad than the age allows: 1 at first, 1 more with each age", ru: "Монастырей за границей у нас меньше, чем позволяет эпоха: сначала 1, с каждой эпохой ещё 1"}
 fu_found_at_home: {en: "Found a Monastery", ru: "Основать монастырь"}
 fu_found_at_home_desc: {en: "One in each area. 100 clergy from the capital move there and at once ask for a wall.", ru: "Один на область. 100 духовных лиц из столицы переезжают туда и сразу просят стену."}
@@ -506,3 +502,4 @@ fu_movements_1_b: {en: "It was the people's store all along", ru: "Это с с�
 fu_movements_1_b_tt: {en: "Humanists and Revisionists gain 10 each. The bad harvest is over", ru: "Гуманисты и Ревизионисты получают по 10. Неурожай позади"}
 fu_movements_1_c: {en: "Let the village vote on who is guilty", ru: "Пусть деревня сама проголосует, кто виноват"}
 fu_movements_1_c_tt: {en: "The strongest movement gains 15. The village finds its best ploughman guilty, and harvests are worse for five years", ru: "Сильнейшее течение получает 15. Виновным выберут лучшего пахаря, и пять лет урожаи будут хуже"}
+fu_holy_site_for: {en: "Holy Site for", ru: "Святыня для религии"}

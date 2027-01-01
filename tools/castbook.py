@@ -238,31 +238,50 @@ def can(e, asked=True):
     return out or ["always = yes"]
 
 
-def select(e, which, name):
-    """A step of the window in which the player chooses."""
-    ok = [f"visible = {{ {e['ok']} }}"] if e.get("ok") else []
+UNREADABLE = re.compile(r"fu_|variable|\bvar:|\bOR = |\bexists = ")
+
+
+def shown(condition, text):
+    """A condition for a window: the game prints it in its own words, unless a player could not read them (author, 1.1.2027)."""
+    return f"custom_tooltip = {{ text = {text} {condition} }}" if UNREADABLE.search(condition) else condition
+
+
+def select(e, which, name, needs=None):
+    """A step of the window in which the player chooses. With `needs`, the key of a text, what does not suit stays in the list, grey and with the reason."""
+    ok, order = [], [e["best"]] if e.get("best") else []
+    if e.get("ok") and needs:
+        ok = [f"enabled = {{ {shown(e['ok'], needs)} }}", "show_why_not_enabled = yes"]
+        order = [*(order or ["value = 0"]), f"if = {{ limit = {{ {e['ok']} }} add = 1000000 }}"]         # a long list is cut, so what suits comes first
+    elif e.get("ok"):
+        ok = [f"visible = {{ {e['ok']} }}"]
     source = candidates(e["list"])
-    order = [f"pre_evaluation_sort_value = {{ {e['best']} }}", "pre_evaluation_number_to_evaluate_fully = 400", "max_targets_for_ui = 400"] if e.get("best") else []
+    order = [f"pre_evaluation_sort_value = {{ {' '.join(order)} }}", "pre_evaluation_number_to_evaluate_fully = 400", "max_targets_for_ui = 400"] if order else []
+    nobody = f"{needs[:-len('_needs')]}_nobody" if needs else "fu_nothing_to_choose"
     return block("select_trigger", f"looking_for_a = {e['kind']}", block("interaction_source_list", source), f"target_flag = {which}",
-                 f'name = "fu_choose_{e["kind"]}"', 'none_available_msg_key = "fu_nothing_to_choose"', "column = { data = name }", *order, *ok)
+                 f'name = "fu_choose_{e["kind"]}"', f'none_available_msg_key = "{nobody}"', "column = { data = name }", *order, *ok)
 
 
 def action(name, e, tiers):
     tier, k = table()[base(name)]["tier"], key(name)
-    needs = [f"custom_tooltip = {{ text = fu_m_{base(name)}_needs {e['asks']} }}"] if e.get("asks") else []
-    steps = [select(e, "target", name)] if e["kind"] != "none" else []
+    say = f"fu_m_{base(name)}_needs"
+    needs = [shown(e["asks"], say)] if e.get("asks") else []
+    cost = tiers[tier]["favour"]
+    pay, owes = f"show_as_tooltip = {{ add_religious_influence = -{cost} }}", f"religious_influence >= {cost}"
+    if tier == "minor":                         # a minor one may be free
+        pay = f"if = {{ limit = {{ NOT = {{ has_variable = fu_free_miracle }} }} {pay} }}"
+        owes = f"trigger_if = {{ limit = {{ NOT = {{ has_variable = fu_free_miracle }} }} {owes} }}"
+    steps = [select(e, "target", name, say if e.get("ok") else None)] if e["kind"] != "none" else []
     if "second" in e:
         steps.append(select(e["second"], "target_2", name))
     return block(
         f"fu_m_{k}", "type = religious", "icon = favor_god", "show_message = no", "sound = UI_action_religion_generic",
         f"potential = {{ scope:actor = {{ fu_points_by_hand = yes has_variable = fu_patron fu_grants_{base(name)} = yes }} }}",
-        block("allow", block("scope:actor", f"custom_tooltip = {{ text = fu_costs_{tier} {'OR = { has_variable = fu_free_miracle religious_influence >= ' + str(tiers[tier]['favour']) + ' }' if tier == 'minor' else 'religious_influence >= ' + str(tiers[tier]['favour'])} }}",
-                             "fu_may_ask = yes" if base(name) != "life" else "fu_may_ask_for_health = yes", *needs)),
+        block("allow", block("scope:actor", owes, "fu_may_ask = yes" if base(name) != "life" else "fu_may_ask_for_health = yes", *needs)),
         # The window of a religious action wants a religion as its recipient
         'select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }',
         *steps, "ai_tick = never",
         block("effect", block("scope:actor", f"custom_tooltip = fu_m_{base(name)}_does",
-                              *([f"custom_tooltip = fu_m_{base(name)}_price"] if "price" in e else []),
+                              *([f"custom_tooltip = fu_m_{base(name)}_price"] if "price" in e else []), pay,
                               f"hidden_effect = {{ fu_ask = {{ miracle = {k} favour = {tiers[tier]['favour']} }} }}")))
 
 
@@ -385,15 +404,17 @@ def files(world):
             words[f"fu_m_{b}_{mod}"] = m["name"]
         way = say.get("ways", {}).get(name.split(".")[1]) if "." in name else say.get("ways", {}).get("first")
         words[f"fu_m_{key(name)}"] = {lang: m["name"][lang] + (f": {way[lang]}" if way else "") for lang in ("en", "ru")}
-        words[f"fu_m_{key(name)}_desc"] = {lang: "\\n".join(x for x in (say.get("text", {}).get(lang), say.get("does", {}).get(lang),
-                                           say.get("price", {}).get(lang) and {"en": "Price: ", "ru": "Цена: "}[lang] + say["price"][lang]) if x) for lang in ("en", "ru")}
+        words[f"fu_m_{key(name)}_desc"] = {lang: say.get("text", {}).get(lang, "") for lang in ("en", "ru")}         # what it does and costs stands below it, under "Effects"
         if name == b:
             words[f"fu_told_{b}"] = {lang: say.get("text", {}).get(lang, "") for lang in ("en", "ru")}
             words[f"fu_m_{b}_does"] = {lang: say.get("does", {}).get(lang, "") for lang in ("en", "ru")}
             if "price" in e:
                 words[f"fu_m_{b}_price"] = {lang: {"en": "Price: ", "ru": "Цена: "}[lang] + say.get("price", {}).get(lang, "") for lang in ("en", "ru")}
-        if e.get("asks"):
+        if e.get("asks") or e.get("ok"):
             words[f"fu_m_{b}_needs"] = say["needs"]
+        if e.get("ok"):
+            words[f"fu_m_{b}_nobody"] = {"en": f"@trigger_no! Nothing suits this miracle. It needs: {say['needs']['en']}",
+                                         "ru": f"@trigger_no! Ничего не подходит. Нужно: {say['needs']['ru']}"}
     text, names_of = static_modifiers(modifiers)
     c = "in_game/common"
     return {f"{c}/scripted_effects/fu_miracles.txt": join(effects), f"{c}/scripted_triggers/fu_miracles.txt": join(triggers),

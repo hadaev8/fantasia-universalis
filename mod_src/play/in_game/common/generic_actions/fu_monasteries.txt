@@ -5,7 +5,7 @@ fu_found_at_home = {
 	show_message = no
 	sound = UI_action_religion_generic
 	potential = { scope:actor = { is_ai = no num_locations >= 0 } }
-	allow = { scope:actor = { custom_tooltip = { text = fu_has_200_gold gold >= 200 } } }
+	allow = { scope:actor = { gold >= 200 } }
 	select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }
 	select_trigger = {
 		looking_for_a = location
@@ -25,7 +25,7 @@ fu_found_abroad = {
 	show_message = no
 	sound = UI_action_religion_generic
 	potential = { scope:actor = { is_ai = no num_locations >= 0 } }
-	allow = { scope:actor = { custom_tooltip = { text = fu_has_200_gold gold >= 200 } custom_tooltip = { text = fu_monastery_abroad_limit fu_monasteries_abroad < fu_most_abroad } } }
+	allow = { scope:actor = { gold >= 200 custom_tooltip = { text = fu_monastery_abroad_limit fu_monasteries_abroad < fu_most_abroad } } }
 	select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }
 	select_trigger = {
 		looking_for_a = location

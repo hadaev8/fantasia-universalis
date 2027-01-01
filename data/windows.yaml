@@ -1,0 +1,76 @@
+# The game's own windows and words, changed for our world (tools/windows.py). Only for fu_play.
+# gui: file -> [[old text, new text]], each old text stands exactly once in the file.
+# texts: key of a text of the game -> our words.
+
+gui:
+  in_game/gui/shared/religion_tooltips.gui:
+    # A holy place named every faith of its god, also the spare ones that nobody has woken yet (author, 1.1.2027)
+    - - "\tTooltipStringPairList = {\n\t\ttextcontext = \"[HolySite.GetTooltip]\"\n\t}\n"
+      - |2
+        	TooltipListBase = {
+        		ignoreinvisible = yes
+        		TooltipManualTableField = {
+        			hbox = {
+        				margin = { 5 0 }
+        				text_single = { autoresize = yes text = "[holy_site_type_short|e]" }
+        			}
+        			expand = {}
+        			hbox = {
+        				margin = { 5 0 }
+        				text_single = { autoresize = yes align = right raw_text = "[HolySite.GetType.GetName]" }
+        			}
+        		}
+        		TooltipManualTableField = {
+        			hbox = {
+        				margin = { 5 0 }
+        				text_single = { autoresize = yes text = "[location|e]" }
+        			}
+        			expand = {}
+        			hbox = {
+        				margin = { 5 0 }
+        				text_single = { autoresize = yes align = right raw_text = "[HolySite.GetLocation.GetName]" }
+        			}
+        		}
+        		vbox = {
+        			layoutpolicy_horizontal = expanding
+        			ignoreinvisible = yes
+        			datamodel = "[HolySite.GetReligions]"
+        			item = {
+        				TooltipManualTableField = {
+        					visible = "[Religion.IsEnabled]"
+        					hbox = {
+        						margin = { 5 0 }
+        						text_single = { autoresize = yes text = "fu_holy_site_for" }
+        					}
+        					expand = {}
+        					hbox = {
+        						margin = { 5 0 }
+        						text_single = { autoresize = yes align = right raw_text = "[Religion.GetNameNoUnderline][Religion.GetIcon]" }
+        					}
+        				}
+        			}
+        		}
+        	}
+  in_game/gui/panels/religion/religious_holy_sites.gui:
+    - - "\t\t\t\t\t\t\tdatamodel = \"[HolySite.GetReligions]\"\n\n\t\t\t\t\t\t\titem = {\n\t\t\t\t\t\t\t\twidget = {\n"
+      - "\t\t\t\t\t\t\tignoreinvisible = yes\n\t\t\t\t\t\t\tdatamodel = \"[HolySite.GetReligions]\"\n\n\t\t\t\t\t\t\titem = {\n\t\t\t\t\t\t\t\twidget = {\n\t\t\t\t\t\t\t\t\tvisible = \"[Religion.IsEnabled]\"\n"
+  in_game/gui/religions_ledger.gui:
+    - - "datamodel = \"[ReligionsLedger.GetReligions]\"\n\t\t\t\t\t\titem = {\n"
+      - "ignoreinvisible = yes\n\t\t\t\t\t\tdatamodel = \"[ReligionsLedger.GetReligions]\"\n\t\t\t\t\t\titem = {\n\t\t\t\t\t\t\tvisible = \"[ReligionItem.GetReligion.IsEnabled]\"\n"
+
+texts:              # the religious aspects of the game are our customs (SPEC 5.9); the aspects of our gods are another thing
+  game_concept_religious_aspect: {en: "Custom", ru: "Обычай"}
+  game_concept_religious_aspects: {en: "Customs", ru: "Обычаи"}
+  game_concept_religious_aspect_desc: {en: "A custom is what the people of a [country|e] do because of their [religion|e]. It is not an aspect of a god.", ru: "Обычай: то, что люди державы делают из-за своей веры. Это не аспект бога."}
+  ALERT_RELIGIOUS_ASPECT_AVAILABLE_TITLE: {en: "Possible Custom", ru: "Возможен новый обычай"}
+  ALERT_RELIGIOUS_ASPECT_AVAILABLE: {en: "We can take up a new [religious_aspect|e].", ru: "Мы можем завести новый [Concept('religious_aspect', 'обычай')|e]."}
+  ADD_ASPECT: {en: "Take Up a Custom", ru: "Завести обычай"}
+  add_religious_aspect: {en: "Take Up a Custom", ru: "Завести обычай"}
+  add_religious_aspect_select_which: {en: "Select which [religious_aspect|e] to take up", ru: "Выберите, какой [Concept('religious_aspect', 'обычай')|e] завести"}
+  add_religious_aspect_desc: {en: "We take up a [religious_aspect|e] of our [religion|e].", ru: "Мы заводим [Concept('religious_aspect', 'обычай')|e] нашей веры."}
+  remove_religious_aspect: {en: "Drop a Custom", ru: "Оставить обычай"}
+  remove_religious_aspect_select_which: {en: "Select which [religious_aspect|e] to drop", ru: "Выберите, какой [Concept('religious_aspect', 'обычай')|e] оставить в прошлом"}
+  remove_religious_aspect_desc: {en: "We drop a [religious_aspect|e] of our [religion|e].", ru: "Мы оставляем в прошлом [Concept('religious_aspect', 'обычай')|e] нашей веры."}
+  change_religious_aspect: {en: "Exchange a Custom", ru: "Сменить обычай"}
+  change_religious_aspect_select_which: {en: "Select which [religious_aspect|e] to give up", ru: "Выберите, от какого [Concept('religious_aspect', 'обычая')|e] отказаться"}
+  change_religious_aspect_desc: {en: "We exchange a [religious_aspect|e] of our [religion|e] for another.", ru: "Мы меняем один [Concept('religious_aspect', 'обычай')|e] нашей веры на другой."}
