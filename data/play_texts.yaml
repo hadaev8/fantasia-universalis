@@ -27,7 +27,7 @@ fu_choose_estate_privilege: {en: "Choose a privilege", ru: "Выберите п�
 fu_choose_rebels: {en: "Choose rebels", ru: "Выберите мятежников"}
 fu_choose_loan: {en: "Choose a loan", ru: "Выберите заём"}
 fu_nothing_to_choose: {en: "@trigger_no! Nothing here is in reach, or nothing suits this miracle", ru: "@trigger_no! В пределах досягаемости ничего подходящего"}
-fu_told_well: {en: "Thank you. We think", ru: "Спасибо. Наверное"}
+fu_told_well: {en: "Thank you, we think", ru: "Спасибо, наверное"}
 fu_told_so: {en: "So be it", ru: "Пусть так"}
 fu_told_from_outside: {en: "Something happened to us that has no reason. Somebody abroad is looking very innocent.", ru: "С нами что-то случилось, и причины у этого нет. Кто-то за границей смотрит очень невинно."}
 fu_refused_title: {en: "An Answer of Sorts", ru: "Своего рода ответ"}
