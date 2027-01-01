@@ -1,7 +1,7 @@
 # Holy sites (SPEC 5.8). fu_site_is_<sphere> and fu_has_this_god: tools/sites.py
 
 # this = location
-fu_site_of_ours = { has_variable = fu_site_god var:fu_site_god = { save_temporary_scope_as = fu_site_of } owner ?= { fu_has_this_god = yes } }
+fu_site_of_ours = { has_variable = fu_site_god var:fu_site_god ?= { save_temporary_scope_as = fu_site_of } owner ?= { fu_has_this_god = yes } }
 # scope:fu_new_site = location, scope:fu_god = the god: nothing of the same worth is there, and none of this god in the province
 fu_worth_a_site = {
 	scope:fu_new_site = {

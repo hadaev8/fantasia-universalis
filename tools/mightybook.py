@@ -141,7 +141,7 @@ def files(data, world):
             chosen.append(castbook.select(e["second"], "target_2", s))
         actions.append(block(
             f"fu_g_{s}", "type = religious", "icon = favor_god", "show_message = no", "sound = UI_action_religion_generic",
-            f"potential = {{ scope:actor = {{ is_ai = no has_variable = fu_mighty_won has_variable = fu_mighty_sphere var:fu_mighty_sphere = flag:{s} }} }}",
+            f"potential = {{ scope:actor = {{ is_ai = no has_variable = fu_mighty_won has_variable = fu_mighty_sphere var:fu_mighty_sphere ?= flag:{s} }} }}",
             "allow = { always = yes }",
             'select_trigger = { looking_for_a = religion source = actor target_flag = recipient name = "choose_religion" column = { data = name } }',
             *chosen, "ai_tick = never",

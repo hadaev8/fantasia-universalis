@@ -65,6 +65,8 @@ def test_a_miracle_is_told_by_a_message_and_not_by_a_window():
 def test_the_patron_is_chosen_on_its_card_in_the_religion_window():
     text = windows.gui()["in_game/gui/panels/religion/religious_doctrine.gui"]
     assert text.count('action_name = "fu_new_patron"') == 1 and text.count('action_name = "select_omen_god"') == 1
+    both = text + windows.gui()["in_game/gui/shared/religion_tooltips.gui"]
+    assert "GetGod.Self)" in both and "').GetGod)" not in both            # without Self the comparison fails: no banner, no button
 
 
 def test_no_text_of_a_window_breaks_its_line():

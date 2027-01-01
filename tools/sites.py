@@ -108,7 +108,7 @@ def files(data, world):
         words[key(one)] = {lang: title[one["why"]][lang].format(gods[one["god"]]["name"][lang] if isinstance(gods[one["god"]]["name"], dict) else gods[one["god"]]["name"])
                            for lang in ("en", "ru")}
         words[key(one) + "_desc"] = {"en": "By the history this is the place.", "ru": "По истории это было здесь."}
-    kind = lambda s: block("OR", *(f"var:fu_site_god = {godplay.key(g)}" for g, x in gods.items() if sphere(x, known) == s))  # noqa: E731
+    kind = lambda s: block("OR", *(f"var:fu_site_god ?= {godplay.key(g)}" for g, x in gods.items() if sphere(x, known) == s))  # noqa: E731
     present = {sphere(x, known) for x in gods.values()}
     triggers = [head, "# this = location with a site"] + [block(f"fu_site_is_{s}", "has_variable = fu_site_god", kind(s)) if s in present else
                                                           block(f"fu_site_is_{s}", "always = no") for s in opens]
