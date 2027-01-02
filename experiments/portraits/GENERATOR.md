@@ -33,9 +33,16 @@ before publishing derived work. Never distribute the source art or weights witho
 For **new** data only, from the repository root with Python and Pillow:
 
 ```powershell
-python experiments/portraits/prepare_dataset.py '.private/art source' .private/FU-ZImage-07
+python experiments/portraits/prepare_dataset.py '.private/art source' .private/FU-ZImage-07 --clean
 python experiments/portraits/prepare_dataset.py '.private/art source' .private/FU-ZImage-pilot --pilot
 ```
+
+`--clean` excludes reform icons, UI panels, diagrams, overlays, location layers (except sea),
+placeholders and flat canvases. After trimming transparency, require at least 160 pixels on the
+short side and 100,000 pixels in total. This keeps painted trade goods and 540 × 220 scenes.
+Masks follow the retained artwork regardless of mask size. `style-all.csv` records dimensions
+and decisions for each source. Omit `--clean` for the original unfiltered recipe. Use a fresh
+run name and rebuild features; never reuse the Run 06 cache or recovery slots for changed data.
 
 Full training uses `style-all.zip`. The `--pilot` archive `style16.zip` needs `pilot = True`:
 16 selected 840-square infantry crops resized to 512, rank 4, 96 image presentations, LR 0.00008. The pilot favors men,

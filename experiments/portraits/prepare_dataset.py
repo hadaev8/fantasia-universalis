@@ -1,5 +1,6 @@
 """Prepare a private training ZIP for train.ipynb. Never overwrite an existing archive."""
 import argparse
+import csv
 import json
 import math
 from pathlib import Path
@@ -45,12 +46,33 @@ def pack(source, dest):
         z.writestr('captions.json', json.dumps(rows))
 
 
-def pack_all(source, dest):
+def exclusion(rel, width, height):
+    category = '/'.join(rel.parts[1:-1]) + '/'
+    if category.startswith('icons/government_reforms/'):
+        return 'government reform'
+    if 'placeholder' in rel.parts or rel.stem.startswith(('empty', 'placeholder', 'battlefield_empty')):
+        return 'placeholder'
+    if category.startswith(('bureaucracy/', 'cabinet/', 'player_profiling/', 'government/character_panel/',
+                            'government/throne_room_test/', 'assets/location_view/test/', 'event/vfx/',
+                            'event/frontobjects/', 'geopolitics/')) or '_diagram_' in rel.stem:
+        return 'interface or overlay'
+    if category.startswith('location/') and not category.startswith('location/sea/'):
+        return 'location layer'
+    # Measured before scaling; allow modest upscaling of painted 540 x 220 scenes.
+    if min(width, height) < 160 or width * height < 100_000:
+        return 'low resolution'
+    return ''
+
+
+def pack_all(source, dest, *, clean=False):
     paths = sorted(p for p in source.rglob('*') if p.is_file() and p.suffix.lower() in {'.dds', '.png'})
     masks = {p.parent.parent / p.name: p for p in paths if p.parent.name == 'masks'}
     if not paths or masks.keys() - set(paths):
         raise ValueError('Empty source or unpaired unit mask')
-    rows = []
+    rows, audit = [], []
+    report = dest.with_suffix('.csv')
+    if clean and report.exists():
+        raise FileExistsError(report)
     with ZipFile(dest, 'x') as z:
         for path in paths:
             if path.parent.name == 'masks':
@@ -64,7 +86,16 @@ def pack_all(source, dest):
             with Image.open(path) as src:
                 image = src.convert('RGBA')
             # Preserve panoramas, remove transparent margins, cap tokens at the pilot's 512².
-            box = image.getbbox() or (0, 0, *image.size)
+            box = image.getbbox()
+            if clean:
+                w, h = (box[2] - box[0], box[3] - box[1]) if box else (0, 0)
+                reason = exclusion(rel, w, h)
+                if not reason and all(lo == hi for lo, hi in image.getextrema()):
+                    reason = 'blank'
+                audit.append((row['source'], *image.size, w, h, reason or 'keep'))
+                if reason:
+                    continue
+            box = box or (0, 0, *image.size)
             art = image.crop(box)
             ratio = max(0.125, min(8, art.width / art.height))
             w = max(1, round(32 * math.sqrt(ratio)))
@@ -83,16 +114,26 @@ def pack_all(source, dest):
                     ImageOps.pad(emphasis, size, color=0).resize((size[0]//8, size[1]//8), Image.Resampling.BOX).save(f, 'PNG')
             rows.append(row)
         z.writestr('captions.json', json.dumps(rows))
-    print(len(rows), 'images and', len(masks), 'paired masks')
+    if clean:
+        with report.open('x', newline='', encoding='utf-8') as stream:
+            writer = csv.writer(stream)
+            writer.writerow(('source', 'width', 'height', 'crop_width', 'crop_height', 'decision'))
+            writer.writerows(audit)
+    print(len(rows), 'images and', sum('mask' in r for r in rows), 'paired masks')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('out', type=Path, help='Output folder for the private archive')
-    parser.add_argument('--pilot', action='store_true', help='Use the 16 selected infantry crops')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--pilot', action='store_true', help='Use the 16 selected infantry crops')
+    mode.add_argument('--clean', action='store_true', help='Filter UI and small artwork; write a CSV audit')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     archive = args.out / ('style16.zip' if args.pilot else 'style-all.zip')
-    (pack if args.pilot else pack_all)(args.source, archive)
+    if args.pilot:
+        pack(args.source, archive)
+    else:
+        pack_all(args.source, archive, clean=args.clean)
     print('Created', archive)

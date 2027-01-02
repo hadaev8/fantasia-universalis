@@ -1,4 +1,5 @@
 """Exercise the checked-in notebook cells directly; no Colab session or model downloads."""
+import csv
 import hashlib
 import json
 import random
@@ -55,6 +56,42 @@ def test_full_dataset(tmp_path):
         assert mask.size == (w//8, h//8) and mask.getextrema()[1] == 255
     with pytest.raises(FileExistsError):
         prepare_dataset.pack_all(source, archive)
+
+
+def test_clean_dataset(tmp_path):
+    source = tmp_path / 'art'
+    def sample(name, size=(540, 220), *, tiny=False):
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        im = Image.new('RGBA', size, 'brown' if not tiny else (0, 0, 0, 0))
+        ImageDraw.Draw(im).rectangle((0, 0, 10, 10), fill='red')
+        im.save(path)
+
+    sample('dlc/icons/government_reforms/large.png')
+    sample('base/icons/trade_goods/amber.png')
+    sample('base/bureaucracy/frame.png')
+    sample('base/government/tutorial_diagram_ports.png')
+    sample('base/units/figure.png')
+    sample('base/units/masks/figure.png', (1, 1))
+    sample('base/units/small.png', tiny=True)
+    sample('base/units/masks/small.png')
+    sample('base/expeditions/small.png', (284, 120))
+    sample('base/event/characters/empty.png')
+    Image.new('RGB', (512, 512), 'grey').save(source / 'base/units/blank.png')
+    dest = tmp_path / 'style-all.zip'
+    prepare_dataset.pack_all(source, dest, clean=True)
+    with ZipFile(dest) as z:
+        rows = json.loads(z.read('captions.json'))
+        assert [r['source'] for r in rows] == ['base/icons/trade_goods/amber.png', 'base/units/figure.png']
+        assert set(z.namelist()) == {'0000.jpg', '0001.jpg', '0001.png', 'captions.json'}
+        assert rows[1]['mask'] == '0001.png'
+    with dest.with_suffix('.csv').open(encoding='utf-8') as stream:
+        audit = {r['source']: r for r in csv.DictReader(stream)}
+    assert len(audit) == 9 and audit['base/units/small.png']['crop_width'] == '11'
+    assert audit['base/units/blank.png']['decision'] == 'blank'
+    assert audit['base/expeditions/small.png']['decision'] == 'low resolution'
+    with pytest.raises(FileExistsError):
+        prepare_dataset.pack_all(source, dest, clean=True)
 
 
 def notebook(name):
