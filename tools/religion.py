@@ -481,10 +481,12 @@ def later_problems(later, data, religious):
         out.append("the numbers of the later customs do not go on from the 89")
     out += [f"{k} is the key of two customs" for k in new if k in old]
     out += [f"two customs are called {n}" for lang in ("en", "ru") for n, k in Counter(c["name"][lang] for c in everyone.values()).items() if k > 1]
-    advances = {}
+    advances, leaves = {}, set()
     for f in (GAME_DIR / "in_game/common/advances").glob("*.txt"):
         for key, body in re.findall(r"^(\w+)\s*=\s*\{(.*?)^\}", f.read_text(encoding="utf-8-sig"), re.M | re.S):
             advances[key] = (re.search(r"age\s*=\s*age_(\d)", body) or [0, 0])[1]
+            if re.search(r"allow_children\s*=\s*no", body):
+                leaves.add(key)
     for key, c in new.items():
         used, want = [*c["gives"], *c["costs"]], [x for x in ("aspects", "race", "lived") if x in c]
         out += [f"{key}: no size for {m}" for m in used if m not in data["sizes"]]
@@ -495,6 +497,10 @@ def later_problems(later, data, religious):
             out.append(f"{key}: gives nothing, costs nothing or pulls nowhere")
         if advances and advances.get(c["advance"]["key"]) != str(c["advance"]["age"]):
             out.append(f"{key}: no advance {c['advance']['key']} in age {c['advance']['age']}")
+        if c["advance"]["key"] in leaves:
+            out.append(f"{key}: nothing may come after the advance {c['advance']['key']}")
+        if advances and not (GAME_DIR / f"main_menu/gfx/interface/advance/{c['advance']['icon']}.dds").exists():
+            out.append(f"{key}: no picture {c['advance']['icon']}")
         if len(want) > 1:
             out.append(f"{key}: more than one condition besides the advance")
         if (c["group"] in TITLES) != ("aspects" in c) or c["group"] not in {"own", *TITLES}:

@@ -19,7 +19,6 @@ fu_later_customs_year = {
 	fu_compare = yes
 	fu_ghost_village_pays = yes
 	fu_look_for_a_wall = yes
-	if = { limit = { is_ai = no } fu_tell_of_customs = yes }
 }
 
 # For Comparison: what came out of it is decided at once and told after 5 years

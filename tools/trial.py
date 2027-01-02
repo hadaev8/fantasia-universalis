@@ -507,7 +507,7 @@ def vampires():
 
 def customs():
     """Every second country forgets its custom and has to find another; each custom that opens something is given to five countries, the later ones too.
-    From the third month on all advances of the later customs are known, so that computers can take them by themselves."""
+    From the third month on every country knows the advances of the later customs that fit it, so that computers can take them by themselves."""
     import custombook
     data, faiths = export.load(1), defaultdict(list)
     for tag, c in data["countries"].items():
@@ -537,7 +537,8 @@ def customs():
                           "two": "OR = { has_policy = fu_before_dawn has_policy = fu_after_dawn has_policy = fu_both_laws }",
                           "boats": "any_country_sub_unit = { sub_unit_type = unit_type:n_fishing_boat is_levy = yes }"}.items())]
     gone = block("fu_forget_all_customs", *(f"if = {{ limit = {{ has_religious_aspect = {custombook.ref(k)} }} remove_religious_aspect = {custombook.ref(k)} }}" for k in custombook.every()))
-    learn = ["every_country = { limit = { num_locations > 0 } " + " ".join(f"research_advance = advance_type:{a}" for a in sorted({c["advance"]["key"] for c in custombook.later()["customs"].values()})) + " }"]
+    homes = custombook.homes(world)
+    learn = [f"every_country = {{ limit = {{ num_locations > 0 {' '.join(custombook.at_home(k, homes))} {custombook.asks(c)} }} research_advance = advance_type:{custombook.advance_of(k)} }}" for k, c in custombook.later()["customs"].items()]
     spies = ["every_country = { limit = { has_variable = fu_keeps any_cabinet_action = { this = cabinet_action:fu_pay_for_whispers } } save_scope_as = fu_heard every_neighbor_country = { limit = { num_locations > 0 } add_spy_network = { target = scope:fu_heard value = 50 } } }"]
     return {"in_game/common/on_action/fu_trial.txt": on_action({**{m: spies for m in (5, 6, 7, 9, 10, 11, 12, 13)}, 1: ["set_global_variable = { name = fu_testing value = yes }", *tell(1)], 2: give + forget[1:], 3: tell(3) + learn, 8: tell(8), 14: tell(14)}), "in_game/common/scripted_effects/fu_trial_customs.txt": gone + "\n"}
 

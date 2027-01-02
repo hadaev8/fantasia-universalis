@@ -16,10 +16,9 @@ rules:
   own: {most: 2, name: {en: "Our Own Idea", ru: "Своим умом"}}
   remembered: 100          # years
   race_share: 0.1
-  ages: {2: 1342, 3: 1437, 4: 1537, 5: 1637, 6: 1737}
   together: "A later custom cannot stand beside one of its own sphere or one with the same main gain. Of Our Own Idea a country has two at most"
   exchange: "A later custom can take the place of any other for stability −20, once in 50 years, also if its sphere is taken. Every other exchange keeps its price of 50"
-  seen: "A custom stands in the list from its age on, with what it still needs. The condition is asked when the custom is taken, not afterwards"
+  seen: "Each has an advance of its own that comes after one of the game. A country sees it in the tree if its faith and its race fit; what a country has to have lived through is asked when it is researched. The custom is in the list from then on"
 
 lived:
   schism: {en: "for 100 years after a schism of our faith", ru: "сто лет после раскола нашей веры"}
@@ -32,7 +31,7 @@ customs:
   the_bed_comes_down:
     number: 90
     group: own
-    advance: {key: standardized_coins, age: 2}
+    advance: {key: standardized_coins, age: 2, icon: direct_domestic_migration_advance}
     name: {en: "The Bed Comes Down", ru: "Кровать опускается"}
     pulls: [free_subjects, plutocracy]
     gives: {global_migration_attraction: medium}
@@ -43,7 +42,7 @@ customs:
   the_pike_through_two_houses:
     number: 91
     group: own
-    advance: {key: pike_square, age: 3}
+    advance: {key: pike_square, age: 3, icon: pike_and_shot_advance}
     name: {en: "The Pike Through Two Houses", ru: "Пика на два дома"}
     pulls: [communalism, quantity]
     gives: {global_levy_size_modifier: medium}
@@ -54,7 +53,7 @@ customs:
   the_tenants_wall:
     number: 92
     group: own
-    advance: {key: construction_speed_discovery, age: 3}
+    advance: {key: construction_speed_discovery, age: 3, icon: foreign_architectural_influence}
     name: {en: "The Tenant's Wall", ru: "Жильцы забирают стену"}
     pulls: [individualism, free_subjects]
     gives: {}
@@ -71,7 +70,7 @@ customs:
   the_other_copy_lives_next_door:
     number: 93
     group: own
-    advance: {key: printing_press_advance, age: 3}
+    advance: {key: printing_press_advance, age: 3, icon: library_advance}
     name: {en: "The Other Copy Lives Next Door", ru: "Второй экземпляр у соседей"}
     pulls: [conciliatory, capital_economy]
     gives: {bank_interest: medium}
@@ -82,7 +81,7 @@ customs:
   abroad_across_the_street:
     number: 94
     group: own
-    advance: {key: diplomatic_range_age_3, age: 4}
+    advance: {key: diplomatic_range_age_3, age: 4, icon: cosmopolitan_court}
     name: {en: "Abroad Across the Street", ru: "Заграница через дорогу"}
     pulls: [conciliatory, outward]
     gives: {improve_relation_impact: medium}
@@ -93,7 +92,7 @@ customs:
   for_comparison:
     number: 95
     group: own
-    advance: {key: scientific_experimentation, age: 4}
+    advance: {key: scientific_experimentation, age: 4, icon: scientific_revolution_advance}
     name: {en: "For Comparison", ru: "Для сравнения"}
     pulls: [innovative, humanist]
     gives: {}
@@ -113,7 +112,7 @@ customs:
   the_level_of_goodbye:
     number: 96
     group: death
-    advance: {key: pound_lock_canals_advance, age: 2}
+    advance: {key: pound_lock_canals_advance, age: 2, icon: extensive_canal_works}
     aspects: [death, endings, time, no_return]
     name: {en: "The Level of Goodbye", ru: "На уровне глаз"}
     pulls: [spiritualist, communalism]
@@ -125,7 +124,7 @@ customs:
   errata:
     number: 97
     group: feelings
-    advance: {key: printing_press_advance, age: 3}
+    advance: {key: printing_press_advance, age: 3, icon: printing_press_advance}
     aspects: [shame, white_lies, words_to_wrong_person, late_reply, contradictions]
     name: {en: "Errata", ru: "Опечатка"}
     pulls: [innovative, conciliatory]
@@ -137,7 +136,7 @@ customs:
   yesterday_we_won:
     number: 98
     group: fate
-    advance: {key: printing_press_advance, age: 3}
+    advance: {key: printing_press_advance, age: 3, icon: newspapers_advance}
     aspects: [what_never_came_to_be, almost, second_chance, undeserved_confidence]
     name: {en: "Yesterday We Won", ru: "Вчера мы победили"}
     pulls: [belligerent, individualism]
@@ -156,7 +155,7 @@ customs:
   under_the_glue:
     number: 99
     group: knowledge
-    advance: {key: improved_book_binding, age: 3}
+    advance: {key: improved_book_binding, age: 3, icon: men_of_letters_advance}
     aspects: [last_who_remembers, memory, blank_pages, secrets]
     name: {en: "Under the Glue", ru: "Под клеем"}
     pulls: [individualism, traditionalist]
@@ -168,7 +167,7 @@ customs:
   number_two_hundred_and_twelve:
     number: 100
     group: order
-    advance: {key: regulate_court_procedures, age: 3}
+    advance: {key: regulate_court_procedures, age: 3, icon: trading_embassies}
     aspects: [queues, order, inevitability]
     name: {en: "Number Two Hundred and Twelve", ru: "Двести двенадцатый"}
     pulls: [centralization, traditionalist]
@@ -180,7 +179,7 @@ customs:
   ask_again_on_the_way_home:
     number: 101
     group: faith
-    advance: {key: diplomatic_range_age_3, age: 4}
+    advance: {key: diplomatic_range_age_3, age: 4, icon: bah_meltpot_of_languages}
     aspects: [translation_losses, belief_in_other_gods, lost_letters, wish_to_be_understood]
     name: {en: "Ask Again on the Way Home", ru: "На обратном пути переспросите"}
     pulls: [spiritualist, outward]
@@ -192,7 +191,7 @@ customs:
   ours_would_be_twelve:
     number: 102
     group: feelings
-    advance: {key: artists_advance_reformations, age: 4}
+    advance: {key: artists_advance_reformations, age: 4, icon: city_of_artists}
     aspects: [false_nostalgia, what_never_came_to_be, first_love]
     name: {en: "Ours Would Be Twelve", ru: "Нашему было бы двенадцать"}
     pulls: [individualism, plutocracy]
@@ -210,7 +209,7 @@ customs:
   answer_the_thunder:
     number: 103
     group: elements
-    advance: {key: artillery_institution_advance, age: 4}
+    advance: {key: artillery_institution_advance, age: 4, icon: gunpowder_advance}
     aspects: [thunderstorms, echo_without_source, lightning_interval, awkward_silence, wind]
     name: {en: "Answer the Thunder", ru: "Ответить грому"}
     pulls: [decentralization, quantity]
@@ -229,7 +228,7 @@ customs:
   bottled_summer:
     number: 104
     group: growth
-    advance: {key: cork_stoppers, age: 5}
+    advance: {key: cork_stoppers, age: 5, icon: cork_stoppers}
     aspects: [last_warm_day, false_nostalgia, five_more_minutes, hope, wind]
     name: {en: "Bottled Summer", ru: "Бутылка лета"}
     pulls: [communalism, traditional_economy]
@@ -248,7 +247,7 @@ customs:
   the_village_that_pays:
     number: 105
     group: paths
-    advance: {key: scientific_mapping_advance, age: 5}
+    advance: {key: scientific_mapping_advance, age: 5, icon: mapmaking}
     aspects: [places_only_on_maps, maps_of_future_places, exists_unseen, false_memories, deceit]
     name: {en: "The Village That Pays", ru: "Исправная деревня"}
     pulls: [decentralization, communalism]
@@ -265,7 +264,7 @@ customs:
   all_our_grandfathers:
     number: 106
     group: secrecy
-    advance: {key: hollander_beater, age: 5}
+    advance: {key: hollander_beater, age: 5, icon: land_of_the_ancestors}
     aspects: [oblivion, false_memories, secrets_everyone_knows]
     name: {en: "All Our Grandfathers", ru: "Все наши деды"}
     pulls: [communalism, humanist]
@@ -279,7 +278,7 @@ customs:
   in_case_of_hail:
     number: 107
     group: own
-    advance: {key: renaissance_sculptures, age: 2}
+    advance: {key: renaissance_sculptures, age: 2, icon: precious_stones_art}
     race: glassfolk
     name: {en: "In Case of Hail", ru: "На случай града"}
     pulls: [humanist, quality]
@@ -291,7 +290,7 @@ customs:
   the_bread_brick:
     number: 108
     group: own
-    advance: {key: construction_speed_discovery, age: 3}
+    advance: {key: construction_speed_discovery, age: 3, icon: stone_and_brick}
     race: ogre
     name: {en: "The Bread Brick", ru: "Хлебный кирпич"}
     pulls: [communalism, traditional_economy]
@@ -310,7 +309,7 @@ customs:
   paper_plumage:
     number: 109
     group: own
-    advance: {key: artists_advance_discovery, age: 3}
+    advance: {key: artists_advance_discovery, age: 3, icon: woodblock_printing}
     race: birdfolk
     name: {en: "Paper Plumage", ru: "Бумажные перья"}
     pulls: [individualism, innovative]
@@ -324,7 +323,7 @@ customs:
   the_seal_in_two_halves:
     number: 110
     group: own
-    advance: {key: chancery_records, age: 2}
+    advance: {key: government_size_renaissance, age: 2, icon: hsa_seal_of_the_hansa}
     lived: schism
     name: {en: "The Seal in Two Halves", ru: "Печать пополам"}
     pulls: [conciliatory, humanist]
@@ -336,7 +335,7 @@ customs:
   chalk_on_our_own_door:
     number: 111
     group: own
-    advance: {key: lazaretto_advance, age: 3}
+    advance: {key: lazaretto_advance, age: 3, icon: hospital_advance}
     lived: epidemic
     name: {en: "Chalk on Our Own Door", ru: "Мелом на своей двери"}
     pulls: [individualism, inward]
@@ -348,7 +347,7 @@ customs:
   the_receipts_have_boots:
     number: 112
     group: own
-    advance: {key: mercenaries_reformation_advance, age: 4}
+    advance: {key: mercenaries_reformation_advance, age: 4, icon: swiss_mercenaries}
     lived: lost_war
     name: {en: "The Receipts Have Boots", ru: "Расписки в сапогах"}
     pulls: [capital_economy, plutocracy]
@@ -360,7 +359,7 @@ customs:
   the_enemys_window:
     number: 113
     group: own
-    advance: {key: artillery_institution_advance, age: 4}
+    advance: {key: artillery_institution_advance, age: 4, icon: siege_ability_revolutions}
     lived: siege
     name: {en: "The Enemy's Window", ru: "Окно от неприятеля"}
     pulls: [humanist, outward]

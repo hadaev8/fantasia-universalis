@@ -115,10 +115,10 @@ def test_what_a_custom_opens_is_in_the_script():
 
 def test_a_later_custom_opens_with_its_advance_and_is_asked_once(world):
     text, new = custombook.aspects(world), custombook.later()["customs"]
-    for key, c in new.items():
+    for key in new:
         body = text[text.index(f"fu_cu_{key} = {{"):].split("\n}\n")[0]
-        assert f"has_advance = {c['advance']['key']}" in body and body.count(f"has_religious_aspect = {custombook.ref(key)}") == 2      # seen and allowed: who has it keeps it
-        assert ("fu_lived_" in body) == ("lived" in c) and ("culture_group:" in body) == ("race" in c)
+        assert f"has_advance = {custombook.advance_of(key)}" in body and f"has_religious_aspect = {custombook.ref(key)}" in body       # who has it keeps it
+        assert "fu_lived_" not in body and "culture_group:" not in body          # the advance asks that
 
 
 def test_later_customs_belong_to_the_gods_or_to_nobody(world):
@@ -163,14 +163,23 @@ def test_what_a_later_custom_opens_is_in_the_script():
     assert all(f"fu_lived_{x}" in hand + schism for x in custombook.later()["lived"])
 
 
-def test_the_player_hears_of_each_later_custom(world):
-    effect, events, texts = custombook.news(world)
-    n = len(custombook.later()["customs"])
-    assert effect.count("trigger_event_non_silently") == events.count("type = country_event") == n == 24
-    assert all(f"fu_new_customs_{i}_desc" in texts for i in range(1, n + 1))
+def test_each_later_custom_has_an_advance_of_its_own(world):
+    import re
+    out, new = custombook.files(world), custombook.later()["customs"]
+    found = dict(re.findall(r"^(fu_cu_\w+_advance) = \{(.*?)^\}", out["in_game/common/advances/fu_customs.txt"], re.M | re.S))
+    texts = [text for path, text in out.items() if "localization" in path]
+    assert len(texts) == 2 and len(found) == len(new) == 24
+    for key, c in new.items():
+        body, name = found[custombook.advance_of(key)], custombook.advance_of(key)
+        assert f"requires = {c['advance']['key']}" in body and f"age = age_{c['advance']['age']}_" in body and "potential = {" in body
+        assert ("fu_lived_" in body.split("allow = {")[-1] and "allow = {" in body) == ("lived" in c) and ("culture_group:" in body) == ("race" in c)
+        assert all(f" {name}:" in t and f" {name}_desc:" in t and f"ShowReligiousAspectName('fu_cu_{key}')" in t for t in texts)
+    assert not any("fu_new_customs" in path for path in out)         # the tree shows it, no message
 
 
 @pytest.mark.parametrize("change, said", [
+    (lambda c: c["errata"]["advance"].update(key="chancery_records", age=2), "errata: nothing may come after the advance chancery_records"),
+    (lambda c: c["errata"]["advance"].update(icon="no_such_thing"), "errata: no picture no_such_thing"),
     (lambda c: c["errata"]["advance"].update(age=4), "errata: no advance printing_press_advance in age 4"),
     (lambda c: c["errata"].update(race="ogre"), "errata: more than one condition besides the advance"),
     (lambda c: c["errata"].update(aspects=["shame", "no_such_thing", "white_lies"]), "errata: unknown aspect no_such_thing"),
