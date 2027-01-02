@@ -287,3 +287,35 @@ Everything below is a proposal **[P]**. Nothing of it is built or was tried in t
 1. One hour in the game. Does a custom stay out of the list until its condition is met? Is a custom that is held asked again? Can a script exchange two customs without the price of the game? What does the window show with five slots?
 2. The rules and six customs with plain numbers: The Bed Comes Down, Errata, Under the Glue, In Case of Hail, Chalk on Our Own Door, Abroad Across the Street.
 3. A run without a player to 1650: how many countries exchange a custom, and whether one of the open customs is everywhere.
+
+## 7. Stealing artifacts by espionage
+
+**The thought (author, 02.01.2027).** A country can steal a magical artifact from another one through espionage.
+
+An artifact here is a work of art with effects of its own. That such a thing can be made, moved and given to another owner was tried in the game (`experiments/artifacts/README.md`); no artifact is built, and which ones there will be is not decided.
+
+### What the game offers, by its files (theft itself not tried)
+
+- **The place for it exists:** the group of covert actions, with Steal Maps, Steal Technology and the assassination. An action there can ask for a spy network in the other country and use it up (`spy_network`, `add_spy_network`).
+- **The choice exists:** to buy a work of art, one picks a country and then a work from its list. The same list can show artifacts only.
+- **The move exists:** `move_art` and `set_art_owner` hand the thing over, and its bonuses go along.
+- **The quarrel exists:** who steals maps gets antagonism from the victim.
+
+### Proposals by Claude [P]
+
+- **The network is the price, and the theft then always works.** A chance to fail only makes the player load the game again. The stronger the artifact, the larger the network.
+- **The victim learns who it was.** It gets antagonism against the thief and a casus belli to fetch the thing back. So a theft begins a story between two countries and does not end it.
+- **The thief takes the curse too.** An artifact has a price, and that price moves with it.
+- **The other way round: leave it at their door.** With the same network one can slip a harmful artifact to a neighbour by night. To my mind this is the best part: everybody steals, but only here does one break into a palace to leave something.
+- **Peace after a theft:** nobody can steal the same artifact for 20 years. Otherwise two neighbours do nothing else.
+- **What cannot be carried away** cannot be stolen, such as an artifact bound to its place.
+- **The computer** steals from rivals and enemies, and only what is of use to it.
+
+### Open questions for the author
+
+1. Does the victim always learn who the thief was, or only sometimes?
+2. Artifacts only, or ordinary paintings and statues as well? World 1 has about 17,000 of them in 1337, so the computer would need a strict limit.
+
+### First small step
+
+The action with one test artifact: does it show in the list of covert actions, does the thing arrive with its bonuses, and does the computer use the action in 50 years without a player?
