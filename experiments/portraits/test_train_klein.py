@@ -1,34 +1,59 @@
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from zipfile import ZipFile
 
 import pytest
 from PIL import Image
 
 torch = pytest.importorskip('torch')
-import train_klein as k
+nb = pytest.importorskip('nbformat')
 
 
-def test_colab_commands(tmp_path):
-    nb = pytest.importorskip('nbformat')
-    book = nb.read(Path(k.__file__).with_suffix('.ipynb'), 4)
+def notebook():
+    book = nb.read(Path(__file__).with_name('train_klein.ipynb'), 4)
     nb.validate(book)
-    cells = {cell.id: compile(cell.source, cell.id, 'exec') for cell in book.cells if cell.cell_type == 'code'}
+    return book
+
+
+@pytest.fixture
+def k():
+    module = ModuleType('klein_cells')
+    for cell in notebook().cells:
+        if cell.cell_type == 'code' and cell.id not in ('install', 'mount', 'run'):
+            exec(compile(cell.source, cell.id, 'exec'), vars(module))
+    return module
+
+
+def test_colab_standalone(tmp_path, k):
+    book = notebook()
+    transform = pytest.importorskip('IPython.core.inputtransformer2').TransformerManager()
+    assert book.metadata.colab.private_outputs and book.metadata.colab.gpuType == 'T4'
+    for cell in book.cells:
+        if cell.cell_type == 'code':
+            assert not cell.outputs and cell.execution_count is None
+            assert not any(s in cell.source for s in ('train_klein.py', 'subprocess', '%run', 'import train_klein'))
+            compile(transform.transform_cell(cell.source), cell.id, 'exec')
     calls = []
-    env = dict(root=tmp_path, sys=SimpleNamespace(executable='python'),
-               subprocess=SimpleNamespace(run=lambda cmd, check: calls.append(cmd)),
-               drive=SimpleNamespace(flush_and_unmount=lambda: None))
-    exec(cells['settings'], env)
-    exec(cells['run'], env)
-    env['smoke'] = False
-    exec(cells['run'], env)
-    for cmd, mode, limit, target in zip(calls, ['smoke', 'full'], ['8', '0'], ['8', '3000'], strict=True):
-        assert Path(cmd[2]).name == 'train_klein.py' and Path(cmd[3]).name == 'klein.zip'
-        assert Path(cmd[4]).name == mode
-        assert cmd[cmd.index('--limit') + 1] == limit and cmd[cmd.index('--target') + 1] == target
+    k.root = tmp_path
+    k.drive = SimpleNamespace(flush_and_unmount=lambda: calls.append('sync'))
+    k.run_session = lambda *args: calls.append(args)
+    run = book.cells[-1].source
+    exec(run, vars(k))
+    full = tmp_path / 'full'
+    assert calls == [(full, 3000), 'sync'] and k.checkpoint_images == 500
+    k.smoke = True
+    calls.clear()
+    exec(run, vars(k))
+    assert calls[0][1:] == (8, 8) and calls[0][0] != full
+    assert calls[1:] == [(full, 3000), 'sync']
+    full.mkdir()
+    (full / 'resume-B.pt').touch()
+    calls.clear()
+    exec(run, vars(k))
+    assert calls == [(full, 3000), 'sync']
 
 
-def test_crop_resume_and_mask():
+def test_crop_resume_and_mask(k):
     z = torch.arange(48).repeat(128, 32, 1)
     data = [(z, z[0].byte(), torch.tensor(i)) for i in range(5)]
     all_samples = list(k.samples(data, 0, 10, 512))
@@ -41,7 +66,7 @@ def test_crop_resume_and_mask():
         assert torch.equal(crop, other[0]) and text == other[2]
 
 
-def test_cache_and_pixels(tmp_path):
+def test_cache_and_pixels(tmp_path, k):
     with ZipFile(tmp_path / 'tiny.zip', 'w') as z:
         for key, mode in [('painting', 'RGB'), ('mask', 'L')]:
             with z.open(key, 'w') as f:
@@ -58,7 +83,7 @@ def test_cache_and_pixels(tmp_path):
 
 
 @pytest.mark.parametrize('nf4', [False, True])
-def test_real_flux_model(tmp_path, nf4):
+def test_real_flux_model(tmp_path, nf4, k):
     diffusers = pytest.importorskip('diffusers')
     peft = pytest.importorskip('peft')
     if nf4:
@@ -102,7 +127,7 @@ def test_real_flux_model(tmp_path, nf4):
         k.recover(tmp_path, config)
 
 
-def test_tiled_panorama_cache(tmp_path, monkeypatch):
+def test_tiled_panorama_cache(tmp_path, monkeypatch, k):
     d = pytest.importorskip('diffusers')
     if not torch.cuda.is_available():
         pytest.skip('CUDA VAE test')

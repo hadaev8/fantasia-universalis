@@ -2,18 +2,16 @@
 
 ## FLUX.2 Klein Base 4B
 
-Use [train_klein.ipynb](train_klein.ipynb) on a fresh GPU runtime. Put [train_klein.py](train_klein.py)
-and `klein.zip` together in the Drive folder in the settings cell. The first run trains on eight
-images in `smoke/`; check loss, memory and exports, then set `smoke = False` and run all again
-for `full/`. These are separate runs. Do not start concurrent copies. Full T4 validation pending.
+Edit [train_klein.ipynb](train_klein.ipynb) directly. Keep all training code in its cells.
+Only `klein.zip` is required in the configured Drive folder. Use Run all on a fresh GPU runtime
+after stopping any other trainer. The default resumes `full/` or starts it if empty. Optional
+`smoke = True` tests eight images in temporary storage before a new run, not on recovery.
 
-To rebuild from the private clean audit and native scenes, or run directly (Python 3.11+,
-CUDA PyTorch, Pillow, NumPy, tqdm and the library versions in the notebook):
+To rebuild the dataset locally from the private clean audit and native scenes:
 
 ```powershell
 $p = 'experiments/portraits'
 python "$p/klein_dataset.py" '.private/art source' .private/FU-ZImage-07/style-all.csv .private/FU-scenes/scenes-native.zip .private/FU-Klein-01/klein.zip
-python "$p/train_klein.py" .private/FU-Klein-01/klein.zip .private/FU-Klein-01/full --target 3000 --batch-size 1
 ```
 
 This trains [Klein Base, not the four-step distilled model](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B).
@@ -25,9 +23,9 @@ the same mask region; masks increase relative weight by up to 25%, not a segment
 There is no horizontal flipping of packed channels. NF4 freezes the backbone; FP32 AdamW trains
 rank-8 adapters in both block types. These are starting settings, not a tuned recipe.
 
-The target and export suffix count images, not updates. `--batch-size` accumulates gradients
+The target and export suffix count images, not updates. `batch_size` accumulates gradients
 one sample at a time; changing it changes the remaining updates, not the sample sequence.
-Save after the first update, every 100 images crossed and at completion. Rerun to resume from
+Save after the first update, every 500 images crossed by default and at completion. Rerun to resume from
 the latest valid A/B slot with AdamW. Keep the ZIP, cache and recovery files private. Use a
 new output directory when changing the dataset, rank, resolution or learning rate. Load exports
 with `Flux2KleinPipeline.load_lora_weights` on the base checkpoint; distilled transfer is untested.
