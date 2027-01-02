@@ -1,13 +1,15 @@
-# The 86 customs (PLAN 6.9a): 5 for each sphere, 2 for each way of life, 4 for the vampires. A proposal [P] for the author.
+# The 89 customs (PLAN 6.9a): 5 for each sphere, 6 for Paths, Order and Prosperity, 2 for each way of life, 4 for the vampires. A proposal [P] for the author.
 #
 # Made as religious aspects of the game (in_game/common/religious_aspects). A country picks them from the list of its faith.
 #   pulls    each moves its societal value by `pull` a month. Those in `later` begin when their value opens
-#   gives    the first is the main gain. No two customs of a group have the same one, no more than 4 of all 86, and none has the number
-#   costs    of the religious modifier of its own sphere. Many customs have one bad number, 9 have none
+#   gives    the first is the main gain. No two customs of a group have the same one, no more than 4 of all 89, and none has the number
+#   costs    of the religious modifier of its own sphere. Many customs have one bad number, 9 have none or only a craving
 #            small, medium and large: see `sizes`, about a half, a whole and the double of what one entry of the unmodded game gives
 #   opens    in place of the main gain: a thing of its own instead of a number (second pass, 30.12.2026). The kinds are in data/kinds_of_rewards.yaml;
-#            9 of the 86 have one. All conditions by a custom were tried with experiments/unlocks/. `tells` is what the player reads about it
+#            9 of the 89 have one. All conditions by a custom were tried with experiments/unlocks/. `tells` is what the player reads about it
 #   11 customs got a new gain or price on 02.01.2027 (experiments/customs/weak_customs.md): tradition and spying were too weak, as gains and as prices
+#            `global_<good>_pop_demand` is a taste (SPEC 5.12): everybody buys more, +10% of a common good, +20% of a dear one. Two customs never raise the same one
+#   craves   in place of a bad number: each year the demand for one of these goods, out of those on sale in the market of the capital, grows by `craving`
 #   deeds    favour a year, added to the deeds of behaviour.yaml, so that small countries gain little by it. By script, not by a modifier
 #   opinions between countries, by the numbers of the customs: both ways for `excludes`, `dislike` and `like`, one way for `dislikes`
 #
@@ -22,8 +24,9 @@ rules:
   drop: "Stability −40, and not within 50 years after the last change. The new one costs its −10 besides"
   why_not_favour: "Favour buys miracles. A custom paid with it would cost a small country a century of favour, and every custom would delay the race for the mighty miracle"
   faith_changes: "A custom that the new faith does not offer goes, without a price, and its slot can be filled at once"
-  ai: "Fills an empty slot when its stability is 30 or more. It weighs the customs as at the start, and takes none whose bad number hits what it lacks: no tax loss with a loan, no loss of satisfaction for an estate below 40%. It drops a custom only when the custom pulls against 2 of its values that are beyond 50"
+  ai: "Fills an empty slot when its stability is 30 or more. It weighs the customs as at the start, and takes none whose bad number hits what it lacks: no tax loss with a loan, no loss of satisfaction for an estate below 40%, no taste for a good that its market does not have; half the weight when that good costs more than one and a half times its base price. It drops a custom only when the custom pulls against 2 of its values that are beyond 50"
 pull: 0.05
+craving: 0.2
 later: {inward: 3, outward: 3, mercantilism: 4, free_trade: 4, absolutism: 5, liberalism: 5}
 
 opinions:
@@ -54,18 +57,25 @@ sizes:
   diplomatic_reputation: [0.5, 1]
   discipline: [0.025, 0.05]
   expand_rgo_farming_cost_modifier: [-0.1, -0.2]
+  global_books_pop_demand: [-0.1, -0.2]      # tastes: as a cost, so more of it
   global_build_buildings_efficiency: [0.05, 0.1]
+  global_cloth_pop_demand: [-0.1, -0.2]
   global_construction_speed: [0.05, 0.1]
   global_crown_estate_power: [0.05, 0.1, 0.2]
   global_defensive: [0.05, 0.1]
   global_disease_resistance: [0.025, 0.05]
   global_distance_from_capital_speed_propagation: [0.05, 0.1]
   global_estate_target_satisfaction: [0.025, 0.05]
+  global_fish_pop_demand: [-0.1, -0.2]
   global_fruit_output_modifier: [0.1, 0.2]
+  global_fur_pop_demand: [-0.1, -0.2]
   global_institution_growth_modifier: [0.1, 0.2]
+  global_leather_pop_demand: [-0.1, -0.2]
+  global_legumes_pop_demand: [-0.1, -0.2]
   global_levy_size_modifier: [0.05, 0.1]
   global_life_expectancy: [1, 2]
-  global_lumber_output_modifier: [0.05, 0.1]
+  global_lumber_pop_demand: [-0.1, -0.2]
+  global_masonry_pop_demand: [-0.1, -0.2]
   global_max_control: [0.025, 0.05]
   global_max_literacy: [2.5, 5]
   global_max_rural_control: [0.025, 0.05]
@@ -81,11 +91,13 @@ sizes:
   global_pop_conversion_speed_modifier: [0.05, 0.1]
   global_pop_food_consumption: [-0.025, -0.05]
   global_pop_promotion_speed_modifier: [0.05, 0.1]
+  global_pottery_pop_demand: [-0.1, -0.2]
   global_production_efficiency: [0.0125, 0.025]
   global_sailors_modifier: [0.05, 0.1]
   global_separatism: [-0.025, -0.05]
   global_supply_limit_modifier: [0.05, 0.1]
   global_tools_output_modifier: [0.05, 0.1]
+  global_tools_pop_demand: [-0.1, -0.2]
   global_trade_center_power: [0.05, 0.1]
   improve_relation_impact: [0.05, 0.1]
   land_morale_modifier: [0.025, 0.05]
@@ -247,7 +259,7 @@ customs:
     pulls: [naval]
     gives: {}
     opens: {kind: levy, does: "In war the peasants of all own places, inland too, come with fishing boats, not only the burghers of the ports: 1 boat for 20,000 peasants, 5 men in each 1,000 as the crew", ai: "Raises them with its other levies, in war only"}
-    costs: {global_lumber_output_modifier: small}
+    costs: {global_lumber_pop_demand: small}
     text:
       en: "The sea is a month away, yet every attic holds a boat. Once a year the family climbs in and settles who doesn't fit. Supper afterwards is quiet."
       ru: "До моря месяц пути, но лодка на чердаке есть у каждого. Раз в год семья садится в неё и выясняет, кому не хватило места. Потом ужинают молча."
@@ -329,6 +341,16 @@ customs:
     text:
       en: "A returning traveller sits on the gate bench and tells all he saw abroad until sunset. Then he goes in and never speaks of it again. The clerk beside him writes fast."
       ru: "Вернувшийся садится на скамью у ворот и до заката рассказывает всё, что видел. Потом входит в город, и больше об этом ни слова. Писец на скамье не дремлет."
+  the_third_boot:
+    number: 89
+    group: paths
+    name: {en: "The Third Boot", ru: "Третий сапог"}
+    pulls: [conciliatory]
+    gives: {land_unit_attrition: medium}
+    costs: {global_leather_pop_demand: medium}
+    text:
+      en: "Every traveller leaves one good boot at the inn for whoever comes next. Ours has two hundred by now, all left. The right ones, they say, are at the next inn."
+      ru: "Каждый путник оставляет на постоялом дворе один хороший сапог — для следующего. У нас их двести, и все левые. Правые, говорят, на соседнем дворе."
   # order
   mirror_street:
     number: 21
@@ -336,7 +358,7 @@ customs:
     name: {en: "Mirror Street", ru: "Зеркальная улица"}
     pulls: [communalism]
     gives: {global_max_control: small}
-    costs: {global_build_buildings_efficiency: medium}
+    costs: {global_masonry_pop_demand: small}
     text:
       en: "Facing houses must match. If his porch falls, yours comes down too. Nowhere in the world does a man run faster to put out his neighbour's fire."
       ru: "Дома напротив должны быть одинаковы. У соседа рухнуло крыльцо — ломай и своё. Зато нигде так быстро не бегут тушить чужую крышу."
@@ -381,6 +403,16 @@ customs:
     text:
       en: "Every door has two keyholes. The lower one is yours. The upper takes the crown's key, of which there is exactly one. The locksmiths all say so."
       ru: "В каждой двери две скважины. Нижняя ваша. К верхней подходит ключ государя, он один на всю страну. Так говорят слесари, и глаза у них честные."
+  the_soup_census:
+    number: 88
+    group: order
+    name: {en: "The Soup Census", ru: "Суповая перепись"}
+    pulls: [serfdom, communalism]
+    gives: {global_max_rural_control: medium}
+    costs: {global_legumes_pop_demand: small}
+    text:
+      en: "At supper everybody drops one bean into the pot, and the clerk counts them before it boils. Last year there were four more beans than people. He is still looking for them."
+      ru: "За ужином каждый бросает в котёл один боб, и писарь считает бобы, пока не закипело. В прошлом году вышло на четыре больше, чем людей. Ищет до сих пор."
   # change
   two_laws_for_everything:
     number: 26
@@ -429,7 +461,7 @@ customs:
     name: {en: "The First Misuse", ru: "Не по назначению"}
     pulls: [innovative, plutocracy]
     gives: {global_tools_output_modifier: medium}
-    costs: {}
+    costs: {global_tools_pop_demand: medium}
     text:
       en: "A new tool goes first to the trade next door, to find another use for it. The pastry cooks have had the siege engine since breakfast. It smells very good over there."
       ru: "Новый инструмент сначала отдают чужому цеху: пусть найдёт другое применение. Зажим сделали плотники. Первыми в очередь встали прачки, потом хирурги."
@@ -594,6 +626,16 @@ customs:
     text:
       en: "We bargain in the buyer's tongue and the buyer's weights. The tax collector asked to see the books. We asked him which language he would prefer."
       ru: "Считаем в мерах покупателя, говорим на его языке. Вчера двое наших торговались между собой и по привычке взяли переводчика."
+  the_kings_fish:
+    number: 87
+    group: prosperity
+    name: {en: "The King's Fish", ru: "Королевская рыба"}
+    pulls: [communalism, centralization]
+    gives: {global_monthly_prosperity: medium}
+    costs: {global_fish_pop_demand: small}
+    text:
+      en: "The ruler buys the last unsold fish of every market, so that nobody goes home ashamed. The palace never talks about it. You notice when the wind turns."
+      ru: "Правитель покупает последнюю непроданную рыбу на каждом рынке, чтобы никто не ушёл домой с позором. Во дворце об этом молчат. Но ветер иногда меняется."
   # knowledge
   catch_the_clerk:
     number: 46
@@ -621,7 +663,7 @@ customs:
     name: {en: "Guest's Page", ru: "Гостевая страница"}
     pulls: [innovative, outward]
     gives: {global_institution_growth_modifier: medium}
-    costs: {clergy_estate_target_satisfaction: small}
+    costs: {clergy_estate_target_satisfaction: small, global_books_pop_demand: medium}
     text:
       en: "Before the bread, a guest writes in the house book one thing the host does not know. A guest with nothing new sits hungry and thinks."
       ru: "Прежде хлеба гость пишет в домовую книгу то, чего хозяин не знает. Кому нечего написать, сидит голодный и думает."
@@ -641,7 +683,7 @@ customs:
     name: {en: "Hat for a Reason", ru: "Шапка под ответ"}
     pulls: [humanist, liberalism]
     gives: {legislative_efficiency: medium}
-    costs: {court_spending_efficiency: small}
+    costs: {global_fur_pop_demand: medium}
     text:
       en: "Whoever gives an order gives up his hat until he has explained it. By the third order the governor was out of hats. The fourth, on reflection, was only a suggestion."
       ru: "Отдал приказ — отдай и шапку, пока не объяснишь, зачем он. Наместник велел снести мост, причину обещал к весне. Мост стоит, наместник кашляет."
@@ -672,7 +714,7 @@ customs:
     name: {en: "Courtesy Thunder", ru: "Вежливый грохот"}
     pulls: [individualism, free_subjects]
     gives: {burghers_estate_target_satisfaction: medium}
-    costs: {country_cabinet_efficiency: small}
+    costs: {global_pottery_pop_demand: small}
     text:
       en: "When two people whisper, everyone near makes a noise so as not to hear. The ambassador leaned in to tell me he was hard of hearing. I think that was it."
       ru: "Где двое шепчутся, остальные гремят, чтобы не слышать. В доме напротив помолвка. Вторую ночь гремим посудой. Скорей бы уж обо всём договорились."
@@ -766,7 +808,7 @@ customs:
     name: {en: "Everybody Falls", ru: "Падаем все"}
     pulls: [communalism, humanist]
     gives: {global_estate_target_satisfaction: small}
-    costs: {global_production_efficiency: small}
+    costs: {global_cloth_pop_demand: small}
     text:
       en: "When someone trips, everyone sits down on the ground, so that nobody need be ashamed. Yesterday it was the king. The ambassador reported an earthquake."
       ru: "Кто-то споткнулся — на землю садятся все, чтобы ему не было стыдно. Вчера оступился король. Посол написал домой о землетрясении."
@@ -788,7 +830,7 @@ customs:
     gives: {}
     opens:
       kind: rule
-      does: "The last ruler who reigned 10 years or more is remembered for one ability, chosen when the next one comes. At 100 it gives: administration, global_build_buildings_efficiency +10% and country_cabinet_efficiency +5%; diplomacy, diplomatic_reputation +2 and global_estate_target_satisfaction +5%; military, discipline +5% and land_morale_modifier +5%; less in proportion to the ability"
+      does: "The last ruler who reigned 10 years or more is remembered for one ability, chosen when the next one comes. At 100, less in proportion: administration, building efficiency +10%, cabinet efficiency +5%; diplomacy, reputation +2, satisfaction of all estates +5%; military, discipline +5%, land morale +5%"
       ai: "Takes the highest ability. In 1337 the last such ruler of the history is remembered"
       tells:
         en: "The last ruler who reigned 10 years or more keeps helping: you choose which ability is remembered, and the higher it was, the more it gives."
@@ -970,7 +1012,8 @@ customs:
     name: {en: "What the God Craves Today", ru: "Чего хочется богу"}
     pulls: [spiritualist, centralization]
     gives: {deeds: medium}
-    costs: {global_production_efficiency: small}
+    costs: {}
+    craves: [fruit, livestock, wine, beer, beeswax, sugar, tea, pepper, saffron, incense, salt, wild_game]
     text:
       en: "At dawn the temple hoists a flag to show what the god is hungry for. Today it is envy. I have been staring at my neighbour's cow since breakfast."
       ru: "Утром над храмом поднимают флаг: чего нынче хочется богу. Сегодня — зависти. Я с рассвета гляжу на соседскую корову и очень стараюсь."

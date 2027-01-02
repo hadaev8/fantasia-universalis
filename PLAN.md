@@ -595,6 +595,12 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - Idea of the author (02.01.2027), not built: new customs that open with certain advances. One slot more every 100 years, so five in the end: 1337, 1437, 1537, 1637, 1737 (idea of the author, 02.01.2027); today there are three. To settle first: with one custom from a sphere at most, 25% of the faiths of 30 generated worlds could never fill five; the limits for all customs together (SPEC 5.9) were set for three; vampires stop at two.
   - Result: countries of one faith pick different customs, and the AI picks them too.
   - Verify: `python tools/validate.py customs`
+- [ ] **6.9b 🎮 Tastes: races, faiths and customs want different goods** (idea and go-ahead of the author, 27.12.2026 and 2.1.2027; the numbers are **[P]**)
+  - Written 02.01.2027: 20 races, 40 aspects, 8 customs and 3 new ones (The King's Fish, The Soup Census, The Third Boot, so 89 customs now). Rules in SPEC 5.12, numbers in `data/tastes.yaml` and `data/customs.yaml`, tool `tools/tastes.py`.
+  - For play only. The history of world 1 was made without tastes; whether the next one gets them is open **[P]**.
+  - Still to do in the game: 1. whether race and faith multiply, in a trial of 13 months: `python tools/segment.py tastes --mods fu_play fu_trial_tastes --months 13`. 2. 100 years without a player, with tastes and without. If the prices show nothing, leave it there and do not raise the numbers **[P]**.
+  - Result: the demand for a good depends on who lives there and what they believe, and no good runs short all over the world.
+  - Verify: `python tools/validate.py tastes`
 - [ ] **6.10 🎮 100-year observation**
   - Result: the AI asks for miracles, some requests are refused, and no pool stays empty or full, also after a schism.
   - Verify: `python tools/validate.py balance --years 100`

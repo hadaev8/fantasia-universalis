@@ -17,6 +17,7 @@ import people_events
 import peoples
 import placenames
 import simworld
+import tastes
 import windows
 import worldfiles
 import worldnames
@@ -333,8 +334,9 @@ def generate(seed=1):
     others = kinds.names(data, named, places)
     adjectives |= {f"{tag}_ADJ": worldnames.adjective(n) for tag, n in others.items()}
     histories = {f"country_history_{tag}": n["reason"] for tag, n in others.items()}
-    f = {**worldfiles.race_files(worldnames.cultures(named), data["locations"], data.get("views"), data["slavers"]),
-         **worldfiles.faith_files(world, data["awake"], faiths, slaves=True, gift=godplay.faith_modifier), **placenames.loc_files(data, places),
+    of_races, *of_faiths = tastes.of_world(world, data["locations"])
+    f = {**worldfiles.race_files(worldnames.cultures(named), data["locations"], data.get("views"), data["slavers"], of_races),
+         **worldfiles.faith_files(world, data["awake"], faiths, slaves=True, gift=godplay.faith_modifier, wants=of_faiths), **placenames.loc_files(data, places),
          **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),
          **people_events.generate(), **endings.generate(),
          **worldnames.grammar({**{tag: named["countries"][tag] for tag in data["countries"]}, **others}, world), **kinds.common_files()}

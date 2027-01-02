@@ -35,7 +35,7 @@ CEILINGS = {"discipline": 0.05, "research_speed_modifier": 0.05, "land_morale_mo
             "global_production_efficiency": 0.15, "tax_income_efficiency": 0.15, "global_max_literacy": 15, "global_migration_attraction": 0.15}
 HANDED = "script"  # how `ai` begins where no computer takes a thing by itself (data/kinds_of_rewards.yaml)
 SIZES = ("small", "medium", "large")
-SAME_GAIN = 4  # customs of the 86 that may share their main gain
+SAME_GAIN = 4  # customs of the 89 that may share their main gain
 PLACE_CEILING = 0.4  # for one place (rewards), in shares
 OPPOSITE = {**dict(PAIRS), **{b: a for a, b in PAIRS}}
 
@@ -370,6 +370,12 @@ def effects_of(custom, data):
             | {m: -sizes[m][SIZES.index(s)] for m, s in custom["costs"].items()})
 
 
+def taste_of(modifier_name):
+    """The good whose demand a modifier raises, or None."""
+    found = re.fullmatch(r"global_(\w+)_pop_demand", modifier_name)
+    return found and found[1]
+
+
 def group_title(group):
     return TITLES.get(group) or ("Vampires" if group == "vampires" else load("lifestyles")["lifestyles"][group]["name"]["en"])
 
@@ -393,11 +399,11 @@ def ceiling(modifier_name, data, religious):
 def custom_problems(data, religious, known_modifiers=None):
     customs, out, kinds = data["customs"], [], load("kinds_of_rewards")
     lives = load("lifestyles")["lifestyles"]
-    wanted = {**{s: 5 for s in TITLES}, **{w: 2 for w in lives}, "vampires": 4}
+    wanted = {**{s: 5 for s in TITLES}, "paths": 6, "order": 6, "prosperity": 6, **{w: 2 for w in lives}, "vampires": 4}
     found = Counter(c["group"] for c in customs.values())
     out += [f"{g}: {found[g]} customs, not {n}" for g, n in wanted.items() if found[g] != n] + [f"unknown group {g}" for g in found if g not in wanted]
-    if sorted(c["number"] for c in customs.values()) != list(range(1, 87)):
-        out.append("the numbers are not 1 to 86")
+    if sorted(c["number"] for c in customs.values()) != list(range(1, 90)):
+        out.append("the numbers are not 1 to 89")
     open_later = set(LATER) | set(LATER.values())
     if set(data["later"]) != open_later:
         out.append("the values that open later are not the six of the game")
@@ -427,7 +433,9 @@ def custom_problems(data, religious, known_modifiers=None):
     pairs = Counter(frozenset(x) for k in ("excludes", "dislike", "like") for x in data["opinions"][k])
     out += [f"customs {sorted(x)} stand twice in the opinions" for x, n in pairs.items() if n > 1]
     out += [f"customs {x} stand twice in the opinions" for x in data["opinions"]["dislikes"] if frozenset(x) in pairs]
-    out += [f"the opinions name custom {n}" for k in ("excludes", "dislike", "dislikes", "like") for x in data["opinions"][k] for n in x if not 1 <= n <= 86]
+    out += [f"the opinions name custom {n}" for k in ("excludes", "dislike", "dislikes", "like") for x in data["opinions"][k] for n in x if not 1 <= n <= 89]
+    liked = Counter(taste_of(m) for c in customs.values() for m in c["costs"] if taste_of(m)) + Counter(g for c in customs.values() for g in c.get("craves", []))
+    out += [f"{n} customs raise the demand for {g}" for g, n in liked.items() if n > 1]
     if not any("no size" in x or "customs, not" in x for x in out):
         out += [f"{m}: a country can get {got:g}, more than {most:g}" for m, most in CEILINGS.items() if (got := ceiling(m, data, religious)) > most + 1e-9]
     if known_modifiers:
@@ -443,7 +451,7 @@ def custom_page(data):
     def line(custom, k):
         values = effects_of(custom, data)
         lines = [f"**{kinds[custom['opens']['kind']]['title']}.** {custom['opens']['does']}. *Computer: {custom['opens']['ai']}.*"] if k == "gives" and "opens" in custom else []
-        return "<br>".join(lines + [f"favour a year {values[m]:+g}" if m == "deeds" else f"`{m}` {size(m, values[m])}" for m in custom[k]]) or "—"
+        return "<br>".join(lines + [f"favour a year {values[m]:+g}" if m == "deeds" else f"`{m}` {size(m, values[m])}" for m in custom[k]] + ([f"each year `{data['craving']:+.0%}` demand for one of: {', '.join(custom['craves'])}"] if k == "costs" and "craves" in custom else [])) or "—"
 
     out = ["", "## Customs", "", f"- **Slots:** from {', '.join(map(str, rules['slots']['normal']))}; vampires from {', '.join(map(str, rules['slots']['vampires']))}.",
            *(f"- **{title}:** {rules[k]}." for k, title in (("groups", "Which together"), ("list", "What a faith offers"), ("start", "At the start"), ("take", "Taking one"), ("drop", "Dropping one"),

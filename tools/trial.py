@@ -535,4 +535,32 @@ def customs():
     return {"in_game/common/on_action/fu_trial.txt": on_action({**{m: spies for m in (5, 6, 7, 9, 10, 11, 12, 13)}, 1: ["set_global_variable = { name = fu_testing value = yes }", *tell(1)], 2: give + forget[1:], 3: tell(3), 8: tell(8), 14: tell(14)}), "in_game/common/scripted_effects/fu_trial_customs.txt": gone + "\n"}
 
 
-TOPICS = {"cheat": cheat, "whims": whims, "quarrel": quarrel, "customs": customs, "vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)
+# --- tastes (validate.py tastes) ----------------------------------------------------------------------
+
+TASTED = "pottery"
+STAGES = ("plain", "race", "faith", "both", "again")    # who lives in the markets of the trial, two months each
+
+
+def tastes_trial():
+    """In three markets everybody becomes of a race and a faith without a taste for pottery, then of a race with it, a faith with it, both, and neither again.
+    How much the demand grows tells whether the two multiply."""
+    import peoples
+    import tastes
+    data = export.load(1)
+    world = playworld.world_now(data)
+    races, faiths, _ = tastes.of_world(world, data["locations"])
+    fond = next(r for r, g in races.items() if TASTED in g)
+    here = [f["id"] for f in world["faiths"] if f["kind"] == "active"]
+    devout, plain = (next(f for f in here if (TASTED in faiths.get(f, {})) == x) for x in (True, False))
+    size = {m: sum(p[1] for p in data["locations"][m]["pops"]) for m in data["markets"] if data["locations"][m].get("owner")}
+    markets = sorted(size, key=size.get, reverse=True)[:3]
+    made = defaultdict(list)
+    for i, stage in enumerate(STAGES):
+        race, faith = fond if stage in ("race", "both") else "human", devout if stage in ("faith", "both") else plain
+        for m in markets:
+            made[2 + 2 * i].append(f"location:{m}.market = {{ every_location_in_market = {{ every_pop = {{ change_pop_culture = culture:{peoples.key(race, 1)} change_pop_religion = religion:fu_{faith} }} }} }}")
+            made[4 + 2 * i].insert(0, f"location:{m}.owner = {{ {say('TASTE', f'={m}', f'={stage}', f'"location:{m}.market.goods_demand_in_market(goods:{TASTED})"', f'location:{m}.average_satisfaction')} }}")
+    return {"in_game/common/on_action/fu_trial.txt": on_action(made)}
+
+
+TOPICS = {"tastes": tastes_trial, "cheat": cheat, "whims": whims, "quarrel": quarrel, "customs": customs, "vampires": vampires, "necromancers": necromancers, "pantheons": pantheons, "crisis": crisis, "events": spheres, "deeds": deeds, "demands": demands, "mighty": mighty, "sites": sites_trial, "weather": weather, "casting": casting}                  # builds fu_trial_<topic> (tools/build.py)

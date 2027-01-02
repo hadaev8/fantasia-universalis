@@ -1,4 +1,4 @@
-"""The 86 customs as religious aspects of the game (SPEC 5.9, PLAN 6.9a). Numbers and texts: data/customs.yaml; the nine things that a custom can open
+"""The 89 customs as religious aspects of the game (SPEC 5.9, PLAN 6.9a). Numbers and texts: data/customs.yaml; the nine things that a custom can open
 and what happens once a year: mod_src/play/.../fu_customs.txt.
 
 The window and the three actions are those of the game; mod_src/play/vanilla rules in mod_src/common/vanilla.yaml (category `customs`) give them our prices and conditions.
@@ -9,7 +9,8 @@ from functools import cache
 
 import content
 import religion
-from blocks import block, join, loc_file
+import tastes
+from blocks import block, join, loc_file, static_modifiers
 
 NONE = {"faith_apostate"}               # necromancers have movements instead
 BLOOD = "faith_blood"
@@ -80,13 +81,16 @@ def two_governors(data):
 
 
 def at_start(data, world):
-    """{tag: the custom of 1337}"""
+    """{tag: the custom of 1337}. No custom goes to more than half of the countries of a faith."""
+    members, held = Counter(c["faith"] for c in data["countries"].values()), Counter()
     can, customs, out, room = offers(world), table()["customs"], {}, two_governors(data)
     for tag, c in data["countries"].items():
         keys = [k for k in can.get(c["faith"], []) if may_have(k, c["government"]["type"]) and (k != "door_kin" or tag in room)]
+        keys = [k for k in keys if held[c["faith"], k] < members[c["faith"]] / 2] or keys
         if keys:
             rng = random.Random(f"{data['seed']} custom of {tag}")
             out[tag] = rng.choices(keys, [weight(customs[k], c["government"]["values"]) for k in keys])[0]
+            held[c["faith"], out[tag]] += 1
     return out
 
 
@@ -108,7 +112,7 @@ def first_day(data, world):
 
 def opinions():
     """{number: {number: points}}"""
-    data, out = table()["opinions"], {n: {} for n in range(1, 87)}
+    data, out = table()["opinions"], {n: {} for n in range(1, 90)}
     for kind in ("excludes", "dislike", "like"):
         for a, b in data[kind]:
             out[a][b] = out[b][a] = data["sizes"][kind]
@@ -141,7 +145,9 @@ def lacks(custom):
     """Conditions of a country that should not take a custom with this bad number."""
     out = []
     for m in custom["costs"]:
-        if m == "tax_income_efficiency":
+        if good := religion.taste_of(m):
+            out.append(f"capital ?= {{ market ?= {{ goods_supply_in_market = {{ goods = goods:{good} value <= 0 }} }} }}")
+        elif m == "tax_income_efficiency":
             out.append("num_loans > 0")
         elif m.endswith("_estate_target_satisfaction") and m.split("_")[0] in SATISFACTION:
             e = f"estate_type:{m.split('_')[0]}_estate"
@@ -149,6 +155,40 @@ def lacks(custom):
         elif m == "global_estate_target_satisfaction":
             out += [f"any_estate = {{ estate_type = estate_type:{e}_estate satisfaction < 0.4 }}" for e in sorted(SATISFACTION)]
     return out
+
+
+def too_dear(custom):
+    """Conditions of a country that should think twice: a good of this taste costs more than one and a half times its base price."""
+    prices = tastes.prices()
+    return [f"AND = {{ capital ?= {{ exists = market }} goods:{g} = {{ price_in_market = {{ market = scope:actor.capital.market value > {prices[g] * 1.5:g} }} }} }}" for m in custom["costs"] if (g := religion.taste_of(m))]
+
+
+def cravings():
+    """Each year another good (What the God Craves Today), one that is on sale in the market of the capital."""
+    key, goods = next((k, c["craves"]) for k, c in table()["customs"].items() if "craves" in c)
+    forget = [f"if = {{ limit = {{ has_country_modifier = fu_craves_{g} }} remove_country_modifier = fu_craves_{g} }}" for g in goods]
+    choice = [block("1", f"trigger = {{ NOT = {{ has_country_modifier = fu_craves_{g} }} capital.market = {{ goods_supply_in_market = {{ goods = goods:{g} value > 0 }} }} }}", f"fu_crave = {{ good = {g} }}") for g in goods]
+    return [block("fu_crave", "fu_crave_nothing = yes", "add_country_modifier = { modifier = fu_craves_$good$ years = -1 mode = replace }"), block("fu_crave_nothing", *forget),
+            block("fu_crave_another", block("if", f"limit = {{ has_religious_aspect = {ref(key)} capital ?= {{ exists = market }} }}", block("random_list", *choice)),
+                  block("else_if", f"limit = {{ NOT = {{ has_religious_aspect = {ref(key)} }} }}", "fu_crave_nothing = yes"))]
+
+
+def craving_modifiers():
+    goods, size = next(c["craves"] for c in table()["customs"].values() if "craves" in c), table()["craving"]
+    return static_modifiers({f"fu_craves_{g}": ("country", {"en": f"The God Craves: ${g}$", "ru": f"Богу хочется: ${g}$"},
+                                                {"en": "The flag over the temple says so. Next year it will be something else.", "ru": "Так говорит флаг над храмом. Через год захочется другого."},
+                                                {f"global_{g}_pop_demand": size}) for g in goods})
+
+
+def taste_told(custom):
+    """What a taste means for the country, after the habit itself."""
+    goods = [religion.taste_of(m) for m in custom["costs"] if religion.taste_of(m)]
+    named = ", ".join(f"${g}$" for g in goods)
+    if "craves" in custom:
+        share = f"{table()['craving']:.0%}"
+        return {"en": f"Each year the people buy {share} more of another good, out of those on sale in the market of the capital.", "ru": f"Каждый год люди покупают на {share} больше какого-нибудь товара из тех, что есть на рынке столицы."}
+    return {"en": f"The people buy more of this good: {named}. That pays if we make it ourselves, and makes it dear if we have to buy it.",
+            "ru": f"Люди покупают больше этого товара: {named}. Выгодно, если мы делаем его сами; если покупаем — он дорожает."} if goods else None
 
 
 def script(world):
@@ -168,7 +208,8 @@ def script(world):
             factors = [f for f, v in zip(factors, [v for v in c["pulls"] for _ in "ab"]) if v not in data["later"]]
             against = []
         bad = lacks(c) + (["fu_room_for_two_governors = no"] if key == "door_kin" else [])
-        weights.append(block("if", f"limit = {{ scope:target = {ref(key)} }}", "add = 10", *factors, block("if", f"limit = {{ {block('OR', *bad)} }}", "multiply = 0") if bad else ""))
+        weights.append(block("if", f"limit = {{ scope:target = {ref(key)} }}", "add = 10", *factors, block("if", f"limit = {{ {block('OR', *bad)} }}", "multiply = 0") if bad else "",
+                             block("if", f"limit = {{ {block('OR', *dear)} }}", "multiply = 0.5") if (dear := too_dear(c)) else ""))
         if len(against) == 2:
             drops.append(block("AND", f"scope:existing_religious_aspect = {ref(key)}", *against))
         if "deeds" in c["gives"]:
@@ -184,7 +225,7 @@ def script(world):
                                block("fu_weight_of_custom", "value = 0", block("scope:actor", *weights, "if = { limit = { stability < 30 } multiply = 0 }"),
                                      "if = { limit = { scope:actor = { stability >= 30 } } multiply = { value = { 60 140 } divide = 100 } }")]),
         "scripted_triggers": join([note, block("fu_custom_pulls_the_wrong_way", block("OR", *drops))]),
-        "scripted_effects": join([note, block("fu_count_custom_deeds", "set_variable = { name = fu_custom_deeds value = 0 }", *deeds), block("fu_lose_foreign_customs", *gone),
+        "scripted_effects": join([note, block("fu_count_custom_deeds", "set_variable = { name = fu_custom_deeds value = 0 }", *deeds), block("fu_lose_foreign_customs", *gone), *cravings(),
                                   block("fu_name_custom", *name), block("fu_log_all_customs", *log)])}
 
 
@@ -197,6 +238,7 @@ def problems():
 def files(world):
     texts = {}
     for key, c in table()["customs"].items():
-        tells = c.get("opens", {}).get("tells")
+        tells = c.get("opens", {}).get("tells") or taste_told(c)
         texts |= {f"fu_cu_{key}": c["name"], f"fu_cu_{key}_desc": {lang: c["text"][lang].strip() + (f"\\n\\n{tells[lang]}" if tells else "") for lang in ("en", "ru")}}
-    return {f"{C}/religious_aspects/fu_customs.txt": aspects(world), **{f"{C}/{folder}/fu_customs_world.txt": text for folder, text in script(world).items()}, **loc_file("fu_customs", texts)}
+    craving, names = craving_modifiers()
+    return {f"{C}/religious_aspects/fu_customs.txt": aspects(world), "main_menu/common/static_modifiers/fu_cravings.txt": craving, **{f"{C}/{folder}/fu_customs_world.txt": text for folder, text in script(world).items()}, **loc_file("fu_customs", texts | names)}

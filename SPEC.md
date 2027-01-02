@@ -419,9 +419,9 @@ The numbers are in `data/holy_places.yaml`. Minor, medium and great miracles hav
 
 ### 5.9. Customs [P]
 
-For the first version **[D]** (author, 26.12.2026): habits that make countries of one race and one faith differ, such as a village that repeats every law aloud or a table where the most indebted sits at the head. The 86 customs with their numbers are in `data/customs.yaml`: 5 for each sphere, 2 for each way of life, 4 for the vampires.
+For the first version **[D]** (author, 26.12.2026): habits that make countries of one race and one faith differ, such as a village that repeats every law aloud or a table where the most indebted sits at the head. The 89 customs with their numbers are in `data/customs.yaml`: 5 for each sphere, 6 for Paths, Order and Prosperity, 2 for each way of life, 4 for the vampires.
 
-- **What one does:** it pulls one or two societal values by 0.05 a month, gives one main bonus, seldom a second small one, and usually has one bad number; 9 have none.
+- **What one does:** it pulls one or two societal values by 0.05 a month, gives one main bonus, seldom a second small one, and usually has one bad number or a taste (5.12); few have neither. In 1337 no custom is held by more than half of the countries of a faith.
 - **How many:** one from the start, a second from 1437, a third from 1637; vampires two. At most one from each sphere and one from the way of life.
 - **The price is stability, not favour:** 10 for a custom in an empty slot, 40 more to drop one, and at least 50 years between two changes. Favour stays for miracles.
 - **Other customs:** 19 pairs exclude each other; countries also like or dislike each other for their customs, by 5 or 10 points of opinion.
@@ -451,6 +451,17 @@ A mark is a trait that a person gets from a god: 14, one for each sphere, with e
 - **For life:** a mark is not inherited, and it goes with the person to another court.
 - **Rare:** at most one for a person, and one living bearer of each mark for a country. The game never gives one by itself.
 - **Where from:** one event of each sphere (5.10) and the great miracle of the number seven. A mark stands in place of an effect that was there. Mighty miracles give none: they change land and countries, not persons.
+
+### 5.12. Tastes [P]
+
+People buy more of some goods because of their race, of the gods of their faith or of a custom of their country (idea of the author, 27.12.2026). So who lives in a country changes what it trades for and which land is worth taking. Not every race and not every aspect has a taste. Numbers: `data/tastes.yaml`, for customs `data/customs.yaml`.
+
+- **Race:** 20 of the 50 have one good that they buy 1.5 or 2 times as much of; five of them also buy less of another, ×0.6. It goes with the people, also under a foreign ruler.
+- **Faith:** one good for all believers, ×1.25 for everyday goods and ×1.5 for dear ones, and one for the clergy, ×2. 40 aspects point to a good; the one with the most aspects of the gods of the faith wins, and if equal the one that fewer faiths of this world have.
+- **Custom:** ten customs raise the demand of everybody in the country, +10% for a common good and +20% for a dear one, no two of them for the same good. Five have it in place of the former price. With What the God Craves Today it is another good each year, out of those on sale in the market of the capital.
+- **Gain or loss:** the demand pays for a country that makes the good, and makes it dear for one that buys it.
+- **The limit:** tastes of races and faiths raise what the people of the whole world buy of a good by 15% at most; the export lowers them if they would do more. In world 1 none is lowered (incense +14.9%, tools +12.6%, pottery +7.7%, the rest below 7%).
+- **The computer** takes no custom for a good that its market does not have, and gives it half the weight when the good costs more than one and a half times its base price.
 
 ## 6. Races
 

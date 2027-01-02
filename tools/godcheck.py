@@ -902,6 +902,34 @@ def check_customs(name="customs"):
                     f"{len(last[days[-1]])} countries have one at the end; opened: {dict(opened)}, lessons {len(log['LESSON'])}, whispers {len(log['WHISPER'])}")
 
 
+# --- tastes (SPEC 5.12) ---------------------------------------------------------------------------------
+
+def check_tastes(name="tastes"):
+    """The demand for pottery grows with a race and with a faith that like it, and the two multiply."""
+    import tastes
+    import trial
+    data = export.load(1)
+    races, faiths, _ = tastes.of_world(playworld.world_now(data), data["locations"])
+    a, b = (next(g[trial.TASTED] for g in group.values() if g.get(trial.TASTED, 1) > 1) - 1 for group in (races, faiths))
+    got, mood, errors, said = defaultdict(dict), defaultdict(dict), tastes.problems(), []
+    for _, _, market, stage, demand, satisfaction in rows(name)["TASTE"]:
+        got[market][stage], mood[market][stage] = float(demand), float(satisfaction)
+    for market, d in got.items():
+        if missing := [s for s in trial.STAGES if s not in d]:
+            errors.append(f"{market}: nothing in the log for {', '.join(missing)}")
+            continue
+        plain = (d["plain"] + d["again"]) / 2
+        race, faith, both = (d[s] - plain for s in ("race", "faith", "both"))
+        if race <= 0 or faith <= 0:
+            errors.append(f"{market}: the demand does not grow: race {race:+.3f}, faith {faith:+.3f}")
+            continue
+        people = race / a                                   # what the people buy without any taste; the rest goes into buildings
+        multiply, add = people * ((1 + a) * (1 + b) - 1), people * (a + b)
+        errors += [f"{market}: the faith adds {faith / people:.2f}, not {b:.2f}"] if not near(faith, people * b) else []
+        said.append(f"{market}: together {both / people:+.2f}, which is {'multiplied' if abs(both - multiply) < abs(both - add) else 'added'}; satisfaction {mood[market]['plain']:.2f} -> {mood[market]['both']:.2f}")
+    return errors + ([] if got else ["no demand in the log"]), "; ".join(said)
+
+
 # --- a hundred years (PLAN 6.10) ------------------------------------------------------------------------
 
 STUCK = 10                      # so many years in a row at the bottom or at the top: the pool "stays" there

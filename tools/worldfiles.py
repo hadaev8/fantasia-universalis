@@ -10,6 +10,7 @@ import goods
 import names
 import naming
 import peoples
+import tastes
 from blocks import block, join, loc_file, modifiers, rgb, shade
 from paths import ROOT
 from rng import Rng
@@ -44,15 +45,19 @@ def dialect_names(dialect, lists):
     return {kind: sorted(pool, key=lambda _: rng.random())[:len(pool) // 2] for kind, pool in lists.items()}
 
 
-def race_files(called=None, locations=None, views=None, slavers=()):
+def race_files(called=None, locations=None, views=None, slavers=(), wants=None):
     """called: {slot of a people, such as orc_2: (name, why it is called so)} after a history (worldnames.cultures); without
     it a people has the name of its race and a number. views: {slot: {slot: what it thinks of it}} at the end of a history.
-    slavers: peoples with the habit of taking slaves (kinds.py). In Russian the names are whole words, and the texts
+    slavers: peoples with the habit of taking slaves (kinds.py). wants: {race: {good: times}}, for play only (tastes.py). In Russian the names are whole words, and the texts
     of the game get the stems from fu_stem_<number> (endings.py)."""
     races, generators = content.load("races")["races"], content.load("names")["races"]
     stems = {key: r["stem"][0].upper() + r["stem"][1:] for key, r in content.load("naming_words")["races"].items()}
     texts, languages, cultures, groups = {}, [], [], []
     bonuses = peoples.specialties(locations) if locations else {}
+    desc = {k: r["desc"] for k, r in races.items()}
+    for k, liked in (wants or {}).items():
+        line = tastes.told(liked, why=tastes.table()["races"][k]["why"])
+        desc[k] = {lang: f"{desc[k][lang]}\\n{line[lang]}" for lang in content.LANGUAGES}
     for i, (key, race) in enumerate(races.items()):
         rng, lists = Rng("names of", key), {}
         for kind, count in NAMES.items():
@@ -66,7 +71,7 @@ def race_files(called=None, locations=None, views=None, slavers=()):
         color = rgb(shade(i, len(races)))
         dialects = []
         groups.append(block(peoples.group(key), modifiers("country_modifier", race["modifiers"]),
-                            modifiers("character_modifier", race.get("character"))))
+                            modifiers("character_modifier", race.get("character")), modifiers("goods_demand_modifier", (wants or {}).get(key))))
         for n in range(1, peoples.slots()[key] + 1):
             culture = peoples.key(key, n)
             dialect = f"{culture}_dialect"
@@ -83,12 +88,12 @@ def race_files(called=None, locations=None, views=None, slavers=()):
             texts[culture] = {**name, "ru": name["ru"] + "ая"} if given else name      # whole on the map; the stem is for texts
             texts[f"{endings.STEM}{len(cultures) - 1}"] = name
             texts.update({f"{culture}_desc": {
-                lang: " ".join([race["desc"][lang], *([why[lang]] if why else []),
+                lang: " ".join([desc[key][lang], *([why[lang]] if why else []),
                                 *([content.load("kinds")["slaves"]["desc"][lang]] if f"{key}_{n}" in slavers else [])])
                 for lang in content.LANGUAGES}})
         languages.append(block(f"fu_{key}_language", f"color = {color}", *name_lists(lists), block("dialects", *dialects)))
         texts.update({f"fu_{key}_language": {**race["name"], "ru": stems[key] + "ий"}, peoples.group(key): {**race["name"], "ru": stems[key] + "ая"},
-                      f"{peoples.group(key)}_desc": race["desc"]})
+                      f"{peoples.group(key)}_desc": desc[key]})
     return {"in_game/common/languages/fu_languages.txt": join(languages),
             "in_game/common/culture_groups/fu_culture_groups.txt": join(groups),
             "in_game/common/cultures/fu_cultures.txt": join(cultures),
@@ -134,10 +139,11 @@ def creed(key, stem, number, group=""):
     return {f"{key}_ADJ": whole, **{f"{endings.CREED}{group}{k}": stem for k in (number, key)}}
 
 
-def faith_files(world, awake=(), called=None, slaves=False, gift=None):
+def faith_files(world, awake=(), called=None, slaves=False, gift=None, wants=({}, {})):
     """slaves: write what the gods think of slavery, for play only.
     gift: function(faith, gods) for the religious modifier of the head of the pantheon, for play only (tools/godplay.py). Then favour is
     kept apart for each god, and religious influence is a resource of its own with a small income (SPEC 5.2).
+    wants: {faith: {good: times}} for all believers and for the clergy, for play only (tastes.py).
     awake: faiths that slept in year 1 and are there from the first day of this build.
     called: {faith: (name, adjective, why it is called so)} after a history; without it the names of year 1."""
     import custombook
@@ -162,13 +168,16 @@ def faith_files(world, awake=(), called=None, slaves=False, gift=None):
             modifiers("definition_modifier", {**fixed, "maximum_religious_influence": 100, **goods.wants(f["id"]),
                                               **life,
                                               **(slavery(f, gods) if slaves else {}), **(gift(f, gods) if gift else {})}),
+            modifiers("goods_demand_modifier", wants[0].get(f["id"])), modifiers("clergy_goods_demand_modifier", wants[1].get(f["id"])),
             block("opinions", *(f"{k} = {v}" for k, v in opinions.items() if v != "neutral")),
             "tags = { pagan_gfx }"))
         texts[f"fu_{f['id']}"], stem, why = called[f["id"]]
         texts |= creed(f"fu_{f['id']}", stem, i)
         desc = (heresies[f["heresy"]] if f["heresy"] else styles[f["lifestyle"]])["desc"]
         links = ", ".join(f"[ShowGodName('fu_{g}')]" for g in f["gods"])             # pointing at one tells what it feels for us
-        texts[f"fu_{f['id']}_desc"] = {lang: (desc[lang] if why in (None, desc) else f"{desc[lang]} {why[lang]}") + f"\\n{word}: {links}"
+        liked = [w.get(f["id"]) for w in wants]
+        bought = {lang: "\\n" + line if any(liked) else "" for lang, line in tastes.told(*liked).items()}
+        texts[f"fu_{f['id']}_desc"] = {lang: (desc[lang] if why in (None, desc) else f"{desc[lang]} {why[lang]}") + bought[lang] + f"\\n{word}: {links}"
                                        for lang, word in [("en", "Gods"), ("ru", "Боги")]}
     for i, (key, f) in enumerate(outcasts["faiths"].items(), len(faiths)):
         religions.append(block(

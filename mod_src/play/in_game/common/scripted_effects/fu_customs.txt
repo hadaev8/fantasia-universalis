@@ -1,5 +1,5 @@
 # Customs (SPEC 5.9): what the three actions of the game do besides, once a year, and the nine customs that open a thing of their own.
-# What goes through all 86: fu_customs_world.txt (tools/custombook.py).
+# What goes through all 89: fu_customs_world.txt (tools/custombook.py).
 
 fu_take_custom = {				# this = country
 	add_religious_aspect = $custom$
@@ -28,6 +28,7 @@ fu_customs_year = {
 	if = { limit = { has_policy = fu_both_laws } add_stability = -5 }
 	fu_draw_lots = yes
 	fu_hear_the_travellers = yes
+	fu_crave_another = yes		# What the God Craves Today (tools/custombook.py)
 	if = {					# who reigns for 10 years is remembered when the next one comes
 		limit = { has_ruler = yes ruler_reign >= 10 }
 		set_variable = { name = fu_reign_adm value = ruler.adm }

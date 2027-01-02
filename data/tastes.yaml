@@ -1,0 +1,121 @@
+# Tastes: which goods a race and a faith buy more or less of (PLAN 6.9b, SPEC 5.12). First numbers, a proposal [P]; not yet seen in the game.
+# tools/tastes.py turns them into goods_demand_modifier of a culture group (race) and of a religion, for play only.
+# A multiplier only raises a demand that exists: nobody buys iron, silk, wool, dyes or fiber crops for the household.
+# The tastes of customs are ordinary modifiers, global_<good>_pop_demand in data/customs.yaml.
+
+rules:
+  limit: 0.15       # tastes may raise what the people of the whole world buy of a good by this much; if they ask for more, all tastes for it shrink
+  common: 1.25      # all believers, a good of everyday life
+  dear: 1.5         # all believers, a good in `dear`
+  clergy: 2         # the clergy of the faith
+
+# goods that few classes buy, or that cost much
+dear: [salt, pepper, tea, chili, saffron, tobacco, fur, leather, weaponry, fine_cloth, silver, gems, ivory]
+
+# goods: how many times as much. why: what the player reads after the numbers
+races:
+  goblin:
+    goods: {tools: 2}
+    why: {en: "Two broken ones make three that mostly work.", ru: "Из двух сломанных выходит три почти рабочих."}
+  dwarf:
+    goods: {paper: 2}
+    why: {en: "The debts of the ancestors are copied out for every grandchild.", ru: "Долги предков переписывают каждому внуку."}
+  orc:
+    goods: {livestock: 1.5}
+    why: {en: "Wages walk home in herds.", ru: "Жалованье идёт домой стадом."}
+  troll:
+    goods: {cloth: 1.5, medicaments: 0.6}
+    why: {en: "The arm grows back, the sleeve does not.", ru: "Рука отрастает, рукав — нет."}
+  kobold:
+    goods: {jewelry: 2}
+    why: {en: "It is bait. Nobody bends down for a turnip.", ru: "Это приманка. За репой никто не нагнётся."}
+  centaur:
+    goods: {leather: 2, horses: 0.6}
+    why: {en: "Leather goes into road boots. Buying a horse feels like buying a cousin.", ru: "Кожа уходит на дорожные сапоги. А купить лошадь — всё равно что купить кузена."}
+  minotaur:
+    goods: {masonry: 1.5}
+    why: {en: "One more turning is built whenever strangers have learned the way.", ru: "Как только чужие выучат дорогу, строят ещё один поворот."}
+  harpy:
+    goods: {pottery: 1.5, cloth: 0.6}
+    why: {en: "Plates are for throwing. Cloth hangs at the neighbours', free.", ru: "Тарелки — чтобы бросать. А ткань висит у соседей, бесплатно."}
+  selkie:
+    goods: {furniture: 1.5, fur: 0.6}
+    why: {en: "They want wardrobes, with locks.", ru: "Нужны шкафы. С замками."}
+  catfolk:
+    goods: {furniture: 1.5}
+    why: {en: "The second chair is there so that the visitor leaves the first.", ru: "Второе кресло нужно, чтобы гость освободил первое."}
+  spider:
+    goods: {leather: 2}
+    why: {en: "Eight boots.", ru: "Восемь сапог."}
+  foxfolk:
+    goods: {lumber: 1.5, weaponry: 0.6}
+    why: {en: "From the next hill a carved cannon looks like a cannon.", ru: "С соседнего холма деревянная пушка выглядит как пушка."}
+  ravenfolk:
+    goods: {books: 2}
+    why: {en: "The last page is sold separately.", ru: "Последняя страница продаётся отдельно."}
+  mothfolk:
+    goods: {beeswax: 1.5}
+    why: {en: "A second light burns to guide the others home.", ru: "Вторая свеча горит, чтобы остальные нашли дорогу домой."}
+  birdfolk:
+    goods: {fine_cloth: 2}
+    why: {en: "Long sleeves cover the chapters one would rather hide.", ru: "Длинные рукава прикрывают главы, о которых лучше молчать."}
+  bogfolk:
+    goods: {weaponry: 2}
+    why: {en: "A sword is buried with every settlement of a quarrel.", ru: "С каждой улаженной ссорой хоронят меч."}
+  mushroom:
+    goods: {cloth: 1.5}
+    why: {en: "Carpets everywhere: the floor remembers.", ru: "Везде ковры: пол всё помнит."}
+  gardener:
+    goods: {pottery: 1.5}
+    why: {en: "The children are repotted every spring.", ru: "Детей каждую весну пересаживают в горшок побольше."}
+  glassfolk:
+    goods: {fur: 2}
+    why: {en: "It is padding against hail.", ru: "Это прокладка от града."}
+  slime:
+    goods: {lacquerware: 2}
+    why: {en: "It is the only bowl that does not soak up the guest.", ru: "Только лаковая миска не впитывает гостя."}
+
+# A faith has one good for all believers and one for its clergy, however many aspects its gods have: the good with the most aspects
+# behind it, and if equal the one that fewer faiths of this world have. A faith without such an aspect has no taste.
+believers:
+  life: fruit
+  water: fish
+  justice: legumes
+  causeless_anxiety: millet
+  last_warm_day: beer
+  intoxication: liquor
+  light: beeswax
+  fire: lumber
+  wind: cloth
+  queues: furniture
+  useful_emptiness: pottery
+  number_seven: pottery
+  craft: tools
+  diseases: medicaments
+  hearth: salt
+  petty_revenge: salt
+  trade: pepper
+  fate: tea
+  chaos: chili
+  deceit: saffron
+  awkward_silence: tobacco
+  five_more_minutes: fur
+  lost_things: leather
+  war: weaponry
+  distance_between_people: fine_cloth
+  debt: silver
+  suspiciously_good_deals: gems
+  luck: ivory
+clergy:
+  knowledge: books
+  translation_losses: books
+  lost_letters: paper
+  places_only_on_maps: paper
+  blank_pages: paper
+  secrets: beeswax
+  unopened_doors: beeswax
+  belief_in_other_gods: incense
+  doubts_of_gods: incense
+  exceptions: wine
+  secondhand_embarrassment: liquor
+  vacant_aspect: furniture
