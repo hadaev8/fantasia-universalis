@@ -103,10 +103,11 @@ def numbers(quick):
     data, values = content.load("simulation"), rates(quick)
     crowded, growth = data["crowding"], values.pop("growth_bonus")
     young = {"fu_young_world": {"global_population_growth": round(growth / 1000, 6), **data["every_age"]}, "fu_young_prices": data["young_world"]}
+    stores = static_modifier("fu_stores", "location", data["stores"])
     return {"in_game/common/script_values/fu_rates.txt": join([
         f"fu_crowding = {crowding(crowded)}", f"fu_young_share = {fading(data['young_fades'])}",
         *(f"fu_{k} = {crowded_value(v) if k in crowded['rates'] else script_value(k, v)}" for k, v in values.items())]),
-            "main_menu/common/static_modifiers/fu_young_world.txt": join(static_modifier(name, "country", effects) for name, effects in young.items()),
+            "main_menu/common/static_modifiers/fu_young_world.txt": join([*(static_modifier(name, "country", effects) for name, effects in young.items()), stores]),
             "in_game/common/on_action/fu_mixing.txt": pulses(1 if quick else data["mixing"])}
 
 
@@ -391,6 +392,7 @@ def generate(world):
     used = {main_sphere(g) for g in world["gods"]}
     names = {k: {lang: v[lang] for lang in content.LANGUAGES} for k, v in content.load("spheres")["spheres"].items() if k in used}
     texts = {"STATIC_MODIFIER_NAME_fu_young_world": {"en": "The young world", "ru": "Молодой мир"},
+             "STATIC_MODIFIER_NAME_fu_stores": {"en": "Stores of the settlers", "ru": "Запасы поселенцев"},
              "STATIC_MODIFIER_NAME_fu_young_prices": {"en": "Prices of the young world", "ru": "Цены молодого мира"},
              "STATIC_MODIFIER_NAME_fu_hidden_shield": {"en": "Nobody knows where they went", "ru": "Никто не знает, куда они ушли"}}
     texts |= {f"STATIC_MODIFIER_NAME_fu_miracle_{k}": {"en": f"Miracle: {v['en']}", "ru": f"Чудо: {v['ru']}"}

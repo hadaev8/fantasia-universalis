@@ -33,6 +33,7 @@ fu_on_start = {
 		every_country = {
 			limit = { is_real_country = yes num_locations > 0 }
 			fu_choose_patron = yes
+			every_owned_location = { fu_bring_food = { years = fu_stores_years_start } }
 			fu_number_country = yes
 			debug_log = "FU|[GetDateString]|SPAWN|[THIS.GetCountry.GetTag]||[THIS.GetCountry.GetCapital.GetTag]|start [GetGlobalVariable('fu_life_number').GetValue] [GetGlobalVariable('fu_life_people').GetVariable('fu_id').GetFlagName] [GetGlobalVariable('fu_life_faith').GetVariable('fu_id').GetFlagName]"
 		}

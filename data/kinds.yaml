@@ -31,7 +31,7 @@ history:
     tribe_people: 8             # thousands in a place, on average
     tribe_share: 0.5            # part of its peasants
     tribe_births: 0.05          # part of the peasants of a tribe who become tribesmen, once in ten years. In 30 years tribes fell from 51% to 45% without it (62%)
-    settling: 0.2               # part of the tribesmen on the core land of any other country who become peasants, once in ten years [P]
+    settling: 0.04              # part of the tribesmen on the core land of any other country who become peasants, once in ten years [P]
     horde_births: 0.015         # the same of a horde: 20% to 17% (25%)
     slave_most: 0.15            # part of the people of a country above which it does not raid (15% in countries that have slaves)
     raid_chance: 30             # a year, for each 10 places of a country that takes captives

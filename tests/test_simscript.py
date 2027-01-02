@@ -58,6 +58,18 @@ def test_everybody_eats_in_the_history(made):
     assert simscript.POPS not in common.generate()              # the player's world eats as the game does
 
 
+def test_new_places_bring_food(script, made):
+    """Eating twice as much, the countries of year 1 lost a third of their people before their farms fed them (2.1.2027)."""
+    data = content.load("simulation")
+    static = made["main_menu/common/static_modifiers/fu_young_world.txt"]
+    assert "fu_stores = {" in static and data["appetite"]["times"] * (
+        1 + data["stores"]["local_pop_food_consumption"] + data["young_world"]["global_pop_food_consumption"]) == pytest.approx(1)
+    assert "change_province_food_percentage = 1" in script and "modifier = fu_stores years = $years$" in script
+    assert script.count("fu_bring_food = { years = fu_stores_years }") == 2     # a settled place, and a new country
+    hooks = (SIM / "in_game/common/on_action/fu_sim.txt").read_text(encoding="utf-8-sig")
+    assert "every_owned_location = { fu_bring_food = { years = fu_stores_years_start } }" in hooks
+
+
 def test_modifiers_exist(script, made):
     keys = set()
     for f in (GAME_DIR / "main_menu/common/modifier_type_definitions").glob("*.txt"):

@@ -3,8 +3,7 @@
 # --- settlement: root = country ---
 
 # People multiply faster than in the game, which makes up for the disasters, all through the history. Building is cheap only
-# while the world is young: the discounts fade between two years. They stop multiplying where a
-# place is full: the build of the history lowers the population capacity of the game (data/simulation.yaml).
+# while the world is young: the discounts fade between two years. Hunger bounds their number (`appetite` in data/simulation.yaml).
 fu_young_world_effect = {
 	add_country_modifier = { modifier = fu_young_world years = 2 mode = replace }
 	if = {
@@ -98,6 +97,7 @@ fu_settle_land = {
 				limit = { rgo_level < 1 }
 				change_max_raw_material_workers = 1
 			}
+			fu_bring_food = { years = fu_stores_years }
 		}
 		scope:fu_home = {
 			every_pop = {
@@ -139,6 +139,13 @@ fu_forget_land = {
 	}
 }
 
+# This location gets full stores, and its people eat less for some years: farms come later than people, and the stores of a young
+# province last less than three months.
+fu_bring_food = {
+	add_location_modifier = { modifier = fu_stores years = $years$ mode = replace }
+	province = { change_province_food_percentage = 1 }
+}
+
 # This location, owned by root, becomes a country of these people and this faith, governed like root. Leaves scope:fu_heir.
 fu_found_country = {
 	save_scope_as = fu_seat
@@ -151,6 +158,7 @@ fu_found_country = {
 		fu_new_color = yes
 		fu_choose_patron = yes
 	}
+	fu_bring_food = { years = fu_stores_years }
 	fu_forget_land = yes
 	# Settlers may all be of a minority. Then some of its people come along from the old capital, or the country would have none.
 	if = {

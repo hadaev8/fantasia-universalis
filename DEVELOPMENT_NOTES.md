@@ -241,16 +241,21 @@ python tools/validate.py accept --trend --name mixing
 - Without market access a location has no tax base. Look at the tax base and the number of markets as well as at people and land.
 - A timed modifier in a save keeps its size. When its definition changes, give it a new key, or old saves apply the new effects at the old size (25.5 times here).
 - The game's own population limit is far above any history: people use 18% of the capacity of owned land in 1101 and 27% in vanilla in 1338 (`.run/cap.py`, rivers left out). Above it growth is capped at zero, near it growth loses 0.5% a year. Food does not limit either: 2% of provinces had an empty store.
-- **Food and the number of people (2.1.2027).** A peasant without other work grows 0.8 food a month (`SUBSISTENCE_AGRICULTURE`) times the food modifiers and eats 1; raw goods that are food give the rest, and their levels are limited. So the world holds about `food of the fields / (appetite - own food)` people: at the appetite of the game the difference is small and the number has hardly a bound, a little more appetite pulls it down fast. Tribesmen eat 0 in the game. A province without food loses 5% of its people a year (`province_starving`), the history gives 2.5% more growth than the game. Years 1301 to 1337 of world 1, all with the whole capacity:
+- **Food and the number of people (2.1.2027).** A peasant without other work grows 0.8 food a month (`SUBSISTENCE_AGRICULTURE`) times the food modifiers; raw goods that are food give the rest. Food made for each person is the same in small and large provinces, so fields do not get crowded: hunger is a switch more than a brake. And it moves: the AI builds farms and the land feeds more where people need more. Food made, in units of what the same people eat in the game: 1.45 at 1.4 times the appetite (year 1001), 1.6 at 1.6 (1051), 1.97 at 2 (1337). A province without food loses 5% of its people a year (`province_starving`).
 
-| Appetite | People in 1337 | Food made / eaten | Provinces without food | Their part of the eaters |
-|---|---|---|---|---|
-| 40% of the capacity, as in the game (the old run) | 483 M | 1.34 | 2% | 0.2% |
-| as in the game, tribesmen like peasants | 502 M | 1.22 | 6% | 0.5% |
-| 1.4 times, tribesmen like peasants | 392 M | 1.00 | 32% | 6% |
-| vanilla, setup files | 394 M | | | |
+| Appetite, tribesmen | Measured | People | For each owned place |
+|---|---|---|---|
+| 1.4, 1 | world 2, years 300 to 1000 | 370 to 570 M | up to 48 thousand |
+| 1.6, 0.5 | 1001 to 1037 | 560 to 619 M, still growing | 53 thousand |
+| 2, 0.5 | 1001 to 1038 (many cataclysms) | 300 M | 29 thousand |
+| 2, 0.5 | world 2, 1051 to 1337 | 360 to 540 M, 487 M in 1337 | 32 to 41 thousand |
+| 2.5, 0.5 | 1301 to 1337 | 329 M | 34 thousand |
+| vanilla, setup files | 1337 | 394 M | 28 thousand |
 
-  In save files: `base_food_consumption` and `cached_structural_food_change` of a province, made = both together.
+  **A short run from a save of other rules misleads:** 1.4 seemed right from 1301 to 1337 (392 M), but that was the shock of 187 M tribesmen who began to eat. World 2 has three rules one after another (1.4 to year 1001, 1.6 to 1051, 2 to 1337); it passes `accept.py` with 495 M.
+  **The young world** lost a third of its people in 15 years at 2 times the appetite, because farms come later than people, and a full store lasts the median province 2.5 months. With `fu_stores` nobody starves at first: 23 M in year 41 and not 13. 50% more construction speed did not help (22 M), so it is not there.
+  **Tribesmen** were 42% of all people while they ate nothing, 3 to 6% in world 2. They multiply like peasants then, but a fifth of them settled every ten years.
+  In save files: `base_food_consumption` and `cached_structural_food_change` of a province (without trade), made = both together.
 - **Room for people, measured in vanilla on all 20,893 ownable locations (28.12.2026):** capacity = flat capacity x (1 + percentages of the location + percentages of the owner), at least 1 thousand. Size is not in it. `location_size` is the root of the pixels on the map, rounded down, and the game multiplies `location_size_impact` by it as it is, without another root. For a bonus by area `fu_room` is a location modifier of 2000 years with `size` = `location_size` squared x a number for the vegetation, given at `on_game_start`; an auto modifier with `type = location` and `scales_with` did nothing, without an error. A game that already runs does not get it. The map of location modifiers colours every place that has a permanent modifier (`years = -1`, also with `show_modifiers = no`) or one of its own, but none with an end, even after 5000 years; `[GetLocationModifiersMapModeDesc(THIS.GetLocation.Self)]` in `debug_log` tells what it shows. Checked in both built worlds: exact; the ownable land has room for 2,421 million people in `fu_play` and 624 in `fu_sim` at the start (01.01.2027), 3% more in both than with the numbers of the game (German regions −19%, Western Europe −16%, North Asia +94%). That is with 70% of the vegetation's own room (`capacity_of_vegetation`); with all of it the bonus gave 2,996 and 791, and the German regions, 767 places of 315 pixels, 10% more than the game does. A percentage instead of a flat number would be added to those of the climate, so it would help bad climates most, and it would multiply the room of towns.
 - A test that reads the script catches `|$name$` in a log line; it did so three times in one day. Write `| $name$`, or write the word out.
 - An argument of a scripted effect cannot be a block: `fu_x = { amount = { -30 -10 } }` fails with "failed for unknown arguments" in `error.log`, and the call is dropped. Until 26.12.2026 the quarrels of the gods were logged but changed no opinion. Put the number into a local variable first.

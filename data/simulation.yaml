@@ -22,6 +22,7 @@ shorter: [ruin_years, doom_years_1, doom_years_2, doom_years_3, doom_years_4]
 # (vanilla has 265), five times the taxes and twice the people. So they are whole up to one year and gone after another.
 young_fades: {from: 600, to: 900}
 young_world:
+  global_pop_food_consumption: -0.2           # of `appetite`: 2 times the game while the world is young, 2.5 times from the last year on
   global_build_buildings_efficiency: 0.5
   create_market_cost_modifier: -0.75
   town_upgrade_cost_modifier: -0.75
@@ -40,10 +41,13 @@ every_age:
   global_distance_from_capital_speed_propagation: 1     # reach is lost half as fast on the way
 
 # What keeps the people of the history in bounds is food and not the room of a place (author, 2.1.2027). Food that a thousand people eat
-# a month, in the history only: that of the game x `times`. In the game tribesmen eat nothing at all, and they are 40% of our people,
-# so hunger never reached them; here they eat like `tribesmen` thousand peasants.
-# Measured on the years 1301 to 1337 of world 1: 1 gave 502 million people in 1337, 1.4 gave 392; vanilla has 394.
-appetite: {times: 1.4, tribesmen: 1}
+# a month, in the history only: that of the game x `times`; young_world takes a fifth of it away until it fades. In the game tribesmen
+# eat nothing at all; here they eat like `tribesmen` thousand peasants. Farms follow the need, so the number has to be high: at 1.4 and
+# 1.6 times the world grew to 600 million people, at 2 to 490 in 1337 and at 2.5 to 330; vanilla has 394 (DEVELOPMENT_NOTES.md) [P].
+appetite: {times: 2.5, tribesmen: 0.5}
+# What a new country and a newly settled place eat less in their first years (author, 2.1.2027; the numbers are [P]): half, so as much as
+# in the game. For how many years is in `rates`: stores_years and stores_years_start. Their stores are full at the beginning.
+stores: {local_pop_food_consumption: -0.4}
 
 # Thousands of people that a location holds for each 100 pixels of its area on the map; 730 pixels are usual, 20,000 the most.
 # The game itself gives nothing for area. It holds in both worlds.
@@ -65,6 +69,8 @@ crowding:
   times: 3
 
 rates:
+  stores_years: 10              # see `stores`: a place that is settled or becomes a country
+  stores_years_start: 20        # the countries of year 1; without it a third of their people starved in 15 years
   settle_density: 10            # people per location from which a country looks for new land
   settle_people: 5              # people a location needs before anyone leaves it
   settle_chance: 20             # a year, for each try; a country has one try per 20 locations

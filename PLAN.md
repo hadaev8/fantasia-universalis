@@ -171,7 +171,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
 | Collapses and civil wars by chance | Once a year, by the number of locations | In 10 of the 12 months, but only while the ten richest countries hold more than 30% of the tax base of the world |
 | Empty land after a disaster or a great cataclysm | 50 and 100–300 years | 5 and 10–30 years. Otherwise the whole world would lie empty |
 | Growth of people | +0.3% a year | +2.55%, because it has to pay for more disasters |
-| Crowding | From 18 people per location | Food: everybody eats 40% more than in the game, tribesmen too (2.1.2027; until then each place had 40% of the population capacity of the game) |
+| Crowding | From 18 people per location | Food: everybody eats 2 to 2.5 times as much as in the game, tribesmen too (2.1.2027; until then each place had 40% of the population capacity of the game) |
 | Movement of peoples | Settlers only | Also refugees, who flee from disasters to a neighbouring country |
 | Weak control | No rule | Three or more places of one area with less than 5% control become a people of their own and leave as a country, see Separatists in 5.7b |
 
