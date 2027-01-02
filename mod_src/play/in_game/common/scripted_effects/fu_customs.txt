@@ -68,7 +68,7 @@ fu_open_by_custom = {
 	}
 	if = {
 		limit = { is_ai = yes has_religious_aspect = religious_aspect:fu_cu_the_tenants_wall NOT = { has_law = fu_whose_wall } }
-		if = { limit = { num_locations < 20 is_at_war = no } add_policy = policy:fu_walls_go_too }
+		if = { limit = { num_locations < 20 at_war = no } add_policy = policy:fu_walls_go_too }
 		else = { add_policy = policy:fu_walls_stay }
 	}
 	else_if = {

@@ -5,7 +5,7 @@ on_siege_won = { on_actions = { fu_town_was_besieged } }
 on_siege_lost = { on_actions = { fu_town_was_besieged } }
 fu_later_customs_pulse = { trigger = { num_locations > 0 is_rebel_country = no } effect = { fu_later_customs_year = yes } }
 fu_bottles_pulse = {
-	trigger = { current_month <= 2 has_religious_aspect = religious_aspect:fu_cu_bottled_summer is_at_war = yes war_exhaustion >= 2 NOT = { has_variable = fu_bottles_opened } }
+	trigger = { current_month <= 2 has_religious_aspect = religious_aspect:fu_cu_bottled_summer at_war = yes war_exhaustion >= 2 NOT = { has_variable = fu_bottles_opened } }
 	effect = { fu_open_the_bottles = yes }
 }
 fu_war_was_lost = {				# root = country
