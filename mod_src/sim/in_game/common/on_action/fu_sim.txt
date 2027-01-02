@@ -48,6 +48,7 @@ fu_yearly_country = {
 		fu_check_faith = yes
 		fu_young_world_effect = yes
 		fu_take_root = yes
+		fu_choose_seat = yes
 		fu_learn = yes
 		fu_feed_gods = yes
 		fu_ask_for_miracle = yes
@@ -152,6 +153,17 @@ fu_on_capital_moved = {
 		set_global_variable = { name = fu_moved_who value = root }
 		set_global_variable = { name = fu_moved_from value = scope:old_capital }
 		set_global_variable = { name = fu_moved_to value = scope:new_capital }
-		debug_log = "FU|[GetDateString]|CAPITAL|[GetGlobalVariable('fu_moved_who').GetCountry.GetTag]||[GetGlobalVariable('fu_moved_to').GetLocation.GetTag]|[GetGlobalVariable('fu_moved_from').GetLocation.GetTag] [GetGlobalVariable('fu_moved_who').GetCountry.MakeScope.GetVariable('fu_life').GetValue]"
+		if = {
+			limit = { has_variable = fu_seat_chosen }
+			remove_variable = fu_seat_chosen
+			debug_log = "FU|[GetDateString]|CAPITAL|[GetGlobalVariable('fu_moved_who').GetCountry.GetTag]||[GetGlobalVariable('fu_moved_to').GetLocation.GetTag]|[GetGlobalVariable('fu_moved_from').GetLocation.GetTag] [GetGlobalVariable('fu_moved_who').GetCountry.MakeScope.GetVariable('fu_life').GetValue] chosen"
+		}
+		else_if = {
+			limit = { at_war = yes }
+			debug_log = "FU|[GetDateString]|CAPITAL|[GetGlobalVariable('fu_moved_who').GetCountry.GetTag]||[GetGlobalVariable('fu_moved_to').GetLocation.GetTag]|[GetGlobalVariable('fu_moved_from').GetLocation.GetTag] [GetGlobalVariable('fu_moved_who').GetCountry.MakeScope.GetVariable('fu_life').GetValue] war"
+		}
+		else = {
+			debug_log = "FU|[GetDateString]|CAPITAL|[GetGlobalVariable('fu_moved_who').GetCountry.GetTag]||[GetGlobalVariable('fu_moved_to').GetLocation.GetTag]|[GetGlobalVariable('fu_moved_from').GetLocation.GetTag] [GetGlobalVariable('fu_moved_who').GetCountry.MakeScope.GetVariable('fu_life').GetValue] other"
+		}
 	}
 }

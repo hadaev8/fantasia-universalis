@@ -131,6 +131,36 @@ fu_take_root = {
 	}
 }
 
+# Once a year in peace: a country moves its seat to a much better place that it reaches well. In a war the game moves a capital away
+# from the enemy and often leaves it there, so large countries were ruled from villages while they had cities. root = country
+fu_choose_seat = {
+	if = {
+		limit = { at_war = no in_civil_war = no num_locations >= fu_seat_least exists = capital }
+		random = {
+			chance = fu_seat_chance
+			clear_saved_scope = fu_seat
+			capital = {
+				set_local_variable = { name = fu_seat_now value = { value = fu_seat_worth multiply = fu_seat_better } }
+			}
+			ordered_owned_location = {
+				limit = {
+					is_capital = no
+					integration_level = core
+					local_control >= fu_seat_reach
+					fu_seat_worth >= local_var:fu_seat_now
+				}
+				order_by = fu_seat_worth
+				save_scope_as = fu_seat
+			}
+			if = {
+				limit = { exists = scope:fu_seat }
+				set_variable = { name = fu_seat_chosen value = yes days = 5 }
+				set_capital = scope:fu_seat
+			}
+		}
+	}
+}
+
 # this = location that root has lost. With a core left behind the AI would come back for land that it cannot reach.
 fu_forget_land = {
 	if = {

@@ -18,7 +18,7 @@ def countries(events):
             lives[int(number)] = {"tag": e.who, "born": _date(e), "why": why, "parent": now.get(e.whom) if e.whom else None,
                                   "people": people, "faith": faith, "capitals": [[_date(e), e.where]]}
             now[e.who] = int(number)
-        elif e.type == "CAPITAL" and len(words) == 2 and int(words[1]) in lives:
+        elif e.type == "CAPITAL" and len(words) in (2, 3) and int(words[1]) in lives:
             lives[int(words[1])]["capitals"].append([_date(e), e.where])
         elif e.type == "END" and len(words) == 4 and int(words[1]) in lives:
             how, number, people, most = words

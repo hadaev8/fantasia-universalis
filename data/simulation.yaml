@@ -70,6 +70,10 @@ crowding:
 
 rates:
   stores_years: 10              # see `stores`: a place that is settled or becomes a country
+  seat_chance: 10               # a year, in peace, that a country looks for a better capital (author, 2.1.2027; the numbers are [P])
+  seat_least: 4                 # places that it needs
+  seat_better: 1.5              # how much more such a place must be worth: its people, a town times 1.5 and a city times 2
+  seat_reach: 0.25              # control that it must have
   stores_years_start: 20        # the countries of year 1; without it a third of their people starved in 15 years
   settle_density: 10            # people per location from which a country looks for new land
   settle_people: 5              # people a location needs before anyone leaves it

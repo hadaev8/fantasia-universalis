@@ -12,7 +12,7 @@ def event(year, kind, who="", whom="", where="", details=""):
 LOG = [
     event(1, "SPAWN", "AAA", where="old_town", details="start 1 orc_1 faith_a"),
     event(50, "SPAWN", "BBB", "AAA", "ford", "daughter 2 orc_1 faith_a"),
-    event(60, "CAPITAL", "AAA", where="new_town", details="old_town 1"),
+    event(60, "CAPITAL", "AAA", where="new_town", details="old_town 1 chosen"),
     event(90, "END", "AAA", "BBB", "new_town", "military 1 orc_2 7"),
     event(95, "SPAWN", "AAA", "BBB", "hill", "collapse 3 orc_2 faith_b"),
     event(99, "END", "BBB", details="landless 2 orc_1 12"),
