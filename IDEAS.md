@@ -294,6 +294,13 @@ Everything below is a proposal **[P]**. Nothing of it is built or was tried in t
 
 An artifact here is a work of art with effects of its own. That such a thing can be made, moved and given to another owner was tried in the game (`experiments/artifacts/README.md`); no artifact is built, and which ones there will be is not decided.
 
+### What the author wants (02.01.2027)
+
+- **Artifacts only.** Ordinary paintings and statues cannot be stolen.
+- **Leaving one behind:** by the same way a country can slip an artifact to another one, for example a harmful one.
+- **The victim learns who the thief was.**
+- **The victim gets a casus belli.**
+
 ### What the game offers, by its files (theft itself not tried)
 
 - **The place for it exists:** the group of covert actions, with Steal Maps, Steal Technology and the assassination. An action there can ask for a spy network in the other country and use it up (`spy_network`, `add_spy_network`).
@@ -304,18 +311,14 @@ An artifact here is a work of art with effects of its own. That such a thing can
 ### Proposals by Claude [P]
 
 - **The network is the price, and the theft then always works.** A chance to fail only makes the player load the game again. The stronger the artifact, the larger the network.
-- **The victim learns who it was.** It gets antagonism against the thief and a casus belli to fetch the thing back. So a theft begins a story between two countries and does not end it.
 - **The thief takes the curse too.** An artifact has a price, and that price moves with it.
-- **The other way round: leave it at their door.** With the same network one can slip a harmful artifact to a neighbour by night. To my mind this is the best part: everybody steals, but only here does one break into a palace to leave something.
+- **Leaving an artifact costs a network too,** the same as stealing one.
+- **Who finds a harmful artifact in the palace** also learns who left it and gets a casus belli, but to punish and not to fetch something back. Otherwise leaving one is the cheaper crime.
+- **The victim of a theft** gets antagonism against the thief as well, as with stolen maps.
 - **Peace after a theft:** nobody can steal the same artifact for 20 years. Otherwise two neighbours do nothing else.
 - **What cannot be carried away** cannot be stolen, such as an artifact bound to its place.
 - **The computer** steals from rivals and enemies, and only what is of use to it.
 
-### Open questions for the author
-
-1. Does the victim always learn who the thief was, or only sometimes?
-2. Artifacts only, or ordinary paintings and statues as well? World 1 has about 17,000 of them in 1337, so the computer would need a strict limit.
-
 ### First small step
 
-The action with one test artifact: does it show in the list of covert actions, does the thing arrive with its bonuses, and does the computer use the action in 50 years without a player?
+The action with one test artifact: does it show in the list of covert actions, does the thing arrive with its bonuses, does the victim get its casus belli, and does the computer use the action in 50 years without a player?
