@@ -674,6 +674,12 @@ Added by the author on 28.12.2026: a pass over what is not religion, such as art
 
 **Could join this pass** (all in `TODO.md`, none chosen; magical weather went to 6.5e): catastrophes with a story, more goods, tastes of races and faiths.
 
+- [ ] **7.8 🎮 Magical artifacts** (plan asked for by the author, 02.01.2027; the place in the plan and the contents are **[P]**)
+  - The plan with its steps A1 to A8: `ARTIFACTS.md`. Four things first: a goose that is the perfect gift, a chest whose debt falls on the next owner, a statue that walks home, a tick that carries ore from one mountain to another. After the first two a run of 200 years says whether the computer plays along; if not, it ends there.
+  - `SPEC.md` still has artifacts after v1. It is changed when the author agrees to have these four earlier.
+  - Result: few things, each of them a matter between two countries, and they change hands without a player too.
+  - Verify: `python tools/validate.py artifacts`
+
 ## M8. Release
 
 Was M7 until 28.12.2026.
