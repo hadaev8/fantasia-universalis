@@ -1,4 +1,38 @@
-# P2 — Z-Image portraits
+# P2 — Portrait training
+
+## FLUX.2 Klein Base 4B
+
+Use [train_klein.ipynb](train_klein.ipynb) on a fresh GPU runtime. Put [train_klein.py](train_klein.py)
+and `klein.zip` together in the Drive folder in the settings cell. The first run trains on eight
+images in `smoke/`; check loss, memory and exports, then set `smoke = False` and run all again
+for `full/`. These are separate runs. Do not start concurrent copies. Full T4 validation pending.
+
+To rebuild from the private clean audit and native scenes, or run directly (Python 3.11+,
+CUDA PyTorch, Pillow, NumPy, tqdm and the library versions in the notebook):
+
+```powershell
+$p = 'experiments/portraits'
+python "$p/klein_dataset.py" '.private/art source' .private/FU-ZImage-07/style-all.csv .private/FU-scenes/scenes-native.zip .private/FU-Klein-01/klein.zip
+python "$p/train_klein.py" .private/FU-Klein-01/klein.zip .private/FU-Klein-01/full --target 3000 --batch-size 1
+```
+
+This trains [Klein Base, not the four-step distilled model](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B).
+The new dataset replaces isolated event figures and their used backgrounds with composed scenes.
+`fupaint, ` prefixes broad descriptions. Qwen outputs are shared by caption. The VAE encodes the
+whole image with the short side scaled to 512, rounding the long side to 16 px. Features are
+cached in 32-image shards. Each visit samples a 32 × 32 patch grid (512 px equivalent) and
+the same mask region; masks increase relative weight by up to 25%, not a segmentation loss.
+There is no horizontal flipping of packed channels. NF4 freezes the backbone; FP32 AdamW trains
+rank-8 adapters in both block types. These are starting settings, not a tuned recipe.
+
+The target and export suffix count images, not updates. `--batch-size` accumulates gradients
+one sample at a time; changing it changes the remaining updates, not the sample sequence.
+Save after the first update, every 100 images crossed and at completion. Rerun to resume from
+the latest valid A/B slot with AdamW. Keep the ZIP, cache and recovery files private. Use a
+new output directory when changing the dataset, rank, resolution or learning rate. Load exports
+with `Flux2KleinPipeline.load_lora_weights` on the base checkpoint; distilled transfer is untested.
+
+## Z-Image
 
 Edit [train.ipynb](train.ipynb) and [inference.ipynb](inference.ipynb) directly. Keep the checked-in copies free of outputs and credentials.
 Do not commit training data, feature caches, checkpoints or images. Keep the original ZIP and the recovery backup.
