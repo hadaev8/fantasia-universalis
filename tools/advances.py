@@ -100,7 +100,7 @@ def of_countries(data, d, customs, religious, seed):
             for x in customs["customs"].values():
                 if x["group"] in spheres | {life}:
                     offered[x["group"]].append(x["pulls"][0])
-            sides = [rng.choice(offered[g]) for g in rng.sample(sorted(offered), min(3, len(offered)))]  # one custom from a sphere, three slots
+            sides = [rng.choice(offered[g]) for g in rng.sample(sorted(offered), min(3, len(offered)))]  # one custom from a sphere; the two latest slots are left out, for they may hold later customs
             mine += sorted({(data["customs"][s]["age"], "customs", s) for s in sides})
         for k in d["of_country"].get(tag, []):
             if past[k]["kind"] == "advance":

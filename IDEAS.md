@@ -205,88 +205,17 @@ Sources: [Fextralife](https://tyranny.wiki.fextralife.com/Edicts), [Magic Game W
 
 ## 6. Customs that open later
 
-**The thought (author, 02.01.2027).** New customs that open as a country learns the technologies of new ages, for example after the printing press. Some depend on the race, on one aspect or on a list of aspects, and perhaps on something else. **One more slot for a custom every 100 years (author, 02.01.2027):** 1337, 1437, 1537, 1637 and 1737.
+**Built on 02.01.2027,** not yet seen in the game: 24 customs that open with an advance, one more slot every 100 years. Rules: SPEC 5.9. Numbers: `data/later_customs.yaml`. What to look at: PLAN 6.9c. Two things are left.
 
-Everything below is a proposal **[P]**. Nothing of it is built or was tried in the game.
+### If everything is filled on the first day
 
-### What opens a custom
-
-- **Always an advance.** It says when, and the player has chosen it. An institution or an age comes by itself.
-- **At most one condition besides:** one aspect out of a list of 3 to 5, a race, or something the country has lived through. One single aspect is too rare: many worlds would not have it.
-- **A race** counts if it leads the country or is a tenth of its people. Otherwise hardly anybody would see the customs of the rarer races.
-- **What a country has lived through** counts for 100 years: an epidemic in the capital, a war lost with real losses, an own town besieged, a schism.
-- **The condition is asked when the custom is taken,** not afterwards. Only a change of faith takes away a custom that came from an aspect, as today.
-
-### How a later custom finds a place
-
-- **An empty slot** costs 10 stability, as today.
-- **If no slot is empty, or its group is taken,** a later custom can replace another one for 20 stability in all, once in 50 years. Any other exchange keeps its price of 50. The 50 years count from the last exchange, as today; filling an empty slot does not start them.
-- **A group of their own, Our Own Idea / Своим умом,** for all customs that do not come from a god: at most two in a country. Without it 25% of the faiths could never fill five slots, with it 1%.
-- **Customs from aspects** stand in the sphere that the table names, also if the aspect of this faith belongs to another sphere.
-- **The limits** for all customs together stay as they are (SPEC 5.9). A later custom cannot stand beside another one with the same main gain.
-- **Vampires** keep two slots and their own four customs.
-- **The computer** fills an empty slot at once. If all slots are filled on the day they open, it has to learn to wait for its current research.
-
-### Open for everybody: 6, all in the group Our Own Idea
-
-| Custom | Advance | Gain | Price | The habit |
-|---|---|---|---|---|
-| The Bed Comes Down / Кровать опускается | Standardized Coins (age 2) | `global_migration_attraction` +10% | `peasants_estate_target_satisfaction` −2.5% | The lodger's bed stands on a stack of equal coins, and the landlord takes one each morning |
-| The Pike Through Two Houses / Пика на два дома | Pike Square (3) | `global_levy_size_modifier` +10% | `global_migration_speed_modifier` −10% | The pike is longer than the house and ends in the neighbours' kitchen |
-| The Tenant's Wall / Жильцы забирают стену | Standardized Planks and Bricks (3) | A law with two policies: migration attraction +15% and construction speed −10%, or construction speed +10% and migration speed −10% | `global_defensive` −5% | Who moves out takes the walls along |
-| The Other Copy Lives Next Door / Второй экземпляр у соседей | Printing Press (3) | `bank_interest` −1 point; not settled, it hardly follows from the habit | Demand for paper +20% | All that a family owns stands on two equal sheets. The second lies with the neighbour, who must not read it |
-| Abroad Across the Street / Заграница через дорогу | Embassies (4) | `improve_relation_impact` +10% | `tax_income_efficiency` −1.25% | The envoy's garden counts as abroad. People step in to marry, or to owe nothing for a while |
-| For Comparison / Для сравнения | Scientific Experimentation (4) | Once in 20 years one province pays half of its tax for 5 years. Then the current research moves by 50 of 100, in one of three cases by 10 | `peasants_estate_target_satisfaction` −2.5% | One child in each family is raised the other way round, and nobody knows what is being compared |
-
-### From aspects: 11
-
-| Custom | Advance | One of the aspects | Sphere | Gain | Price | The habit |
-|---|---|---|---|---|---|---|
-| The Level of Goodbye / На уровне глаз | Pound Lock Canals (2) | Death; Endings; Time; The point of no return | death | `clergy_estate_target_satisfaction` +5% | `trade_income` −2.5% | The coffin rises in the lock. When the faces are level, the family says the last things |
-| Errata / Опечатка | Printing Press (3) | Shame; White lies; Words said to the wrong person; A witty reply thought of too late; Contradictions | feelings | `stability_cost_efficiency` +20% | `legislative_efficiency` −5% | What you said in anger you correct in print, on the other's door |
-| Yesterday We Won / Вчера мы победили | Printing Press (3) | What never came to be; "Almost"; A second chance; Undeserved self-confidence | fate | After a lost war, once in 15 years: war exhaustion −2 or stability +5, each with a price for 5 years | `monthly_prestige` −0.05 | Both endings of a war are printed in advance. The wrong one is sold too |
-| Under the Glue / Под клеем | Improved Bookbinding (3) | The last one who remembers; Memory; Blank pages; Secrets | knowledge | `global_max_literacy` +5 | `global_institution_growth_modifier` −10% | The last wish is written inside the spine of a book. One reads it when the book falls apart |
-| Number Two Hundred and Twelve / Двести двенадцатый | Regulate Court Procedures (3) | Queues; Order; Inevitability | order | `country_cabinet_efficiency` +5% | `global_pop_promotion_speed_modifier` −10% | A number in the queue is inherited. Nobody knows what the queue is for |
-| Ask Again on the Way Home / На обратном пути переспросите | Embassies (4) | Translation losses; Belief in other gods; Letters that never arrived; The wish to be understood without explaining | faith | `tolerance_heathen` +1 | deeds −0.25 | A prayer goes through all embassies and is translated at each. What one did not ask for is the answer |
-| Ours Would Be Twelve / Нашему было бы двенадцать | Development of Secular Art (4) | Nostalgia for what never was; What never came to be; First love | feelings | A privilege of the burghers: promotion speed +10%, their satisfaction +5%, their highest tax −5% | `court_spending_efficiency` −5% | People have the child painted that they never had. When it is old enough for a trade, they pay for a living one |
-| Answer the Thunder / Ответить грому | Siege Artillery (4) | Thunderstorms; An echo without a source; The interval between lightning and thunder; Awkward silence; Wind | elements | A levy: 1 light gun for each 50,000 peasants | `army_maintenance_efficiency` −5% | Every village has a small gun and answers the thunder, out of politeness |
-| Bottled Summer / Бутылка лета | Cork Stoppers (5) | The last warm day of the year; Nostalgia for what never was; "Five more minutes"; Hope; Wind | growth | Once in 10 years, in a winter at war: war exhaustion −2 | `global_build_buildings_efficiency` −5%, demand for glass +20% | On the last warm day one corks the air. In the worst week of winter everybody breathes in |
-| The Village That Pays / Исправная деревня | Cartographic Mapping (5) | Places that exist only on maps; Maps of places that do not exist yet; That which exists only while nobody is looking at it; False memories; Deceit | paths | On 1 January, with a loan: half a month of tax | `global_max_rural_control` −2.5% | The village on the map does not exist. Its tax comes in on time, because nobody wants an inspection |
-| All Our Grandfathers / Все наши деды | Hollander Beater (5) | Oblivion; False memories; Secrets everyone knows | secrecy | `global_pop_assimilation_speed_modifier` +10% | `global_max_literacy` −5 | All family papers go into one vat. Each house gets back a sheet with a bit of everybody's ancestors |
-
-### From a race: 3, in the group Our Own Idea
-
-| Custom | Advance | Race | Gain | Price | The habit |
-|---|---|---|---|---|---|
-| In Case of Hail / На случай града | Renaissance Sculptures (2) | Glass people | `global_life_expectancy` +2 | `global_build_buildings_efficiency` −5% | The sculptor keeps the mould of a face. After hail one is put together again |
-| The Bread Brick / Хлебный кирпич | Standardized Planks and Bricks (3) | Giants and ogres | Once in 10 years a hungry province can eat a building: food for 6 months | `global_build_buildings_efficiency` −5% | One mould serves for bricks and loaves, so every wall has some of both |
-| Paper Plumage / Бумажные перья | Artistic Prints (3) | Birdfolk | `global_pop_promotion_speed_modifier` +10% | `nobles_estate_target_satisfaction` −2.5% | For a wedding one may pin on printed feathers, with the life one would have liked |
-
-### From what a country has lived through: 4, in the group Our Own Idea
-
-| Custom | Advance | What happened | Gain | Price | The habit |
-|---|---|---|---|---|---|
-| The Seal in Two Halves / Печать пополам | Chancery Records (2) | A schism | `tolerance_own` +1 | `court_spending_efficiency` −5% | Relatives keep a half each of one seal and go on visiting, although they pray to different gods |
-| Chalk on Our Own Door / Мелом на своей двери | Lazaretto (3) | An epidemic in the capital | `global_disease_resistance` +5% | `global_production_efficiency` −1.25% | A chalk cross keeps visitors away for forty days. One can draw it oneself, for instance before relatives come |
-| The Receipts Have Boots / Расписки в сапогах | Ensure Mercenary Payments (4) | A lost war | `army_maintenance_efficiency` +10% | `tax_income_efficiency` −1.25% | Shops take the wage receipts of soldiers. Grandmother owns a month of somebody's war |
-| The Enemy's Window / Окно от неприятеля | Siege Artillery (4) | An own town besieged | `global_construction_speed` +10% | `global_defensive` −5% | A hole from a cannon ball is not walled up. It gets a frame and glass |
-
-### How many a country meets
-
-- About 10 of the 24 in a whole game: the 6 for everybody, 2 or 3 from aspects, 1 from its past.
-- Counted on 30 generated worlds with 550 faiths: a faith gets 2.5 of the 11 from aspects on average, and 16% of the faiths get none. Each of the 11 belongs to 16 to 28% of the faiths and is missing in at most 8 of the 30 worlds.
+The computer fills an empty slot at once. If nearly all slots are taken in the year in which they open, it has to learn to wait for its current research.
 
 ### Later, if at all: an old custom changes where it stands
 
 - **A Voice Per Page** and the Printing Press: every house prints its own edition.
 - **Cradle Strings** and Mills: all strings are tied to the mill wheel, and the river rocks forty cradles.
 - **The Boat in the Attic** and Overseas Exploration: the attic sails.
-
-### First small step
-
-1. One hour in the game. Does a custom stay out of the list until its condition is met? Is a custom that is held asked again? Can a script exchange two customs without the price of the game? What does the window show with five slots?
-2. The rules and six customs with plain numbers: The Bed Comes Down, Errata, Under the Glue, In Case of Hail, Chalk on Our Own Door, Abroad Across the Street.
-3. A run without a player to 1650: how many countries exchange a custom, and whether one of the open customs is everywhere.
 
 ## 7. Stealing artifacts by espionage
 

@@ -1,0 +1,2 @@
+# this = province, root = country
+fu_can_eat_a_wall = { province_food_percentage < 0.01 any_location_in_province = { owner ?= root any_buildings_in_location = { fu_ordinary_building = yes } } }

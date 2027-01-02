@@ -878,7 +878,10 @@ def check_customs(name="customs"):
     """Every country has a custom of its faith from the start, countries of one faith have different ones, and the computer finds another when one is lost."""
     import custombook
     log, errors = rows(name), custombook.problems()
-    can, had, took, last = custombook.offers(playworld.world_now(export.load(1))), defaultdict(set), Counter(), defaultdict(list)
+    world = playworld.world_now(export.load(1))
+    can, had, took, last = custombook.offers(world), defaultdict(set), Counter(), defaultdict(list)
+    for f, keys in custombook.offers_later(world).items():
+        can[f] = can[f] + keys
     for date, tag, what, custom, faith, number in log["CUSTOM"]:
         what, custom, faith = what.lower(), custom.lower(), faith.lower()
         if what == "keeps":
@@ -897,7 +900,7 @@ def check_customs(name="customs"):
     if len(took) < 10:
         errors.append(f"the computers took only {len(took)} different customs")
     opened = Counter(x[2].lower() for x in log["OPENED"])
-    errors += [f"never seen: {k}" for k in ("chorus", "lots", "task", "two", "praise") if not opened[k]] + ([] if log["WHISPER"] else ["nobody bought a whisper that was worth it"])
+    errors += [f"never seen: {k}" for k in ("chorus", "lots", "task", "two", "praise", "picture", "walls", "compared") if not opened[k]] + ([] if log["WHISPER"] else ["nobody bought a whisper that was worth it"])
     return errors, (f"{len(last[days[0]])} countries with a custom at the start, {len({c for _, _, c in last[days[0]]})} different ones; later the computers took {took.total()} of {len(took)} kinds; "
                     f"{len(last[days[-1]])} countries have one at the end; opened: {dict(opened)}, lessons {len(log['LESSON'])}, whispers {len(log['WHISPER'])}")
 

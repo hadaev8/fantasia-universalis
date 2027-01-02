@@ -1,5 +1,5 @@
-# Customs (SPEC 5.9): what the three actions of the game do besides, once a year, and the nine customs that open a thing of their own.
-# What goes through all 89: fu_customs_world.txt (tools/custombook.py).
+# Customs (SPEC 5.9): what the three actions of the game do besides, once a year, and the nine customs of the 89 that open a thing of their own.
+# What goes through all customs: fu_customs_world.txt (tools/custombook.py). The rules of the later ones: fu_later_customs.txt.
 
 fu_take_custom = {				# this = country
 	add_religious_aspect = $custom$
@@ -57,6 +57,23 @@ fu_open_by_custom = {
 		limit = { NOT = { has_religious_aspect = religious_aspect:fu_cu_two_laws_for_everything } has_law = fu_which_of_the_two }
 		remove_law = law:fu_which_of_the_two
 		remove_variable = fu_law_chosen
+	}
+	if = {
+		limit = { has_religious_aspect = religious_aspect:fu_cu_ours_would_be_twelve NOT = { has_estate_privilege = estate_privilege:fu_child_in_the_picture } }
+		grant_estate_privilege = estate_privilege:fu_child_in_the_picture
+	}
+	else_if = {
+		limit = { NOT = { has_religious_aspect = religious_aspect:fu_cu_ours_would_be_twelve } has_estate_privilege = estate_privilege:fu_child_in_the_picture }
+		revoke_estate_privilege = estate_privilege:fu_child_in_the_picture
+	}
+	if = {
+		limit = { is_ai = yes has_religious_aspect = religious_aspect:fu_cu_the_tenants_wall NOT = { has_law = fu_whose_wall } }
+		if = { limit = { num_locations < 20 is_at_war = no } add_policy = policy:fu_walls_go_too }
+		else = { add_policy = policy:fu_walls_stay }
+	}
+	else_if = {
+		limit = { NOT = { has_religious_aspect = religious_aspect:fu_cu_the_tenants_wall } has_law = fu_whose_wall }
+		remove_law = law:fu_whose_wall
 	}
 	if = {					# the remembered ruler, for whoever takes the custom later
 		limit = { has_religious_aspect = religious_aspect:fu_cu_the_last_one_was_better has_variable = fu_last_adm NOR = { has_variable = fu_praised has_variable = fu_praise_asked } }

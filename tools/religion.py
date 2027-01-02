@@ -444,6 +444,90 @@ def custom_problems(data, religious, known_modifiers=None):
     return out
 
 
+def later_ceiling(modifier_name, later, data, religious):
+    """The most of a modifier with the later customs: every sphere once, two of Our Own Idea, and at most one custom that is there for this modifier if a later one is."""
+    lives, k = load("lifestyles")["lifestyles"], len(data["rules"]["slots"]["normal"])
+    of_god = max([0, *(2 * x["number"][1] for x in religious["spheres"].values() if x["number"][0] == modifier_name)])
+    new, best = later["customs"], 0
+
+    def give(c):
+        return max(0, effects_of(c, data).get(modifier_name, 0) + c.get("opens", {}).get("main", {}).get(modifier_name, 0))
+
+    def main(c):
+        return modifier_name in [*list(c["gives"])[:1], *c.get("opens", {}).get("main", {})]
+
+    for life, entry in lives.items():
+        mine = [c for c in [*data["customs"].values(), *new.values()] if c["group"] in (life, "own", *TITLES)]
+        firsts = [None, *(c for c in new.values() if main(c))]
+        for first in firsts:
+            groups = {}
+            for c in mine:
+                if c is not first and not (main(c) and (first or any(c is x for x in new.values()))):
+                    groups.setdefault(c["group"], []).append(give(c))
+            if first and first["group"] != "own":
+                groups.pop(first["group"], None)
+            room = later["rules"]["own"]["most"] - (first is not None and first["group"] == "own")
+            values = sorted([max(v) for g, v in groups.items() if g != "own"] + sorted(groups.get("own", []), reverse=True)[:room], reverse=True)
+            total = give(first) + sum(values[:k - 1]) if first else sum(values[:k])
+            best = max(best, entry["modifiers"].get(modifier_name, 0) + of_god + total)
+    return round(best, 4)
+
+
+def later_problems(later, data, religious):
+    """The later customs (data/later_customs.yaml): besides what the 89 have to keep, what opens them."""
+    new, old, out, kinds, known, races = later["customs"], data["customs"], [], load("kinds_of_rewards"), load("aspects")["aspects"], load("races")["races"]
+    first, known, everyone = later["rules"]["first_number"], {a["id"] for a in known}, {**old, **new}
+    if sorted(c["number"] for c in new.values()) != list(range(first, first + len(new))) or len(old) + 1 != first:
+        out.append("the numbers of the later customs do not go on from the 89")
+    out += [f"{k} is the key of two customs" for k in new if k in old]
+    out += [f"two customs are called {n}" for lang in ("en", "ru") for n, k in Counter(c["name"][lang] for c in everyone.values()).items() if k > 1]
+    advances = {}
+    for f in (GAME_DIR / "in_game/common/advances").glob("*.txt"):
+        for key, body in re.findall(r"^(\w+)\s*=\s*\{(.*?)^\}", f.read_text(encoding="utf-8-sig"), re.M | re.S):
+            advances[key] = (re.search(r"age\s*=\s*age_(\d)", body) or [0, 0])[1]
+    for key, c in new.items():
+        used, want = [*c["gives"], *c["costs"]], [x for x in ("aspects", "race", "lived") if x in c]
+        out += [f"{key}: no size for {m}" for m in used if m not in data["sizes"]]
+        out += [f"{key}: more people, which no race and no custom may give" for m in used if "population_growth" in m]
+        out += [f"{key}: unknown value {v}" for v in c["pulls"] if v not in {*OPPOSITE, *LATER, *LATER.values()}]
+        out += [f"{key}: the text ({lang}) is longer than 200" for lang, text in c["text"].items() if len(text) > 200]
+        if not (c["gives"] or "opens" in c) or not c["pulls"] or not c["costs"]:
+            out.append(f"{key}: gives nothing, costs nothing or pulls nowhere")
+        if advances and advances.get(c["advance"]["key"]) != str(c["advance"]["age"]):
+            out.append(f"{key}: no advance {c['advance']['key']} in age {c['advance']['age']}")
+        if len(want) > 1:
+            out.append(f"{key}: more than one condition besides the advance")
+        if (c["group"] in TITLES) != ("aspects" in c) or c["group"] not in {"own", *TITLES}:
+            out.append(f"{key}: a custom of an aspect belongs to a sphere, any other to Our Own Idea")
+        out += [f"{key}: unknown aspect {a}" for a in c.get("aspects", []) if a not in known]
+        if "aspects" in c and not 3 <= len(c["aspects"]) <= 5:
+            out.append(f"{key}: {len(c['aspects'])} aspects, not 3 to 5")
+        if c.get("race", "ogre") not in races or c.get("lived", "siege") not in later["lived"]:
+            out.append(f"{key}: unknown race or unknown past")
+        out += opens_problems(key, c["opens"], kinds) if "opens" in c else []
+        if c["group"] in TITLES and c["gives"] and religious["spheres"][c["group"]]["number"][0] == next(iter(c["gives"])):
+            out.append(f"{key}: its main gain is the religious modifier of its own sphere")
+    liked = Counter(taste_of(m) for c in everyone.values() for m in c["costs"] if taste_of(m)) + Counter(g for c in everyone.values() for g in c.get("craves", []))
+    out += [f"{n} customs raise the demand for {g}" for g, n in liked.items() if n > 1]
+    if not any("no size" in x for x in out):
+        out += [f"{m}: with the later customs a country can get {got:g}, more than {most:g}" for m, most in CEILINGS.items() if (got := later_ceiling(m, later, data, religious)) > most + 1e-9]
+    return out
+
+
+def later_page(later, data):
+    """The table of the later customs for .run/religion.md."""
+    out, known, races, last = ["", "## Later customs", "", *(f"- **{k.capitalize()}:** {later['rules'][k]}." for k in ("together", "exchange", "seen"))], aspects(), load("races")["races"], None
+    for c in sorted(later["customs"].values(), key=lambda c: (c["group"] != "own", c["group"], c["number"])):
+        if c["group"] != last:
+            last = c["group"]
+            out += ["", f"### Later: {later['rules']['own']['name']['en'] if last == 'own' else group_title(last)}", "", "| No. | Custom | Opens with | Pulls to | Gives | Costs |", "|---|---|---|---|---|---|"]
+        values = effects_of(c, data)
+        need = ("; one of " + ", ".join(known[a]["name"]["en"] for a in c["aspects"]) if "aspects" in c else f"; {races[c['race']]['name']['en']}" if "race" in c else f"; {later['lived'][c['lived']]['en']}" if "lived" in c else "")
+        cells = {k: "<br>".join(([f"{c['opens']['does']}. *Computer: {c['opens']['ai']}.*"] if k == "gives" and "opens" in c else []) + [f"favour a year {values[m]:+g}" if m == "deeds" else f"`{m}` {size(m, values[m])}" for m in c[k]]) for k in ("gives", "costs")}
+        out.append(f"| {c['number']} | **{c['name']['en']}**<br>{c['name']['ru']} | `{c['advance']['key']}`, age {c['advance']['age']}{need} | {', '.join(v.replace('_', ' ') for v in c['pulls'])} | {cells['gives']} | {cells['costs']} |")
+    return out
+
+
 def custom_page(data):
     rules, kinds, by_no = data["rules"], load("kinds_of_rewards"), {c["number"]: c for c in data["customs"].values()}
     enemies = {n: sorted({b if a == n else a for a, b in data["opinions"]["excludes"] if n in (a, b)}) for n in by_no}
@@ -584,13 +668,13 @@ def main():
     customs, events, effects = load("customs"), load("events"), names("effects", "## ")
     marks = load("marks")
     wrong = (modifier_problems(religious, modifiers) + mighty_problems(mighty, known, load("miracles"), effects) + place_problems(places, modifiers)
-             + behaviour_problems(behaviour, known, triggers) + custom_problems(customs, religious, modifiers)
+             + behaviour_problems(behaviour, known, triggers) + custom_problems(customs, religious, modifiers) + later_problems(load("later_customs"), customs, religious)
              + event_problems(events, effects, triggers) + mark_problems(marks, religious, events, modifier_kinds(), effects, triggers))
     print("\n".join(wrong) or "the files are in order")
     modifier_report(args.seed, args.worlds, known, religious)
     out = RUN_DIR / "religion.md"
     page = ["# Religion: the rules in numbers", "", "Made by `tools/religion.py` from the files in `data/`; changes belong there. A proposal, nothing is in the game yet.", "",
-            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious), *behaviour_page(known, behaviour), *custom_page(customs), *event_page(events), *mark_page(marks)]
+            *modifier_page(args.seed, known, religious), *mighty_page(known, mighty), *place_page(places, religious), *behaviour_page(known, behaviour), *custom_page(customs), *later_page(load("later_customs"), customs), *event_page(events), *mark_page(marks)]
     out.write_text("\n".join(page) + "\n", encoding="utf-8")
     print(out)
 

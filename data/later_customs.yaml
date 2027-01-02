@@ -1,0 +1,371 @@
+# The 24 later customs (PLAN 6.9c, SPEC 5.9): each opens with an advance of the game. A proposal [P] for the author; that customs open with advances
+# and that a slot comes every 100 years is the author's (02.01.2027).
+#
+# Pulls, gives, costs, opens, text: as in customs.yaml, with the sizes of that file.
+#   advance  of the unmodded game, and the age in which it stands. All 19 can be reached by every country, so no advance of our own was needed
+#   group    a sphere for a custom that comes from an aspect, `own` (Our Own Idea) for all others
+#   aspects  one god of the faith has one of these
+#   race     leads the country or is a tenth of its people
+#   lived    what the country has gone through, remembered for 100 years (scripted_effects/fu_later_customs.txt)
+#   opens    as in customs.yaml. `main`: the numbers that it gives by itself, for the limits and for who stands beside whom
+#
+# Checked by python tools/religion.py together with the 89
+
+rules:
+  first_number: 90
+  own: {most: 2, name: {en: "Our Own Idea", ru: "Своим умом"}}
+  remembered: 100          # years
+  race_share: 0.1
+  ages: {2: 1342, 3: 1437, 4: 1537, 5: 1637, 6: 1737}
+  together: "A later custom cannot stand beside one of its own sphere or one with the same main gain. Of Our Own Idea a country has two at most"
+  exchange: "A later custom can take the place of any other for stability −20, once in 50 years, also if its sphere is taken. Every other exchange keeps its price of 50"
+  seen: "A custom stands in the list from its age on, with what it still needs. The condition is asked when the custom is taken, not afterwards"
+
+lived:
+  schism: {en: "for 100 years after a schism of our faith", ru: "сто лет после раскола нашей веры"}
+  epidemic: {en: "for 100 years after an epidemic in the capital", ru: "сто лет после мора в столице"}
+  lost_war: {en: "for 100 years after a war lost with a war exhaustion of 5 or more", ru: "сто лет после войны, проигранной с усталостью от 5"}
+  siege: {en: "for 100 years after an enemy has besieged a town of ours", ru: "сто лет после того, как враг осаждал наш город"}
+
+customs:
+  # open for everybody
+  the_bed_comes_down:
+    number: 90
+    group: own
+    advance: {key: standardized_coins, age: 2}
+    name: {en: "The Bed Comes Down", ru: "Кровать опускается"}
+    pulls: [free_subjects, plutocracy]
+    gives: {global_migration_attraction: medium}
+    costs: {peasants_estate_target_satisfaction: small}
+    text:
+      en: "The lodger's bed stands on a pile of equal coins, and the landlord takes one each morning. Mine leans badly to the west. He says I had a visitor."
+      ru: "Кровать жильца стоит на стопках ровных монет, и каждое утро хозяйка вынимает одну. У соседа месяц стоит ровно. Заглянули под ножку: там её кошелёк."
+  the_pike_through_two_houses:
+    number: 91
+    group: own
+    advance: {key: pike_square, age: 3}
+    name: {en: "The Pike Through Two Houses", ru: "Пика на два дома"}
+    pulls: [communalism, quantity]
+    gives: {global_levy_size_modifier: medium}
+    costs: {global_migration_speed_modifier: medium}
+    text:
+      en: "A pike is longer than a house, so ours ends in the neighbours' kitchen. They hang stockings on the point. When the drum beats, they ask us for five minutes."
+      ru: "Пика длиннее дома, вот и торчит сквозь стену к соседям. Они сушат на ней грибы. Ударил барабан — вся рота ждала, пока снимут последний гриб."
+  the_tenants_wall:
+    number: 92
+    group: own
+    advance: {key: construction_speed_discovery, age: 3}
+    name: {en: "The Tenant's Wall", ru: "Жильцы забирают стену"}
+    pulls: [individualism, free_subjects]
+    gives: {}
+    costs: {global_defensive: small}
+    opens:
+      kind: law
+      does: "The law Whose Wall Is It. The Walls Go Too: global_migration_attraction +0.15, global_construction_speed -0.1. The Walls Stay: global_construction_speed +0.1, global_migration_speed_modifier -0.1"
+      ai: "The script picks the first policy for a country at peace with fewer than 20 places, the second for all others"
+      main: {global_migration_attraction: 0.15}
+      tells: {en: "Opens the law Whose Wall Is It.", ru: "Открывает закон «Чья стена»."}
+    text:
+      en: "Who moves out takes the walls along. The neighbours left before dawn. We had breakfast with a splendid view of the hills, until the hills asked for salt."
+      ru: "Кто съезжает, забирает стены. Тётка взяла три. Четвёртую пока оставила: на той стороне висит портрет дяди, а они ещё не помирились."
+  the_other_copy_lives_next_door:
+    number: 93
+    group: own
+    advance: {key: printing_press_advance, age: 3}
+    name: {en: "The Other Copy Lives Next Door", ru: "Второй экземпляр у соседей"}
+    pulls: [conciliatory, capital_economy]
+    gives: {bank_interest: medium}
+    costs: {global_paper_pop_demand: medium}
+    text:
+      en: "All that we own stands on two equal sheets, and one lies next door, unread. Our house burned down. The neighbour brought us our other house, folded in four."
+      ru: "Всё наше добро записано на двух одинаковых листах. Второй у соседа, и читать ему нельзя. Дом сгорел. Сосед принёс нам другой, сложенный вчетверо."
+  abroad_across_the_street:
+    number: 94
+    group: own
+    advance: {key: diplomatic_range_age_3, age: 4}
+    name: {en: "Abroad Across the Street", ru: "Заграница через дорогу"}
+    pulls: [conciliatory, outward]
+    gives: {improve_relation_impact: medium}
+    costs: {tax_income_efficiency: small}
+    text:
+      en: "The envoy's garden counts as abroad. Father forbade the wedding anywhere in this land, so we crossed the street. He waved to us through the railings."
+      ru: "Сад посла считается заграницей. Пришёл заимодавец, а отец уже уехал. Стоит за оградой через дорогу, машет и спрашивает, что нового на родине."
+  for_comparison:
+    number: 95
+    group: own
+    advance: {key: scientific_experimentation, age: 4}
+    name: {en: "For Comparison", ru: "Для сравнения"}
+    pulls: [innovative, humanist]
+    gives: {}
+    costs: {peasants_estate_target_satisfaction: small}
+    opens:
+      kind: rule
+      does: "Once in 20 years one province other than that of the capital lives the other way round for 5 years: local_max_control -0.25 in all its places. Then the current research gets +50 of 100, in 1 of 3 cases +10"
+      ai: "The same: the script does it for everybody"
+      tells:
+        en: "Once in 20 years one province lives the other way round for 5 years, with a maximum control lower by 25 points. Then the current research gets 50 points, in one of three cases only 10."
+        ru: "Раз в 20 лет одна провинция пять лет живёт наоборот, и предел контроля в ней ниже на 25. Потом текущее исследование получает 50 очков, в одном случае из трёх только 10."
+    text:
+      en: "One child in each family is raised the other way round. I was given milk, my brother beer. We are both past eighty. The doctor no longer greets us."
+      ru: "Одного ребёнка в семье растят наоборот, для сравнения. Меня учили грамоте, брата не стали. Теперь он судья, а я за ним записываю."
+
+  # from an aspect of a god
+  the_level_of_goodbye:
+    number: 96
+    group: death
+    advance: {key: pound_lock_canals_advance, age: 2}
+    aspects: [death, endings, time, no_return]
+    name: {en: "The Level of Goodbye", ru: "На уровне глаз"}
+    pulls: [spiritualist, communalism]
+    gives: {clergy_estate_target_satisfaction: medium}
+    costs: {trade_income: small}
+    text:
+      en: "In the lock the coffin rises to our eyes, and we say the last things. Mother forgave him everything. Then she remembered the orchard and had some water let out."
+      ru: "Гроб поднимается в шлюзе, и на уровне глаз с ним прощаются. Бабушка спросила деда, куда он дел ключ. Шлюзовщик придержал воду. Все ждали ответа."
+  errata:
+    number: 97
+    group: feelings
+    advance: {key: printing_press_advance, age: 3}
+    aspects: [shame, white_lies, words_to_wrong_person, late_reply, contradictions]
+    name: {en: "Errata", ru: "Опечатка"}
+    pulls: [innovative, conciliatory]
+    gives: {stability_cost_efficiency: medium}
+    costs: {legislative_efficiency: small}
+    text:
+      en: "If you regret a word, you print a slip and paste it on his door. Mine said: for «thief» read «neighbour». He found a spelling mistake and sent it back."
+      ru: "Обидел словом — печатай поправку и клей ему на дверь: вместо «коза» читать «тёща». Печатник уточнил, не наоборот ли. Взял обе, на всякий случай."
+  yesterday_we_won:
+    number: 98
+    group: fate
+    advance: {key: printing_press_advance, age: 3}
+    aspects: [what_never_came_to_be, almost, second_chance, undeserved_confidence]
+    name: {en: "Yesterday We Won", ru: "Вчера мы победили"}
+    pulls: [belligerent, individualism]
+    gives: {}
+    costs: {monthly_prestige: small}
+    opens:
+      kind: rule
+      does: "After a lost war, once in 15 years, one of two. Everybody Came Home: war exhaustion -2, and global_levy_size_modifier -0.1 for 5 years. We Took the City: stability +5, and legislative_efficiency -0.05 for 5 years"
+      ai: "The script takes the first with a war exhaustion of 3 or more, else the second"
+      tells:
+        en: "After a lost war, once in 15 years, we choose the edition. One lowers war exhaustion by 2 and the levies by 10% for 5 years. The other gives 5 stability and makes laws 5% slower for 5 years."
+        ru: "После проигранной войны, раз в 15 лет, выбираем издание. Одно снимает 2 усталости от войны, но на 5 лет ополчение меньше на 10%. Другое даёт 5 стабильности, но на 5 лет законы идут на 5% хуже."
+    text:
+      en: "Both endings are printed before the war is over. We lost on Tuesday. On Wednesday I bought the other one. My brother got all the way home in it."
+      ru: "Оба исхода войны печатают заранее. В том, что продают сегодня, мы взяли город. Я там был, стоял на стене. Хорошо хоть здесь успел открыть ворота."
+  under_the_glue:
+    number: 99
+    group: knowledge
+    advance: {key: improved_book_binding, age: 3}
+    aspects: [last_who_remembers, memory, blank_pages, secrets]
+    name: {en: "Under the Glue", ru: "Под клеем"}
+    pulls: [individualism, traditionalist]
+    gives: {global_monthly_literacy: medium}
+    costs: {global_institution_growth_modifier: small}
+    text:
+      en: "The last wish is written inside the spine of a book. Ours fell apart at last: Grandmother names the man she loved. It was Grandfather. Mother wants a second opinion."
+      ru: "Последнюю волю пишут внутри корешка. Отец велел беречь книгу, и я сорок лет её не открывал. Переплётчик говорит, отец хотел мне что-то сказать."
+  number_two_hundred_and_twelve:
+    number: 100
+    group: order
+    advance: {key: regulate_court_procedures, age: 3}
+    aspects: [queues, order, inevitability]
+    name: {en: "Number Two Hundred and Twelve", ru: "Двести двенадцатый"}
+    pulls: [centralization, traditionalist]
+    gives: {country_cabinet_efficiency: medium}
+    costs: {global_pop_promotion_speed_modifier: medium}
+    text:
+      en: "Grandfather left us a cow, a field and number 212. He never knew what the queue was for. This spring they called 211. Mother has bought a new dress."
+      ru: "Дед оставил нам корову и двести двенадцатый номер. В какую очередь, он и сам не знал. Весной вызвали двести одиннадцатый. Мать шьёт платье, отец не спит."
+  ask_again_on_the_way_home:
+    number: 101
+    group: faith
+    advance: {key: diplomatic_range_age_3, age: 4}
+    aspects: [translation_losses, belief_in_other_gods, lost_letters, wish_to_be_understood]
+    name: {en: "Ask Again on the Way Home", ru: "На обратном пути переспросите"}
+    pulls: [spiritualist, outward]
+    gives: {diplomatic_reputation: medium}
+    costs: {deeds: small}
+    text:
+      en: "A prayer passes all embassies and is translated at each. I asked for rain and got a small brown horse. I have had him for three years. He knows when it will rain."
+      ru: "Молитва идёт через все посольства, и в каждом её переводят. Просила я хорошего мужа. Пришло: «Не раньше четверга». Которого, посол побоялся уточнить."
+  ours_would_be_twelve:
+    number: 102
+    group: feelings
+    advance: {key: artists_advance_reformations, age: 4}
+    aspects: [false_nostalgia, what_never_came_to_be, first_love]
+    name: {en: "Ours Would Be Twelve", ru: "Нашему было бы двенадцать"}
+    pulls: [individualism, plutocracy]
+    gives: {}
+    costs: {court_spending_efficiency: small}
+    opens:
+      kind: privilege
+      does: "The burghers have the privilege The Child in the Picture: global_pop_promotion_speed_modifier +0.1, burghers_estate_target_satisfaction +0.05, burghers_estate_max_tax -0.05"
+      ai: "The script gives it with the custom and takes it back with it"
+      main: {global_pop_promotion_speed_modifier: 0.1}
+      tells: {en: "The burghers get the privilege The Child in the Picture.", ru: "Горожане получают привилегию «Ребёнок с портрета»."}
+    text:
+      en: "People have the child painted that they never had. At twelve the picture needs a trade, so they pay for a living one. Ours wanted to make violins, not barrels."
+      ru: "Кого не родили, того рисуют. В двенадцать портрету пора в ученье, и платят за живого. Нос у нашей другой, но с мужем она спорит точно как я думала."
+  answer_the_thunder:
+    number: 103
+    group: elements
+    advance: {key: artillery_institution_advance, age: 4}
+    aspects: [thunderstorms, echo_without_source, lightning_interval, awkward_silence, wind]
+    name: {en: "Answer the Thunder", ru: "Ответить грому"}
+    pulls: [decentralization, quantity]
+    gives: {}
+    costs: {army_maintenance_efficiency: small}
+    opens:
+      kind: unit
+      does: "The village gun, 1 for each 50,000 peasants, raised in villages: the strength of the artillery of its age, but it costs the goods of infantry to make and to keep"
+      ai: "Takes it by itself, as any unit"
+      tells:
+        en: "Opens the village gun, one for each 50,000 peasants. It is raised in villages and needs no more goods than infantry."
+        ru: "Открывает деревенскую пушку, одну на каждые 50 000 крестьян. Её набирают в деревнях, и товаров она требует не больше пехоты."
+    text:
+      en: "Each village has a small gun and answers the thunder. It would be rude not to. Yesterday the thunder said something long. We are still discussing what we agreed to."
+      ru: "В каждой деревне есть пушечка — отвечать грому. Молчать невежливо. Вчера он сказал что-то длинное. До утра спорили, на что мы согласились."
+  bottled_summer:
+    number: 104
+    group: growth
+    advance: {key: cork_stoppers, age: 5}
+    aspects: [last_warm_day, false_nostalgia, five_more_minutes, hope, wind]
+    name: {en: "Bottled Summer", ru: "Бутылка лета"}
+    pulls: [communalism, traditional_economy]
+    gives: {}
+    costs: {global_build_buildings_efficiency: small, global_glass_pop_demand: medium}
+    opens:
+      kind: rule
+      does: "In January or February, at war and with a war exhaustion of 2 or more: war exhaustion -2. Once in 10 years"
+      ai: "The same: the script does it for everybody"
+      tells:
+        en: "In January or February of a war the bottles are opened: war exhaustion falls by 2, once in 10 years. The people also buy more $glass$."
+        ru: "В январе или феврале военного года бутылки открывают: усталость от войны падает на 2, раз в 10 лет. И ещё люди покупают больше товара: $glass$."
+    text:
+      en: "On the last warm day we cork the air in bottles. In midwinter we open one and all breathe in. Grandfather says last year's was better. He said so last year."
+      ru: "В последний тёплый день закупориваем воздух в бутылки. В самую стужу открыли одну, вдохнули и молчим. Пахнет соседской баней. Но какое же было лето!"
+  the_village_that_pays:
+    number: 105
+    group: paths
+    advance: {key: scientific_mapping_advance, age: 5}
+    aspects: [places_only_on_maps, maps_of_future_places, exists_unseen, false_memories, deceit]
+    name: {en: "The Village That Pays", ru: "Исправная деревня"}
+    pulls: [decentralization, communalism]
+    gives: {}
+    costs: {global_max_rural_control: small}
+    opens:
+      kind: rule
+      does: "Once a year, with a loan: gold worth half a month of income"
+      ai: "The same: the script does it for everybody"
+      tells: {en: "Once a year, if the country has a loan, it gets half a month of income.", ru: "Раз в год страна, у которой есть заём, получает половину месячного дохода."}
+    text:
+      en: "The mapmakers drew a village that isn't there. Its tax comes in on time. We all leave a coin at the empty crossroads. Nobody here wants an inspection."
+      ru: "Деревни этой нет, её придумали картографы. А подать с неё приходит в срок: скидываемся всей округой. Не заплатит — приедут проверять, и не её одну."
+  all_our_grandfathers:
+    number: 106
+    group: secrecy
+    advance: {key: hollander_beater, age: 5}
+    aspects: [oblivion, false_memories, secrets_everyone_knows]
+    name: {en: "All Our Grandfathers", ru: "Все наши деды"}
+    pulls: [communalism, humanist]
+    gives: {global_pop_assimilation_speed_modifier: medium}
+    costs: {global_max_literacy: medium}
+    text:
+      en: "All family papers go into one vat, and each house gets back a sheet. The duke's grandfather came out in our corner. The duke got our bill for onions."
+      ru: "Все семейные бумаги варят в одном чане, и каждому дому достаётся лист. У нас в углу проступил дедушка герцога. Герцогу достался наш счёт за лук."
+
+  # from a race
+  in_case_of_hail:
+    number: 107
+    group: own
+    advance: {key: renaissance_sculptures, age: 2}
+    race: glassfolk
+    name: {en: "In Case of Hail", ru: "На случай града"}
+    pulls: [humanist, quality]
+    gives: {global_life_expectancy: medium}
+    costs: {global_build_buildings_efficiency: small}
+    text:
+      en: "The sculptor keeps a mould of every face. After the hail they found most of me before supper. One bit of ear is missing. My sister says I never used that side."
+      ru: "У скульптора лежат формы всех лиц. После града маму спросили, по какой меня собирать. Велела по старой. Жена просит завернуть ещё и усы."
+  the_bread_brick:
+    number: 108
+    group: own
+    advance: {key: construction_speed_discovery, age: 3}
+    race: ogre
+    name: {en: "The Bread Brick", ru: "Хлебный кирпич"}
+    pulls: [communalism, traditional_economy]
+    gives: {}
+    costs: {global_build_buildings_efficiency: small}
+    opens:
+      kind: rule
+      does: "Once in 10 years a province without food can eat its largest ordinary building: 1 level less, and food for 6 months"
+      ai: "Eats at once"
+      tells:
+        en: "Once in 10 years a province without food can eat one level of its largest building. That is food for 6 months."
+        ru: "Раз в 10 лет провинция, где кончилась еда, может съесть один уровень самой большой постройки. Это еда на 6 месяцев."
+    text:
+      en: "Bricks and loaves share a mould, so each wall has some of both. In the hungry spring we ate the town hall as far as the stairs. The raisins were on the upper floor."
+      ru: "Кирпич и хлеб у нас из одной формы, и в каждой стене есть сухари. К весне ратушу доели до второго этажа. Судья просит не трогать его угол: он с изюмом."
+  paper_plumage:
+    number: 109
+    group: own
+    advance: {key: artists_advance_discovery, age: 3}
+    race: birdfolk
+    name: {en: "Paper Plumage", ru: "Бумажные перья"}
+    pulls: [individualism, innovative]
+    gives: {global_pop_promotion_speed_modifier: medium}
+    costs: {nobles_estate_target_satisfaction: small}
+    text:
+      en: "Your feathers show how you have lived. At weddings you may pin on paper ones and have lived better. My aunt came as an admiral. We all saluted. Then it rained."
+      ru: "По перьям видно, как ты жил. На свадьбу можно приколоть бумажные: как хотел бы. Сосед пришёл отцом семерых. Весь вечер его спрашивали, как младшенький."
+
+  # from what the country has lived through
+  the_seal_in_two_halves:
+    number: 110
+    group: own
+    advance: {key: chancery_records, age: 2}
+    lived: schism
+    name: {en: "The Seal in Two Halves", ru: "Печать пополам"}
+    pulls: [conciliatory, humanist]
+    gives: {tolerance_own: medium}
+    costs: {court_spending_efficiency: small}
+    text:
+      en: "Since the schism my sister prays to the other one. We broke the family seal, half each. Neither can sign a thing alone, so she still comes on Sundays."
+      ru: "После раскола сестра молится другому богу. Печать семьи разломили пополам. Врозь теперь ни одной бумаги не подписать, и по воскресеньям она у нас."
+  chalk_on_our_own_door:
+    number: 111
+    group: own
+    advance: {key: lazaretto_advance, age: 3}
+    lived: epidemic
+    name: {en: "Chalk on Our Own Door", ru: "Мелом на своей двери"}
+    pulls: [individualism, inward]
+    gives: {global_disease_resistance: medium}
+    costs: {global_production_efficiency: small}
+    text:
+      en: "A chalk cross on the door keeps everybody away for forty days. Anyone may draw one. My wife's family comes on Friday. I have bought two pieces of chalk."
+      ru: "Меловой крест на двери — и сорок дней никто не войдёт. Рисовать можно самим. В пятницу приезжает тёща. Мел в лавке кончился ещё в среду."
+  the_receipts_have_boots:
+    number: 112
+    group: own
+    advance: {key: mercenaries_reformation_advance, age: 4}
+    lived: lost_war
+    name: {en: "The Receipts Have Boots", ru: "Расписки в сапогах"}
+    pulls: [capital_economy, plutocracy]
+    gives: {army_maintenance_efficiency: medium}
+    costs: {tax_income_efficiency: small}
+    text:
+      en: "The shops take soldiers' wage receipts. I paid for bread with a month of war. I have never been a soldier. My grandmother bought it from a man without shoes."
+      ru: "Лавки берут солдатские расписки. Я расплатился за сапоги прошлогодним походом. Сапожник проверил печать и спросил, лучше ли теперь кормят в армии."
+  the_enemys_window:
+    number: 113
+    group: own
+    advance: {key: artillery_institution_advance, age: 4}
+    lived: siege
+    name: {en: "The Enemy's Window", ru: "Окно от неприятеля"}
+    pulls: [humanist, outward]
+    gives: {global_construction_speed: medium}
+    costs: {global_defensive: small}
+    text:
+      en: "A hole from a cannon ball gets a frame and glass. We have the best light in the street. My brother lives on the safe side and is bitter about it."
+      ru: "Дыру от ядра не закладывают, а стеклят. У нас теперь самая светлая кухня на улице. Брат живёт с безопасной стороны и страшно завидует."

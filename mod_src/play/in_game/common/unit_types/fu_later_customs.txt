@@ -1,0 +1,33 @@
+# Answer the Thunder (custom 103): a small gun for each 50,000 peasants, raised in villages. One type for each age.
+a_fu_village_gun_4 = {
+	copy_from = a_age_4_reformation_artillery
+	is_special = yes
+	buildable = yes
+	upgrades_to = a_fu_village_gun_5
+	construction_demand = infantry_construction
+	maintenance_demand = infantry_maintenance
+	limit = fu_village_guns_allowed
+	country_potential = { has_religious_aspect = religious_aspect:fu_cu_answer_the_thunder }
+	location_potential = { location_rank = location_rank:rural_settlement }
+}
+a_fu_village_gun_5 = {
+	copy_from = a_age_5_absolutism_artillery
+	is_special = yes
+	buildable = yes
+	upgrades_to = a_fu_village_gun_6
+	construction_demand = infantry_construction
+	maintenance_demand = infantry_maintenance
+	limit = fu_village_guns_allowed
+	country_potential = { has_religious_aspect = religious_aspect:fu_cu_answer_the_thunder }
+	location_potential = { location_rank = location_rank:rural_settlement }
+}
+a_fu_village_gun_6 = {
+	copy_from = a_age_6_revolutions_artillery
+	is_special = yes
+	buildable = yes
+	construction_demand = infantry_construction
+	maintenance_demand = infantry_maintenance
+	limit = fu_village_guns_allowed
+	country_potential = { has_religious_aspect = religious_aspect:fu_cu_answer_the_thunder }
+	location_potential = { location_rank = location_rank:rural_settlement }
+}

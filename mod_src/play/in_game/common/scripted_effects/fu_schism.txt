@@ -218,6 +218,7 @@ fu_schism_rupture = {
 		random_country_in_religion = { limit = { is_ai = yes } set_variable = { name = fu_first_of_side value = scope:fu_side_a } }
 		random_country_in_religion = { limit = { is_ai = yes NOT = { has_variable = fu_first_of_side } } set_variable = { name = fu_first_of_side value = scope:fu_side_b } }
 		every_country_in_religion = {
+			set_variable = { name = fu_lived_schism value = yes years = 100 }		# later customs: The Seal in Two Halves
 			if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_schism.3 } }
 			else_if = {
 				limit = { has_variable = fu_first_of_side }

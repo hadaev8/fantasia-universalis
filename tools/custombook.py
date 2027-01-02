@@ -1,5 +1,5 @@
-"""The 89 customs as religious aspects of the game (SPEC 5.9, PLAN 6.9a). Numbers and texts: data/customs.yaml; the nine things that a custom can open
-and what happens once a year: mod_src/play/.../fu_customs.txt.
+"""The 89 customs and the 24 later ones, which open with an advance, as religious aspects of the game (SPEC 5.9, PLAN 6.9a and 6.9c). Numbers and texts:
+data/customs.yaml and data/later_customs.yaml; the things that a custom can open and what happens once a year: mod_src/play/.../fu_customs.txt, fu_later_customs.txt.
 
 The window and the three actions are those of the game; mod_src/play/vanilla rules in mod_src/common/vanilla.yaml (category `customs`) give them our prices and conditions.
 """
@@ -8,6 +8,7 @@ from collections import Counter
 from functools import cache
 
 import content
+import peoples
 import religion
 import tastes
 from blocks import block, join, loc_file, static_modifiers
@@ -21,6 +22,17 @@ C = "in_game/common"
 @cache
 def table():
     return content.load("customs")
+
+
+@cache
+def later():
+    return content.load("later_customs")
+
+
+@cache
+def every():
+    """All customs, the later ones too."""
+    return table()["customs"] | later()["customs"]
 
 
 def ref(key):
@@ -52,6 +64,49 @@ def offers(world):
                 seen |= set(customs[best]["pulls"])
         out[f["id"]] = chosen
     return out | {BLOOD: [k for k, c in customs.items() if c["group"] == "vampires"]}
+
+
+def offers_later(world):
+    """{faith: [later customs]}: those of an aspect where a god of the faith has one of them, all others everywhere. Vampires keep to their own."""
+    gods = {g["id"]: set(g["aspects"]) for g in world["gods"]}
+    return {f["id"]: [k for k, c in later()["customs"].items() if "aspects" not in c or any(gods[g] & set(c["aspects"]) for g in f["gods"])]
+            for f in world["faiths"] if f["id"] not in NONE | {BLOOD}}
+
+
+def homes(world):
+    """{custom: [faiths that offer it]}"""
+    both = [offers(world), offers_later(world)]
+    return {k: [f for can in both for f, keys in can.items() if k in keys] for k in every()}
+
+
+def at_home(key, can):
+    """Conditions of a country whose faith offers the custom; what belongs to no god is at home everywhere but with those who have no customs of the gods."""
+    if every()[key]["group"] == "own":
+        return [block("NOR", *(f"religion = religion:fu_{f}" for f in sorted(NONE | {BLOOD})))]
+    return [block("OR", *(f"religion = religion:fu_{f}" for f in can[key]))] if can[key] else ["always = no"]
+
+
+def mains(custom):
+    """What the custom is there for: later ones never stand beside another with the same."""
+    return set(list(custom["gives"])[:1]) | set(custom.get("opens", {}).get("main", {}))
+
+
+def enemies(key):
+    """Customs that cannot stand beside this one, in the order of the tables. Two of Our Own Idea may stand together."""
+    customs, new = every(), later()["customs"]
+    c, pairs = customs[key], table()["opinions"]["excludes"]
+    out = {k for k, x in customs.items() if x["group"] == c["group"] != "own"}
+    out |= {k for k, x in customs.items() if (key in new or k in new) and mains(c) & mains(x)}
+    out |= {k for k, x in customs.items() for pair in pairs if {c["number"], x["number"]} == set(pair)}
+    return [k for k in customs if k in out - {key}]
+
+
+def asks(custom):
+    """What a later custom wants besides its advance."""
+    if "race" in custom:
+        group = f"culture_group:{peoples.group(custom['race'])}"
+        return block("OR", f"culture ?= {{ has_culture_group = {group} }}", f"\"culture_group_percentage_in_country({group})\" >= {later()['rules']['race_share']}")
+    return f"has_variable = fu_lived_{custom['lived']}" if "lived" in custom else ""
 
 
 def slots(faith):
@@ -122,22 +177,25 @@ def opinions():
 
 
 def aspects(world):
-    data, can, think = table(), offers(world), opinions()
-    customs = data["customs"]
+    data, can, think = table(), homes(world), opinions()
+    customs, new, years = every(), later()["customs"], later()["rules"]["ages"]
     by_no, out = {c["number"]: k for k, c in customs.items()}, []
     for key, c in customs.items():
         n = c["number"]
-        enemies = {by_no[b if a == n else a] for a, b in data["opinions"]["excludes"] if n in (a, b)}
-        enemies |= {k for k, x in customs.items() if x["group"] == c["group"] and k != key}
         numbers = {m: v for m, v in religion.effects_of(c, data).items() if m != "deeds"} | {f"monthly_towards_{v}": data["pull"] for v in c["pulls"]}
         if key == "cradle_lots":
             numbers["global_nobles_estate_power"] = -0.2        # part of what it opens
+        if key in new:          # asked when it is taken, not afterwards. Who it stands beside: fu_custom_fits, for it can take the place of an enemy
+            has = f"has_religious_aspect = {ref(key)}"
+            when = [block("visible", block("OR", has, block("AND", f"OR = {{ current_year >= {years[c['advance']['age']]} has_global_variable = fu_testing }}", asks(c)))),
+                    block("enabled", block("OR", has, f"has_advance = {c['advance']['key']}"))]
+        else:
+            when = [block("enabled", block("NOR", *(f"has_religious_aspect = {ref(k)}" for k in enemies(key))),
+                          "government_type = government_type:monarchy" if key == "cradle_lots" else "")]
         out.append(block(
-            f"fu_cu_{key}", *(f"religion = fu_{f}" for f, keys in can.items() if key in keys),
-            block("enabled", block("NOR", *(f"has_religious_aspect = {ref(k)}" for k in customs if k in enemies)),
-                  "government_type = government_type:monarchy" if key == "cradle_lots" else ""),
+            f"fu_cu_{key}", *(f"religion = fu_{f}" for f in can[key]), *when,
             block("modifier", *(f"{m} = {v}" for m, v in numbers.items())),
-            block("opinions", *(f"fu_cu_{by_no[x]} = {v}" for x, v in sorted(think[n].items())))))
+            block("opinions", *(f"fu_cu_{by_no[x]} = {v}" for x, v in sorted(think.get(n, {}).items())))))
     return join(out)
 
 
@@ -191,31 +249,82 @@ def taste_told(custom):
             "ru": f"Люди покупают больше этого товара: {named}. Выгодно, если мы делаем его сами; если покупаем — он дорожает."} if goods else None
 
 
+def opens_with(custom):
+    """The advance of a later custom and what it asks for besides, for the player."""
+    out = {"en": f"Opens with the advance ${custom['advance']['key']}$", "ru": f"Открывается с технологией «${custom['advance']['key']}$»"}
+    if "race" in custom:
+        group = f"${peoples.group(custom['race'])}$"
+        out = {"en": out["en"] + f", where this race leads or is a tenth of the people: {group}", "ru": out["ru"] + f", где эта раса правит или её не меньше десятой части: {group}"}
+    elif "lived" in custom:
+        out = {lang: f"{out[lang]}, {later()['lived'][custom['lived']][lang]}" for lang in out}
+    return {lang: text + "." for lang, text in out.items()}
+
+
+def pull_factors(custom):
+    """Twice the weight for each pull on whose side the country is, half for each on whose other side it is."""
+    out = []
+    for pull in custom["pulls"]:
+        if pull in table()["later"]:
+            continue
+        pair, sign = side(pull)
+        here, there = (f"societal_value:{pair} {'<' if s < 0 else '>'} 0" for s in (sign, -sign))
+        out += [block("if", f"limit = {{ {here} }}", "multiply = 2"), block("else_if", f"limit = {{ {there} }}", "multiply = 0.5")]
+    return out
+
+
+def places():
+    """Triggers for the two actions: which later custom fits, and which old one can make room for it."""
+    new, most = later()["customs"], later()["rules"]["own"]["most"]
+    own = [k for k, c in new.items() if c["group"] == "own"]
+    found = lambda scope, keys: [f"{scope} = {ref(k)}" for k in keys]  # noqa: E731
+    fits, room = [block("NOR", *found("this", new))], ["NOT = { exists = scope:replacement_religious_aspect }", block("NOR", *found("scope:replacement_religious_aspect", new))]
+    for key in new:
+        full = ["fu_own_ideas_full = yes"] if key in own else []
+        fits.append(block("AND", f"this = {ref(key)}", block("scope:actor", block("NOR", *(f"has_religious_aspect = {ref(k)}" for k in enemies(key)), *full))))
+        room.append(block("AND", f"scope:replacement_religious_aspect = {ref(key)}",
+                          *(block("NOT", block("AND", f"scope:actor = {{ has_religious_aspect = {ref(k)} }}", f"NOT = {{ this = {ref(k)} }}")) for k in enemies(key)),
+                          block("OR", "scope:actor = { fu_own_ideas_full = no }", *found("this", own)) if full else ""))
+    return [block("fu_own_ideas_full", block("calc_true_if", f"amount = {most}", *(f"has_religious_aspect = {ref(k)}" for k in own))),
+            "# this = a custom that somebody wants, scope:actor", block("fu_custom_fits", block("OR", *fits)),
+            "# this = a custom that would go, scope:replacement_religious_aspect = the one that would come", block("fu_custom_makes_room", block("OR", *room)),
+            block("fu_takes_a_later_custom", "exists = scope:replacement_religious_aspect", block("OR", *found("scope:replacement_religious_aspect", new)))]
+
+
+def news(world):
+    """(effect, events, texts): the player hears once of each later custom that can be taken, one in a year."""
+    can, rows, events, texts = homes(world), [], [], {}
+    for n, (key, c) in enumerate(later()["customs"].items(), 1):
+        rows.append(block("if" if n == 1 else "else_if", block("limit", f"NOR = {{ has_variable = fu_heard_{n} has_religious_aspect = {ref(key)} }}", f"has_advance = {c['advance']['key']}", asks(c),
+                                                               *at_home(key, can)),
+                          f"set_variable = {{ name = fu_heard_{n} value = yes }}", f"trigger_event_non_silently = {{ id = fu_new_customs.{n} }}"))
+        events.append(block(f"fu_new_customs.{n}", "type = country_event", f"title = fu_cu_{key}", f"desc = fu_new_customs_{n}_desc", "outcome = neutral", "illustration_tags = { 10 = interior }",
+                            "option = { name = fu_new_customs_a }"))
+        texts[f"fu_new_customs_{n}_desc"] = {"en": f"$fu_cu_{key}_desc$\\n\\nOur people have begun to do this. It can now be made a custom of the country.",
+                                             "ru": f"$fu_cu_{key}_desc$\\n\\nУ нас так уже делают. Теперь это можно сделать обычаем страны."}
+    texts["fu_new_customs_a"] = {"en": "Let us think about it", "ru": "Надо подумать"}
+    return block("fu_tell_of_customs", *rows), "\n".join(["namespace = fu_new_customs", *events]) + "\n", texts
+
+
 def script(world):
     """Values, triggers and effects that go through all customs."""
-    data = table()
-    customs = data["customs"]
-    weights, drops, deeds, gone, log = [], [], [], [], []
-    can = offers(world)
+    data, customs, new, can = table(), every(), later()["customs"], homes(world)
+    weights, comes, goes, drops, deeds, gone, log = [], [], [], [], [], [], []
     for key, c in customs.items():
-        factors, against = [], []
-        for pull in c["pulls"]:
-            pair, sign = side(pull)
-            here, there = (f"societal_value:{pair} {'<' if s < 0 else '>'} 0" for s in (sign, -sign))
-            factors += [block("if", f"limit = {{ {here} }}", "multiply = 2"), block("else_if", f"limit = {{ {there} }}", "multiply = 0.5")]
-            against.append(f"societal_value:{pair} {'>' if sign < 0 else '<'} {-sign * 50}")
-        if c["pulls"] and any(v in data["later"] for v in c["pulls"]):
-            factors = [f for f, v in zip(factors, [v for v in c["pulls"] for _ in "ab"]) if v not in data["later"]]
-            against = []
+        factors, against = pull_factors(c), []
+        if not any(v in data["later"] for v in c["pulls"]):
+            against = [f"societal_value:{pair} {'>' if sign < 0 else '<'} {-sign * 50}" for pair, sign in map(side, c["pulls"])]
         bad = lacks(c) + (["fu_room_for_two_governors = no"] if key == "door_kin" else [])
-        weights.append(block("if", f"limit = {{ scope:target = {ref(key)} }}", "add = 10", *factors, block("if", f"limit = {{ {block('OR', *bad)} }}", "multiply = 0") if bad else "",
-                             block("if", f"limit = {{ {block('OR', *dear)} }}", "multiply = 0.5") if (dear := too_dear(c)) else ""))
+        weighed = ["add = 10", *factors, block("if", f"limit = {{ {block('OR', *bad)} }}", "multiply = 0") if bad else "",
+                   block("if", f"limit = {{ {block('OR', *dear)} }}", "multiply = 0.5") if (dear := too_dear(c)) else ""]
+        weights.append(block("if", f"limit = {{ scope:target = {ref(key)} }}", *weighed))
+        if key in new:
+            comes.append(block("if", f"limit = {{ scope:replacement_religious_aspect = {ref(key)} }}", *weighed))
+        goes.append(block("if", f"limit = {{ scope:existing_religious_aspect = {ref(key)} }}", "add = 10", *factors))
         if len(against) == 2:
             drops.append(block("AND", f"scope:existing_religious_aspect = {ref(key)}", *against))
-        if "deeds" in c["gives"]:
+        if "deeds" in {**c["gives"], **c["costs"]}:
             deeds.append(block("if", f"limit = {{ has_religious_aspect = {ref(key)} }}", f"change_variable = {{ name = fu_custom_deeds add = {religion.effects_of(c, data)['deeds']} }}"))
-        home = [f"religion = religion:fu_{f}" for f, keys in can.items() if key in keys]
-        gone.append(block("if", f"limit = {{ has_religious_aspect = {ref(key)} {block('NOR', *home) if home else ''} }}", f"remove_religious_aspect = {ref(key)}",
+        gone.append(block("if", f"limit = {{ has_religious_aspect = {ref(key)} {block('NOT', *at_home(key, can))} }}", f"remove_religious_aspect = {ref(key)}",
                           f"set_global_variable = {{ name = fu_log_m value = flag:{key} }}", "fu_log_custom_change = { what = gone }"))
         log.append(block("if", f"limit = {{ has_religious_aspect = {ref(key)} }}", f"set_global_variable = {{ name = fu_log_m value = flag:{key} }}", "fu_log_custom_change = { what = keeps }"))
     name = [block("if", f"limit = {{ $custom$ = {ref(k)} }}", f"set_global_variable = {{ name = fu_log_m value = flag:{k} }}") for k in customs]
@@ -223,22 +332,27 @@ def script(world):
     return {
         "script_values": join([note, "# root or this = country, scope:target = a custom: how much a computer wants it",
                                block("fu_weight_of_custom", "value = 0", block("scope:actor", *weights, "if = { limit = { stability < 30 } multiply = 0 }"),
-                                     "if = { limit = { scope:actor = { stability >= 30 } } multiply = { value = { 60 140 } divide = 100 } }")]),
-        "scripted_triggers": join([note, block("fu_custom_pulls_the_wrong_way", block("OR", *drops))]),
+                                     "if = { limit = { scope:actor = { stability >= 30 } } multiply = { value = { 60 140 } divide = 100 } }"),
+                               "# an exchange: what a later custom is worth to a computer, and what the one that goes is worth", block("fu_weight_of_later", "value = 0", block("scope:actor", *comes)),
+                               block("fu_weight_of_old", "value = 0", block("scope:actor", *goes))]),
+        "scripted_triggers": join([note, block("fu_custom_pulls_the_wrong_way", block("OR", *drops)), *places()]),
         "scripted_effects": join([note, block("fu_count_custom_deeds", "set_variable = { name = fu_custom_deeds value = 0 }", *deeds), block("fu_lose_foreign_customs", *gone), *cravings(),
-                                  block("fu_name_custom", *name), block("fu_log_all_customs", *log)])}
+                                  block("fu_name_custom", *name), block("fu_log_all_customs", *log), news(world)[0]])}
 
 
 def problems():
     """The table itself is checked by tools/religion.py."""
     known = religion.names("modifiers", "Tag: ")
-    return religion.custom_problems(table(), religion.load("religious_modifiers"), known)
+    religious = religion.load("religious_modifiers")
+    return religion.custom_problems(table(), religious, known) + religion.later_problems(later(), table(), religious)
 
 
 def files(world):
     texts = {}
-    for key, c in table()["customs"].items():
-        tells = c.get("opens", {}).get("tells") or taste_told(c)
-        texts |= {f"fu_cu_{key}": c["name"], f"fu_cu_{key}_desc": {lang: c["text"][lang].strip() + (f"\\n\\n{tells[lang]}" if tells else "") for lang in ("en", "ru")}}
+    for key, c in every().items():
+        tells = [x for x in (c.get("opens", {}).get("tells") or taste_told(c), opens_with(c) if "advance" in c else None) if x]
+        texts |= {f"fu_cu_{key}": c["name"], f"fu_cu_{key}_desc": {lang: "\\n\\n".join([c["text"][lang].strip(), *(x[lang] for x in tells)]) for lang in ("en", "ru")}}
     craving, names = craving_modifiers()
-    return {f"{C}/religious_aspects/fu_customs.txt": aspects(world), "main_menu/common/static_modifiers/fu_cravings.txt": craving, **{f"{C}/{folder}/fu_customs_world.txt": text for folder, text in script(world).items()}, **loc_file("fu_customs", texts | names)}
+    _, events, told = news(world)
+    names |= told
+    return {"in_game/events/fu_new_customs.txt": events, f"{C}/religious_aspects/fu_customs.txt": aspects(world), "main_menu/common/static_modifiers/fu_cravings.txt": craving, **{f"{C}/{folder}/fu_customs_world.txt": text for folder, text in script(world).items()}, **loc_file("fu_customs", texts | names)}

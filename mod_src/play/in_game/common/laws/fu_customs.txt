@@ -1,3 +1,11 @@
+# The Tenant's Wall (custom 92)
+fu_whose_wall = {
+	unique = yes
+	law_category = administrative
+	potential = { has_religious_aspect = religious_aspect:fu_cu_the_tenants_wall }
+	fu_walls_go_too = { country_modifier = { global_migration_attraction = 0.15 global_construction_speed = -0.1 } wants_this_policy_bias = { if = { limit = { num_locations < 20 } add = 50 } } }
+	fu_walls_stay = { country_modifier = { global_construction_speed = 0.1 global_migration_speed_modifier = -0.1 } wants_this_policy_bias = { add = 20 } }
+}
 # Two Laws for Everything (custom 26). "Both" costs 5 stability each year: fu_customs_year
 fu_which_of_the_two = {
 	unique = yes

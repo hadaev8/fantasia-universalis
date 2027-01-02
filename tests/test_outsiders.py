@@ -109,3 +109,76 @@ def test_what_a_custom_opens_is_in_the_script():
     for key, folder in {"law_by_chorus": "estate_privileges", "two_laws_for_everything": "laws", "the_enemy_teaches": "unit_abilities", "the_listening_wage": "cabinet_actions",
                         "the_boat_in_the_attic": "levies"}.items():
         assert f"fu_cu_{key}" in (MOD_SRC / f"play/in_game/common/{folder}/fu_customs.txt").read_text(encoding="utf-8")
+
+
+# --- the later customs (PLAN 6.9c) ---
+
+def test_a_later_custom_opens_with_its_advance_and_is_asked_once(world):
+    text, new = custombook.aspects(world), custombook.later()["customs"]
+    for key, c in new.items():
+        body = text[text.index(f"fu_cu_{key} = {{"):].split("\n}\n")[0]
+        assert f"has_advance = {c['advance']['key']}" in body and body.count(f"has_religious_aspect = {custombook.ref(key)}") == 2      # seen and allowed: who has it keeps it
+        assert ("fu_lived_" in body) == ("lived" in c) and ("culture_group:" in body) == ("race" in c)
+
+
+def test_later_customs_belong_to_the_gods_or_to_nobody(world):
+    gods, can, new = {g["id"]: set(g["aspects"]) for g in world["gods"]}, custombook.offers_later(world), custombook.later()["customs"]
+    assert not {custombook.BLOOD, *custombook.NONE} & set(can)
+    for f in world["faiths"]:
+        for key in can.get(f["id"], []):
+            assert "aspects" not in new[key] or any(gods[g] & set(new[key]["aspects"]) for g in f["gods"])
+
+
+def test_nobody_has_a_later_custom_in_1337(data, world):
+    assert not set(custombook.at_start(data, world).values()) & set(custombook.later()["customs"])
+
+
+def test_who_stands_beside_a_later_custom():
+    assert "the_last_one_was_better" in custombook.enemies("errata")                   # the same sphere
+    assert "the_tenants_wall" in custombook.enemies("the_bed_comes_down")              # the same gain, once by a law
+    assert "the_pike_through_two_houses" not in custombook.enemies("the_bed_comes_down")
+    for key in custombook.every():
+        assert all(key in custombook.enemies(k) for k in custombook.enemies(key))
+
+
+def test_five_slots_one_in_a_hundred_years():
+    assert custombook.table()["rules"]["slots"]["normal"] == [1337, 1437, 1537, 1637, 1737] and custombook.slots("faith_01") == 5 and custombook.slots(custombook.BLOOD) == 2
+    text = (MOD_SRC / "play/in_game/common/script_values/fu_customs.txt").read_text(encoding="utf-8")
+    assert all(f"current_year >= {y}" in text for y in (1437, 1537, 1637, 1737))
+
+
+def test_a_later_custom_can_take_the_place_of_another():
+    import vanilla
+    text = vanilla.make(None, "fu_play")["files"]["in_game/common/generic_actions/general_religion.txt"]
+    for word in ("fu_custom_fits = yes", "fu_custom_makes_room = yes", "value = price:fu_custom_for_a_later_one", "ai_will_do = { add = fu_custom_exchange }", "fu_may_exchange_for_later = yes"):
+        assert text.count(word) == 1, word
+    assert text.count("{") == text.count("}")
+
+
+def test_what_a_later_custom_opens_is_in_the_script():
+    hand = "".join(p.read_text(encoding="utf-8") for p in (MOD_SRC / "play/in_game/common").rglob("fu_*ustoms.txt"))
+    for key, c in custombook.later()["customs"].items():
+        assert ("opens" in c) == (custombook.ref(key) in hand), key
+    schism = (MOD_SRC / "play/in_game/common/scripted_effects/fu_schism.txt").read_text(encoding="utf-8")
+    assert all(f"fu_lived_{x}" in hand + schism for x in custombook.later()["lived"])
+
+
+def test_the_player_hears_of_each_later_custom(world):
+    effect, events, texts = custombook.news(world)
+    n = len(custombook.later()["customs"])
+    assert effect.count("trigger_event_non_silently") == events.count("type = country_event") == n == 24
+    assert all(f"fu_new_customs_{i}_desc" in texts for i in range(1, n + 1))
+
+
+@pytest.mark.parametrize("change, said", [
+    (lambda c: c["errata"]["advance"].update(age=4), "errata: no advance printing_press_advance in age 4"),
+    (lambda c: c["errata"].update(race="ogre"), "errata: more than one condition besides the advance"),
+    (lambda c: c["errata"].update(aspects=["shame", "no_such_thing", "white_lies"]), "errata: unknown aspect no_such_thing"),
+    (lambda c: c["under_the_glue"].update(gives={"global_max_literacy": "medium"}), "under_the_glue: its main gain is the religious modifier of its own sphere"),
+])
+def test_mistakes_in_the_later_customs_are_named(change, said):
+    import copy
+    import religion
+    later = copy.deepcopy(custombook.later())
+    change(later["customs"])
+    assert said in religion.later_problems(later, custombook.table(), religion.load("religious_modifiers"))

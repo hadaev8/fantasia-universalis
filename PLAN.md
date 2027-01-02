@@ -592,7 +592,6 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
     - Three customs made the people grow faster, which stays forbidden; they got other bonuses.
   - **Eleven customs that were not worth their slot** (asked for by the author, 01.01.2027; written 02.01.2027, `experiments/customs/weak_customs.md`): tradition and spying as gains and prices are gone. New: one more governor for 20% of the crown's power, a remembered ruler, research from travellers, a reason for war after a lost one, caught spy networks that change sides. **Nothing of it was tested**, by wish of the author: neither the tests of the tools nor the game.
   - The local governor stays as in the game: only in a city, no new building, and Door Kin gives one more **[D]** (author, 02.01.2027).
-  - Idea of the author (02.01.2027), not built: new customs that open with certain advances. One slot more every 100 years, so five in the end: 1337, 1437, 1537, 1637, 1737 (idea of the author, 02.01.2027); today there are three. To settle first: with one custom from a sphere at most, 25% of the faiths of 30 generated worlds could never fill five; the limits for all customs together (SPEC 5.9) were set for three; vampires stop at two. Worked out in `IDEAS.md`, 6: the rules and 24 customs, a proposal **[P]**.
   - Result: countries of one faith pick different customs, and the AI picks them too.
   - Verify: `python tools/validate.py customs`
 - [ ] **6.9b 🎮 Tastes: races, faiths and customs want different goods** (idea and go-ahead of the author, 27.12.2026 and 2.1.2027; the numbers are **[P]**)
@@ -602,6 +601,14 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - Still to do in the game: 1. whether race and faith multiply, in a trial of 13 months: `python tools/segment.py tastes --mods fu_play fu_trial_tastes --months 13`. 2. 100 years without a player, with tastes and without. If the prices show nothing, leave it there and do not raise the numbers **[P]**.
   - Result: the demand for a good depends on who lives there and what they believe, and no good runs short all over the world.
   - Verify: `python tools/validate.py tastes`
+- [ ] **6.9c 🎮 Later customs: they open with advances** (idea and go-ahead of the author, 02.01.2027; the 24 customs and their numbers are **[P]**)
+  - Written 02.01.2027: 24 customs, five slots in place of three, the exchange for 20 stability, what a country has lived through, and the computer's part. Rules in SPEC 5.9, numbers in `data/later_customs.yaml`, tool `tools/custombook.py`, scripts `fu_later_customs.txt`.
+  - No advance of our own: all 19 that the customs hang on stand in the game, and every country can reach them. Our own advances could only repeat them.
+  - Changed against the draft: Answer the Thunder opens a gun and no levy, for the game raises only one levy from a group of people, and the gun would have replaced the infantry. Under the Glue and Ask Again on the Way Home got another gain, because theirs was the religious modifier of their own sphere. For Comparison lowers the control of the province, since there is no modifier for the tax of a place.
+  - To see in the game: whether a custom stays out of the list until its condition is met; whether a custom that is held stays when the condition is gone; the price of 20; five slots in the window; how many countries exchange a custom by 1600 (15 to 40% would be good, under 5% the computer does not find it); whether one of the six open customs is everywhere (more than 20%).
+  - Not built: waiting for the current research before a slot is filled, and old customs that change where they stand (`IDEAS.md`, 6).
+  - Result: a country of 1650 has other habits than in 1337, and one can tell why.
+  - Verify: `python tools/validate.py customs`
 - [ ] **6.10 🎮 100-year observation**
   - Result: the AI asks for miracles, some requests are refused, and no pool stays empty or full, also after a schism.
   - Verify: `python tools/validate.py balance --years 100`

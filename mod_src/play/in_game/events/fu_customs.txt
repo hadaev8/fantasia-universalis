@@ -17,3 +17,45 @@ fu_customs.2 = {			# The Last One Was Better: for what the last great ruler is r
 	option = { name = fu_customs_2_b fu_praise = { what = dip } }
 	option = { name = fu_customs_2_c fu_praise = { what = mil } }
 }
+fu_customs.3 = {			# Bottled Summer
+	type = country_event
+	title = fu_customs_3_title
+	desc = fu_customs_3_desc
+	outcome = positive
+	illustration_tags = { 10 = interior }
+	option = { name = fu_customs_3_a add_war_exhaustion = -2 }
+}
+fu_customs.4 = {			# Yesterday We Won: which edition
+	type = country_event
+	title = fu_customs_4_title
+	desc = fu_customs_4_desc
+	outcome = positive
+	illustration_tags = { 10 = interior }
+	option = { name = fu_customs_4_a fu_everybody_came_home = yes }
+	option = { name = fu_customs_4_b fu_we_took_the_city = yes }
+}
+fu_customs.5 = {			# For Comparison: something came out of it
+	type = country_event
+	title = fu_customs_5_title
+	desc = fu_customs_5_desc
+	outcome = positive
+	illustration_tags = { 10 = interior }
+	option = { name = fu_customs_5_a add_research_progress = 50 }
+}
+fu_customs.6 = {			# For Comparison: nothing was proved
+	type = country_event
+	title = fu_customs_6_title
+	desc = fu_customs_6_desc
+	outcome = positive
+	illustration_tags = { 10 = interior }
+	option = { name = fu_customs_6_a add_research_progress = 10 }
+}
+fu_customs.7 = {			# The Bread Brick: scope:fu_hungry
+	type = country_event
+	title = fu_customs_7_title
+	desc = fu_customs_7_desc
+	outcome = positive
+	illustration_tags = { 10 = interior }
+	option = { name = fu_customs_7_a fu_eat_a_wall = yes }
+	option = { name = fu_customs_7_b  }
+}

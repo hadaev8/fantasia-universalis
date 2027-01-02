@@ -1,3 +1,11 @@
+# Ours Would Be Twelve (custom 102): given and taken by fu_open_by_custom
+fu_child_in_the_picture = {
+	estate = burghers_estate
+	potential = { has_religious_aspect = religious_aspect:fu_cu_ours_would_be_twelve }
+	allow = { always = no }
+	can_revoke = { always = no }
+	country_modifier = { global_pop_promotion_speed_modifier = 0.1 burghers_estate_target_satisfaction = 0.05 burghers_estate_max_tax = -0.05 global_burghers_estate_power = 0.05 }
+}
 # Law by Chorus (custom 24): given and taken by fu_open_by_custom
 fu_chorus = {
 	estate = peasants_estate

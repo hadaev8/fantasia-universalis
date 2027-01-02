@@ -4,3 +4,7 @@ fu_stones_on_the_carts = { game_data = { category = country } global_levy_size_m
 fu_praised_adm = { game_data = { category = country } global_build_buildings_efficiency = 0.1 country_cabinet_efficiency = 0.05 }
 fu_praised_dip = { game_data = { category = country } diplomatic_reputation = 2 global_estate_target_satisfaction = 0.05 }
 fu_praised_mil = { game_data = { category = country } discipline = 0.05 land_morale_modifier = 0.05 }
+# the later customs
+fu_everybody_came_home = { game_data = { category = country } global_levy_size_modifier = -0.1 }
+fu_we_took_the_city = { game_data = { category = country } legislative_efficiency = -0.05 }
+fu_the_other_way_round = { game_data = { category = location } local_max_control = -0.25 }

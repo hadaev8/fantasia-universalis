@@ -1,7 +1,11 @@
-# One custom from the start, a second from 1437, a third from 1637 (data/customs.yaml, rules.slots). Vampires stop at two by their faith.
+# One custom from the start and one more every 100 years, five from 1737 (data/customs.yaml, rules.slots). Vampires stop at two by their faith.
 fu_custom_slots = {
 	value = 1
 	if = { limit = { current_year >= 1437 } add = 1 }
+	if = { limit = { current_year >= 1537 } add = 1 }
 	if = { limit = { current_year >= 1637 } add = 1 }
+	if = { limit = { current_year >= 1737 } add = 1 }
 }
 fu_custom_drop = { value = -1 if = { limit = { scope:actor = { stability >= 50 fu_custom_pulls_the_wrong_way = yes } } add = 11 } }
+# What an exchange is worth to a computer: only for a later custom, which has to be worth half as much again as the one that goes
+fu_custom_exchange = { value = -1 if = { limit = { fu_takes_a_later_custom = yes } add = fu_weight_of_later subtract = { value = fu_weight_of_old multiply = 1.5 } } }

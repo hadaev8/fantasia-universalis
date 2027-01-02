@@ -17,7 +17,7 @@
 # Checked by python tools/religion.py, which also writes all numbers into .run/religion.md
 
 rules:
-  slots: {normal: [1337, 1437, 1637], vampires: [1337, 1437]}
+  slots: {normal: [1337, 1437, 1537, 1637, 1737], vampires: [1337, 1437]}
   groups: "At most one custom from each sphere and one from the way of life. Vampires choose from their own four"
   list: "A faith offers both customs of its way of life and, for each sphere of its gods, 5 customs if it has up to 3 spheres, 3 if it has 4 or 5, 2 if it has more. The export draws them, first those that pull to different sides"
   start: "In 1337 every country has one custom. The export draws it: twice the chance for each pull on whose side the value of the country already is, half for each on whose other side it is"
@@ -70,6 +70,7 @@ sizes:
   global_fish_pop_demand: [-0.1, -0.2]
   global_fruit_output_modifier: [0.1, 0.2]
   global_fur_pop_demand: [-0.1, -0.2]
+  global_glass_pop_demand: [-0.1, -0.2]
   global_institution_growth_modifier: [0.1, 0.2]
   global_leather_pop_demand: [-0.1, -0.2]
   global_legumes_pop_demand: [-0.1, -0.2]
@@ -89,6 +90,7 @@ sizes:
   global_monthly_literacy: [0.005, 0.01]
   global_monthly_prosperity: [0.0005, 0.001]
   global_nobles_estate_power: [-0.1, -0.2]
+  global_paper_pop_demand: [-0.1, -0.2]
   global_pop_assimilation_speed_modifier: [0.05, 0.1]
   global_pop_conversion_speed_modifier: [0.05, 0.1]
   global_pop_food_consumption: [-0.025, -0.05]

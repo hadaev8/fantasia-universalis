@@ -2,3 +2,4 @@
 fu_custom_taken = { stability = 10 }
 fu_custom_dropped = { stability = 40 }
 fu_custom_exchanged = { stability = 50 }
+fu_custom_for_a_later_one = { stability = 20 }

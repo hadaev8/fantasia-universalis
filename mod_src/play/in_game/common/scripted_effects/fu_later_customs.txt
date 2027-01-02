@@ -1,0 +1,85 @@
+# The 24 customs that open with an advance (SPEC 5.9, data/later_customs.yaml): what a country has lived through, and the rules of five of them.
+
+# --- what the country has lived through, for 100 years ---
+fu_remember_an_epidemic = {		# once a year, this = country
+	if = { limit = { capital ?= { fu_outbreak_here = yes } } set_variable = { name = fu_lived_epidemic value = yes years = 100 } }
+}
+fu_remember_a_siege = {			# scope:target = the place, root = who fought for it
+	scope:target = {
+		if = {
+			limit = { exists = owner owner = { is_rebel_country = no } NOT = { owner = root } NOT = { location_rank = location_rank:rural_settlement } }
+			owner = { set_variable = { name = fu_lived_siege value = yes years = 100 } }
+		}
+	}
+}
+
+# --- once a year ---
+fu_later_customs_year = {
+	fu_remember_an_epidemic = yes
+	fu_compare = yes
+	fu_ghost_village_pays = yes
+	fu_look_for_a_wall = yes
+	if = { limit = { is_ai = no } fu_tell_of_customs = yes }
+}
+
+# For Comparison: what came out of it is decided at once and told after 5 years
+fu_compare = {
+	if = {
+		limit = { has_religious_aspect = religious_aspect:fu_cu_for_comparison NOT = { has_variable = fu_compared } exists = capital any_province = { NOT = { this = root.capital.province } } }
+		set_variable = { name = fu_compared value = yes years = 20 }
+		random_province = {
+			limit = { NOT = { this = root.capital.province } }
+			every_location_in_province = { limit = { owner ?= root } add_location_modifier = { modifier = fu_the_other_way_round years = 5 mode = replace } }
+		}
+		random_list = {
+			2 = { trigger_event_non_silently = { id = fu_customs.5 years = 5 } }
+			1 = { trigger_event_non_silently = { id = fu_customs.6 years = 5 } }
+		}
+	}
+}
+
+# The Village That Pays
+fu_ghost_village_pays = {
+	if = {
+		limit = { has_religious_aspect = religious_aspect:fu_cu_the_village_that_pays num_loans > 0 }
+		add_gold = { value = monthly_income_total multiply = 0.5 min = 0 }
+	}
+}
+
+# The Bread Brick
+fu_look_for_a_wall = {
+	if = {
+		limit = { has_religious_aspect = religious_aspect:fu_cu_the_bread_brick NOT = { has_variable = fu_ate_a_wall } any_province = { fu_can_eat_a_wall = yes } }
+		random_province = { limit = { fu_can_eat_a_wall = yes } save_scope_as = fu_hungry }
+		if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_customs.7 } }
+		else = { fu_eat_a_wall = yes }
+	}
+}
+fu_eat_a_wall = {				# this = country, scope:fu_hungry = province
+	set_variable = { name = fu_ate_a_wall value = yes years = 10 }
+	scope:fu_hungry = {
+		change_province_food = fu_six_months_of_food
+		ordered_location_in_province = {
+			limit = { owner ?= root any_buildings_in_location = { fu_ordinary_building = yes } }
+			order_by = num_buildings
+			fu_ev_largest_building = { by = -1 }
+		}
+	}
+}
+
+# Bottled Summer
+fu_open_the_bottles = {
+	set_variable = { name = fu_bottles_opened value = yes years = 10 }
+	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_customs.3 } }
+	else = { add_war_exhaustion = -2 }
+}
+
+# Yesterday We Won: this = the country that lost
+fu_two_endings = {
+	set_variable = { name = fu_ending_chosen value = yes years = 15 }
+	if = { limit = { is_ai = no } trigger_event_non_silently = { id = fu_customs.4 } }
+	else_if = { limit = { war_exhaustion >= 3 } fu_everybody_came_home = yes }
+	else = { fu_we_took_the_city = yes }
+}
+fu_everybody_came_home = { add_war_exhaustion = -2 add_country_modifier = { modifier = fu_everybody_came_home years = 5 mode = replace } }
+fu_we_took_the_city = { add_stability = 5 add_country_modifier = { modifier = fu_we_took_the_city years = 5 mode = replace } }

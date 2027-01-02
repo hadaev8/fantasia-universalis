@@ -1,0 +1,4 @@
+# The Bread Brick: this = province
+fu_six_months_of_food = { value = 0 every_location_in_province = { add = food_consumption } multiply = 6 }
+# Answer the Thunder: this = country, one gun for each 50,000 peasants (people are counted in thousands)
+fu_village_guns_allowed = { value = "pop_type_population_in_country(pop_type:peasants)" divide = 50 floor = yes }

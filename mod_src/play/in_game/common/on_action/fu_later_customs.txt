@@ -1,0 +1,18 @@
+yearly_country_pulse = { on_actions = { fu_later_customs_pulse } }
+monthly_country_pulse = { on_actions = { fu_bottles_pulse } }
+on_losing_war = { on_actions = { fu_war_was_lost } }
+on_siege_won = { on_actions = { fu_town_was_besieged } }
+on_siege_lost = { on_actions = { fu_town_was_besieged } }
+fu_later_customs_pulse = { trigger = { num_locations > 0 is_rebel_country = no } effect = { fu_later_customs_year = yes } }
+fu_bottles_pulse = {
+	trigger = { current_month <= 2 has_religious_aspect = religious_aspect:fu_cu_bottled_summer is_at_war = yes war_exhaustion >= 2 NOT = { has_variable = fu_bottles_opened } }
+	effect = { fu_open_the_bottles = yes }
+}
+fu_war_was_lost = {				# root = country
+	trigger = { root = scope:loser }
+	effect = {
+		if = { limit = { war_exhaustion >= 5 } set_variable = { name = fu_lived_lost_war value = yes years = 100 } }
+		if = { limit = { has_religious_aspect = religious_aspect:fu_cu_yesterday_we_won NOT = { has_variable = fu_ending_chosen } } fu_two_endings = yes }
+	}
+}
+fu_town_was_besieged = { trigger = { exists = scope:target } effect = { fu_remember_a_siege = yes } }

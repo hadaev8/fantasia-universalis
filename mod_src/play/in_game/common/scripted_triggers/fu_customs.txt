@@ -5,3 +5,5 @@ fu_draws_lots = { government_type = government_type:monarchy has_religious_aspec
 fu_room_for_two_governors = { any_owned_location = { count >= 2 is_capital = no OR = { location_rank = location_rank:city location_rank = location_rank:megalopolis } } }
 # this = unit
 fu_can_learn_from_losers = { is_army = yes has_prisoners = yes is_moving = no in_combat = no is_exiled = no NOT = { has_variable = fu_lesson } }
+# a computer looks for a later custom when it has no empty slot, can pay and some advance of age 2 can have opened one
+fu_may_exchange_for_later = { OR = { current_year >= 1342 has_global_variable = fu_testing } stability >= 40 fu_custom_slot_free = no fu_custom_may_change = yes }

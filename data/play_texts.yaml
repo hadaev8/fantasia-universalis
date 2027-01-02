@@ -517,6 +517,47 @@ FU_LOT_YOUNG_DESC: {en: "Under 30", ru: "Младше 30"}
 fu_custom_taken: {en: "A new custom", ru: "Новый обычай"}
 fu_custom_dropped: {en: "An old custom forgotten", ru: "Забытый обычай"}
 fu_custom_exchanged: {en: "One custom for another", ru: "Один обычай вместо другого"}
+MODIFIER_TYPE_NAME_fu_custom_for_a_later_one_cost_modifier: {en: "Price of changing to a later custom", ru: "Цена замены на поздний обычай"}
+MODIFIER_TYPE_DESC_fu_custom_for_a_later_one_cost_modifier: {en: "Price of changing to a later custom", ru: "Цена замены на поздний обычай"}
+fu_custom_for_a_later_one: {en: "A later custom for another", ru: "Поздний обычай вместо другого"}
+# the later customs (6.9c), [P]; names and stories: data/later_customs.yaml
+fu_child_in_the_picture: {en: "The Child in the Picture", ru: "Ребёнок с портрета"}
+fu_child_in_the_picture_desc: {en: "Whoever pays for an apprentice may say whom the child looks like.", ru: "Кто платит за ученика, тот и решает, на кого он похож."}
+fu_whose_wall: {en: "Whose Wall Is It", ru: "Чья стена"}
+fu_whose_wall_desc: {en: "The tenant built it. The landlord leaned on it for twenty years. The court has asked to see the wall.", ru: "Поставил её жилец. Хозяин двадцать лет на неё опирался. Суд просит принести стену."}
+fu_walls_go_too: {en: "The Walls Go Too", ru: "Стены едут с жильцом"}
+fu_walls_go_too_desc: {en: "People come gladly, for they know that they can leave. Builders find half a house.", ru: "К нам едут охотно: знают, что смогут уехать. Строителям достаётся полдома."}
+fu_walls_stay: {en: "The Walls Stay", ru: "Стены остаются"}
+fu_walls_stay_desc: {en: "The next tenant finds three walls and a door. Nobody hurries to move.", ru: "Новому жильцу достаются три стены и дверь. Переезжать никто не спешит."}
+a_fu_village_gun_4: {en: "Village Gun", ru: "Деревенская пушка"}
+a_fu_village_gun_4_desc: {en: "It was made to answer the thunder. It is not used to being answered.", ru: "Её отлили отвечать грому. Что ей самой ответят, она не привыкла."}
+a_fu_village_gun_5: {en: "Second Village Gun", ru: "Вторая деревенская пушка"}
+a_fu_village_gun_5_desc: {en: "It was made to answer the thunder. It is not used to being answered.", ru: "Её отлили отвечать грому. Что ей самой ответят, она не привыкла."}
+a_fu_village_gun_6: {en: "Third Village Gun", ru: "Третья деревенская пушка"}
+a_fu_village_gun_6_desc: {en: "It was made to answer the thunder. It is not used to being answered.", ru: "Её отлили отвечать грому. Что ей самой ответят, она не привыкла."}
+STATIC_MODIFIER_NAME_fu_everybody_came_home: {en: "Everybody Came Home", ru: "Все вернулись домой"}
+STATIC_MODIFIER_DESC_fu_everybody_came_home: {en: "It says so in print. Whoever is drafted now shows the page.", ru: "Так напечатано. Кого зовут в ополчение, тот показывает эту страницу."}
+STATIC_MODIFIER_NAME_fu_we_took_the_city: {en: "We Took the City", ru: "Мы взяли город"}
+STATIC_MODIFIER_DESC_fu_we_took_the_city: {en: "Half the country keeps the laws of the city that we did not take.", ru: "Полстраны живёт по законам города, которого мы не взяли."}
+STATIC_MODIFIER_NAME_fu_the_other_way_round: {en: "The Other Way Round", ru: "Всё наоборот"}
+STATIC_MODIFIER_DESC_fu_the_other_way_round: {en: "This province is the one that is being compared. Nobody has told it.", ru: "Сравнивают как раз эту провинцию. Ей об этом не сказали."}
+fu_customs_3_title: {en: "The Worst Week of the Winter", ru: "Самая стужа"}
+fu_customs_3_desc: {en: "The bottles were brought up from the cellar at noon. The whole street stood in the snow and breathed in. For as long as it lasted nobody mentioned the war.", ru: "В полдень из погреба подняли бутылки. Вся улица стояла в снегу и вдыхала. Пока хватило лета, про войну никто не сказал ни слова."}
+fu_customs_3_a: {en: "Keep the corks", ru: "Пробки сберегите"}
+fu_customs_4_title: {en: "Which Edition?", ru: "Какое издание?"}
+fu_customs_4_desc: {en: "The war is lost, and the printer has two endings on the shelf. In one everybody came home. In the other we took the city. He can only print one of them before the market opens.", ru: "Война проиграна, а у печатника на полке два конца. В одном все вернулись домой. В другом мы взяли город. До рынка успеют напечатать только один."}
+fu_customs_4_a: {en: "Everybody came home", ru: "Все вернулись домой"}
+fu_customs_4_b: {en: "We took the city", ru: "Мы взяли город"}
+fu_customs_5_title: {en: "The Comparison Is Finished", ru: "Сравнили"}
+fu_customs_5_desc: {en: "For five years one province did everything the other way round. They sowed in the evening and paid the clerk to stay away. The scholars have laid the two books side by side and have stopped laughing.", ru: "Пять лет одна провинция жила наоборот: сеяла по вечерам и платила писарю, чтобы не приходил. Учёные положили рядом две книги и перестали смеяться."}
+fu_customs_5_a: {en: "Write it down before they forget", ru: "Запишите, пока не забыли"}
+fu_customs_6_title: {en: "Nothing Was Proved", ru: "Ничего не доказано"}
+fu_customs_6_desc: {en: "For five years one province did everything the other way round. It turned out that the other provinces had been doing the same, out of curiosity. There was nothing left to compare.", ru: "Пять лет одна провинция жила наоборот. Выяснилось, что остальные из любопытства делали то же самое. Сравнивать оказалось не с чем."}
+fu_customs_6_a: {en: "That is something too", ru: "Тоже результат"}
+fu_customs_7_title: {en: "The Wall Smells of Supper", ru: "Стена пахнет ужином"}
+fu_customs_7_desc: {en: "The barns of [SCOPE.sProvince('fu_hungry').GetName] are empty, and people have begun to look at the largest house. It is made of the good flour. The children already know which corner has raisins.", ru: "Амбары пусты, провинция: [SCOPE.sProvince('fu_hungry').GetName]. Люди поглядывают на самый большой дом. Мука в нём хорошая. Дети уже знают, в каком углу изюм."}
+fu_customs_7_a: {en: "Begin with the roof", ru: "Начинайте с крыши"}
+fu_customs_7_b: {en: "We live in that", ru: "Мы в нём живём"}
 fu_movements_1_title: {en: "The Extra Barn", ru: "Лишний амбар"}
 fu_movements_1_desc: {en: "A barn has been found in the village that is on no list. It holds grain until spring. The whole village swears that it sees the barn for the first time, and asks us not to touch the third board from the left.", ru: "В деревне нашли амбар, которого нет в списках. Зерна в нём до весны. Вся деревня уверяет, что видит его впервые, и просит не трогать третью доску слева."}
 fu_movements_1_a: {en: "Take all of it. And the board", ru: "Изъять всё. И доску"}
