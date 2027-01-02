@@ -421,7 +421,7 @@ The numbers are in `data/holy_places.yaml`. Minor, medium and great miracles hav
 
 For the first version **[D]** (author, 26.12.2026): habits that make countries of one race and one faith differ, such as a village that repeats every law aloud or a table where the most indebted sits at the head. The 89 customs with their numbers are in `data/customs.yaml`: 5 for each sphere, 6 for Paths, Order and Prosperity, 2 for each way of life, 4 for the vampires.
 
-- **What one does:** it pulls one or two societal values by 0.05 a month, gives one main bonus, seldom a second small one, and usually has one bad number or a taste (5.12); few have neither. In 1337 no custom is held by more than half of the countries of a faith.
+- **What one does:** it pulls one or two societal values by 0.05 a month, gives one main bonus, seldom a second small one, and usually has one bad number; 12 have none. Ten also have a taste (5.12), and one has a taste that changes each year. In 1337 no custom is held by more than half of the countries of a faith.
 - **How many:** one from the start, a second from 1437, a third from 1637; vampires two. At most one from each sphere and one from the way of life.
 - **The price is stability, not favour:** 10 for a custom in an empty slot, 40 more to drop one, and at least 50 years between two changes. Favour stays for miracles.
 - **Other customs:** 19 pairs exclude each other; countries also like or dislike each other for their customs, by 5 or 10 points of opinion.
@@ -458,8 +458,8 @@ People buy more of some goods because of their race, of the gods of their faith 
 
 - **Race:** 20 of the 50 have one good that they buy 1.5 or 2 times as much of; five of them also buy less of another, ×0.6. It goes with the people, also under a foreign ruler.
 - **Faith:** one good for all believers, ×1.25 for everyday goods and ×1.5 for dear ones, and one for the clergy, ×2. 40 aspects point to a good; the one with the most aspects of the gods of the faith wins, and if equal the one that fewer faiths of this world have.
-- **Custom:** ten customs raise the demand of everybody in the country, +10% for a common good and +20% for a dear one, no two of them for the same good. Five have it in place of the former price. With What the God Craves Today it is another good each year, out of those on sale in the market of the capital.
-- **Gain or loss:** the demand pays for a country that makes the good, and makes it dear for one that buys it.
+- **Custom:** ten customs raise the demand of everybody in the country, +10% for a common good and +20% for a dear one, no two of them for the same good. It comes on top of the price of the custom. With What the God Craves Today it is another good each year, out of those on sale in the market of the capital.
+- **Not a price** **[D]** (author, 02.01.2027): more demand can be good for the economy. It pays for a country that makes the good; where the good is bought it gets dearer, and the people are a little less content. The effect is small: a custom adds 1.2% at most to what households buy in world 1.
 - **The limit:** tastes of races and faiths raise what the people of the whole world buy of a good by 15% at most; the export lowers them if they would do more. In world 1 none is lowered (incense +14.9%, tools +12.6%, pottery +7.7%, the rest below 7%).
 - **The computer** takes no custom for a good that its market does not have, and gives it half the weight when the good costs more than one and a half times its base price.
 
@@ -713,7 +713,7 @@ Types in v1: `SPAWN`, `EXPAND`, `WAR_START`, `WAR_END`, `COLLAPSE`, `CIVIL_WAR`,
 - `SPAWN` has four words in the details. First the reason: `start`, `daughter`, `overseas`, `collapse`, `control` (separatists: land out of reach of its country) or `other` (the game made the country; the yearly pulse finds it). Then the number of the country, its people and its faith.
 - The game gives the tag of a dead country to a new one, so a country is known by its number. The script keeps it in the variable `fu_life`.
 - `END` is the end of a country: who took it, its last capital, and in the details how (`military`, `diplomatic`, `civil_war`, `colonize`, `annexed`, or `landless` without an annexation), its number, its people and the largest number of locations it ever had. The most is counted once a year.
-- `CAPITAL` is a new capital, with the old place and the number of the country in the details.
+- `CAPITAL` is a new capital, with the old place, the number of the country and the reason in the details: `chosen` by our rule, `war` while the country is at war, or `other`.
 - `BATTLE` is a great battle: the winner, the loser, the place, and in the details `land` or `sea`, the dead of the loser and the dead of the winner. `SIEGE` is a fortress that changed hands: `capital`, `fort`, or `freed` when its owner took it back. A line `LEADER` follows for each commander, with the same place and date: `won`, `lost` or `siege`, and the name in English, because the person may be dead in 1337.
 - `RANK` is a place that got another rank, with its owner and in the details the new rank (`village`, `town`, `city`, `megalopolis`) and the direction in one word: `town_up`, `village_down`. `TAKEN` is one place that changed hands in a peace: the new owner, the old owner, the place and its people in thousands. The terms of a peace are all such lines of the two countries on its date.
 - `SUBJECT` is a country that got an overlord: the subject, the overlord, and in the details the kind (`vassal`, `tributary`, ...). `free` means that it has none any more; the second country is then the old overlord. The yearly pulse finds what no hook tells, so the date may be up to a year late. A subject that is annexed has an `END` and no `free`.

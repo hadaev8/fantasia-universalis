@@ -84,6 +84,8 @@ def test_customs_with_a_taste(world):
     assert len(fond) == 10 and len(set(fond.values())) == 10
     effects = religion.effects_of(customs["the_kings_fish"], custombook.table())
     assert effects["global_fish_pop_demand"] == 0.1                 # more, not less
+    free = {k for k, c in customs.items() if (k in fond or "craves" in c) and all(religion.taste_of(m) for m in c["costs"])}
+    assert free == {"the_first_misuse", "the_kings_fish", "the_soup_census", "the_third_boot"}      # a taste is no price (author, 02.01.2027)
     script = custombook.script(world)
     for g in customs["what_the_god_craves_today"]["craves"]:
         assert f"fu_crave = {{ good = {g} }}" in script["scripted_effects"] and f"fu_craves_{g} = {{" in custombook.craving_modifiers()[0]

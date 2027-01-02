@@ -597,6 +597,7 @@ The whole pass over the features of religion (author, 28.12.2026): gods, miracle
   - Verify: `python tools/validate.py customs`
 - [ ] **6.9b 🎮 Tastes: races, faiths and customs want different goods** (idea and go-ahead of the author, 27.12.2026 and 2.1.2027; the numbers are **[P]**)
   - Written 02.01.2027: 20 races, 40 aspects, 8 customs and 3 new ones (The King's Fish, The Soup Census, The Third Boot, so 89 customs now). Rules in SPEC 5.12, numbers in `data/tastes.yaml` and `data/customs.yaml`, tool `tools/tastes.py`.
+  - A taste is no price of a custom **[D]** (author, 02.01.2027): six customs that had lost theirs have it back and keep the taste. The three new ones have no price.
   - For play only. The history of world 1 was made without tastes; whether the next one gets them is open **[P]**.
   - Still to do in the game: 1. whether race and faith multiply, in a trial of 13 months: `python tools/segment.py tastes --mods fu_play fu_trial_tastes --months 13`. 2. 100 years without a player, with tastes and without. If the prices show nothing, leave it there and do not raise the numbers **[P]**.
   - Result: the demand for a good depends on who lives there and what they believe, and no good runs short all over the world.

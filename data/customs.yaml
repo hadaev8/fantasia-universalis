@@ -3,13 +3,14 @@
 # Made as religious aspects of the game (in_game/common/religious_aspects). A country picks them from the list of its faith.
 #   pulls    each moves its societal value by `pull` a month. Those in `later` begin when their value opens
 #   gives    the first is the main gain. No two customs of a group have the same one, no more than 4 of all 89, and none has the number
-#   costs    of the religious modifier of its own sphere. Many customs have one bad number, 9 have none or only a craving
+#   costs    of the religious modifier of its own sphere. Many customs have one bad number, 12 have none or only a taste
 #            small, medium and large: see `sizes`, about a half, a whole and the double of what one entry of the unmodded game gives
 #   opens    in place of the main gain: a thing of its own instead of a number (second pass, 30.12.2026). The kinds are in data/kinds_of_rewards.yaml;
 #            9 of the 89 have one. All conditions by a custom were tried with experiments/unlocks/. `tells` is what the player reads about it
 #   11 customs got a new gain or price on 02.01.2027 (experiments/customs/weak_customs.md): tradition and spying were too weak, as gains and as prices
-#            `global_<good>_pop_demand` is a taste (SPEC 5.12): everybody buys more, +10% of a common good, +20% of a dear one. Two customs never raise the same one
-#   craves   in place of a bad number: each year the demand for one of these goods, out of those on sale in the market of the capital, grows by `craving`
+#            `global_<good>_pop_demand` is a taste (SPEC 5.12): everybody buys more, +10% of a common good, +20% of a dear one. Two customs never raise the same one.
+#            It stands here, but it is no price: it is good for whoever makes the good (author, 02.01.2027)
+#   craves   a taste that changes: each year the demand for one of these goods, out of those on sale in the market of the capital, grows by `craving`
 #   deeds    favour a year, added to the deeds of behaviour.yaml, so that small countries gain little by it. By script, not by a modifier
 #   opinions between countries, by the numbers of the customs: both ways for `excludes`, `dislike` and `like`, one way for `dislikes`
 #
@@ -74,6 +75,7 @@ sizes:
   global_legumes_pop_demand: [-0.1, -0.2]
   global_levy_size_modifier: [0.05, 0.1]
   global_life_expectancy: [1, 2]
+  global_lumber_output_modifier: [0.05, 0.1]
   global_lumber_pop_demand: [-0.1, -0.2]
   global_masonry_pop_demand: [-0.1, -0.2]
   global_max_control: [0.025, 0.05]
@@ -259,7 +261,7 @@ customs:
     pulls: [naval]
     gives: {}
     opens: {kind: levy, does: "In war the peasants of all own places, inland too, come with fishing boats, not only the burghers of the ports: 1 boat for 20,000 peasants, 5 men in each 1,000 as the crew", ai: "Raises them with its other levies, in war only"}
-    costs: {global_lumber_pop_demand: small}
+    costs: {global_lumber_output_modifier: small, global_lumber_pop_demand: small}
     text:
       en: "The sea is a month away, yet every attic holds a boat. Once a year the family climbs in and settles who doesn't fit. Supper afterwards is quiet."
       ru: "До моря месяц пути, но лодка на чердаке есть у каждого. Раз в год семья садится в неё и выясняет, кому не хватило места. Потом ужинают молча."
@@ -358,7 +360,7 @@ customs:
     name: {en: "Mirror Street", ru: "Зеркальная улица"}
     pulls: [communalism]
     gives: {global_max_control: small}
-    costs: {global_masonry_pop_demand: small}
+    costs: {global_build_buildings_efficiency: medium, global_masonry_pop_demand: small}
     text:
       en: "Facing houses must match. If his porch falls, yours comes down too. Nowhere in the world does a man run faster to put out his neighbour's fire."
       ru: "Дома напротив должны быть одинаковы. У соседа рухнуло крыльцо — ломай и своё. Зато нигде так быстро не бегут тушить чужую крышу."
@@ -683,7 +685,7 @@ customs:
     name: {en: "Hat for a Reason", ru: "Шапка под ответ"}
     pulls: [humanist, liberalism]
     gives: {legislative_efficiency: medium}
-    costs: {global_fur_pop_demand: medium}
+    costs: {court_spending_efficiency: small, global_fur_pop_demand: medium}
     text:
       en: "Whoever gives an order gives up his hat until he has explained it. By the third order the governor was out of hats. The fourth, on reflection, was only a suggestion."
       ru: "Отдал приказ — отдай и шапку, пока не объяснишь, зачем он. Наместник велел снести мост, причину обещал к весне. Мост стоит, наместник кашляет."
@@ -714,7 +716,7 @@ customs:
     name: {en: "Courtesy Thunder", ru: "Вежливый грохот"}
     pulls: [individualism, free_subjects]
     gives: {burghers_estate_target_satisfaction: medium}
-    costs: {global_pottery_pop_demand: small}
+    costs: {country_cabinet_efficiency: small, global_pottery_pop_demand: small}
     text:
       en: "When two people whisper, everyone near makes a noise so as not to hear. The ambassador leaned in to tell me he was hard of hearing. I think that was it."
       ru: "Где двое шепчутся, остальные гремят, чтобы не слышать. В доме напротив помолвка. Вторую ночь гремим посудой. Скорей бы уж обо всём договорились."
@@ -808,7 +810,7 @@ customs:
     name: {en: "Everybody Falls", ru: "Падаем все"}
     pulls: [communalism, humanist]
     gives: {global_estate_target_satisfaction: small}
-    costs: {global_cloth_pop_demand: small}
+    costs: {global_production_efficiency: small, global_cloth_pop_demand: small}
     text:
       en: "When someone trips, everyone sits down on the ground, so that nobody need be ashamed. Yesterday it was the king. The ambassador reported an earthquake."
       ru: "Кто-то споткнулся — на землю садятся все, чтобы ему не было стыдно. Вчера оступился король. Посол написал домой о землетрясении."
@@ -1012,7 +1014,7 @@ customs:
     name: {en: "What the God Craves Today", ru: "Чего хочется богу"}
     pulls: [spiritualist, centralization]
     gives: {deeds: medium}
-    costs: {}
+    costs: {global_production_efficiency: small}
     craves: [fruit, livestock, wine, beer, beeswax, sugar, tea, pepper, saffron, incense, salt, wild_game]
     text:
       en: "At dawn the temple hoists a flag to show what the god is hungry for. Today it is envy. I have been staring at my neighbour's cow since breakfast."
