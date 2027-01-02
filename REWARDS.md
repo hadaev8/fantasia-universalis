@@ -9,7 +9,7 @@ The rules of the single systems are in [SPEC.md](SPEC.md). If this file and the 
 ## 1. The short version
 
 1. **Start from a difference between countries**, not from a modifier that is still free.
-2. **Say who gets it and when** in one line that a script can check. Count how many countries of world 1 fit.
+2. **Say who gets it and when** in one line that a script can check. Count how many countries of world fit.
 3. **Choose the kind** (part 3). Prefer a thing of its own to a plain number.
 4. **Ask what the country now does better than its neighbour**, and what it gives up for that (part 5).
 5. **Choose the size** from the tables in part 6 and look at the ceilings.
@@ -71,7 +71,7 @@ Search for a modifier with `python tools/modifier_list.py`: the page `.run/modif
 - A reason for war for a race, except the dwarves **[D]**.
 - Healing, except from the god of Life, and dearly. The gods send no diseases.
 - Favour as a gift. It comes only from deeds; a reward may add 0.25 or 0.5 to the yearly deeds.
-- New people out of thin air. People may move, and then another place loses them.
+- New people out of thin air without a strong reason **[D]**. People may move, and then another place loses them.
 - A new building where the game has one that does the job. The governor stays the one of the game **[D]**.
 - A new pair of societal values without a strong reason **[D]**.
 - Anything that breaks the canon in SPEC 2, such as proof that the gods were once people.
@@ -111,7 +111,7 @@ To remember a deed: `set_variable = { name = fu_lived_siege value = yes years = 
 - **It is rare enough to mean something.** A gift that everybody has is no gift. Aim at 3% to 20% of the countries **[P]**. In world 1 five famines fit 832 of 1,401 countries, so the draw gives each country only its two rarest gifts, and 47 get that one.
 - **It is common enough to be seen.** Count with `python tools/rewards.py`. Seven races ruled no country in an earlier history, and one gift for peoples fits nobody.
 - **Nobody can farm it.** If losing a war pays, people will lose wars. Use a threshold that hurts, a pause, or "once in a game". Example: a lost war counts only with a war exhaustion of 5 or more.
-- **It can be seen coming.** The condition stands in the tooltip in plain words.
+- **It can be seen coming.** The condition stands in the tooltip in plain words or with game's own system to display triggers.
 - **It fits what it gives.** Famines teach ploughing, not cannon.
 - **The bad day pays, but less than it cost.** A reward for a misfortune is a comfort and no plan.
 - **It says what happens afterwards.** Does the country keep the reward when the reason is gone? What was learned stays; what belongs to a place goes with the place.
@@ -213,8 +213,6 @@ Half of the countries own 3 places or fewer. So the form of a number decides who
 
 This is the scale of the customs; the whole list is under `sizes` in `data/customs.yaml`. A number for a race may be twice as high, because a race has no choice. All sizes are first guesses **[P]**.
 
-A few prices are fixed: one more governor costs 20% of the crown's power **[D]**.
-
 ### 6.3. Ceilings
 
 What the way of life, two gods and all customs may give together:
@@ -236,7 +234,7 @@ A price is a means to make rewards differ, **not a duty** **[D]**. Some cost not
 - **A pause:** once in 5, 20 or 40 years. Best for things that change the map.
 - **Something of the same story:** calm people who are sleepy, a rich town that attracts thieves.
 - **A risk:** it can be stolen, burnt or called in. Best for the strongest ones.
-- **Gold:** in months of income, never as a fixed amount.
+- **Gold:** in months of income, fixed amount if it makes sense.
 - **Bad prices:** a number that the country does not use anyway, tradition, spying, and stability for everything.
 
 ### 6.5. Snowballs, wars and noise
