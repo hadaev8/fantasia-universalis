@@ -53,6 +53,20 @@ The trainer saves at step 1, after each batch that reaches or crosses a multiple
 the new file gets a suffix. Use `'all'` to compare both. Frozen Qwen uses FP16; the transformer
 uses NF4 storage and FP32 compute. FP16 transformer training overflowed. BF16 inference is a separate result.
 
+## Native scene sources
+
+```powershell
+python experiments/portraits/compose_scenes.py '.private/art source' .private/FU-scenes/scenes-native.zip
+```
+
+This separate source archive preserves 2654 × 440 settlement panoramas and 1080 × 440 events
+for later cropping. It is **not** a replacement for the trainer's preprocessed ZIP. Use composed
+events instead of the corresponding isolated character layers, not alongside them. The manifest
+records relative paths and placement in back-to-front order. Scenes are editorial combinations,
+not engine renders: one backdrop per group, bottom-aligned figures without floating props, and
+four terrain variants per settlement. Avoid splitting variants of the same settlement across
+training and validation. Keep the archive and previews private.
+
 ## Inference and comparisons
 
 The default Turbo preview uses `checkpoints = 'latest'`, `latest_n = 3` and `rows = [2, 4]`. Each run selects
