@@ -41,6 +41,7 @@ def test_colab_standalone(tmp_path, k):
     exec(run, vars(k))
     full = tmp_path / 'full'
     assert calls == [(full, 3000), 'sync'] and k.checkpoint_images == 500
+    assert k.batch_size == 4 and k.recovery_images == 100
     k.smoke = True
     calls.clear()
     exec(run, vars(k))
@@ -103,25 +104,34 @@ def test_real_flux_model(tmp_path, nf4, k):
         return k.attach(type(base).from_pretrained(tmp_path / 'base'), 4)
     m = model()
     data = [(torch.randn(128, 16, 24), None, torch.randn(32, 128)) for _ in range(3)]
-    args = SimpleNamespace(batch_size=2, target=3, interval=2, out=tmp_path)
+    batches = []
+    def check_batch(module, inputs, kwargs):
+        n = kwargs['hidden_states'].shape[0]
+        assert kwargs['timestep'].shape == (n,)
+        assert all(kwargs[key].shape[0] == n for key in ['encoder_hidden_states', 'img_ids', 'txt_ids'])
+        batches.append(n)
+    m.register_forward_pre_hook(check_batch, with_kwargs=True)
+    args = SimpleNamespace(batch_size=4, target=7, interval=500, out=tmp_path)
     config = dict(side=256, lr=1e-4)
     assert k.recover(tmp_path, config) == (None, 'A')
     k.train(m, data, config, args, tmp_path, None, 'A')
     state, slot = k.recover(tmp_path, config)
-    assert (state['seen'], state['steps'], slot) == (3, 2, 'A')
-    export = tmp_path / 'klein-000003.safetensors'
+    assert batches == [4, 3]
+    assert (state['seen'], state['steps'], slot) == (7, 2, 'A')
+    export = tmp_path / 'klein-000007.safetensors'
     assert k.valid(export)
     base.load_lora_adapter(str(export), prefix='transformer', adapter_name='default')
     saved = peft.get_peft_model_state_dict(base)
     assert len(saved) == 12 and any(v.count_nonzero() for name, v in saved.items() if 'lora_B' in name)
     assert all(torch.equal(saved[n], v.cpu()) for n, v in peft.get_peft_model_state_dict(m).items())
-    args.target, args.batch_size = 5, 1
+    args.target, args.batch_size = 9, 1
     k.train(model(), data, config, args, tmp_path, state, slot)
     assert k.recover(tmp_path, config)[0]['steps'] == 4
     with pytest.raises(ValueError):
         k.recover(tmp_path, dict(config, lr=0.1))
     (tmp_path / 'resume-B.pt').write_bytes(b'bad')
-    assert k.recover(tmp_path, config)[0]['seen'] == 4
+    assert k.recover(tmp_path, config)[0]['seen'] == 8
+    assert not (tmp_path / 'klein-000008.safetensors').exists()
     (tmp_path / 'resume-A.pt').write_bytes(b'bad')
     with pytest.raises(RuntimeError):
         k.recover(tmp_path, config)

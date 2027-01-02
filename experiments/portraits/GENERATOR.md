@@ -23,9 +23,10 @@ the same mask region; masks increase relative weight by up to 25%, not a segment
 There is no horizontal flipping of packed channels. NF4 freezes the backbone; FP32 AdamW trains
 rank-8 adapters in both block types. These are starting settings, not a tuned recipe.
 
-The target and export suffix count images, not updates. `batch_size` accumulates gradients
-one sample at a time; changing it changes the remaining updates, not the sample sequence.
-Save after the first update, every 500 images crossed by default and at completion. Rerun to resume from
+The target and export suffix count images, not updates. `batch_size` stacks crops, masks and text
+for one forward/backward pass (default 4); the last batch shrinks. Changing it keeps the sample order.
+Rotate recovery slots after the first update of each session, at 100-image milestones and on export.
+Export after update one, every 500 images crossed by default and at completion. Rerun to resume from
 the latest valid A/B slot with AdamW. Keep the ZIP, cache and recovery files private. Use a
 new output directory when changing the dataset, rank, resolution or learning rate. Load exports
 with `Flux2KleinPipeline.load_lora_weights` on the base checkpoint; distilled transfer is untested.
