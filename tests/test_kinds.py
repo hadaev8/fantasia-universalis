@@ -242,16 +242,13 @@ def test_houses_of_a_save_are_taken_and_the_societies_made_anew(before):
     assert not any(p[0] == "peasants" for v in after["locations"].values() if "owner" not in v for p in v["pops"])
 
 
-def test_tribesmen_settle_down_only_on_core_land_of_settled_countries(before, after):
-    then, now, share = amounts(before, 0), amounts(after, 0), kinds.settings()["tribes"]["settled"]
-    seen = set()
-    for loc, v in before["locations"].items():
-        if not (n := then[loc, "tribesmen"]) or "owner" not in v:
-            continue
-        settled = v["status"] == "core" and before["countries"][v["owner"]]["government"]["type"] not in ("tribe", "steppe_horde")
-        seen.add(settled)
-        assert now[loc, "tribesmen"] == pytest.approx(n * (1 - share) if settled else n, abs=0.001 + 0.21 * settled), loc
-    assert seen == {True, False}
+def test_the_people_of_countries_keep_the_class_of_the_history(before, after):
+    """What the history lacks the export does not make up (author, 2.1.2027). Only each house of a league, a bank or the like takes up to 200 workers."""
+    then, now = amounts(before, 0), amounts(after, 0)
+    houses = Counter(k for o in after["others"].values() for k in o.get("houses", []))
+    for loc, kind in then.keys() | now.keys():
+        if "owner" in before["locations"][loc]:
+            assert now[loc, kind] == pytest.approx(then[loc, kind], abs=0.001 + 0.201 * houses[loc]), (loc, kind)
 
 
 def test_a_people_that_is_gone_gives_its_houses_to_the_largest_one(before):

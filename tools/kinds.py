@@ -48,11 +48,11 @@ def main(counter):
     return min(counter, key=lambda k: (-counter[k], str(k)))
 
 
-def turn(place, kind, share, wanted=lambda p: True, old="peasants"):
-    """Part of the peasants (or of another class) of a place becomes another class. Returns how many thousands."""
+def turn(place, kind, share, wanted=lambda p: True):
+    """Part of the peasants of a place becomes another class. Returns how many thousands."""
     made = defaultdict(float)
     for p in place["pops"]:
-        if p[0] == old and wanted(p):
+        if p[0] == "peasants" and wanted(p):
             n = p[1] * share
             made[tuple(p[2:])] += n
             p[1] -= n
@@ -358,8 +358,6 @@ def place(data):
         for v in data["locations"].values():
             if "owner" not in v:
                 turn(v, "tribesmen", 1)
-            elif v["status"] == "core" and data["countries"][v["owner"]]["government"]["type"] not in ("tribe", "steppe_horde"):
-                turn(v, "peasants", s["tribes"]["settled"], old="tribesmen")
     else:
         tribes(data, land)
         data["slavers"] = slavers(data, seen)

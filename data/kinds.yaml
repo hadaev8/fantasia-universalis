@@ -76,8 +76,6 @@ tribes:
   countries: 0.1                # part of all countries that become tribes: poor monarchies (14%)
   places: 5                     # not larger than this
   tribesmen: {free: 1.0, tribe: 0.6, horde: 0.25, poor: 0.4}     # part of the peasants (100%, 62%, 25%, settled 9%)
-  settled: 0.75                 # the same on the core land of any other country of a history that had tribesmen, but tribesmen become peasants [P]:
-                                # those who joined it after a cataclysm had stayed tribesmen for centuries, 42% of all people against 20% in vanilla
   lost_privileges: [manorial_courts, elaborate_court_ceremonies]    # a tribe cannot have them
   poor: 0.25                    # this part of the settled countries is poor, by the development of a place
   privileges: [tribes_tribal_levies, tribes_allow_gatherings]
