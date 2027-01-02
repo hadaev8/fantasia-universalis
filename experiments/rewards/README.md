@@ -6,6 +6,7 @@ Counts and small trials for the bonuses of religions, histories, races, customs 
     python experiments/rewards/reach.py            how many could use a miracle, a race feature or their favour
     python experiments/rewards/balance.py          a model of the gods' power, favour, and the race for 100 favour
     python experiments/rewards/goods_draw.py       ways to draw the good of a people
+    python experiments/rewards/advantage.py        what countries are better at than others: goods, towns, estates (REWARDS.md, 5)
     python experiments/rewards/build_probe.py      builds mod/fu_rewards, a layer above fu_play (world 1)
     python tools/segment.py rewards --mods fu_play fu_rewards --months 65
     python experiments/rewards/read_probe.py       what the trials wrote

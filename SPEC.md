@@ -555,7 +555,7 @@ The gods declared them a heresy **[D]**.
 
 ### 6.4. What races, peoples and a past open [P]
 
-Beside numbers there are things of one's own: a unit, a building, a law, an offer to a neighbour. The kinds, and which of them a computer takes by itself, are in `data/kinds_of_rewards.yaml`; what no computer takes, a script hands out.
+Beside numbers there are things of one's own: a unit, a building, a law, an offer to a neighbour. The kinds, and which of them a computer takes by itself, are in `data/kinds_of_rewards.yaml`; what no computer takes, a script hands out. How to design a reward, with triggers, comparative advantage and balance: `REWARDS.md`.
 
 - **Races:** one feature for each of the 50 (`data/race_features.yaml`), and each has something that keeps it from filling the world: a price, a pause or a limit. Only the dwarves get a reason for war **[D]**.
 - **Peoples:** every people keeps +10% of one good, which is drawn **[D]**. A third of them get a gift besides (`data/people_gifts.yaml`), by their land, their way of life or their fate. Two peoples of one province never have the same.
@@ -568,7 +568,7 @@ Without them a country has all that is its own on the first day. `data/advances.
 
 - **An advance makes grow what the country has already:** its feature, its gift, its past. No new source of rewards comes.
 - **Calendar:** age 2 the past and the way of life, age 3 the race and a custom, age 4 the people and the head of the pantheon, age 5 the race and a custom again, age 6 the way of life. Deeds after 1337, such as a siege held out for a year, open up to two more.
-- **Sums:** race, way of life, gods and past together give at most 25% food. Before the advances 56 countries of world 1 are above the 15% that religion alone may give, and none above 25%. No advance adds a plain number to what has a ceiling.
+- **Sums:** race, way of life, gods and past together give at most 25% food. Before the advances 56 countries of world 1 are above the 15% that religion alone may give, and none above 25%; in the history of 02.01.2027 it is 80, and three are above 25%. No advance adds a plain number to what has a ceiling.
 
 ---
 

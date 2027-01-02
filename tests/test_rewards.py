@@ -114,3 +114,20 @@ def test_the_page_names_every_line():
     text = "\n".join(rewards.page(RACES, PEOPLES, PAST, KINDS, {}))
     for table in (RACES["races"], PEOPLES["gifts"], PAST["countries"], PAST["places"]):
         assert all(x["name"]["ru"] in text for x in table.values())
+
+
+def test_an_advantage_is_counted_against_the_world():
+    import importlib.util
+    from collections import Counter
+    spec = importlib.util.spec_from_file_location("advantage", rewards.ROOT / "experiments/rewards/advantage.py")
+    advantage = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(advantage)
+    pops = lambda n: [["laborers", n, "orc", "faith_01", 10, 1], ["nobles", 1, "elf", "faith_01", 50, 1]]  # noqa: E731
+    data = {"countries": {"AAA": {"race": "orc"}, "BBB": {"race": "orc"}}, "buildings": [["mill", "AAA", "x", 2]],
+            "locations": {"x": {"owner": "AAA", "good": "lead", "rank": "town", "pops": pops(10)}, "y": {"owner": "BBB", "good": "fish", "rank": "city", "pops": pops(30)},
+                          "z": {"owner": None, "good": "fish", "pops": pops(5)}}}
+    facts = advantage.facts(data)
+    world = sum((c["goods"] for c in facts.values()), Counter())
+    assert advantage.indices(facts["AAA"]["goods"], world) == {"lead": 4} and facts["BBB"]["people"] == 31
+    assert advantage.size_of(11) == "up to 30,000" and advantage.size_of(31) == "30,000 to 100,000"
+    assert facts["AAA"]["measures"]["buildings"] == 2 / 11
