@@ -135,6 +135,11 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 
 - cProfile makes small functions that are called very often look slower than they are. It put `names.cyrillic` first, but a rewrite saved almost nothing. Compare the CPU time (`time.process_time`) of the old and the new code before keeping a change.
 
+- **A rule of the game can be tried without a new history** (2.1.2027). A save is text and keeps the game rules in `setting={ … }`, outside the header. Change the word there in a copy, and the matching values of the countries (such as `ai_personality`), and load the copy with `tools/segment.py --load`. 36 years from 1301 take about 28 minutes. Run a control from the same save and build: two runs from one save part within a few years.
+- **What chance does to a probe of 36 years.** Three runs from `world_2` in 1301 ended with 354, 384 and 487 million people and 1,188, 1,494 and 1,401 countries. Pandemics made most of the first difference (three in 1309 and 1310 took 100 million), and land lost in a great disaster most of the second: the countries without land end together on the next first of January, 141 of them in 1310, up to 240 in one day of the full history. Look at the `DISASTER` and `END` lines before blaming a rule.
+- **Vanilla to compare with:** saves of 1338 and 1362 and the log are in `.run/results/vanilla_25` (no mods, seed 1). Its log has no `FU|` lines, so compare saves. The names in `war_manager` count the wars by kind; civil wars and wars of independence are among them, so leave those out when the question is who attacks.
+- **The whole test suite beside a running game** can end in `MemoryError` (the game takes 7 to 8 GB). Run the failed file again alone before looking for a fault.
+
 ## Changing the tools
 
 - Tests do not show that the output stayed the same. For a change that should not alter anything, make all builds before and after with `build.build(name, mod_dir=FOLDER)` and compare the files byte by byte. `chronicle.md` and `world.json` are not in the builds, so compare them as well.
